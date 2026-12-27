@@ -85,7 +85,7 @@ export const HEAD_NEXUS_D26 = "c16e2486647f99a468923c45cb67985cccec8325";
 export const HEAD_BASE_D26 = "3a9da34296870f84c841f49e824e22b8817cc629";
 export const HEADS_CONGELADOS_D26 = { head_zona: HEAD_ZONA_D26, head_nexus: HEAD_NEXUS_D26, head_base: HEAD_BASE_D26 };
 export const CATALOGO_G2_SHA256_D26 = "b681a75f41d654a15272b90fe4fcf093cc830d927661182ae5a22201327cd850";
-export const FIXTURES_G2_SHA256_D26 = "08c929aa99485f96fbc1894edfa12f9966ed0a4a37f7b81e6104a8f7bb6f4873";
+export const FIXTURES_G2_SHA256_D26 = "dc9d168e3bd7a9fc3fb670a9b87c85c957b18bd2f23fdd777093a357ee3b24f8"; // fixtures v1.7 (v1.6 + refs G2_ADMIN_CONSOLE_SESSION e G2_REVOKED_TOKEN)
 // Manifesto/mapa reais do head congelado 0b6b91d8 (diagnóstico): o novo manifesto 144 será
 // regenerado no novo head e pinado aqui na selagem final (QA+Segurança).
 export const ROTAS_REAL_SHA256_D26 = "f3ffc5aff5222ceb7f5b0148cad6b7abde9797dd1429c6b85d3e0098a857a838";
@@ -456,7 +456,7 @@ export function verificarRodada144(dir, casos, opts = {}) {
         erros.push("rodada: RESULTADOS.json ainda declara auth11_nao_medido_registrado (AUTH-11 precisa ser medido)");
       }
       if (j?.catalogo_sha256 !== CATALOGO_G2_SHA256_D26) erros.push(`rodada: catalogo_sha256 divergente do catálogo selado v1.16 (esperado ${CATALOGO_G2_SHA256_D26.slice(0, 12)}…)`);
-      if (j?.fixtures_sha256 !== FIXTURES_G2_SHA256_D26) erros.push(`rodada: fixtures_sha256 divergente da v1.6 selada (esperado ${FIXTURES_G2_SHA256_D26.slice(0, 12)}…)`);
+      if (j?.fixtures_sha256 !== FIXTURES_G2_SHA256_D26) erros.push(`rodada: fixtures_sha256 divergente da v1.7 selada (esperado ${FIXTURES_G2_SHA256_D26.slice(0, 12)}…)`);
       if (j?.rotas_sha256 !== ROTAS_REAL_SHA256_D26) erros.push(`rodada: rotas_sha256 divergente do rotas-real congelado (esperado ${ROTAS_REAL_SHA256_D26.slice(0, 12)}…)`);
       const res = j?.resumo;
       if (!res || res.total !== 144 || res.PASS !== 144 || res.FAIL !== 0 || res.PENDENTE !== 0 || res.NAO_MEDIDO !== 0) {
