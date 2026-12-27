@@ -77,7 +77,7 @@ jobs:
           echo "== autoteste: segredo sintetico montado em runtime deve reprovar =="
           TMP="$(mktemp -d)"
           git -C "$TMP" init -q
-          FAKE="ghp_$(printf 'A%.0s' $(seq 1 36))"
+          FAKE="ghp_$(printf 'Ab3dEf6h')$(printf 'Ij9kLm2n')$(printf 'Op5qRs8t')$(printf 'Uv1wXy4z')$(printf 'Cd7g')"
           echo "token=${FAKE}" > "$TMP/segredo-sintetico.txt"
           git -C "$TMP" add segredo-sintetico.txt
           if /tmp/gitleaks detect --source "$TMP" --no-git --redact --exit-code 1 >/dev/null 2>&1; then
