@@ -617,7 +617,9 @@
     ],
     "status": "PENDENTE",
     "evidencia": null,
-    "rotas": [],
+    "rotas": [
+      "POST /api/v1/auth/login"
+    ],
     "escopo_v1_11": "implementado"
   },
   {

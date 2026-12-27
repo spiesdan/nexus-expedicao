@@ -1,6 +1,6 @@
 {
   "versao": "1.16",
-  "nota": "Mapa planejado rota→caso v1.16 (decisão do dono 144/144; base v1.10). 70 chaves (64 da v1.9 + 6 rotas de requisitoRota mapeadas para ADV-API-01, superfície api_v1_int_v1: GET /v1/manifests/:id, GET /v1/vehicles/:id, GET /v1/issues/:id, GET /v1/proofs/:id, GET /v1/positions/:id e GET /v1/documents/:id). Cada caso declara rotas[] e método/superfície são conferidos pelo validador. Rota nova sem caso = CI vermelho.",
+  "nota": "Mapa planejado rota→caso v1.16 (decisão do dono 144/144; base v1.10). 71 chaves (64 da v1.9 + 6 rotas de requisitoRota mapeadas para ADV-API-01, superfície api_v1_int_v1: GET /v1/manifests/:id, GET /v1/vehicles/:id, GET /v1/issues/:id, GET /v1/proofs/:id, GET /v1/positions/:id e GET /v1/documents/:id). Cada caso declara rotas[] e método/superfície são conferidos pelo validador. Rota nova sem caso = CI vermelho. Revisão 27/12/2026 ~21:50 UTC: + POST /api/v1/auth/login → ADV-AUTH-11 (auth_iam; contrato HTTP de login do console, PR #1397).",
   "rotas": {
     "POST /api/internal/expedicao/sso/exchange": [
       "ADV-AUTH-04",
@@ -313,6 +313,9 @@
     ],
     "GET /v1/documents/:id": [
       "ADV-API-01"
+    ],
+    "POST /api/v1/auth/login": [
+      "ADV-AUTH-11"
     ]
   }
 }

@@ -84,7 +84,7 @@ export const HEAD_ZONA_D26 = "eef09b8ad053380219dab2e0714c43a39fa72531";
 export const HEAD_NEXUS_D26 = "c16e2486647f99a468923c45cb67985cccec8325";
 export const HEAD_BASE_D26 = "3a9da34296870f84c841f49e824e22b8817cc629";
 export const HEADS_CONGELADOS_D26 = { head_zona: HEAD_ZONA_D26, head_nexus: HEAD_NEXUS_D26, head_base: HEAD_BASE_D26 };
-export const CATALOGO_G2_SHA256_D26 = "b681a75f41d654a15272b90fe4fcf093cc830d927661182ae5a22201327cd850";
+export const CATALOGO_G2_SHA256_D26 = "ce6690433efc0197581474477661e2a8cbcb6f45e8dc8df4868e0e5a11cc2f30";
 export const FIXTURES_G2_SHA256_D26 = "dc9d168e3bd7a9fc3fb670a9b87c85c957b18bd2f23fdd777093a357ee3b24f8"; // fixtures v1.7 (v1.6 + refs G2_ADMIN_CONSOLE_SESSION e G2_REVOKED_TOKEN)
 // Manifesto/mapa reais do head congelado 0b6b91d8 (diagnóstico): o novo manifesto 144 será
 // regenerado no novo head e pinado aqui na selagem final (QA+Segurança).
