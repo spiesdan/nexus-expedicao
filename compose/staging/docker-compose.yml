@@ -1,0 +1,184 @@
+# Modificado/adicionado pela Expedição Nexus em 2026-12-26 (ver MODIFICATIONS.md).
+# Staging ISOLADO somente com dados SINTÉTICOS — nunca usar dado real, credencial
+# live ou como produção. A imagem da zona vem do CI deste repo, pinada por digest.
+# Rede `internal` não tem rota para a internet (egress deny-all conservador em P1);
+# a única publicação é o ingress em 127.0.0.1 (source offer/legal), que nega API base.
+name: nexus-expedicao-staging
+
+x-expedicao-env: &expedicao-env
+  APP_NAME: "Nexus Expedição (staging sintético)"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?defina APP_KEY local de staging}
+  APP_URL: ${APP_PUBLIC_URL:-http://127.0.0.1:8088}
+  APP_VERSION: ${NEXUS_EXPEDICAO_VERSION:-sha-unknown}
+  APP_COMMIT: ${NEXUS_EXPEDICAO_COMMIT:-unknown}
+  APP_SOURCE_URL: https://github.com/spiesdan/nexus-expedicao
+  LOG_CHANNEL: stdout
+  LOG_LEVEL: info
+  DB_CONNECTION: mysql
+  DATABASE_URL: "mysql://expedicao:${DB_PASSWORD:?defina DB_PASSWORD de staging}@database:3306/expedicao"
+  DB_HOST: database
+  DB_PORT: "3306"
+  DB_DATABASE: expedicao
+  DB_USERNAME: expedicao
+  DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD de staging}
+  CACHE_DRIVER: redis
+  REDIS_URL: "tcp://cache:6379"
+  REDIS_HOST: cache
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?defina REDIS_PASSWORD de staging}
+  REDIS_QUEUE_DB: "1"
+  QUEUE_CONNECTION: redis
+  BROADCAST_DRIVER: socketcluster
+  SOCKETCLUSTER_PUBLISH_URL: http://socket:8001
+  SOCKETCLUSTER_ORIGIN: http://ingress:8080
+  SOCKETCLUSTER_AUTH_ENABLED: "true"
+  SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:?defina SOCKETCLUSTER_AUTH_KEY de staging}
+  SOCKETCLUSTER_AUTH_MODE: enforce
+  # C-02/C-06: Fleetbase não é IdP; sem OAuth/social/registro self-service.
+  OAUTH_ENABLED: "false"
+  OAUTH_ALLOW_REGISTRATION: "false"
+  OAUTH_SERVER_ENABLED: "false"
+  OAUTH_SERVER_REGISTRATION_ENABLED: "false"
+  OAUTH_GOOGLE_ENABLED: "false"
+  OAUTH_MICROSOFT_ENABLED: "false"
+  OAUTH_GITHUB_ENABLED: "false"
+  OAUTH_APPLE_ENABLED: "false"
+  # C-09: defaults externos desligados; sem registry/update/hosted routing Fleetbase.
+  UPDATE_CHECK_ENABLED: "false"
+  ROUTING_AUTO_REGISTER: "false"
+  ROUTING_API_HOST: ${ROUTING_API_HOST:-http://valhalla:8002}
+  FILE_RESOLVER_ALLOW_REMOTE_URLS: "false"
+  REGISTRY_SERVICE_URL: ""
+  REGISTRY_INSTALLER_WORKER: "false"
+  SENTRY_LARAVEL_DSN: ""
+  TELESCOPE_ENABLED: "false"
+  # C-04: storage privado (sem disco público); quota/limite no código em G2.
+  FILESYSTEM_DRIVER: local
+  FILESYSTEM_DISK: local
+  # C-05: transporte para BFF com TLS verificado (também fixo em config/webhook-server.php).
+  WEBHOOK_VERIFY_SSL: "true"
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_HTTP_ONLY: "true"
+  SESSION_SAME_SITE: lax
+  # L1: placeholders de staging sintético.
+  LEGAL_CONTROLLER_NAME: "[controlador de exemplo — staging sintético]"
+  LEGAL_DPO_CONTACT: "[DPO de exemplo — staging sintético]"
+  LEGAL_PRIVACY_URL: /legal/privacy
+  LEGAL_TERMS_URL: /legal/terms
+
+services:
+  database:
+    image: mysql:8.4-oracle
+    command: ["mysqld", "--skip-log-bin"]
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: expedicao
+      MYSQL_USER: expedicao
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD de staging}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - expedicao_db:/var/lib/mysql
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u expedicao -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  cache:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?defina REDIS_PASSWORD de staging}", "--appendonly", "yes"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?defina REDIS_PASSWORD de staging}
+    volumes:
+      - expedicao_cache:/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  application:
+    image: ${NEXUS_EXPEDICAO_API_IMAGE:?use a imagem do CI pinada por digest}
+    restart: unless-stopped
+    environment:
+      <<: *expedicao-env
+    volumes:
+      - expedicao_storage:/fleetbase/api/storage/app
+    networks: [internal]
+    depends_on:
+      database: { condition: service_healthy }
+      cache: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  queue:
+    image: ${NEXUS_EXPEDICAO_API_IMAGE:?use a imagem do CI pinada por digest}
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=120", "--sleep=3"]
+    environment:
+      <<: *expedicao-env
+    volumes:
+      - expedicao_storage:/fleetbase/api/storage/app
+    networks: [internal]
+    depends_on:
+      database: { condition: service_healthy }
+      cache: { condition: service_healthy }
+      application: { condition: service_healthy }
+
+  scheduler:
+    image: ${NEXUS_EXPEDICAO_API_IMAGE:?use a imagem do CI pinada por digest}
+    restart: unless-stopped
+    command: ["go-crond", "--verbose", "root:./crontab"]
+    environment:
+      <<: *expedicao-env
+    volumes:
+      - expedicao_storage:/fleetbase/api/storage/app
+    networks: [internal]
+    depends_on:
+      application: { condition: service_healthy }
+
+  socket:
+    image: ${NEXUS_EXPEDICAO_SOCKET_IMAGE:?use a imagem socket do CI pinada por digest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      SOCKETCLUSTER_PORT: "8000"
+      SOCKETCLUSTER_AUTH_ENABLED: "true"
+      SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:?defina SOCKETCLUSTER_AUTH_KEY de staging}
+      SOCKETCLUSTER_AUTH_MODE: enforce
+      SOCKETCLUSTER_AUTHORIZE_URL: http://application:8000/int/v1/socket/authorize
+      SOCKETCLUSTER_OPTIONS: '{"origins":"http://ingress:8080"}'
+    networks: [internal]
+    depends_on:
+      application: { condition: service_healthy }
+
+  # Única publicação: 127.0.0.1 no host de staging. Só expõe source offer/legal;
+  # /v1, /int/v1, console, health e qualquer outra rota respondem 404 no ingress.
+  ingress:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${INGRESS_PORT:-8088}:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [internal, edge]
+    depends_on:
+      application: { condition: service_healthy }
+
+networks:
+  internal:
+    internal: true
+  edge: {}
+
+volumes:
+  expedicao_db:
+  expedicao_cache:
+  expedicao_storage:

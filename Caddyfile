@@ -1,0 +1,25 @@
+# Modificado pela Expedição Nexus em 2026-12-26 (ver MODIFICATIONS.md):
+# - Caddy interno da API/Octane em 0.0.0.0:8000 (recebe só da rede interna/httpd/ingress);
+# - security headers e ocultação de versão.
+{
+	frankenphp {
+		num_threads 8
+	}
+	order php_server before file_server
+	admin off
+}
+
+http://:8000 {
+	root * /fleetbase/api/public
+	encode zstd br gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	php_server {
+		resolve_root_symlink
+	}
+}

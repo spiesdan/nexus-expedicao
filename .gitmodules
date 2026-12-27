@@ -1,0 +1,24 @@
+# Modificado pela Expedição Nexus em 2026-12-26: apenas submódulos públicos
+# aprovados, fixados por commit em UPSTREAM.md. Console Ember e módulos fora do
+# escopo P1/desligados por Z6 foram removidos.
+[submodule "packages/core-api"]
+	path = packages/core-api
+	url = https://github.com/fleetbase/core-api.git
+[submodule "packages/fleetops"]
+	path = packages/fleetops
+	url = https://github.com/fleetbase/fleetops.git
+[submodule "packages/fleetops-data"]
+	path = packages/fleetops-data
+	url = https://github.com/fleetbase/fleetops-data.git
+[submodule "packages/iam-engine"]
+	path = packages/iam-engine
+	url = https://github.com/fleetbase/iam-engine.git
+[submodule "packages/valhalla"]
+	path = packages/valhalla
+	url = https://github.com/fleetbase/valhalla.git
+[submodule "packages/vroom"]
+	path = packages/vroom
+	url = https://github.com/fleetbase/vroom.git
+[submodule "packages/ledger"]
+	path = packages/ledger
+	url = https://github.com/fleetbase/ledger.git

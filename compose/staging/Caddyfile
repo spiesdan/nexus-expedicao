@@ -1,0 +1,22 @@
+# Modificado/adicionado pela Expedição Nexus em 2026-12-26.
+# Ingress de staging: apenas oferta de fonte/legal (Z3) e health check interno.
+# API base (v1/int/v1), console, webhooks e demais rotas são NEGADOS no ingress.
+:8080 {
+	admin off
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	@source path /source /source/ /source.json /source/license /source/notice /source/third-party /licenses /licenses/ /legal/privacy /legal/terms
+	handle @source {
+		reverse_proxy application:8000
+	}
+
+	handle {
+		respond "Not Found" 404
+	}
+}

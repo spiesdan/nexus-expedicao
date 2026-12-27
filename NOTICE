@@ -1,0 +1,37 @@
+Nexus Expedição — Zona AGPL
+Copyright (C) 2026 Nexus Expedição contributors (modificações)
+Copyright (C) Fleetbase Pte Ltd. e autores dos repositórios upstream (código base)
+
+Este repositório é derivado de Fleetbase / Fleet-Ops, distribuído sob a
+GNU Affero General Public License, versão 3 ou posterior (AGPL-3.0-or-later).
+O texto integral da licença está em LICENSE (GNU AGPLv3, 2007-11-19).
+
+Atribuição nominativa: "derivado de Fleetbase/Fleet-Ops". Este projeto não é
+afiliado, patrocinado nem endossado pela Fleetbase Pte Ltd. As marcas
+"Fleetbase", "Fleet-Ops" e assemelhadas pertencem a seus titulares e não são
+licenciadas por este repositório.
+
+Repositórios upstream e commits fixados (detalhe e instruções de rebase em
+UPSTREAM.md):
+- fleetbase/fleetbase @ bf22d4315b424a21f9eaea20916e96309162c832 (snapshot base)
+- fleetbase/fleetops @ 2a3f4214c397ed9978c8714888b3044866ced628 (AGPL-3.0-or-later)
+- fleetbase/core-api @ 6c16207c4578a42ba16a2a7ed39754919be90bbb (AGPL-3.0-or-later)
+- fleetbase/fleetops-data @ 30ac97c7ed6e1f7c535e0dfff894fbe7b46aba55 (AGPL-3.0-or-later)
+- fleetbase/iam-engine @ adc550f8ef6053c32f9fc6096641b28f73d6a6b9 (AGPL-3.0-or-later)
+- fleetbase/valhalla @ e6c74f7b2f5ec4e9422e49877212903f9e23f00d (AGPL-3.0-or-later)
+- fleetbase/vroom @ e90892054b4c32ad7f453624e03bd32bd07f7b27 (AGPL-3.0-or-later)
+- fleetbase/ledger @ d1e30f194250758d9f5f0388e726211f227b7368 (AGPL-3.0-or-later)
+
+Modificações da Expedição Nexus estão listadas em MODIFICATIONS.md e nos
+cabeçalhos dos arquivos alterados, com data. Avisos de copyright dos autores
+upstream foram preservados no código-fonte.
+
+Ofertas de fonte: esta instância expõe /source, /licenses e /source.json com
+versão, commit, licença, avisos de terceiros e link para o código-fonte
+correspondente desta build. Se você modificar esta zona e servi-la pela rede,
+a AGPL-3.0 (§13) exige que você ofereça a Corresponding Source correspondente
+aos usuários do serviço.
+
+THIRD_PARTY_NOTICES.md lista dependências de terceiros e seus avisos. Este
+software é fornecido "NO ESTADO EM QUE SE ENCONTRA", sem garantias, na forma
+da AGPL-3.0; não há promessa de SLA, disponibilidade ou de dados de terceiros.
