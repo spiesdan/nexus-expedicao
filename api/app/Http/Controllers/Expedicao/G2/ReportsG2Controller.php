@@ -17,11 +17,13 @@ use Illuminate\Http\Request;
 /**
  * GET /v1/reports/{id} e POST /v1/reports/export (P4/P7 144/144).
  *
- * Sempre escopados à company da sessão. Export executa apenas query_config
- * validado pelo ReportQueryValidator e convertido pelo ReportQueryConverter
- * (que aplica company_uuid = session('company') na raiz e nos joins
- * tenant-aware); qualquer referência explícita a outra company é recusada
- * com 422 antes de executar.
+ * Sempre escopados à company da sessão. Export recusa joins manuais com 422
+ * (SEG-PR3-01: o conversor upstream não escopa joins sem company_uuid no
+ * schema), executa apenas query_config validado pelo ReportQueryValidator e
+ * convertido pelo ReportQueryConverter (que aplica company_uuid =
+ * session('company') na raiz); qualquer referência explícita a outra company
+ * (condição em forma real, chave direta ou expressão) é recusada com 422
+ * antes de executar.
  */
 class ReportsG2Controller extends Controller
 {
@@ -96,6 +98,14 @@ class ReportsG2Controller extends Controller
 
         if (!is_array($queryConfig) || $queryConfig === []) {
             return response()->apiError('query_config or report_id is required.', 422);
+        }
+
+        // SEG-PR3-01: joins manuais não são aceitos. O conversor upstream só
+        // escopa company_uuid no JOIN quando o schema declara a coluna, e o
+        // FleetOpsReportSchema atual não declara; recusa antes do validador e
+        // do conversor para nunca executar join sem escopo de tenant.
+        if (QueryConfigGuard::possuiJoins($queryConfig)) {
+            return response()->apiError('Manual joins are not allowed in reports export.', 422);
         }
 
         if (QueryConfigGuard::mencionaOutraEmpresa($queryConfig, $company)) {

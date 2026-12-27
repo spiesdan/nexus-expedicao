@@ -206,10 +206,11 @@ class OrdersG2Controller extends BaseOrderController
 
     /**
      * POST /v1/orders/export
-     * Corpo/query: {"format":"csv|xlsx","selections":["<id>"]}. Filtros de
-     * company do request são ignorados; OrderExport sempre parte de
-     * company_uuid = session('company'). Seleções de outra company são
-     * descartadas (nunca entram no arquivo).
+     * Corpo/query: {"format":"csv|xlsx|xls","selections":["<id>"]} (até 500
+     * seleções). Filtros de company do request são ignorados; OrderExport
+     * sempre parte de company_uuid = session('company'). Seleções de outra
+     * company são descartadas (nunca entram no arquivo); se todas as seleções
+     * informadas forem de outra company, responde 422 sem exportar nada.
      */
     public function exportOrders(Request $request)
     {
@@ -226,24 +227,32 @@ class OrdersG2Controller extends BaseOrderController
         }
 
         $brutas = $request->input('selections', $request->input('ids', []));
+        if ($brutas === null || $brutas === '') {
+            $brutas = [];
+        }
+        if (!is_array($brutas)) {
+            return response()->apiError('selections must be an array.', 422);
+        }
+        if (count($brutas) > 500) {
+            return response()->apiError('Too many order selections (max 500).', 422);
+        }
+
         $selecaoUuids = [];
-        if (is_array($brutas)) {
-            foreach ($brutas as $id) {
-                if (!is_string($id) || trim($id) === '') {
-                    continue;
-                }
-                /** @var Order|null $order */
-                $order = $this->buscarNaEmpresa(Order::class, $id, ['uuid', 'public_id', 'internal_id']);
-                if ($order) {
-                    $selecaoUuids[] = $order->uuid;
-                }
+        foreach ($brutas as $id) {
+            if (!is_string($id) || trim($id) === '') {
+                continue;
+            }
+            /** @var Order|null $order */
+            $order = $this->buscarNaEmpresa(Order::class, $id, ['uuid', 'public_id', 'internal_id']);
+            if ($order) {
+                $selecaoUuids[] = $order->uuid;
             }
         }
         $selecaoUuids = array_values(array_unique($selecaoUuids));
-        // Se o filtro veio só com ids de outra company, exporta os pedidos da
-        // própria company (OrderExport já aplica company_uuid da sessão).
-        if (is_array($brutas) && $brutas !== [] && $selecaoUuids === []) {
-            $selecaoUuids = [];
+        // Fail-closed: seleções informadas e nenhuma resolvida na company =>
+        // 422, nunca cair no fallback de exportar todos os pedidos da company.
+        if ($brutas !== [] && $selecaoUuids === []) {
+            return response()->apiError('No orders found for export selections.', 422);
         }
 
         $fileName = trim(Str::slug('orders-' . date('Y-m-d-H:i')) . '.' . $format);

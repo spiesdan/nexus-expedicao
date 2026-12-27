@@ -281,14 +281,18 @@ foram implementadas na camada de aplicação (`api/routes/expedicao-g2.php` +
   `POST /v1/orders/bulk` (ação `cancel|dispatch`, 404 uniforme e zero escrita
   se qualquer id for de outra company), `POST /v1/orders/import` (ignora
   `company_uuid/company` do corpo; grava só na company da API key),
-  `POST /v1/orders/export` (`OrderExport` sempre por `company_uuid` da sessão),
+  `POST /v1/orders/export` (`OrderExport` sempre por `company_uuid` da sessão;
+  até 500 seleções; seleções informadas sem nenhum pedido da company => 422,
+  nunca fallback para exportar todos),
   `POST /v1/orders/{id}/for-assign` (driver/vehicle da mesma company),
   `POST /v1/orders/{id}/clone` (cópia na mesma company; 404 se origem de B),
   `POST /v1/oauth/token` (404 fail-closed, sem token), `ALL /api-or-platform/*`
   (404 fail-closed em qualquer método/subcaminho), `GET /v1/reports/{id}` e
-  `POST /v1/reports/export` (validação `ReportQueryValidator` +
-  `ReportQueryConverter` com escopo de company; 422 se `query_config` citar
-  outra company).
+  `POST /v1/reports/export` (recusa 422 `joins` manual antes do validador e
+  do conversor, SEG-PR3-01; `QueryConfigGuard` cobre a forma real de condição
+  `field.name` + `value`, grupos aninhados e expressões de `computed_columns`,
+  SEG-PR3-02; depois validação `ReportQueryValidator` +
+  `ReportQueryConverter` com escopo de company na raiz).
 - 3 rotas `requisitoRota` que não existiam no `/v1`: `GET /v1/proofs/{id}`,
   `GET /v1/positions/{id}` e `GET /v1/documents/{id}` (leitura pura, API key da
   company, 404 uniforme para id inexistente ou de outra company).
@@ -309,5 +313,7 @@ foram implementadas na camada de aplicação (`api/routes/expedicao-g2.php` +
   chaves, 0 rotas de zona do contrato sem evidência.
 - Testes: `api/tests/Feature/ExpedicaoG2RotasTest.php` (registro das 11 rotas
   protegidas com `fleetbase.api`, 401 sem credencial, OAuth/api-or-platform
-  404 sem token, guarda pura de `query_config`). `docs/EXPEDICAO-G2-ROTAS.md`
-  documenta contrato e limites.
+  404 sem token, guarda pura de `query_config` na forma real/expressões/joins
+  e regressão 422 do controller de `reports/export` para joins forjados
+  snake_case/camelCase e condição de outra company). `docs/EXPEDICAO-G2-ROTAS.md`
+  documenta contrato, correções SEG-PR3-01/02 e limites.
