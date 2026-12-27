@@ -40,7 +40,7 @@ class ExpedicaoG2RotasTest extends TestCase
     /**
      * @return array<string, array{0: string, 1: string}>
      */
-    public function rotasProtegidas(): array
+    public static function rotasProtegidas(): array
     {
         return [
             'PATCH order'            => ['PATCH', '/v1/orders/abc'],
