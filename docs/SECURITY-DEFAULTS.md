@@ -43,7 +43,7 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
   internos e loopback; sufixos `fleetbase.io`/`fleetbase.com` sempre negados;
   ajuste por `EGRESS_ALLOWLIST` (lista separada por vírgula) e
   `EGRESS_ALLOWLIST_ENABLED`. Testes: `tests/Unit/Support/EgressAllowlistTest.php`.
-- Webhooks com `verify_ssl=true` (`api/config/webhook-server.php`).
+- Webhooks com `verify_ssl=true` e job próprio (`api/config/webhook-server.php` → `App\Webhook\ExpedicaoCallWebhookJob`): `allow_redirects=false` e allowlist C-09 aplicada no handler Guzzle do job (host/IP/DNS resolvido, sem seguir 3xx, sem entregar a host fora da allowlist). Testes: `api/tests/Unit/Webhook/ExpedicaoCallWebhookJobTest.php`.
 - Firewall do ingress (`edge`) no host (Linux e Docker Desktop/macOS):
   `scripts/egress-lockdown.sh apply` (sub-rede fixa `172.31.238.0/24`; só
   `ESTABLISHED,RELATED` e tráfego para `172.31.237.0/24`; resto `DROP`)

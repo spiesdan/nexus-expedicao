@@ -50,8 +50,10 @@ return [
 
     /*
      * This class is used to dispatch webhooks on to the queue.
+     * Expedicao Nexus (2026-12-27, C-05/C-09): subclasse propria com
+     * allow_redirects=false e allowlist de egresso no handler Guzzle do job.
      */
-    'webhook_job' => \Fleetbase\Webhook\CallWebhookJob::class,
+    'webhook_job' => \App\Webhook\ExpedicaoCallWebhookJob::class,
 
     /*
      * By default we will verify that the ssl certificate of the destination

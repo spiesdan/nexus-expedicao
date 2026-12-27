@@ -49,7 +49,13 @@ na VM do Docker (imagem `alpine:3.20` pinada por digest). Guarde a saída de
 `AppServiceProvider::configureEgressAllowlist()` bloqueiam toda requisição HTTP
 de saída cujo host não esteja em `EGRESS_ALLOWLIST` (vírgula; aceita `host`,
 `host:porta`, `https://host/...` e `.sufixo`) **antes** de o handler ser
-chamado. Defaults: `localhost,127.0.0.1,::1,application,database,cache,socket,valhalla,vroom,osrm`.
+chamado. O job de webhook (`App\Webhook\ExpedicaoCallWebhookJob`, configurado
+em `webhook-server.webhook_job`) usa cliente Guzzle próprio com
+`allow_redirects=false` e `App\Support\WebhookEgress::handlerStack()`, que
+aplica a mesma allowlist no handler do job cobrindo host, IP literal e DNS
+resolvido (nome interno só resolve para loopback/RFC1918/ULA; link-local,
+metadata, multicast e falha de DNS são recusados). Testes:
+`api/tests/Unit/Webhook/ExpedicaoCallWebhookJobTest.php`. Defaults: `localhost,127.0.0.1,::1,application,database,cache,socket,valhalla,vroom,osrm`.
 Sufixos `fleetbase.io` e `fleetbase.com` são **sempre** negados, mesmo que
 alguém tente adicioná-los à lista. Desligar só por decisão explícita
 (`EGRESS_ALLOWLIST_ENABLED=false`) e nunca em instância real.
@@ -93,4 +99,6 @@ compose mantém `internal: true`, portas só em loopback e a allowlist presentes
   `compose/staging` do P1; a configuração aponta `ROUTING_API_HOST` para o
   hostname interno `valhalla` e nega os domínios Fleetbase (a prova de engine
   real fica para a integração interna do stack Nexus/BFF).
-- TLS/redirect/DNS rebinding do webhook (C-05): critério G2 do BFF/ingress.
+- TLS/redirect/DNS rebinding do webhook (C-05): cobertos no job da zona
+  (`ExpedicaoCallWebhookJob` + `WebhookEgress`); o critério G2 segue medido
+  pelo adaptador ADV-WH-06 no staging.
