@@ -4,6 +4,10 @@ __pycache__/
 .fleetbase-dev-links.json
 .env
 .env.backup
+# F-Z3: segredos locais do staging sintetico nunca vao para o git (o exemplo fica).
+compose/staging/.env.staging
+compose/staging/.env.staging.*
+!compose/staging/.env.staging.example
 .phpunit.result.cache
 .pnpm-store
 .tool-versions
