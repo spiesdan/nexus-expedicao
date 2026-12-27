@@ -13,18 +13,18 @@
       "tags": [
         "ghcr.io/spiesdan/nexus-expedicao-api:sha-8080bcee8d8d3ea9121ad21d70fa82a52cd4a6b2"
       ],
-      "digest": "sha256:76cec7bd4b4b1f0a7c39cd5c88cfe3e0fee9638f49e037cd0cc53b113e181336",
-      "image": "ghcr.io/spiesdan/nexus-expedicao-api@sha256:76cec7bd4b4b1f0a7c39cd5c88cfe3e0fee9638f49e037cd0cc53b113e181336",
+      "digest": "sha256:de43c57a07d4292f22b569d15fa55a72fe8ce48bc05887f24e67facff0363c7a",
+      "image": "ghcr.io/spiesdan/nexus-expedicao-api@sha256:de43c57a07d4292f22b569d15fa55a72fe8ce48bc05887f24e67facff0363c7a",
       "sbom": "sbom-api.cyclonedx.json"
     },
     "socket": {
       "tags": [
         "ghcr.io/spiesdan/nexus-expedicao-socket:sha-8080bcee8d8d3ea9121ad21d70fa82a52cd4a6b2"
       ],
-      "digest": "sha256:24801a1ac7719b173ba58e4f7f9c27903ca56e0aa35559cd2c6fc3965cf87544",
-      "image": "ghcr.io/spiesdan/nexus-expedicao-socket@sha256:24801a1ac7719b173ba58e4f7f9c27903ca56e0aa35559cd2c6fc3965cf87544",
+      "digest": "sha256:5816399185155df090414b0bf2b61bfe977b73234243a7c7c735d19290686b78",
+      "image": "ghcr.io/spiesdan/nexus-expedicao-socket@sha256:5816399185155df090414b0bf2b61bfe977b73234243a7c7c735d19290686b78",
       "sbom": "sbom-socket.cyclonedx.json"
     }
   },
-  "notes": "Imagens publicadas pelo CI do repositorio; deploy fixa o digest (@sha256). Nunca usar latest."
+  "notes": "Imagens publicadas pelo CI do repositorio; deploy fixa o digest (@sha256). Nunca usar latest. Mapa realinhado ao estado real do GHCR em 2026-12-27: a tag sha-8080bcee foi sobrescrita pelo run de tag v0.1.2 (52082323173) antes da correcao do workflow; sha-8080bcee e v0.1.2 apontam hoje para o mesmo digest."
 }
