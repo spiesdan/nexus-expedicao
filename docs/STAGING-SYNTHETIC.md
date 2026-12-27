@@ -1,6 +1,6 @@
 # Staging sintético isolado da Zona AGPL
 
-Objetivo: subir a zona AGPL (API, fila, scheduler, socket, MySQL, Redis,
+Objetivo: subir a zona AGPL (API, fila, scheduler, socket, MySQL, Valkey (compatível com Redis),
 ingress) **isolada**, só em `127.0.0.1`, **somente com dado sintético** e sem
 qualquer credencial live, para validar build, healthchecks, oferta de fonte,
 defaults desligados, portas fechadas e egress.
@@ -30,14 +30,17 @@ cp compose/staging/.env.staging.example compose/staging/.env.staging
 #   EXPEDICAO_GATE_SECRET=$(openssl rand -hex 32)   # >=32 chars
 #   NEXUS_EXPEDICAO_API_IMAGE=ghcr.io/spiesdan/nexus-expedicao-api@sha256:<digest>
 #   NEXUS_EXPEDICAO_SOCKET_IMAGE=ghcr.io/spiesdan/nexus-expedicao-socket@sha256:<digest>
-#   NEXUS_EXPEDICAO_VERSION=sha-<commit>  NEXUS_EXPEDICAO_COMMIT=<commit completo>
+#   NEXUS_EXPEDICAO_VERSION=v0.1.0 (ou sha-<commit>)  NEXUS_EXPEDICAO_COMMIT=<commit completo>
+bash scripts/egress-lockdown.sh apply   # firewall do host (rede edge 172.31.238.0/24); rode antes do up
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging config >/dev/null
-docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d --wait
 ```
 
-O digest de cada imagem vem do run verde do CI em `main` (resumo do job
-`images` e artefato `digest-map`). O compose referencia MySQL 8.4, Redis 7.4 e
-Caddy 2.10 por digest fixo; as imagens da API/socket também são sempre `@sha256:`.
+O digest de cada imagem vem do run verde do CI (resumo/artefato
+`release-map-<commit>` e branch `release-map`; tags imutáveis `vX.Y.Z` e
+`sha-<commit>`). O compose referencia MySQL 8.4, Valkey 8.1 (BSD-3, compatível
+com Redis) e Caddy 2.10 por digest fixo; as imagens da API/socket também são
+sempre `@sha256:`.
 
 ## Checks de aceite (executar de fora, no host)
 
@@ -63,8 +66,10 @@ docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/
 ```
 
 O TLS do ingress e o firewall de egress do container `ingress` (`edge`) são do
-host/controlador: ver `docs/EGRESS-ALLOWLIST.md` (em Docker Desktop o
-`DOCKER-USER` não existe; em Linux rode `scripts/egress-lockdown.sh apply`).
+host/controlador: ver `docs/EGRESS-ALLOWLIST.md`. `scripts/egress-lockdown.sh
+apply` fecha a saída da rede `edge` (sub-rede fixa 172.31.238.0/24) em Linux e
+também em Docker Desktop/macOS (via `nsenter` privilegiado na VM do Docker);
+rode `status` e guarde a saída (`RULE_PRESENT=yes`) na evidência.
 
 ## Limites conhecidos do P1
 

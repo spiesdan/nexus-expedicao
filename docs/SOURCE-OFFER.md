@@ -22,7 +22,9 @@ responde 404. A API base não tem porta pública.
 
 | Variável | Papel | Default |
 |---|---|---|
-| `APP_VERSION` | versão exibida (ex.: `sha-<commit12>`) | `sha-unknown` no compose |
+| `APP_VERSION` | versão exibida (ex.: `v0.1.0` da tag imutável, ou `sha-<commit>`) | `sha-unknown` no compose |
+| `EXPEDICAO_CODIGO_FONTE_URL` (C-06/UI) | URL pública do `/source` da instância (ex.: `http://127.0.0.1:8088/source` no staging) | fornecido pelo ambiente de UI/BFF |
+| `EXPEDICAO_CODIGO_FONTE_VERSAO`/`_COMMIT`/`_DATA_BUILD` (C-06/UI) | tag/commit/data do `release-map` da build em execução | ver `release-map` do CI e `staging-g1/` |
 | `APP_COMMIT` | commit completo da build | `unknown` |
 | `APP_SOURCE_URL` | repositório público | `https://github.com/spiesdan/nexus-expedicao` |
 | `LEGAL_CONTROLLER_NAME` | controlador da instância | obrigatório em modo real (L1) |
@@ -32,7 +34,10 @@ responde 404. A API base não tem porta pública.
 
 `APP_VERSION`/`APP_COMMIT` também entram nas OCI labels da imagem
 (`org.opencontainers.image.version/revision`), então `/source.json` permite
-mapear a instância ao commit/digest exato.
+mapear a instância ao commit/digest exato. O CI publica o mapa
+`tag ↔ commit ↔ digest` no branch `release-map` (ex.: `release-map/v0.1.0.json`)
+e no artefato do run; a UI deve exibir o link “Código-fonte (AGPL)” apontando
+para `/source` com a versão/commit/data do build.
 
 ## Geração de `THIRD_PARTY_NOTICES.md`
 

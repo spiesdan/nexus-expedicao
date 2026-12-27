@@ -1,15 +1,17 @@
-# CI próprio da Zona AGPL — Nexus Expedição (F-Z2 / C-12).
+# CI próprio da Zona AGPL — Nexus Expedição (F-Z2 / C-12 / D-02 / D-07).
 # Gates: licença/AGPL + autoteste, estrutura/links/segurança estática + autoteste,
 # avisos de terceiros em dia, secret scan (árvore + histórico) + autoteste,
 # testes PHP e do socket; imagens multi-arch (amd64/arm64) de API e socket
-# publicadas no GHCR por tag de commit imutável + digest, com SBOM CycloneDX
-# por imagem e mapa tag <-> commit <-> digest no resumo/artefato do run.
+# publicadas no GHCR por tag imutável de commit/versão (vX.Y.Z e sha-<commit>)
+# + digest, com SBOM CycloneDX por imagem, mapa tag <-> commit <-> digest no
+# resumo/artefato do run e publicado no branch release-map.
 # Ações fixadas por SHA de commit; downloads de ferramenta por sha256.
 name: ci
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -142,7 +144,7 @@ jobs:
   images:
     name: images (multi-arch, SBOM, digest)
     needs: [gates, php, socket]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     permissions:
@@ -153,6 +155,26 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+
+      - name: Tag imutável da build (versão vX.Y.Z ou commit sha-<sha>)
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMMIT_TAG="sha-$GITHUB_SHA"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+            API_TAGS="${IMAGE_API}:${COMMIT_TAG},${IMAGE_API}:${TAG}"
+            SOCKET_TAGS="${IMAGE_SOCKET}:${COMMIT_TAG},${IMAGE_SOCKET}:${TAG}"
+          else
+            TAG="$COMMIT_TAG"
+            API_TAGS="${IMAGE_API}:${TAG}"
+            SOCKET_TAGS="${IMAGE_SOCKET}:${TAG}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "git_tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          echo "api_tags=$API_TAGS" >> "$GITHUB_OUTPUT"
+          echo "socket_tags=$SOCKET_TAGS" >> "$GITHUB_OUTPUT"
 
       - name: QEMU (arm64)
         uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
@@ -178,15 +200,15 @@ jobs:
           target: app
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ env.IMAGE_API }}:sha-${{ github.sha }}
+          tags: ${{ steps.meta.outputs.api_tags }}
           build-args: |
-            APP_VERSION=sha-${{ github.sha }}
+            APP_VERSION=${{ steps.meta.outputs.tag }}
             APP_COMMIT=${{ github.sha }}
             APP_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=sha-${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.tag }}
             org.opencontainers.image.licenses=AGPL-3.0-or-later
           sbom: true
           provenance: mode=max
@@ -201,11 +223,11 @@ jobs:
           file: socket/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ env.IMAGE_SOCKET }}:sha-${{ github.sha }}
+          tags: ${{ steps.meta.outputs.socket_tags }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=sha-${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.tag }}
             org.opencontainers.image.licenses=AGPL-3.0-or-later
           sbom: true
           provenance: mode=max
@@ -233,25 +255,39 @@ jobs:
           upload-artifact: false
 
       - name: Mapa tag <-> commit <-> digest (resumo + artefato)
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          GIT_TAG: ${{ steps.meta.outputs.git_tag }}
         run: |
           set -euo pipefail
           API_DIGEST="${{ steps.build_api.outputs.digest }}"
           SOCKET_DIGEST="${{ steps.build_socket.outputs.digest }}"
           test -n "$API_DIGEST" && test -n "$SOCKET_DIGEST"
+          if [[ "$TAG" == "sha-$GITHUB_SHA" ]]; then
+            API_TAGS_JSON="[\"${IMAGE_API}:${TAG}\"]"
+            SOCKET_TAGS_JSON="[\"${IMAGE_SOCKET}:${TAG}\"]"
+          else
+            API_TAGS_JSON="[\"${IMAGE_API}:sha-${GITHUB_SHA}\", \"${IMAGE_API}:${TAG}\"]"
+            SOCKET_TAGS_JSON="[\"${IMAGE_SOCKET}:sha-${GITHUB_SHA}\", \"${IMAGE_SOCKET}:${TAG}\"]"
+          fi
           cat > digest-map.json <<EOF
           {
+            "schema": 1,
+            "version": "${TAG}",
+            "git_tag": "${GIT_TAG}",
             "commit": "${GITHUB_SHA}",
             "ref": "${GITHUB_REF}",
             "run_id": "${GITHUB_RUN_ID}",
             "run_url": "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",
+            "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
             "api": {
-              "tag": "${IMAGE_API}:sha-${GITHUB_SHA}",
+              "tags": ${API_TAGS_JSON},
               "digest": "${API_DIGEST}",
               "image": "${IMAGE_API}@${API_DIGEST}",
               "sbom": "sbom-api.cyclonedx.json"
             },
             "socket": {
-              "tag": "${IMAGE_SOCKET}:sha-${GITHUB_SHA}",
+              "tags": ${SOCKET_TAGS_JSON},
               "digest": "${SOCKET_DIGEST}",
               "image": "${IMAGE_SOCKET}@${SOCKET_DIGEST}",
               "sbom": "sbom-socket.cyclonedx.json"
@@ -274,5 +310,97 @@ jobs:
             digest-map.json
             sbom-api.cyclonedx.json
             sbom-socket.cyclonedx.json
+          retention-days: 90
+          if-no-files-found: error
+
+
+  release-map:
+    name: release-map (tag <-> commit <-> digest publicado)
+    needs: images
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Baixar digest-map e SBOMs do run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p release-map-artifacts
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            -n "digest-map-and-sbom-$GITHUB_SHA" -D release-map-artifacts
+          test -f release-map-artifacts/digest-map.json
+
+      - name: Publicar mapa no branch release-map (tag <-> commit <-> digest)
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then TAG="$GITHUB_REF_NAME"; GIT_TAG="$GITHUB_REF_NAME"; else TAG="sha-$GITHUB_SHA"; GIT_TAG=""; fi
+          mkdir -p /tmp/release-artifacts
+          python3 - "$TAG" "$GIT_TAG" <<'PY'
+          import json, sys, datetime
+          tag, git_tag = sys.argv[1], sys.argv[2]
+          m = json.load(open('release-map-artifacts/digest-map.json', encoding='utf-8'))
+          out = {
+              'schema': 1,
+              'repo': 'https://github.com/spiesdan/nexus-expedicao',
+              'version': tag,
+              'git_tag': git_tag or None,
+              'commit': m['commit'],
+              'ref': m['ref'],
+              'run_id': m['run_id'],
+              'run_url': m['run_url'],
+              'built_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+              'images': {'api': m['api'], 'socket': m['socket']},
+              'notes': 'Imagens publicadas pelo CI do repositorio; deploy fixa o digest (@sha256). Nunca usar latest.',
+          }
+          text = json.dumps(out, indent=2, ensure_ascii=False) + '\n'
+          open('/tmp/release-artifacts/release-map.json', 'w', encoding='utf-8').write(text)
+          open(f'/tmp/release-artifacts/{tag}.json', 'w', encoding='utf-8').write(text)
+          PY
+          cp release-map-artifacts/sbom-api.cyclonedx.json /tmp/release-artifacts/
+          cp release-map-artifacts/sbom-socket.cyclonedx.json /tmp/release-artifacts/
+          cat /tmp/release-artifacts/release-map.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin release-map >/dev/null 2>&1; then
+            git fetch origin release-map
+            git checkout -B release-map FETCH_HEAD
+          else
+            git checkout --orphan release-map
+            git rm -rf --cached . >/dev/null 2>&1 || true
+            find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          fi
+          mkdir -p release-map artifacts-upload
+          cp "/tmp/release-artifacts/${TAG}.json" "release-map/${TAG}.json"
+          cp /tmp/release-artifacts/* artifacts-upload/
+          git add release-map
+          if git diff --cached --quiet; then
+            echo "release-map sem mudancas para ${TAG}"
+          else
+            git commit -m "release-map: ${TAG} (${GITHUB_SHA})"
+            git push origin release-map
+          fi
+
+      - name: Anexar mapa ao resumo e ao artefato do run
+        run: |
+          {
+            echo '### release-map'
+            echo '```json'
+            cat /tmp/release-artifacts/release-map.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar release-map e SBOMs como artefato do run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-map-${{ github.sha }}
+          path: artifacts-upload/*
           retention-days: 90
           if-no-files-found: error

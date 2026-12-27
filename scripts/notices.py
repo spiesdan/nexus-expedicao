@@ -97,9 +97,8 @@ Imagens de terceiros fixadas por digest nos arquivos do repositório
 | `install-php-extensions` | instala extensões PHP na imagem | MIT | https://github.com/mlocati/docker-php-extension-installer |
 | `libgeos/php-geos` @ `dfe1ab17b0f155cc315bc13c75689371676e02e1` | extensão PHP `geos` (build) | LGPL-2.1 (geos.c/php_geos.h extraídos da GEOS) + MIT (restante) | https://github.com/libgeos/php-geos/blob/dfe1ab17b0f155cc315bc13c75689371676e02e1/COPYING |
 | GEOS (`libgeos-dev`) | biblioteca nativa do `php-geos` | LGPL-2.1 | https://libgeos.org/ |
-| `webdevops/go-crond` 23.12.0 | scheduler (`crontab`) na imagem | GPL-2.0 | https://github.com/webdevops/go-crond |
 | `mysql:8.4-oracle` | banco do staging | GPL-2.0 com Universal FOSS Exception | https://github.com/mysql/mysql-server/blob/8.4/LICENSE |
-| `redis:7.4-alpine` | cache/fila do staging | RSALv2 OR SSPLv1 (Redis 7.4+) | https://github.com/redis/redis/blob/7.4/LICENSE.txt |
+| `valkey/valkey:8.1-alpine` | cache/fila do staging (compatível com Redis; substitui `redis:7.4`, RSALv2/SSPLv1) | BSD-3-Clause | https://github.com/valkey-io/valkey/blob/8.1/LICENSE |
 | `caddy:2.10-alpine` | ingress do staging | Apache-2.0 | https://github.com/caddyserver/caddy |
 | `node:22-alpine` | base do socket | MIT (Node.js) + Alpine | https://github.com/nodejs/node/blob/main/LICENSE |
 | `nginx:stable-alpine` | base do Dockerfile httpd (não usado no staging P1) | BSD-2-Clause | https://github.com/nginx/nginx/blob/master/LICENSE |
@@ -108,6 +107,13 @@ Pacotes de sistema Debian/Alpine instalados pelas imagens base e pelos
 `apt-get`/`apk` do Dockerfile mantêm as licenças de cada pacote (maioria
 MIT/BSD/Apache-2.0/LGPL/GPL); os textos ficam em `/usr/share/doc/*/copyright`
 dentro da própria imagem.
+
+Removidos do build em 2026-12-27 (licença incompatível/desnecessária): o
+binário `webdevops/go-crond` 23.12.0 (GPL-2.0) foi substituído pelo agendador
+próprio `docker/scripts/run-scheduler.sh` (AGPL-3.0-or-later, executa
+`php artisan schedule:run` a cada minuto); `pnpm` global não é mais instalado.
+O cache do staging passou de `redis:7.4-alpine` (RSALv2 OR SSPLv1) para
+`valkey/valkey:8.1-alpine` (BSD-3-Clause), compatível com o protocolo Redis.
 
 ### 3.1 Motores de roteamento (self-hosted, fora desta imagem)
 

@@ -10,7 +10,7 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
 |---|---|---|
 | Ingress público | só `127.0.0.1:${INGRESS_PORT:-8088}:8080`; só `/source*`, `/licenses`, `/legal/*`; resto 404 | `compose/staging/docker-compose.yml`, `compose/staging/Caddyfile` |
 | API base (`/v1`, `/int/v1`), console, `/health`, OAuth | sem porta pública; ficam na rede `internal` | compose |
-| Redes | `internal: true` para app/fila/scheduler/socket/DB/Redis; `edge` só para publicar o loopback do ingress | compose, `docs/EGRESS-ALLOWLIST.md` |
+| Redes | `internal: true` para app/fila/scheduler/socket/DB/Valkey (cache); `edge` só para publicar o loopback do ingress | compose, `docs/EGRESS-ALLOWLIST.md` |
 | Debug/Sentry/Telescope | `APP_DEBUG=false`, `SENTRY_LARAVEL_DSN=""`, `TELESCOPE_ENABLED=false` | compose |
 | Sessão/cookies | `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax` | compose |
 
@@ -36,7 +36,12 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
   ajuste por `EGRESS_ALLOWLIST` (lista separada por vírgula) e
   `EGRESS_ALLOWLIST_ENABLED`. Testes: `tests/Unit/Support/EgressAllowlistTest.php`.
 - Webhooks com `verify_ssl=true` (`api/config/webhook-server.php`).
-- Firewall do ingress (`edge`) em host Linux: `scripts/egress-lockdown.sh`
+- Firewall do ingress (`edge`) no host (Linux e Docker Desktop/macOS):
+  `scripts/egress-lockdown.sh apply` (sub-rede fixa `172.31.238.0/24`; só
+  `ESTABLISHED,RELATED` e tráfego para `172.31.237.0/24`; resto `DROP`)
+  - cache/fila em Valkey 8.1 (BSD-3-Clause), sem Redis 7.4 (RSALv2/SSPLv1)
+  - `go-crond` (GPL-2.0) e `pnpm` removidos do build; agendador próprio
+    `docker/scripts/run-scheduler.sh`
   (ver `docs/EGRESS-ALLOWLIST.md`; Docker Desktop não aplica `DOCKER-INPUT`).
 
 ## CORS (C-10 / F-Z6c)

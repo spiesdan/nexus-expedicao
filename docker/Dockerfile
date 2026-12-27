@@ -1,7 +1,8 @@
-# Modificado pela Expedição Nexus em 2026-12-26 (ver MODIFICATIONS.md):
+# Modificado pela Expedição Nexus em 2026-12-26/27 (ver MODIFICATIONS.md):
 # - remove instalador do registry/extensões, console e auth GitHub de build;
 # - copia LICENSE/NOTICE/THIRD_PARTY_NOTICES para a imagem e injeta OCI labels;
-# - corrige go-crond para multi-arch (amd64/arm64) e healthcheck interno.
+# - bases/php-geos pinados por digest/sha256; healthcheck interno;
+# - remove go-crond (GPL-2.0) e pnpm; scheduler próprio em run-scheduler.sh.
 # Derivado de Fleetbase (AGPL-3.0-or-later). Veja NOTICE e UPSTREAM.md.
 # syntax=docker/dockerfile:1.2
 
@@ -86,23 +87,16 @@ RUN su www-data -s /bin/sh -c "composer dumpautoload --no-scripts" \
     && chown -R www-data:www-data /fleetbase/api/storage /fleetbase/api/bootstrap/cache \
     && chmod -R 750 /fleetbase/api/storage
 
-RUN set -e; \
-  case "${TARGETARCH}" in amd64) GOCROND=amd64; GOCROND_SHA256=15f3f4cd76d6fbe397eec0ddd3f3f8589d7a98da57e6f5ff54852dec6a49badd ;; arm64) GOCROND=arm64; GOCROND_SHA256=361d5ff5601e5779339be3d0bbdcb878642af6b65feb69b5d3182b72e9cd1c35 ;; *) echo "unsupported arch ${TARGETARCH}" >&2; exit 1 ;; esac; \
-  curl -fsSL "https://github.com/webdevops/go-crond/releases/download/23.12.0/go-crond.linux.${GOCROND}" -o /usr/local/bin/go-crond \
-  && echo "${GOCROND_SHA256}  /usr/local/bin/go-crond" | sha256sum -c - \
-  && chmod +x /usr/local/bin/go-crond \
-  && go-crond --version >/dev/null
-
-COPY docker/crontab ./crontab
+COPY docker/scripts/run-scheduler.sh ./run-scheduler.sh
 COPY docker/scripts/start-api.sh ./start-api.sh
-RUN chmod 0600 ./crontab && chmod +x ./start-api.sh
+RUN chmod +x ./start-api.sh ./run-scheduler.sh
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD curl -fsS http://127.0.0.1:8000/health >/dev/null || exit 1
 
 FROM base AS scheduler
 ENTRYPOINT []
-CMD ["go-crond", "--verbose", "root:./crontab"]
+CMD ["sh", "./run-scheduler.sh"]
 
 FROM base AS queue
 ENTRYPOINT []

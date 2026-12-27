@@ -13,7 +13,7 @@ define retenção, cifragem e destino fora do host.
 | Configuração/segredos | `.env.staging` ou `.env` local, fora do git | `APP_KEY`, `DB_PASSWORD`, `REDIS_PASSWORD`, `SOCKETCLUSTER_AUTH_KEY`, `EXPEDICAO_GATE_SECRET` (+ `_PREVIOUS`) |
 | Código/imagens | commit + digests do CI | reconstruível pelo repo; registre no backup o mapa `commit ↔ digest` |
 
-Redis guarda cache/fila/agendamentos; não é fonte da verdade, mas em produção
+Valkey (compatível com Redis) guarda cache/fila/agendamentos; não é fonte da verdade, mas em produção
 real pode ser incluído (`BGSAVE` + cópia do volume) para não perder fila.
 O arquivo `.env.staging` nunca vai para o git (`compose/staging/.env.staging*`
 está no `.gitignore`).
@@ -63,8 +63,8 @@ controlador** (fora do escopo desta rodada).
   atual para `EXPEDICAO_GATE_SECRET_PREVIOUS`, atualize o emissor (BFF/extensão)
   e reinicie a aplicação; remova o `_PREVIOUS` após a janela de transição. O
   verificador aceita os dois segredos durante a rotação.
-- **DB/Redis/Socket**: altere no serviço e no `.env` na mesma janela; recrie os
-  containers dependentes. Redis exige `--requirepass` igual em `cache` e nos
+- **DB/Valkey/Socket**: altere no serviço e no `.env` na mesma janela; recrie os
+  containers dependentes. O Valkey exige `--requirepass` igual em `cache` e nos
   clientes.
 - **APP_KEY**: trocar invalida dados cifrados com a chave antiga; só rotacione
   com plano de re-cifragem.

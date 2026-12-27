@@ -43,9 +43,8 @@ ALLOWED_LICENSES = {
     "ISC", "0BSD", "Zlib", "PHP-3.01", "CC0-1.0", "Unlicense", "WTFPL",
     "LGPL-2.1", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-2.1+",
     "LGPL-3.0", "LGPL-3.0-only", "LGPL-3.0-or-later",
-    "GPL-2.0", "GPL-2.0-only", "GPL-2.0-or-later",
-    "GPL-3.0", "GPL-3.0-only", "GPL-3.0-or-later",
-    "AGPL-3.0", "AGPL-3.0-only", "AGPL-3.0-or-later",
+    "GPL-2.0-or-later", "GPL-3.0-or-later",
+    "AGPL-3.0-or-later",
     "MPL-2.0", "BlueOak-1.0.0", "Artistic-2.0", "PSR-4",
 }
 
@@ -64,9 +63,9 @@ REQUIRED_NOTICES_TOKENS = [
     "fleetbase/twilio",
     "dunglas/frankenphp",
     "mysql:8.4-oracle",
-    "redis:7.4-alpine",
+    "valkey/valkey:8.1-alpine",
     "caddy:2.10-alpine",
-    "go-crond",
+    "run-scheduler.sh",
     "php-geos",
     "Valhalla",
     "VROOM",
@@ -120,9 +119,10 @@ def check(root: Path) -> list[str]:
                 if name not in EMPTY_LICENSE_RESOLVED:
                     errors.append(f"composer.lock: pacote sem licença não resolvido: {name}")
                 continue
-            for lic in licenses:
-                if not is_allowed_license(str(lic)):
-                    errors.append(f"composer.lock: licença não permitida em {name}: {lic!r}")
+            # Dual/multi-licença: passa se PELO MENOS UMA alternativa for aceita
+            # (ex.: nette/* BSD-3-Clause/GPL-2.0-only/GPL-3.0-only -> usamos BSD-3-Clause).
+            if not any(is_allowed_license(str(lic)) for lic in licenses):
+                errors.append(f"composer.lock: licença não permitida em {name}: {licenses!r}")
 
     npm = json.loads((root / "socket/package-lock.json").read_text(encoding="utf-8"))
     for path, pkg in (npm.get("packages") or {}).items():
@@ -138,9 +138,8 @@ def check(root: Path) -> list[str]:
         if not values:
             errors.append(f"package-lock.json: pacote sem licença: {path}")
             continue
-        for lic in values:
-            if not is_allowed_license(lic):
-                errors.append(f"package-lock.json: licença não permitida em {path}: {lic!r}")
+        if not any(is_allowed_license(lic) for lic in values):
+            errors.append(f"package-lock.json: licença não permitida em {path}: {values!r}")
         if pkg.get("resolved") and not str(pkg["resolved"]).startswith("https://registry.npmjs.org/"):
             errors.append(f"package-lock.json: origem inesperada em {path}: {pkg['resolved']}")
 
@@ -185,6 +184,20 @@ def self_test() -> int:
 
         must_fail("licenca-proibida-composer", add_bad_composer_license)
 
+        def add_gpl2_only(r: Path) -> None:
+            data = json.loads((r / "api/composer.lock").read_text(encoding="utf-8"))
+            data["packages"][0]["license"] = ["GPL-2.0-only"]
+            (r / "api/composer.lock").write_text(json.dumps(data), encoding="utf-8")
+
+        must_fail("gpl2-only-composer", add_gpl2_only)
+
+        def add_sspl(r: Path) -> None:
+            data = json.loads((r / "api/composer.lock").read_text(encoding="utf-8"))
+            data["packages"][0]["license"] = ["SSPL-1.0"]
+            (r / "api/composer.lock").write_text(json.dumps(data), encoding="utf-8")
+
+        must_fail("sspl-composer", add_sspl)
+
         def add_noassertion(r: Path) -> None:
             data = json.loads((r / "api/composer.lock").read_text(encoding="utf-8"))
             data["packages"][0]["license"] = ["NOASSERTION"]
@@ -207,7 +220,7 @@ def self_test() -> int:
         must_fail("notices-incompleto", lambda r: (r / "THIRD_PARTY_NOTICES.md").write_text("# vazio\n", encoding="utf-8"))
         must_fail("modifications-ausente", lambda r: (r / "MODIFICATIONS.md").unlink())
 
-    print("license_gate self-test OK: cópia íntegra passa; 7 mutações proibidas reprovam.")
+    print("license_gate self-test OK: cópia íntegra passa; 9 mutações proibidas reprovam.")
     return 0
 
 

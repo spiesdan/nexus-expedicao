@@ -11,8 +11,8 @@ use Tests\TestCase;
 /**
  * commands() runs during bootstrap, but schedule() is only ever called by the
  * scheduler. A Expedição agendou o expurgo diário de uploads (C-04/L5); este
- * teste garante que o evento está no schedule e que o crontab da imagem
- * (go-crond rodando `schedule:run` a cada minuto) o dispara.
+ * teste garante que o evento está no schedule e que o agendador da imagem
+ * (`docker/scripts/run-scheduler.sh`, rodando `schedule:run` a cada minuto) o dispara.
  */
 class KernelTest extends TestCase
 {

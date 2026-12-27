@@ -1,8 +1,10 @@
-# Modificado/adicionado pela Expedição Nexus em 2026-12-26 (ver MODIFICATIONS.md).
+# Modificado/adicionado pela Expedição Nexus em 2026-12-26/27 (ver MODIFICATIONS.md).
 # Staging ISOLADO somente com dados SINTÉTICOS — nunca usar dado real, credencial
 # live ou como produção. A imagem da zona vem do CI deste repo, pinada por digest.
-# Rede `internal` não tem rota para a internet (egress deny-all conservador em P1);
-# a única publicação é o ingress em 127.0.0.1 (source offer/legal), que nega API base.
+# Rede `internal` (172.31.237.0/24, sem gateway) não tem rota para a internet;
+# a única publicação é o ingress em 127.0.0.1 (source offer/legal), que nega a
+# API base. A rede `edge` (172.31.238.0/24) é fechada no firewall do host por
+# scripts/egress-lockdown.sh (obrigatório antes de subir; ver docs/EGRESS-ALLOWLIST.md).
 name: nexus-expedicao-staging
 
 x-expedicao-env: &expedicao-env
@@ -101,16 +103,17 @@ services:
       retries: 20
 
   cache:
-    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    # Valkey 8.1 (BSD-3-Clause): compatível com Redis, sem RSALv2/SSPLv1 do Redis 7.4.
+    image: valkey/valkey:8.1-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
     restart: unless-stopped
-    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?defina REDIS_PASSWORD de staging}", "--appendonly", "yes"]
+    command: ["valkey-server", "--requirepass", "${REDIS_PASSWORD:?defina REDIS_PASSWORD de staging}", "--appendonly", "yes"]
     environment:
       REDISCLI_AUTH: ${REDIS_PASSWORD:?defina REDIS_PASSWORD de staging}
     volumes:
       - expedicao_cache:/data
     networks: [internal]
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "valkey-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -149,7 +152,7 @@ services:
   scheduler:
     image: ${NEXUS_EXPEDICAO_API_IMAGE:?use a imagem do CI pinada por digest}
     restart: unless-stopped
-    command: ["go-crond", "--verbose", "root:./crontab"]
+    command: ["sh", "./run-scheduler.sh"]
     environment:
       <<: *expedicao-env
     volumes:
@@ -187,18 +190,25 @@ services:
       application: { condition: service_healthy }
 
 networks:
-  # Backend isolado: sem rota para a internet (egress deny-all).
+  # Backend isolado: sem gateway/rota para a internet (egress deny-all).
   internal:
+    driver: bridge
     internal: true
+    ipam:
+      config:
+        - subnet: 172.31.237.0/24
   # `edge` só existe para publicar a porta loopback do ingress (Docker não
-  # publica porta de rede `internal`). Em hosts Linux,
-  # enable_ip_masquerade=false tira o NAT de saída do ingress; no Docker
-  # Desktop o ajuste não é aplicado, então o lockdown de egress do ingress
-  # é feito no firewall do host (scripts/egress-lockdown.sh, C-09).
+  # publica porta de rede `internal`). Sub-rede fixa para a regra de firewall do
+  # host em scripts/egress-lockdown.sh (Linux e Docker Desktop/macOS): tráfego
+  # NOVO saindo de 172.31.238.0/24 é descartado; só respostas ESTABLISHED,RELATED
+  # passam. enable_ip_masquerade=false é defesa extra em hosts Linux.
   edge:
     driver: bridge
     driver_opts:
       com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 172.31.238.0/24
 
 volumes:
   expedicao_db:

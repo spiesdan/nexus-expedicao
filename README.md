@@ -50,13 +50,16 @@ cliente.** Para staging local, use a imagem por digest publicada pelo CI:
 ```bash
 cp compose/staging/.env.staging.example compose/staging/.env.staging
 # preencha os placeholders (segredos locais, nunca no git) e a imagem por digest
-docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d
+bash scripts/egress-lockdown.sh apply   # fecha a saída da rede edge (Linux e Docker Desktop)
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d --wait
 ```
 
 O mapa `tag ↔ commit ↔ digest` e os SBOMs CycloneDX de cada imagem saem no
-resumo e no artefato `digest-map-and-sbom-<commit>` do job `images` do CI.
-Imagens de terceiros (FrankenPHP, MySQL, Redis, Caddy, Node, Nginx) e downloads
-de build (php-geos, go-crond) são fixados por digest/sha256 no repositório.
+resumo/artefato do run (`release-map-<commit>`) e no branch `release-map` do
+repositório. Imagens de terceiros (FrankenPHP, MySQL, Valkey, Caddy, Node,
+Nginx) e o download de build (`php-geos`) são fixados por digest/sha256;
+`go-crond` (GPL-2.0) e `pnpm` foram removidos do build (agendador próprio
+`docker/scripts/run-scheduler.sh`).
 
 Guia completo: `docs/SELF-HOST.md`, `docs/STAGING-SYNTHETIC.md`,
 `docs/SECURITY-DEFAULTS.md`, `docs/BACKUP-RESTORE.md`, `docs/EGRESS-ALLOWLIST.md`,

@@ -124,3 +124,30 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
   `scripts/egress-lockdown.sh` para `DOCKER-USER`; defaults externos seguem off.
 - Testes novos: `LegalIdentityTest`, `LegalFailClosedTest`, `GateFailClosedTest`,
   `EgressAllowlistTest`, `UploadPolicyTest`, `CorsConfigTest`, `SourceOfferTest`.
+
+
+### Ajuste de integração (2026-12-27, G1)
+
+- **Scheduler próprio:** removido o binário `webdevops/go-crond` 23.12.0
+  (GPL-2.0) e `docker/crontab`; o estágio `scheduler` e o compose usam
+  `docker/scripts/run-scheduler.sh` (AGPL-3.0-or-later, `php artisan
+  schedule:run` a cada minuto, com trap de TERM/INT).
+- **Cache:** `redis:7.4-alpine` (RSALv2 OR SSPLv1) trocado por
+  `valkey/valkey:8.1-alpine` (BSD-3-Clause), compatível com o protocolo Redis
+  e com as variáveis `REDIS_*`; healthcheck `valkey-cli ping`.
+- **`THIRD_PARTY_NOTICES.md`** regenerado por `scripts/notices.py` refletindo
+  Valkey e a remoção de go-crond/pnpm; `scripts/ci/license_gate.py` passa a
+  reprovar GPL-2.0-only/GPL-3.0-only/AGPL-3.0-only/SSPL/BUSL (aceita
+  dual/multi-licença quando ao menos uma alternativa é permitida, ex.
+  `nette/*` BSD-3-Clause).
+- **Egress (C-09/F-Z6):** `compose/staging` usa sub-redes fixas `internal`
+  (`172.31.237.0/24`, sem gateway) e `edge` (`172.31.238.0/24`, só para
+  publicação loopback do ingress). `scripts/egress-lockdown.sh` aplica no
+  `DOCKER-USER` do host (Linux via `iptables`/`sudo`; Docker Desktop/macOS via
+  `nsenter` privilegiado na VM do Docker, imagem alpine pinada por digest):
+  permite `ESTABLISHED,RELATED` e `edge -> internal`, e descarta o resto das
+  conexões novas originadas na `edge`.
+- **CI (F-Z2/D-02/D-07):** workflow também dispara em tags `v*`; publica as
+  imagens com tag imutável de versão (`vX.Y.Z`) e de commit (`sha-<sha>`),
+  SBOM CycloneDX e mapa `tag ↔ commit ↔ digest` no resumo/artefato e no branch
+  `release-map` (`release-map/<tag>.json`). Sem `latest` e sem force push.

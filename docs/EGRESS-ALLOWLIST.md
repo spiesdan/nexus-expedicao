@@ -1,4 +1,4 @@
-# Egress allowlist e isolamento de rede (C-09)
+# Egress allowlist e isolamento de rede (C-09 / F-Z6 / D-09)
 
 A zona AGPL não deve falar com serviços externos por padrão: nada de
 `*.fleetbase.io`, routing hospedado, registry de extensões, update check ou
@@ -6,40 +6,42 @@ telemetria. O bloqueio é feito em três camadas.
 
 ## 1. Rede do compose
 
-- `internal` (`internal: true`): `application`, `queue`, `scheduler`,
-  `socket`, `database`, `cache` e o ingress só têm esta rede; **sem gateway
-  para a internet**. Qualquer chamada de saída do app falha no nível de rede.
-- `edge` (`driver: bridge`, `com.docker.network.bridge.enable_ip_masquerade:
-  "false"`): existe **apenas** para o ingress publicar
-  `127.0.0.1:${INGRESS_PORT:-8088}:8080` (o Docker não publica porta de rede
-  `internal`). O `Caddyfile` do ingress só faz `reverse_proxy` estático para
-  `application:8000` e não tem rota de saída dinâmica.
-- **Limite conhecido:** em hosts Linux o `enable_ip_masquerade=false` tira o
-  NAT de saída do ingress. No Docker Desktop (macOS/Windows) o ajuste é
-  ignorado e o ingress ainda alcança a internet; nesse host, valide o egress
-  do app (bloqueado por `internal` + allowlist) e, para instância real, use
-  host Linux com o firewall abaixo.
+- `internal` (`internal: true`, sub-rede fixa `172.31.237.0/24`, **sem
+  gateway**): `application`, `queue`, `scheduler`, `socket`, `database`,
+  `cache` (Valkey) e o ingress só têm esta rede; qualquer chamada de saída do
+  app falha no nível de rede.
+- `edge` (`driver: bridge`, sub-rede fixa `172.31.238.0/24`, `enable_ip_masquerade=false`):
+  existe **apenas** para o ingress publicar `127.0.0.1:${INGRESS_PORT:-8088}:8080`
+  (o Docker não publica porta de rede `internal`). O `Caddyfile` do ingress só
+  faz `reverse_proxy` estático para `application:8000` e não tem rota de saída
+  dinâmica.
+- Em Linux o `enable_ip_masquerade=false` já tira o NAT de saída do ingress;
+  em Docker Desktop (macOS/Windows) esse ajuste é ignorado, então o bloqueio
+  efetivo é o firewall do host abaixo, que funciona nos dois ambientes.
 
-## 2. Firewall do host (Linux) — `scripts/egress-lockdown.sh`
+## 2. Firewall do host — `scripts/egress-lockdown.sh`
 
-Script idempotente que insere regras na chain `DOCKER-USER` (comentário
-`expedicao-c09`) para o bridge da rede `edge` do projeto:
+Script idempotente que insere regras no topo da chain `DOCKER-USER` para a
+sub-rede fixa da `edge` (`172.31.238.0/24`):
 
-- permite respostas de conexões estabelecidas (porta publicada em loopback);
-- permite destinos em redes Docker privadas (`172.16.0.0/12`, `10.0.0.0/8`)
-  para o ingress alcançar `application:8000`;
-- **descarta** qualquer outra saída nova do ingress.
+1. `ACCEPT -s 172.31.238.0/24 -m conntrack --ctstate ESTABLISHED,RELATED`
+   (respostas de conexões aceitas, inclusive a porta publicada em loopback);
+2. `ACCEPT -s 172.31.238.0/24 -d 172.31.237.0/24` (ingress → `application:8000`
+   na rede interna da zona);
+3. `DROP -s 172.31.238.0/24` (qualquer outra conexão NOVA: internet, metadata,
+   outros containers).
 
 ```bash
-sudo scripts/egress-lockdown.sh apply
-sudo scripts/egress-lockdown.sh status
-sudo scripts/egress-lockdown.sh remove
+scripts/egress-lockdown.sh apply    # Linux: usa sudo se não-root; macOS: nsenter na VM do Docker
+scripts/egress-lockdown.sh status   # mostra DOCKER-USER e RULE_PRESENT=yes
+scripts/egress-lockdown.sh remove   # (alias: clear) remove as três regras
 ```
 
-Suba o compose antes do `apply` (o script descobre o bridge da rede
-`nexus-expedicao-staging_edge`). Registre a saída de `status` na evidência da
-instância real. Em Docker Desktop esse caminho não se aplica (não há
-`DOCKER-USER`); marque como NÃO-MEDIDO no host.
+Rode `apply` **antes** de subir o compose (a regra é por sub-rede fixa, não
+depende do bridge existir) e reaplique após reiniciar Docker/host. Em Docker
+Desktop/macOS o script usa `docker run --privileged --pid=host` com `nsenter`
+na VM do Docker (imagem `alpine:3.20` pinada por digest). Guarde a saída de
+`status` e dos testes negativos na evidência (`staging-g1/egress/`).
 
 ## 3. Allowlist do cliente HTTP na aplicação (default-deny)
 
@@ -59,18 +61,22 @@ Defaults externos que permanecem desligados (defesa em profundidade):
 `SENTRY_LARAVEL_DSN=""`. O registry de extensões foi removido do código
 (`MODIFICATIONS.md`).
 
-## Como verificar
+## Como verificar (evidência em `staging-g1/egress/`)
 
 ```bash
-# 1) app não sai para a internet (rede internal)
-docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging \
-  exec -T application curl -sS -m 5 https://api.fleetbase.io/ ; echo "rc=$?"   # deve falhar
-# 2) app alcança o motor interno
-docker compose ... exec -T application curl -sS -m 5 http://valhalla:8002/status ; echo "rc=$?"
-# 3) ingress em Linux: regras ativas
-sudo scripts/egress-lockdown.sh status
+DC="docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging"
+scripts/egress-lockdown.sh status
+# 1) app não sai para a internet (rede internal sem gateway) — deve falhar
+$DC exec -T application curl -sS -m 5 -o /dev/null -w '%{http_code}\n' https://api.fleetbase.io/ ; echo "rc=$?"
+$DC exec -T application sh -c 'getent hosts valhalla.routing.fleetbase.io || echo SEM_DNS_FLEETBASE'
+# 2) ingress (rede edge fechada pelo firewall) também não sai — deve falhar
+$DC exec -T ingress wget -T 3 -q -O - http://example.com >/dev/null 2>&1; echo "rc=$?"
+$DC exec -T ingress wget -T 3 -q -O - https://api.fleetbase.io >/dev/null 2>&1; echo "rc=$?"
+# 3) rotas internas continuam funcionando
+$DC exec -T ingress wget -T 3 -q -O - http://application:8000/source.json | head -c 160; echo
+curl -sS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8088/source   # 200 via loopback
 # 4) log de bloqueio da allowlist (quando houver tentativa): stdout do container
-docker compose ... logs application | grep -i "Egress bloqueado" || true
+$DC logs application | grep -i "Egress bloqueado" || true
 ```
 
 Testes automatizados: `api/tests/Unit/Support/EgressAllowlistTest.php`
@@ -80,8 +86,11 @@ compose mantém `internal: true`, portas só em loopback e a allowlist presentes
 
 ## Não medido / pendências
 
-- Captura de tráfego real (tcpdump/proxy) do ingress em host Linux dedicado:
-  depende do host de instância real; em Docker Desktop registrar o limite.
-- Engines Valhalla/VROOM/OSRM reais respondendo: não há containers de engine
-  no `compose/staging` do P1; entram na integração interna do stack Nexus/BFF.
+- Captura de pacotes (tcpdump) em host Linux dedicado: a prova em P1 é a
+  ausência de gateway na rede `internal`, a regra `DOCKER-USER` ativa e os
+  testes negativos executados em staging (Docker Desktop/macOS incluído).
+- Engines Valhalla/VROOM/OSRM reais: não há containers de engine no
+  `compose/staging` do P1; a configuração aponta `ROUTING_API_HOST` para o
+  hostname interno `valhalla` e nega os domínios Fleetbase (a prova de engine
+  real fica para a integração interna do stack Nexus/BFF).
 - TLS/redirect/DNS rebinding do webhook (C-05): critério G2 do BFF/ingress.

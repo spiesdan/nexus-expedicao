@@ -57,6 +57,7 @@ REQUIRED_PATHS = [
     "scripts/notices.py",
     "scripts/ci/license_gate.py",
     "scripts/egress-lockdown.sh",
+    "docker/scripts/run-scheduler.sh",
 ]
 
 DIGEST_RE = re.compile(r"@sha256:[0-9a-f]{64}\b")

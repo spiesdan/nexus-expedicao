@@ -1,7 +1,7 @@
 # Sizing inicial da Zona AGPL
 
 Referência conservadora para dimensionar **a zona AGPL** (API FrankenPHP/Octane,
-queue, scheduler, socket, MySQL 8.4, Redis 7.4, ingress Caddy). É ponto de
+queue, scheduler, socket, MySQL 8.4, Valkey 8.1 (compatível com Redis), ingress Caddy). É ponto de
 partida, não promessa de SLA: meça no seu staging (`docker stats`, latência,
 fila) antes de instância real.
 
@@ -11,7 +11,7 @@ fila) antes de instância real.
 |---|---|---|---|---|
 | Staging sintético local | 2 | 4 GB | 40 GB | 7 containers, sem carga real; sobe em minutos |
 | Self-host pequeno (real, 1 tenant) | 4 | 8 GB | 80 GB | API + fila + socket no mesmo host; TLS/firewall do controlador |
-| Self-host médio (real, poucos tenants) | 8 | 16 GB | 160 GB | separe MySQL/Redis em volume/host dedicado e monitore fila |
+| Self-host médio (real, poucos tenants) | 8 | 16 GB | 160 GB | separe MySQL/Valkey em volume/host dedicado e monitore fila |
 
 Multi-arch (`linux/amd64`/`linux/arm64`) é suportado pela imagem; os limites
 acima valem para ambos com folga para picos.
@@ -27,7 +27,7 @@ acima valem para ambos com folga para picos.
   menos 20 GB para base + binlogs/backups locais no perfil pequeno e monitore
   `information_schema.tables`. `--skip-log-bin` está ativo no staging.
 - **Imagens Docker**: API ≈ 1,5–2,5 GB descompactada (FrankenPHP/PHP + vendor),
-  socket ≈ 150–250 MB, MySQL ≈ 1,1 GB, Redis/Caddy ≈ 100 MB cada. Reserve
+  socket ≈ 150–250 MB, MySQL ≈ 1,1 GB, Valkey/Caddy ≈ 100 MB cada. Reserve
   ~2× o tamanho das imagens para atualização por digest e rollback.
 - **Logs**: vão para `stdout` (LOG_CHANNEL=stdout, LOG_LEVEL=info); dimensione
   o coletor de logs do host, não um volume na zona.
@@ -41,7 +41,7 @@ acima valem para ambos com folga para picos.
 - **socket**: centenas de conexões cabem em <512 MB; escala com conexões
   simultâneas.
 - **MySQL**: RAM mínima 1–2 GB (buffer pool ~50–60% da RAM do container no
-  perfil médio); Redis com `appendonly yes`, ~256 MB basta para cache/fila.
+  perfil médio); Valkey com `appendonly yes`, ~256 MB basta para cache/fila.
 
 ## Medição no staging
 

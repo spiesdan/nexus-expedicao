@@ -1,7 +1,7 @@
 # Self-host da Zona AGPL — Nexus Expedição
 
 Guia para operar a zona AGPL da Expedição (API + fila + scheduler + socket +
-MySQL + Redis + ingress) em instância própria. Em P1 a única finalidade
+MySQL + Valkey (compatível com Redis) + ingress) em instância própria. Em P1 a única finalidade
 homologada é **staging sintético**; instância real exige identidade legal real
 (L1) e os gates de G2 antes de qualquer dado real.
 
@@ -12,8 +12,9 @@ homologada é **staging sintético**; instância real exige identidade legal rea
   ver `docs/EGRESS-ALLOWLIST.md`).
 - **Imagens por digest** publicadas pelo CI deste repositório
   (`.github/workflows/ci.yml`). **Não construa na VPS do cliente.** O mapa
-  `tag ↔ commit ↔ digest` sai no resumo do job `images` e no artefato
-  `digest-map` de cada run verde na branch `main`.
+  `tag ↔ commit ↔ digest` sai no resumo do job `images`, no artefato
+  `release-map-<commit>` do run e no branch `release-map` (um JSON por tag
+  imutável `vX.Y.Z`/`sha-<commit>`).
 - Nenhuma credencial da Fleetbase, nenhum platform token e nenhum dado real.
 
 ## Arquivos
@@ -30,11 +31,12 @@ homologada é **staging sintético**; instância real exige identidade legal rea
 
 ```bash
 cp compose/staging/.env.staging.example compose/staging/.env.staging
-# edite .env.staging: APP_KEY, DB_PASSWORD, REDIS_PASSWORD,
+# edite .env.staging: APP_KEY, DB_PASSWORD, REDIS_PASSWORD (senha do Valkey),
 # SOCKETCLUSTER_AUTH_KEY, EXPEDICAO_GATE_SECRET (>=32 chars) e as imagens
 # ghcr.io/spiesdan/nexus-expedicao-{api,socket}@sha256:<digest do CI>
+bash scripts/egress-lockdown.sh apply   # firewall do host fecha egress da rede edge (antes do up)
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging config >/dev/null
-docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d --wait
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging ps
 curl -fsS http://127.0.0.1:8088/source.json | head
 ```
@@ -63,15 +65,17 @@ controlador/DPO. Para instância real:
 ## Atualização e rollback (por digest)
 
 1. O CI constrói `linux/amd64` + `linux/arm64` e publica
-   `ghcr.io/spiesdan/nexus-expedicao-api:sha-<commit>` e
-   `ghcr.io/spiesdan/nexus-expedicao-socket:sha-<commit>`; o digest imutável é
-   `@sha256:…` no mapa do run.
+   `ghcr.io/spiesdan/nexus-expedicao-api` e `...-socket` com a tag imutável de
+   versão (`vX.Y.Z`, para tag git) e a de commit (`sha-<commit completo>`); o
+   digest imutável é `@sha256:…` no mapa (`release-map`/artefato do run).
+   Tags nunca são movidas: nova versão = nova tag + novo digest.
 2. Troque `NEXUS_EXPEDICAO_API_IMAGE` / `NEXUS_EXPEDICAO_SOCKET_IMAGE` no
    `.env` local pelo novo `@sha256:…`, rode `docker compose pull` e
    `up -d`. Nunca use `:latest` nem tag móvel.
 3. Rollback: volte os valores anteriores de digest no `.env` e rode `up -d`.
-4. Não há tag/release nem auto-update nesta fase; o repositório não contata
-   serviços da Fleetbase.
+4. Não há GitHub Release nem auto-update nesta fase; existem apenas tags git
+   imutáveis por versão (`vX.Y.Z`) e o repositório não contata serviços da
+   Fleetbase.
 
 ## Obrigações AGPL (§13)
 
