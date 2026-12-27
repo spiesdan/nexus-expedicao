@@ -58,6 +58,8 @@ REQUIRED_PATHS = [
     ".gitleaks.toml",
     "scripts/ci/license_gate.py",
     "scripts/ci/g2-rota-caso.mjs",
+    "scripts/staging/g2-seed.sh",
+    "api/app/Console/Commands/ExpedicaoSeedG2Command.php",
     "qa/expedicao-p1-g2/catalogo/validar_suite_g2.mjs",
     "qa/expedicao-p1-g2/catalogo/casos-g2.json",
     "qa/expedicao-p1-g2/catalogo/fixtures-g2.json",

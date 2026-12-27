@@ -125,6 +125,9 @@ services:
       <<: *expedicao-env
     volumes:
       - expedicao_storage:/fleetbase/api/storage/app
+      # P3/G2: fixtures sintéticas do QA montadas só no staging (read-only) para
+      # `php artisan expedicao:seed-g2`. Nunca entram na imagem de produção.
+      - ../../qa/expedicao-p1-g2/catalogo/fixtures-g2.json:/fleetbase/seed/fixtures-g2.json:ro
     networks: [internal]
     depends_on:
       database: { condition: service_healthy }

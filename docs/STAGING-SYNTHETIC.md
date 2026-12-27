@@ -71,10 +71,31 @@ apply` fecha a saída da rede `edge` (sub-rede fixa 172.31.238.0/24) em Linux e
 também em Docker Desktop/macOS (via `nsenter` privilegiado na VM do Docker);
 rode `status` e guarde a saída (`RULE_PRESENT=yes`) na evidência.
 
+## Seed sintético G2 (P3) e gate rota→caso (C-07)
+
+Depois do `up -d` e das migrations (`docker compose ... exec -T application php
+artisan migrate --force`), rode o seed idempotente das fixtures sintéticas do QA
+(A/B/SUSPENSA) e prove a idempotência (2× → manifesto byte a byte idêntico):
+
+```bash
+bash scripts/staging/g2-seed.sh <out-dir>
+# grava g2-seed-run1.json, g2-seed-run2.json, g2-seed-manifest.json e hashes
+```
+
+O comando `php artisan expedicao:seed-g2 --fixtures=/fleetbase/seed/fixtures-g2.json`
+só roda com `EXPEDICAO_SYNTHETIC_STAGING=true`; a fixture é montada read-only no
+`application` pelo próprio compose de staging. O manifesto traz contagens,
+checksums por tabela/company (A/B/SUSPENSA), objetos de storage e hashes dos
+arquivos (`sha256_arquivos_bucket`), `linhas_audit`, notificações e timestamps.
+
+O CI (`job g2-rota-caso`) exporta o manifesto real de rotas da zona do head e
+reprova rota nova sem caso adversarial negativo no catálogo/mapa QA v1.8; ver
+`qa/expedicao-p1-g2/README.md`. Este gate é estático: **não** é PASS de G2.
+
 ## Limites conhecidos do P1
 
-- Não há console Ember, UI, seed sintético G2 nem integração SSO/BFF nesta
-  stack: só a zona AGPL e sua oferta de fonte/legal.
+- Não há console Ember, UI nem integração SSO/BFF nesta stack: só a zona AGPL,
+  sua oferta de fonte/legal, o seed sintético G2 e o gate estático rota→caso.
 - `/health` responde 200 na API interna (healthcheck do compose), mas o
   ingress nega `/health` com 404.
 - Backups/restore e rotação: procedimento em `docs/BACKUP-RESTORE.md`; o ensaio

@@ -151,3 +151,30 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
   imagens com tag imutável de versão (`vX.Y.Z`) e de commit (`sha-<sha>`),
   SBOM CycloneDX e mapa `tag ↔ commit ↔ digest` no resumo/artefato e no branch
   `release-map` (`release-map/<tag>.json`). Sem `latest` e sem force push.
+
+### G2 / C-07 / P3 — gate rota→caso, seed sintético e correção do ingress (2026-12-27)
+
+- `qa/expedicao-p1-g2/`: snapshot fiel do catálogo adversarial G2 do QA (errata
+  v1.8, 144 casos; fixtures v1.5; validador v1.2 com `--self-test` e hashes em
+  `catalogo/PROVENIENCIA.json`).
+- `scripts/ci/g2-rota-caso.mjs` + job `g2-rota-caso` no CI (bloqueia `images`):
+  exporta o manifesto real da zona/socket/jobs do head (evidência literal nos
+  submódulos fixados + rotas do próprio app, permitindo só a allowlist G1/Z3
+  `/health`, `/source*`, `/licenses`, `/legal/*`), gera o mapa real (subset do
+  mapa QA) e roda o validador oficial: rota nova sem caso adversarial negativo
+  deixa o CI vermelho; autoteste de mutação incluído; artefato
+  `g2-rotas-reais-<sha>`.
+- `api/app/Console/Commands/ExpedicaoSeedG2Command.php` + `scripts/staging/g2-seed.sh`:
+  seed sintético idempotente das fixtures G2 (A/B/SUSPENSA) no MySQL da zona,
+  com guarda fail-closed `EXPEDICAO_SYNTHETIC_STAGING=true`, timestamps fixos
+  da fixture (2ª execução não altera nada) e manifesto determinístico
+  (`g2-seed-manifest.json`: contagens/checksums por tabela/company, arquivos no
+  storage privado, hashes, notificações, audit e timestamps). `compose/staging`
+  monta `qa/expedicao-p1-g2/catalogo/fixtures-g2.json` read-only no
+  `application` (nunca entra na imagem de produção).
+- `compose/staging/Caddyfile`: corrigido `admin off` para o bloco global de
+  opções do Caddy 2.10 (antes o ingress reiniciava com "unrecognized directive:
+  admin"); validado em staging real (`/source*` e `/legal/*` 200; API base,
+  `/health`, `/oauth/token` e `/console` 404 no ingress).
+- `scripts/ci/structure_gate.py` passa a exigir o catálogo/gate G2 e o comando
+  de seed; `docs/STAGING-SYNTHETIC.md` documenta seed, migrations e gate.
