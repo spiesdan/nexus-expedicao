@@ -26,7 +26,7 @@ mkdir -p backups
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 # O container MySQL usa MYSQL_RANDOM_ROOT_PASSWORD (não há MYSQL_ROOT_PASSWORD no
 # ambiente). O dump usa o usuário da aplicação (expedicao), dono do banco:
-$COMPOSE exec -T database sh -c 'exec mysqldump -uexpedicao -p"$MYSQL_PASSWORD" --single-transaction --routines --triggers expedicao' \
+$COMPOSE exec -T database sh -c 'exec mysqldump -uexpedicao -p"$MYSQL_PASSWORD" --single-transaction --routines --triggers --no-tablespaces expedicao' \
   | gzip -9 > "backups/expedicao-db-$TS.sql.gz"
 docker run --rm -v nexus-expedicao-staging_expedicao_storage:/data:ro -v "$PWD/backups":/out alpine:3.20 \
   tar -czf "/out/expedicao-storage-$TS.tar.gz" -C /data .
@@ -44,7 +44,7 @@ COMPOSE="docker compose -f compose/staging/docker-compose.yml --env-file compose
 $COMPOSE down -v                   # staging: destrói volumes SINTÉTICOS e recria do zero
 $COMPOSE up -d database cache      # database sobe vazio (o entrypoint cria o schema DB)
 # aguarde database healthy (docker compose ps)
-zcat backups/expedicao-db-<TS>.sql.gz \
+gzip -dc backups/expedicao-db-<TS>.sql.gz \
   | $COMPOSE exec -T database sh -c 'exec mysql -uexpedicao -p"$MYSQL_PASSWORD" expedicao'
 $COMPOSE up -d application        # cria o volume expedicao_storage
 docker run --rm -v nexus-expedicao-staging_expedicao_storage:/data -v "$PWD/backups":/in:ro alpine:3.20 \
