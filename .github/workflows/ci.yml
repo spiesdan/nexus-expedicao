@@ -20,8 +20,10 @@ permissions:
   contents: read
 
 concurrency:
+  # Commit novo no mesmo ref cancela o run antigo (não gasta runner com build
+  # superado; em tag v* o run é único por tag).
   group: ci-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   REGISTRY: ghcr.io
