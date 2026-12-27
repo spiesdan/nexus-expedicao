@@ -24,7 +24,9 @@ está no `.gitignore`).
 COMPOSE="docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging"
 mkdir -p backups
 TS=$(date -u +%Y%m%dT%H%M%SZ)
-$COMPOSE exec -T database sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines --triggers expedicao' \
+# O container MySQL usa MYSQL_RANDOM_ROOT_PASSWORD (não há MYSQL_ROOT_PASSWORD no
+# ambiente). O dump usa o usuário da aplicação (expedicao), dono do banco:
+$COMPOSE exec -T database sh -c 'exec mysqldump -uexpedicao -p"$MYSQL_PASSWORD" --single-transaction --routines --triggers expedicao' \
   | gzip -9 > "backups/expedicao-db-$TS.sql.gz"
 docker run --rm -v nexus-expedicao-staging_expedicao_storage:/data:ro -v "$PWD/backups":/out alpine:3.20 \
   tar -czf "/out/expedicao-storage-$TS.tar.gz" -C /data .
@@ -32,25 +34,30 @@ sha256sum "backups/expedicao-db-$TS.sql.gz" "backups/expedicao-storage-$TS.tar.g
 ```
 
 O nome do volume pode variar com o projeto do compose; confira com
-`docker volume ls | grep expedicao_storage`.
+`docker volume ls | grep expedicao_storage`. O `MYSQL_PASSWORD` está no `.env`
+do container `database` (gerenciado pelo compose), não no shell do host.
 
 ## Restore (staging sintético, destino limpo)
 
 ```bash
 COMPOSE="docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging"
-$COMPOSE down                      # sem -v: preserva volumes; para restaurar do zero use down -v
-$COMPOSE up -d database cache
-# aguarde database healthy
-$COMPOSE exec -T database sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" expedicao' < backups/expedicao-db-<TS>.sql.gz.unzipped
+$COMPOSE down -v                   # staging: destrói volumes SINTÉTICOS e recria do zero
+$COMPOSE up -d database cache      # database sobe vazio (o entrypoint cria o schema DB)
+# aguarde database healthy (docker compose ps)
+zcat backups/expedicao-db-<TS>.sql.gz \
+  | $COMPOSE exec -T database sh -c 'exec mysql -uexpedicao -p"$MYSQL_PASSWORD" expedicao'
+$COMPOSE up -d application        # cria o volume expedicao_storage
 docker run --rm -v nexus-expedicao-staging_expedicao_storage:/data -v "$PWD/backups":/in:ro alpine:3.20 \
   tar -xzf "/in/expedicao-storage-<TS>.tar.gz" -C /data
 $COMPOSE up -d
+$COMPOSE exec -T application php artisan migrate --force   # idempotente se o dump já as tinha
 curl -fsS http://127.0.0.1:8088/source.json >/dev/null && echo "restore OK: /source.json 200"
 $COMPOSE ps
 ```
 
-(O dump `.gz` deve ser descompactado antes do `mysql`; para banco já existente,
-restaure em banco vazio ou faça `DROP`/recriação apenas em staging.)
+(O restore acima prova o dump em banco vazio; para banco já existente em
+staging, pare aplicação/fila/scheduler antes ou recrie os volumes sintéticos.
+Nunca faça `down -v` fora do staging sintético.)
 
 Registro mínimo do ensaio no relatório: comandos executados, tamanho e sha256
 dos arquivos, saída de `ps`/`curl` após o restore. Em P1 o restore é validado
