@@ -1,8 +1,11 @@
 # Modificado/adicionado pela Expedição Nexus em 2026-12-26.
 # Ingress de staging: apenas oferta de fonte/legal (Z3) e health check interno.
 # API base (v1/int/v1), console, webhooks e demais rotas são NEGADOS no ingress.
-:8080 {
+{
 	admin off
+}
+
+:8080 {
 	encode zstd gzip
 	header {
 		X-Content-Type-Options nosniff

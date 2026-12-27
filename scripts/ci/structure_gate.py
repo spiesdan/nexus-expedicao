@@ -194,6 +194,13 @@ def check(root: Path) -> list[str]:
     if "EXPEDICAO_BFF_ORIGINS" not in cors:
         errors.append("api/config/cors.php deve ler EXPEDICAO_BFF_ORIGINS")
 
+    caddyfile = (root / "compose/staging/Caddyfile").read_text(encoding="utf-8")
+    global_opts = re.search(r"^\{\s*$.*?^\}", caddyfile, flags=re.MULTILINE | re.DOTALL)
+    if not global_opts or "admin off" not in global_opts.group(0):
+        errors.append("compose/staging/Caddyfile: admin off deve estar no bloco global de opções (antes do site :8080), não dentro do site")
+    if re.search(r"^:8080\s*\{[^}]*admin\s+off", caddyfile, flags=re.MULTILINE | re.DOTALL):
+        errors.append("compose/staging/Caddyfile: admin off dentro do bloco do site não é aceito pelo Caddy 2.10")
+
     security = (root / "SECURITY.md").read_text(encoding="utf-8")
     for bad in FORBIDDEN_SECURITY_PATTERNS:
         if bad in security:
@@ -244,6 +251,12 @@ def self_test() -> int:
 
         if check(work):
             raise AssertionError("autoteste falhou: cópia íntegra deveria passar: " + "; ".join(check(work)))
+
+        def caddy_admin_bad(r: Path) -> None:
+            p = r / "compose/staging/Caddyfile"
+            p.write_text(":8080 {\n\tadmin off\n\trespond \"x\" 200\n}\n", encoding="utf-8")
+
+        must_fail("caddy-admin-no-site", caddy_admin_bad)
 
         must_fail(
             "from-sem-digest",
@@ -309,7 +322,7 @@ def self_test() -> int:
 
         must_fail("env-segredo-real", env_secret_real)
 
-    print("structure_gate self-test OK: cópia íntegra passa; 9 mutações proibidas reprovam.")
+    print("structure_gate self-test OK: cópia íntegra passa; 10 mutações proibidas reprovam.")
     return 0
 
 
