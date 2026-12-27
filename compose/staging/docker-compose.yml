@@ -151,6 +151,13 @@ services:
       database: { condition: service_healthy }
       cache: { condition: service_healthy }
       application: { condition: service_healthy }
+    healthcheck:
+      # Sobrescreve o HEALTHCHECK HTTP da imagem base (worker não serve HTTP).
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q queue:work"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   scheduler:
     image: ${NEXUS_EXPEDICAO_API_IMAGE:?use a imagem do CI pinada por digest}
@@ -163,6 +170,13 @@ services:
     networks: [internal]
     depends_on:
       application: { condition: service_healthy }
+    healthcheck:
+      # Sobrescreve o HEALTHCHECK HTTP da imagem base (scheduler não serve HTTP).
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q run-scheduler"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   socket:
     image: ${NEXUS_EXPEDICAO_SOCKET_IMAGE:?use a imagem socket do CI pinada por digest}
