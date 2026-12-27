@@ -147,10 +147,20 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
   `nsenter` privilegiado na VM do Docker, imagem alpine pinada por digest):
   permite `ESTABLISHED,RELATED` e `edge -> internal`, e descarta o resto das
   conexões novas originadas na `edge`.
-- **CI (F-Z2/D-02/D-07):** workflow também dispara em tags `v*`; publica as
-  imagens com tag imutável de versão (`vX.Y.Z`) e de commit (`sha-<sha>`),
-  SBOM CycloneDX e mapa `tag ↔ commit ↔ digest` no resumo/artefato e no branch
-  `release-map` (`release-map/<tag>.json`). Sem `latest` e sem force push.
+- **CI (F-Z2/D-02/D-07):** só o push em `main` constrói e publica as imagens
+  (`sha-<commit>` + digest, multi-arch, SBOM CycloneDX); o mapa
+  `tag ↔ commit ↔ digest` sai no resumo/artefato e em
+  `release-map/sha-<commit>.json`. O push de tag `v*` não recompila e nunca
+  reescreve `sha-<commit>`: verifica o digest publicado pela `main`, falha se
+  divergir, aponta a tag de versão para esse digest e publica somente
+  `release-map/vX.Y.Z.json`. Sem `latest` e sem force push.
+- **Correção do fluxo de tag (2026-12-27):** `tag-verify` lê
+  `release-map/sha-<commit>.json`, compara com a tag `sha-<commit>` real no
+  GHCR (falha se divergir), cria/confere a tag de versão sem rebuild e
+  `release-map-tag` publica apenas `release-map/vX.Y.Z.json`; o
+  `workflow_dispatch` com `reconcile_sha`/`reconcile_tag` reconcilia um
+  `release-map/sha-<commit>.json` antigo contra os digests verificados no GHCR
+  (sem rebuild e sem tocar nas tags).
 
 ### G2 / C-07 / P3 — gate rota→caso, seed sintético e correção do ingress (2026-12-27)
 

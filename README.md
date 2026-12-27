@@ -43,9 +43,12 @@ pela Fleetbase) e licenciada em **AGPL-3.0-or-later**.
 ## Build e execução (somente pelo CI)
 
 Imagens são construídas **exclusivamente pelo CI deste repositório**
-(`.github/workflows/ci.yml`) para `linux/amd64` e `linux/arm64`, publicadas por
-tag de commit imutável e **pinadas por digest**. **Não construa na VPS do
-cliente.** Para staging local, use a imagem por digest publicada pelo CI:
+(`.github/workflows/ci.yml`) no push da `main`, para `linux/amd64` e
+`linux/arm64`, publicadas por tag de commit imutável (`sha-<commit>`) e
+**pinadas por digest**. O run de tag `vX.Y.Z` **não** recompila: confere o
+digest publicado pela `main`, falha se divergir e publica
+`release-map/vX.Y.Z.json` sem reescrever `sha-<commit>`. **Não construa na VPS
+do cliente.** Para staging local, use a imagem por digest publicada pelo CI:
 
 ```bash
 cp compose/staging/.env.staging.example compose/staging/.env.staging
@@ -55,8 +58,9 @@ docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/
 ```
 
 O mapa `tag ↔ commit ↔ digest` e os SBOMs CycloneDX de cada imagem saem no
-resumo/artefato do run (`release-map-<commit>`) e no branch `release-map` do
-repositório. Imagens de terceiros (FrankenPHP, MySQL, Valkey, Caddy, Node,
+resumo/artefato do run e no branch `release-map` do repositório
+(`release-map/sha-<commit>.json` na main; `release-map/vX.Y.Z.json` na tag,
+gerado após verificar o digest da main). Imagens de terceiros (FrankenPHP, MySQL, Valkey, Caddy, Node,
 Nginx) e o download de build (`php-geos`) são fixados por digest/sha256;
 `go-crond` (GPL-2.0) e `pnpm` foram removidos do build (agendador próprio
 `docker/scripts/run-scheduler.sh`).

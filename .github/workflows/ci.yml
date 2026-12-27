@@ -1,10 +1,13 @@
 # CI próprio da Zona AGPL — Nexus Expedição (F-Z2 / C-12 / D-02 / D-07).
 # Gates: licença/AGPL + autoteste, estrutura/links/segurança estática + autoteste,
 # avisos de terceiros em dia, secret scan (árvore + histórico) + autoteste,
-# testes PHP e do socket; imagens multi-arch (amd64/arm64) de API e socket
-# publicadas no GHCR por tag imutável de commit/versão (vX.Y.Z e sha-<commit>)
-# + digest, com SBOM CycloneDX por imagem, mapa tag <-> commit <-> digest no
-# resumo/artefato do run e publicado no branch release-map.
+# testes PHP e do socket. So o push em main constroi e publica as imagens
+# multi-arch (amd64/arm64) de API e socket no GHCR pela tag imutavel sha-<commit>
+# + digest, com SBOM CycloneDX por imagem, mapa sha-<commit> <-> digest no
+# resumo/artefato do run e em release-map/sha-<commit>.json no branch release-map.
+# O push de tag vX.Y.Z NAO recompila nem reescreve sha-<commit>: verifica o digest
+# publicado pela main, falha se divergir, aponta a tag de versao para o digest
+# verificado e publica somente release-map/vX.Y.Z.json.
 # Ações fixadas por SHA de commit; downloads de ferramenta por sha256.
 name: ci
 
@@ -15,6 +18,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      reconcile_sha:
+        description: "Opcional: commit (40 hex) cujo release-map/sha-<commit>.json sera reconciliado com os digests atuais do GHCR"
+        required: false
+        default: ""
+      reconcile_tag:
+        description: "Opcional: tag vX.Y.Z existente usada como prova dos digests do commit acima"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -41,6 +53,7 @@ jobs:
     name: gates (licenca, estrutura, avisos, secret scan)
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    if: ${{ !inputs.reconcile_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -96,6 +109,7 @@ jobs:
     name: php (phpunit)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    if: ${{ !inputs.reconcile_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -126,6 +140,7 @@ jobs:
     name: socket (node test)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    if: ${{ !inputs.reconcile_sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -152,6 +167,7 @@ jobs:
     name: g2-rota-caso (rota -> caso adversarial)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    if: ${{ !inputs.reconcile_sha }}
     steps:
       - name: Checkout (com submódulos públicos fixados)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -184,7 +200,7 @@ jobs:
   images:
     name: images ${{ matrix.arch }} (build nativo por arquitetura)
     needs: [gates, php, socket, g2-rota-caso]
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: ${{ !inputs.reconcile_sha && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     permissions:
@@ -211,14 +227,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          COMMIT_TAG="sha-$GITHUB_SHA"
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            TAG="$GITHUB_REF_NAME"
-          else
-            TAG="$COMMIT_TAG"
-          fi
+          TAG="sha-$GITHUB_SHA"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "git_tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          echo "git_tag=" >> "$GITHUB_OUTPUT"
 
       - name: Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
@@ -299,7 +310,7 @@ jobs:
   merge:
     name: merge (multi-arch, SBOM, digest-map)
     needs: images
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: ${{ !inputs.reconcile_sha && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -316,14 +327,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          COMMIT_TAG="sha-$GITHUB_SHA"
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            TAG="$GITHUB_REF_NAME"
-          else
-            TAG="$COMMIT_TAG"
-          fi
+          TAG="sha-$GITHUB_SHA"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "git_tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+          echo "git_tag=" >> "$GITHUB_OUTPUT"
 
       - name: Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
@@ -359,16 +365,13 @@ jobs:
           for d in "$API_A64" "$API_ARM" "$SOCK_A64" "$SOCK_ARM"; do
             [[ "$d" =~ ^sha256:[0-9a-f]{64}$ ]]
           done
+          [[ "$TAG" == "sha-${GITHUB_SHA}" ]]
           API_ARGS=(-t "${IMAGE_API}:sha-${GITHUB_SHA}")
           SOCKET_ARGS=(-t "${IMAGE_SOCKET}:sha-${GITHUB_SHA}")
-          if [[ "$TAG" != "sha-${GITHUB_SHA}" ]]; then
-            API_ARGS+=(-t "${IMAGE_API}:${TAG}")
-            SOCKET_ARGS+=(-t "${IMAGE_SOCKET}:${TAG}")
-          fi
           docker buildx imagetools create "${API_ARGS[@]}" "${IMAGE_API}@${API_A64}" "${IMAGE_API}@${API_ARM}"
           docker buildx imagetools create "${SOCKET_ARGS[@]}" "${IMAGE_SOCKET}@${SOCK_A64}" "${IMAGE_SOCKET}@${SOCK_ARM}"
-          API_DIGEST="$(docker buildx imagetools inspect "${IMAGE_API}:${TAG}" --format '{{.Manifest.Digest}}')"
-          SOCKET_DIGEST="$(docker buildx imagetools inspect "${IMAGE_SOCKET}:${TAG}" --format '{{.Manifest.Digest}}')"
+          API_DIGEST="$(docker buildx imagetools inspect "${IMAGE_API}:sha-${GITHUB_SHA}" --format '{{.Manifest.Digest}}')"
+          SOCKET_DIGEST="$(docker buildx imagetools inspect "${IMAGE_SOCKET}:sha-${GITHUB_SHA}" --format '{{.Manifest.Digest}}')"
           [[ "$API_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           [[ "$SOCKET_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           echo "api_digest=$API_DIGEST" >> "$GITHUB_OUTPUT"
@@ -456,12 +459,12 @@ jobs:
           if-no-files-found: error
 
   release-map:
-    name: release-map (tag <-> commit <-> digest publicado)
+    name: release-map (main sha-<commit> <-> digest publicado)
     needs: merge
     concurrency:
       group: release-map-publish
       cancel-in-progress: false
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    if: ${{ !inputs.reconcile_sha && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -548,3 +551,350 @@ jobs:
           path: artifacts-upload/*
           retention-days: 90
           if-no-files-found: error
+
+  # Fluxo de TAG (vX.Y.Z): nao constroi, nao empurra camadas e nunca reescreve
+  # sha-<commit>. Le o mapa da main em release-map/sha-<commit>.json, confere o
+  # digest real da tag sha-<commit> no GHCR, falha se divergir, aponta a tag de
+  # versao para o mesmo digest (sem rebuild) e gera o mapa verificado da tag.
+  tag-verify:
+    name: tag-verify (verifica digest da main sem rebuild)
+    needs: [gates, php, socket, g2-rota-caso]
+    if: ${{ !inputs.reconcile_sha && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Login no GHCR (GITHUB_TOKEN)
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verificar digest do build da main e apontar a tag de versao (sem recompilar)
+        shell: bash
+        env:
+          GIT_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          COMMIT_TAG="sha-${GITHUB_SHA}"
+          TAG="$GIT_TAG"
+          mkdir -p tag-artifacts
+          git fetch --no-tags origin release-map
+          if ! git show FETCH_HEAD:"release-map/${COMMIT_TAG}.json" > tag-artifacts/main-map.json 2>/dev/null; then
+            echo "REPROVADO: release-map/${COMMIT_TAG}.json ausente (build da main nao publicado); o run de tag nao constroi imagem." >&2
+            exit 1
+          fi
+          python3 - "$COMMIT_TAG" "$GITHUB_SHA" <<'PY'
+          import json, sys
+          commit_tag, sha = sys.argv[1], sys.argv[2]
+          m = json.load(open('tag-artifacts/main-map.json', encoding='utf-8'))
+          if m.get('version') != commit_tag or m.get('commit') != sha or m.get('ref') != 'refs/heads/main':
+              raise SystemExit(f'mapa da main invalido: version={m.get("version")} commit={m.get("commit")} ref={m.get("ref")}')
+          for name in ('api', 'socket'):
+              d = m['images'][name]['digest']
+              if not (d.startswith('sha256:') and len(d) == 71):
+                  raise SystemExit(f'digest invalido em {name}: {d}')
+              if not m['images'][name]['image'].endswith('@' + d):
+                  raise SystemExit(f'image/digest incoerentes em {name}')
+          print('main-map ok:', commit_tag, m['images']['api']['digest'], m['images']['socket']['digest'])
+          PY
+          API_EXPECTED="$(python3 -c 'import json; print(json.load(open("tag-artifacts/main-map.json"))["images"]["api"]["digest"])')"
+          SOCKET_EXPECTED="$(python3 -c 'import json; print(json.load(open("tag-artifacts/main-map.json"))["images"]["socket"]["digest"])')"
+          API_SHA_ACTUAL="$(docker buildx imagetools inspect "${IMAGE_API}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
+          SOCKET_SHA_ACTUAL="$(docker buildx imagetools inspect "${IMAGE_SOCKET}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
+          if [[ "$API_SHA_ACTUAL" != "$API_EXPECTED" ]]; then
+            echo "REPROVADO: ${IMAGE_API}:${COMMIT_TAG} divergente: main=${API_EXPECTED} GHCR=${API_SHA_ACTUAL}" >&2
+            exit 1
+          fi
+          if [[ "$SOCKET_SHA_ACTUAL" != "$SOCKET_EXPECTED" ]]; then
+            echo "REPROVADO: ${IMAGE_SOCKET}:${COMMIT_TAG} divergente: main=${SOCKET_EXPECTED} GHCR=${SOCKET_SHA_ACTUAL}" >&2
+            exit 1
+          fi
+          create_or_check_tag() {
+            local name="$1" repo="$2" expected="$3" existing after
+            if existing="$(docker buildx imagetools inspect "${repo}:${TAG}" --format '{{.Manifest.Digest}}' 2>/dev/null)"; then
+              if [[ "$existing" != "$expected" ]]; then
+                echo "REPROVADO: ${repo}:${TAG} ja existe com digest ${existing} != main ${expected}" >&2
+                exit 1
+              fi
+              echo "tag ${repo}:${TAG} ja confere com a main: ${expected}"
+            else
+              docker buildx imagetools create -t "${repo}:${TAG}" "${repo}@${expected}"
+              after="$(docker buildx imagetools inspect "${repo}:${TAG}" --format '{{.Manifest.Digest}}')"
+              if [[ "$after" != "$expected" ]]; then
+                echo "REPROVADO: ${repo}:${TAG} aponta para ${after} != main ${expected} (sha-${GITHUB_SHA} nao foi tocado)" >&2
+                exit 1
+              fi
+              echo "tag ${repo}:${TAG} criada sem rebuild, apontando para o digest da main: ${expected}"
+            fi
+          }
+          create_or_check_tag api "$IMAGE_API" "$API_EXPECTED"
+          create_or_check_tag socket "$IMAGE_SOCKET" "$SOCKET_EXPECTED"
+          API_SHA_DEPOIS="$(docker buildx imagetools inspect "${IMAGE_API}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
+          SOCKET_SHA_DEPOIS="$(docker buildx imagetools inspect "${IMAGE_SOCKET}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
+          if [[ "$API_SHA_DEPOIS" != "$API_EXPECTED" || "$SOCKET_SHA_DEPOIS" != "$SOCKET_EXPECTED" ]]; then
+            echo "REPROVADO: sha-${GITHUB_SHA} mudou durante o run de tag" >&2
+            exit 1
+          fi
+          python3 - "$TAG" "$COMMIT_TAG" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" <<'PY'
+          import json, sys
+          tag, commit_tag, sha, ref, run_id, run_url = sys.argv[1:]
+          m = json.load(open('tag-artifacts/main-map.json', encoding='utf-8'))
+          images = {}
+          for name in ('api', 'socket'):
+              img = dict(m['images'][name])
+              tags = list(img['tags'])
+              version_ref = img['image'].rsplit('@', 1)[0] + ':' + tag
+              if version_ref not in tags:
+                  tags.append(version_ref)
+              img['tags'] = tags
+              images[name] = img
+          out = {
+              'schema': 1,
+              'repo': 'https://github.com/spiesdan/nexus-expedicao',
+              'version': tag,
+              'git_tag': tag,
+              'commit': sha,
+              'ref': ref,
+              'run_id': run_id,
+              'run_url': run_url,
+              'built_at': m.get('built_at'),
+              'images': images,
+              'notes': 'Tag de versao aponta para o digest do build da main (run de tag nao recompila nem reescreve sha-<commit>); deploy fixa o digest (@sha256). Nunca usar latest.',
+          }
+          open('tag-artifacts/tag-digest-map.json', 'w', encoding='utf-8').write(json.dumps(out, indent=2, ensure_ascii=False) + '\n')
+          print(json.dumps({'tag': tag, 'commit': sha, 'api': images['api']['digest'], 'socket': images['socket']['digest']}))
+          PY
+          echo "VERIFICADO: ${TAG} -> digest da main ${GITHUB_SHA} (sem rebuild; sha-${GITHUB_SHA} intacto)"
+          {
+            echo '### tag-verify'
+            echo '```json'
+            cat tag-artifacts/tag-digest-map.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar mapa verificado da tag como artefato
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: tag-digest-map-${{ github.run_id }}
+          path: tag-artifacts/tag-digest-map.json
+          retention-days: 30
+          if-no-files-found: error
+
+  release-map-tag:
+    name: release-map-tag (publica vX.Y.Z verificado, sem tocar sha-<commit>)
+    needs: tag-verify
+    if: ${{ !inputs.reconcile_sha && startsWith(github.ref, 'refs/tags/v') }}
+    concurrency:
+      group: release-map-publish
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout (branch release-map)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: release-map
+          fetch-depth: 0
+
+      - name: Baixar mapa verificado da tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p tag-artifacts
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            -n "tag-digest-map-${GITHUB_RUN_ID}" -D tag-artifacts
+          test -f tag-artifacts/tag-digest-map.json
+
+      - name: Publicar release-map/<tag>.json (nunca reescreve sha-<commit>)
+        env:
+          GIT_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG="$GIT_TAG"
+          SHA_MAP="release-map/sha-${GITHUB_SHA}.json"
+          test -f "$SHA_MAP"
+          if ! git diff --quiet -- "$SHA_MAP"; then
+            echo "REPROVADO: run de tag alterou ${SHA_MAP} antes do commit" >&2
+            exit 1
+          fi
+          python3 - "$TAG" "$GITHUB_SHA" "$SHA_MAP" <<'PY'
+          import json, sys
+          tag, sha, sha_map_path = sys.argv[1:]
+          m = json.load(open('tag-artifacts/tag-digest-map.json', encoding='utf-8'))
+          if m.get('version') != tag or m.get('git_tag') != tag or m.get('commit') != sha:
+              raise SystemExit('tag-digest-map.json nao corresponde a tag/commit do run')
+          sha_map = json.load(open(sha_map_path, encoding='utf-8'))
+          if sha_map.get('commit') != sha:
+              raise SystemExit('release-map/sha-<commit>.json nao corresponde ao commit')
+          for name in ('api', 'socket'):
+              if sha_map['images'][name]['digest'] != m['images'][name]['digest']:
+                  raise SystemExit(f'digest de {name} divergente entre tag e mapa da main')
+          text = json.dumps(m, indent=2, ensure_ascii=False) + '\n'
+          open(f'release-map/{tag}.json', 'w', encoding='utf-8').write(text)
+          print(text)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "release-map/${TAG}.json"
+          if ! git diff --cached --quiet -- "$SHA_MAP"; then
+            echo "REPROVADO: run de tag tentou alterar ${SHA_MAP}" >&2
+            exit 1
+          fi
+          if git diff --cached --quiet; then
+            echo "release-map sem mudancas para ${TAG}"
+          else
+            git commit -m "release-map: ${TAG} (${GITHUB_SHA}) verificado contra a main"
+            git push origin HEAD:release-map
+          fi
+
+      - name: Anexar mapa ao resumo e ao artefato do run
+        run: |
+          {
+            echo '### release-map-tag'
+            echo '```json'
+            cat "release-map/${{ github.ref_name }}.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar release-map da tag como artefato do run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-map-tag-${{ github.run_id }}
+          path: |
+            release-map/${{ github.ref_name }}.json
+            tag-artifacts/tag-digest-map.json
+          retention-days: 90
+          if-no-files-found: error
+
+  # Reconciliacao pontual via workflow_dispatch (sem rebuild): regenera
+  # release-map/sha-<commit>.json a partir dos digests que o GHCR ja serve na
+  # tag sha-<commit> e na tag de versao vX.Y.Z (ambas tem de bater com o mapa
+  # da versao). Recusa se qualquer digest divergir.
+  reconcile-release-map:
+    name: reconcile-release-map (regenera sha-<commit> pelos digests verificados no GHCR)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.reconcile_sha != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: release-map-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      packages: read
+    steps:
+      - name: Validar entradas
+        env:
+          RECONCILE_SHA: ${{ inputs.reconcile_sha }}
+          RECONCILE_TAG: ${{ inputs.reconcile_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$RECONCILE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$RECONCILE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]
+
+      - name: Checkout (branch release-map)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: release-map
+          fetch-depth: 0
+
+      - name: Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Login no GHCR (GITHUB_TOKEN)
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verificar GHCR contra a tag de versao e regenerar release-map/sha-<commit>.json
+        env:
+          RECONCILE_SHA: ${{ inputs.reconcile_sha }}
+          RECONCILE_TAG: ${{ inputs.reconcile_tag }}
+        run: |
+          set -euo pipefail
+          TAG_MAP="release-map/${RECONCILE_TAG}.json"
+          SHA_MAP="release-map/sha-${RECONCILE_SHA}.json"
+          test -f "$TAG_MAP"
+          python3 - "$TAG_MAP" "$RECONCILE_SHA" <<'PY'
+          import json, sys
+          path, sha = sys.argv[1:]
+          m = json.load(open(path, encoding='utf-8'))
+          if m.get('commit') != sha:
+              raise SystemExit(f'{path}: commit {m.get("commit")} != {sha}')
+          for name in ('api', 'socket'):
+              d = m['images'][name]['digest']
+              if not (d.startswith('sha256:') and len(d) == 71):
+                  raise SystemExit(f'digest invalido em {name}')
+          PY
+          API_EXPECTED="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["images"]["api"]["digest"])' "$TAG_MAP")"
+          SOCKET_EXPECTED="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["images"]["socket"]["digest"])' "$TAG_MAP")"
+          for pair in "api:${IMAGE_API}:${API_EXPECTED}" "socket:${IMAGE_SOCKET}:${SOCKET_EXPECTED}"; do
+            name="${pair%%:*}"; rest="${pair#*:}"; repo="${rest%%:*}"; expected="${rest#*:}"
+            actual_sha="$(docker buildx imagetools inspect "${repo}:sha-${RECONCILE_SHA}" --format '{{.Manifest.Digest}}')"
+            actual_tag="$(docker buildx imagetools inspect "${repo}:${RECONCILE_TAG}" --format '{{.Manifest.Digest}}')"
+            if [[ "$actual_sha" != "$expected" || "$actual_tag" != "$expected" ]]; then
+              echo "REPROVADO: $name divergente: esperado=${expected} sha=${actual_sha} tag=${actual_tag}" >&2
+              exit 1
+            fi
+            echo "$name confere no GHCR: ${expected}"
+          done
+          python3 - "$TAG_MAP" "$RECONCILE_SHA" "$RECONCILE_TAG" "$GITHUB_RUN_ID" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" <<'PY'
+          import json, sys
+          tag_map_path, sha, tag, run_id, run_url = sys.argv[1:]
+          m = json.load(open(tag_map_path, encoding='utf-8'))
+          images = {}
+          for name in ('api', 'socket'):
+              img = dict(m['images'][name])
+              img['tags'] = [img['image'].rsplit('@', 1)[0] + f':sha-{sha}']
+              images[name] = img
+          out = {
+              'schema': 1,
+              'repo': 'https://github.com/spiesdan/nexus-expedicao',
+              'version': f'sha-{sha}',
+              'git_tag': None,
+              'commit': sha,
+              'ref': 'refs/heads/main',
+              'run_id': run_id,
+              'run_url': run_url,
+              'built_at': m.get('built_at'),
+              'images': images,
+              'notes': f'Mapa reconciliado pelo fluxo corrigido apos o run de tag antigo reescrever a tag: digests verificados no GHCR contra release-map/{tag}.json (sha e {tag} iguais). A tag sha-{sha} nao foi reescrita por este job. Deploy fixa o digest (@sha256). Nunca usar latest.',
+          }
+          open(f'release-map/sha-{sha}.json', 'w', encoding='utf-8').write(json.dumps(out, indent=2, ensure_ascii=False) + '\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$SHA_MAP"
+          if git diff --cached --quiet; then
+            echo "release-map sem mudancas para sha-${RECONCILE_SHA}"
+          else
+            git commit -m "release-map: reconcilia sha-${RECONCILE_SHA} com digests verificados (${RECONCILE_TAG})"
+            git push origin HEAD:release-map
+          fi
+
+      - name: Resumo
+        run: |
+          {
+            echo '### reconcile-release-map'
+            echo '```json'
+            cat "release-map/sha-${{ inputs.reconcile_sha }}.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

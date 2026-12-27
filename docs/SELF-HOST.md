@@ -11,10 +11,11 @@ homologada é **staging sintético**; instância real exige identidade legal rea
 - Host Linux recomendado para instância real (firewall de egress do ingress,
   ver `docs/EGRESS-ALLOWLIST.md`).
 - **Imagens por digest** publicadas pelo CI deste repositório
-  (`.github/workflows/ci.yml`). **Não construa na VPS do cliente.** O mapa
-  `tag ↔ commit ↔ digest` sai no resumo do job `images`, no artefato
-  `release-map-<commit>` do run e no branch `release-map` (um JSON por tag
-  imutável `vX.Y.Z`/`sha-<commit>`).
+  (`.github/workflows/ci.yml`) no push da `main` (`sha-<commit>`). O run de tag
+  `vX.Y.Z` só verifica o digest da `main` e gera `release-map/vX.Y.Z.json` (sem
+  rebuild e sem reescrever `sha-<commit>`). **Não construa na VPS do cliente.**
+  O mapa `tag ↔ commit ↔ digest` sai no resumo/artefato do run e no branch
+  `release-map` (`sha-<commit>.json` e `vX.Y.Z.json`).
 - Nenhuma credencial da Fleetbase, nenhum platform token e nenhum dado real.
 
 ## Arquivos
