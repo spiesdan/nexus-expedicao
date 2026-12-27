@@ -146,11 +146,126 @@ jobs:
           npm test
 
   images:
-    name: images (multi-arch, SBOM, digest)
+    name: images ${{ matrix.arch }} (build nativo por arquitetura)
     needs: [gates, php, socket]
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            platform: linux/amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Tag imutável da build (versão vX.Y.Z ou commit sha-<sha>)
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMMIT_TAG="sha-$GITHUB_SHA"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="$COMMIT_TAG"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "git_tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+
+      - name: Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Login no GHCR (GITHUB_TOKEN)
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build e push API ${{ matrix.arch }} (${{ matrix.platform }}, digest por arquitetura)
+        id: build_api
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: app
+          platforms: ${{ matrix.platform }}
+          push: true
+          tags: ${{ env.IMAGE_API }}:sha-${{ github.sha }}-${{ matrix.arch }}
+          build-args: |
+            APP_VERSION=${{ steps.meta.outputs.tag }}
+            APP_COMMIT=${{ github.sha }}
+            APP_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.tag }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+          provenance: false
+          cache-from: type=gha,scope=api-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=api-${{ matrix.arch }}
+
+      - name: Build e push socket ${{ matrix.arch }} (${{ matrix.platform }}, digest por arquitetura)
+        id: build_socket
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: socket
+          file: socket/Dockerfile
+          platforms: ${{ matrix.platform }}
+          push: true
+          tags: ${{ env.IMAGE_SOCKET }}:sha-${{ github.sha }}-${{ matrix.arch }}
+          build-args: |
+            APP_VERSION=${{ steps.meta.outputs.tag }}
+            APP_COMMIT=${{ github.sha }}
+            APP_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.tag }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+          provenance: false
+          cache-from: type=gha,scope=socket-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=socket-${{ matrix.arch }}
+
+      - name: Registrar digests por arquitetura
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          API_DIGEST="${{ steps.build_api.outputs.digest }}"
+          SOCKET_DIGEST="${{ steps.build_socket.outputs.digest }}"
+          [[ "$API_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$SOCKET_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          jq -n --arg arch "${{ matrix.arch }}" --arg api_digest "$API_DIGEST" --arg socket_digest "$SOCKET_DIGEST" \
+            '{arch:$arch,api_digest:$api_digest,socket_digest:$socket_digest}' > "artifacts/image-${{ matrix.arch }}.json"
+          cat "artifacts/image-${{ matrix.arch }}.json"
+
+      - name: Publicar digests da arquitetura como artefato
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: arch-${{ matrix.arch }}
+          path: artifacts/*
+          retention-days: 30
+          if-no-files-found: error
+
+  merge:
+    name: merge (multi-arch, SBOM, digest-map)
+    needs: images
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 30
     permissions:
       contents: read
       packages: write
@@ -168,28 +283,11 @@ jobs:
           COMMIT_TAG="sha-$GITHUB_SHA"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             TAG="$GITHUB_REF_NAME"
-            API_TAGS="${IMAGE_API}:${COMMIT_TAG},${IMAGE_API}:${TAG}"
-            SOCKET_TAGS="${IMAGE_SOCKET}:${COMMIT_TAG},${IMAGE_SOCKET}:${TAG}"
           else
             TAG="$COMMIT_TAG"
-            API_TAGS="${IMAGE_API}:${TAG}"
-            SOCKET_TAGS="${IMAGE_SOCKET}:${TAG}"
           fi
-          {
-            echo "tag=$TAG"
-            echo "git_tag=${GITHUB_REF#refs/tags/}"
-            echo "api_tags<<TAGS"
-            echo "$API_TAGS" | tr ',' '\n'
-            echo "TAGS"
-            echo "socket_tags<<TAGS"
-            echo "$SOCKET_TAGS" | tr ',' '\n'
-            echo "TAGS"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: QEMU (arm64)
-        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
-        with:
-          platforms: arm64
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "git_tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
 
       - name: Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
@@ -201,63 +299,61 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build e push API (linux/amd64 + linux/arm64, tag de commit + digest)
-        id: build_api
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: .
-          file: docker/Dockerfile
-          target: app
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.api_tags }}
-          build-args: |
-            APP_VERSION=${{ steps.meta.outputs.tag }}
-            APP_COMMIT=${{ github.sha }}
-            APP_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ steps.meta.outputs.tag }}
-            org.opencontainers.image.licenses=AGPL-3.0-or-later
-          sbom: true
-          provenance: mode=max
-          cache-from: type=gha,scope=api
-          cache-to: type=gha,mode=max,scope=api
+      - name: Baixar digests das duas arquiteturas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/amd64 artifacts/arm64
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n arch-amd64 -D artifacts/amd64
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n arch-arm64 -D artifacts/arm64
+          test -f artifacts/amd64/image-amd64.json
+          test -f artifacts/arm64/image-arm64.json
 
-      - name: Build e push socket (linux/amd64 + linux/arm64, tag de commit + digest)
-        id: build_socket
-        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
-        with:
-          context: socket
-          file: socket/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.socket_tags }}
-          labels: |
-            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ steps.meta.outputs.tag }}
-            org.opencontainers.image.licenses=AGPL-3.0-or-later
-          sbom: true
-          provenance: mode=max
-          cache-from: type=gha,scope=socket
-          cache-to: type=gha,mode=max,scope=socket
+      - name: Criar manifesto multi-arch (linux/amd64 + linux/arm64) por tag imutável
+        id: merge
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          API_A64="$(jq -r .api_digest artifacts/amd64/image-amd64.json)"
+          API_ARM="$(jq -r .api_digest artifacts/arm64/image-arm64.json)"
+          SOCK_A64="$(jq -r .socket_digest artifacts/amd64/image-amd64.json)"
+          SOCK_ARM="$(jq -r .socket_digest artifacts/arm64/image-arm64.json)"
+          for d in "$API_A64" "$API_ARM" "$SOCK_A64" "$SOCK_ARM"; do
+            [[ "$d" =~ ^sha256:[0-9a-f]{64}$ ]]
+          done
+          API_ARGS=(-t "${IMAGE_API}:sha-${GITHUB_SHA}")
+          SOCKET_ARGS=(-t "${IMAGE_SOCKET}:sha-${GITHUB_SHA}")
+          if [[ "$TAG" != "sha-${GITHUB_SHA}" ]]; then
+            API_ARGS+=(-t "${IMAGE_API}:${TAG}")
+            SOCKET_ARGS+=(-t "${IMAGE_SOCKET}:${TAG}")
+          fi
+          docker buildx imagetools create "${API_ARGS[@]}" "${IMAGE_API}@${API_A64}" "${IMAGE_API}@${API_ARM}"
+          docker buildx imagetools create "${SOCKET_ARGS[@]}" "${IMAGE_SOCKET}@${SOCK_A64}" "${IMAGE_SOCKET}@${SOCK_ARM}"
+          API_DIGEST="$(docker buildx imagetools inspect "${IMAGE_API}:${TAG}" --format '{{.Manifest.Digest}}')"
+          SOCKET_DIGEST="$(docker buildx imagetools inspect "${IMAGE_SOCKET}:${TAG}" --format '{{.Manifest.Digest}}')"
+          [[ "$API_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$SOCKET_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "api_digest=$API_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "socket_digest=$SOCKET_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "API merge: ${IMAGE_API}:${TAG} -> ${API_DIGEST}"
+          echo "Socket merge: ${IMAGE_SOCKET}:${TAG} -> ${SOCKET_DIGEST}"
 
-      - name: SBOM CycloneDX da imagem da API (por digest)
+      - name: SBOM CycloneDX da imagem da API (por digest multi-arch)
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with:
-          image: ${{ env.IMAGE_API }}@${{ steps.build_api.outputs.digest }}
+          image: ${{ env.IMAGE_API }}@${{ steps.merge.outputs.api_digest }}
           format: cyclonedx-json
           output-file: sbom-api.cyclonedx.json
           registry-username: ${{ github.actor }}
           registry-password: ${{ secrets.GITHUB_TOKEN }}
           upload-artifact: false
 
-      - name: SBOM CycloneDX da imagem do socket (por digest)
+      - name: SBOM CycloneDX da imagem do socket (por digest multi-arch)
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with:
-          image: ${{ env.IMAGE_SOCKET }}@${{ steps.build_socket.outputs.digest }}
+          image: ${{ env.IMAGE_SOCKET }}@${{ steps.merge.outputs.socket_digest }}
           format: cyclonedx-json
           output-file: sbom-socket.cyclonedx.json
           registry-username: ${{ github.actor }}
@@ -268,10 +364,10 @@ jobs:
         env:
           TAG: ${{ steps.meta.outputs.tag }}
           GIT_TAG: ${{ steps.meta.outputs.git_tag }}
+          API_DIGEST: ${{ steps.merge.outputs.api_digest }}
+          SOCKET_DIGEST: ${{ steps.merge.outputs.socket_digest }}
         run: |
           set -euo pipefail
-          API_DIGEST="${{ steps.build_api.outputs.digest }}"
-          SOCKET_DIGEST="${{ steps.build_socket.outputs.digest }}"
           test -n "$API_DIGEST" && test -n "$SOCKET_DIGEST"
           if [[ "$TAG" == "sha-$GITHUB_SHA" ]]; then
             API_TAGS_JSON="[\"${IMAGE_API}:${TAG}\"]"
@@ -323,10 +419,9 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-
   release-map:
     name: release-map (tag <-> commit <-> digest publicado)
-    needs: images
+    needs: merge
     concurrency:
       group: release-map-publish
       cancel-in-progress: false

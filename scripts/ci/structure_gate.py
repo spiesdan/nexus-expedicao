@@ -192,7 +192,7 @@ def check(root: Path) -> list[str]:
             errors.append(f"SECURITY.md contém marca/canal herdado: {bad}")
 
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "linux/amd64,linux/arm64", "sbom"):
+    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
         if needle not in workflow:
             errors.append(f"ci.yml não contém o gate/etapa esperada: {needle}")
     use_re = re.compile(r"^\s*uses:\s*([^\s@]+)@([0-9a-f]{40})\b", re.MULTILINE)
