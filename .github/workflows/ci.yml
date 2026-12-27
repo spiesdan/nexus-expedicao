@@ -173,10 +173,16 @@ jobs:
             API_TAGS="${IMAGE_API}:${TAG}"
             SOCKET_TAGS="${IMAGE_SOCKET}:${TAG}"
           fi
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "git_tag=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
-          echo "api_tags=$API_TAGS" >> "$GITHUB_OUTPUT"
-          echo "socket_tags=$SOCKET_TAGS" >> "$GITHUB_OUTPUT"
+          {
+            echo "tag=$TAG"
+            echo "git_tag=${GITHUB_REF#refs/tags/}"
+            echo "api_tags<<TAGS"
+            echo "$API_TAGS" | tr ',' '\n'
+            echo "TAGS"
+            echo "socket_tags<<TAGS"
+            echo "$SOCKET_TAGS" | tr ',' '\n'
+            echo "TAGS"
+          } >> "$GITHUB_OUTPUT"
 
       - name: QEMU (arm64)
         uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
