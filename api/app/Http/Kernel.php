@@ -21,6 +21,9 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
+        // Modificado pela Expedição Nexus em 2026-12-27: gate fail-closed C-08 nas
+        // rotas de publicação/despacho/transição (config/expedicao.php).
+        \App\Http\Middleware\EnforcePublicationGate::class,
     ];
 
     /**

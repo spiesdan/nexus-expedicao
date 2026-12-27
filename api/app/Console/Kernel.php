@@ -15,7 +15,9 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // Modificado pela Expedição Nexus em 2026-12-27: expurgo diário dos uploads
+        // vencidos (C-04/L5). Retenção em config/expedicao.php (uploads.retention_days).
+        $schedule->command('expedicao:purge-uploads')->dailyAt('03:17')->withoutOverlapping();
     }
 
     /**

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\EgressAllowlist;
+use GuzzleHttp\Promise\Create;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionBeginning;
@@ -45,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->assertLegalIdentityForBoot();
+        $this->configureEgressAllowlist();
         $this->configureOutboundHttpLogging();
         $this->configureTransactionTripwire();
     }
@@ -174,6 +177,32 @@ class AppServiceProvider extends ServiceProvider
             ->map(fn ($frame) => ($frame['file'] ?? '?') . ':' . ($frame['line'] ?? '?'))
             ->values()
             ->all();
+    }
+
+    /**
+     * C-09: bloqueia, antes de sair da rede, qualquer chamada HTTP de saida cujo
+     * host nao esteja na allowlist (default-deny; dominios Fleetbase sempre negados).
+     */
+    protected function configureEgressAllowlist(): void
+    {
+        if (!EgressAllowlist::enabled()) {
+            return;
+        }
+
+        Http::globalMiddleware(function (callable $handler) {
+            return function (RequestInterface $request, array $options) use ($handler) {
+                $url = (string) $request->getUri();
+                if (!EgressAllowlist::urlAllowed($url)) {
+                    $host = (string) ($request->getUri()->getHost() ?: $url);
+
+                    return Create::rejectionFor(new \RuntimeException(
+                        "Egress bloqueado pela allowlist (C-09): host '{$host}' não permitido."
+                    ));
+                }
+
+                return $handler($request, $options);
+            };
+        });
     }
 
     protected function configureOutboundHttpLogging(): void

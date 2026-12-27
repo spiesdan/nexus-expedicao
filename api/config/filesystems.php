@@ -1,5 +1,9 @@
 <?php
 
+// Modificado pela Expedição Nexus em 2026-12-27 (ver MODIFICATIONS.md):
+// C-04 — disco default privado (local) e disco público removido; uploads só em
+// local/s3 privados (ver App\Support\UploadPolicy).
+
 return [
 
     /*
@@ -13,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('FILESYSTEM_DRIVER', 'public'),
+    'default' => env('FILESYSTEM_DRIVER', 'local'),
 
     /*
     |--------------------------------------------------------------------------
@@ -35,12 +39,6 @@ return [
             'root' => storage_path('app')
         ],
 
-        'public' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => env('APP_URL') . '/storage',
-        ],
-
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
@@ -49,6 +47,8 @@ return [
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            // C-04: bucket privado por padrão; URLs assinadas curtas só via BFF.
+            'visibility' => 'private',
         ],
 
         'gcs' => [
@@ -82,8 +82,7 @@ return [
     |
     */
 
-    'links' => [
-        public_path('storage') => storage_path('app/public')
-    ],
+    // C-04: sem link simbólico público (nada de storage/app/public servido direto).
+    'links' => [],
 
 ];

@@ -54,6 +54,18 @@ x-expedicao-env: &expedicao-env
   REGISTRY_INSTALLER_WORKER: "false"
   SENTRY_LARAVEL_DSN: ""
   TELESCOPE_ENABLED: "false"
+  # C-09: allowlist de egress no cliente HTTP (default-deny; Fleetbase sempre negado).
+  EGRESS_ALLOWLIST_ENABLED: "true"
+  EGRESS_ALLOWLIST: "localhost,127.0.0.1,::1,application,database,cache,socket,valhalla,vroom,osrm"
+  # C-08: segredo HMAC do gate de publicacao/despacho/transicao (>=32 chars, local do staging).
+  EXPEDICAO_GATE_SECRET: ${EXPEDICAO_GATE_SECRET:?defina EXPEDICAO_GATE_SECRET de staging (>=32 chars)}
+  EXPEDICAO_GATE_SECRET_PREVIOUS: ${EXPEDICAO_GATE_SECRET_PREVIOUS:-}
+  EXPEDICAO_GATE_MAX_SKEW_SECONDS: "300"
+  # C-10: CORS só para a origem do BFF (vazio no staging isolado = nenhuma origem).
+  EXPEDICAO_BFF_ORIGINS: ${EXPEDICAO_BFF_ORIGINS:-}
+  # C-04: uploads privados (limite 8 MiB, retencao 30 dias) no disco local.
+  EXPEDICAO_UPLOAD_MAX_BYTES: "8388608"
+  EXPEDICAO_UPLOAD_RETENTION_DAYS: "30"
   # C-04: storage privado (sem disco público); quota/limite no código em G2.
   FILESYSTEM_DRIVER: local
   FILESYSTEM_DISK: local
@@ -175,9 +187,18 @@ services:
       application: { condition: service_healthy }
 
 networks:
+  # Backend isolado: sem rota para a internet (egress deny-all).
   internal:
     internal: true
-  edge: {}
+  # `edge` só existe para publicar a porta loopback do ingress (Docker não
+  # publica porta de rede `internal`). Em hosts Linux,
+  # enable_ip_masquerade=false tira o NAT de saída do ingress; no Docker
+  # Desktop o ajuste não é aplicado, então o lockdown de egress do ingress
+  # é feito no firewall do host (scripts/egress-lockdown.sh, C-09).
+  edge:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
 
 volumes:
   expedicao_db:

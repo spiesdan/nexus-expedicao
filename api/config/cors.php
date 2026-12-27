@@ -1,37 +1,52 @@
 <?php
 
-use Fleetbase\Support\Utils;
+// Modificado pela Expedição Nexus em 2026-12-27 (ver MODIFICATIONS.md):
+// CORS restrito à origem do BFF da Expedição (C-10/F-Z6c). Sem
+// EXPEDICAO_BFF_ORIGINS não há origem cross-origin permitida (fail-closed).
+// O console Ember não é servido pela zona; localhost:4200 e CONSOLE_HOST/
+// FRONTEND_HOSTS deixam de existir.
+
+$bffOrigins = array_values(array_filter(array_map(
+    static fn ($origin) => rtrim(trim((string) $origin), '/'),
+    explode(',', (string) env('EXPEDICAO_BFF_ORIGINS', ''))
+), static fn ($origin) => $origin !== '' && $origin !== '*'));
 
 return [
 
     /*
     |--------------------------------------------------------------------------
-    | Cross-Origin Resource Sharing (CORS) Configuration
+    | Cross-Origin Resource Sharing (CORS)
     |--------------------------------------------------------------------------
     |
-    | Here you may configure your settings for cross-origin resource sharing
-    | or "CORS". This determines what cross-origin operations may execute
-    | in web browsers. You are free to adjust these settings as needed.
-    |
-    | To learn more: https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS
+    | Somente a origem explícita do BFF (EXPEDICAO_BFF_ORIGINS, lista separada
+    | por vírgula, ex.: https://expedicao-bff.interno) recebe CORS. Credenciais
+    | só são habilitadas quando há ao menos uma origem configurada.
     |
     */
 
-    'paths' => ['*', 'sanctum/csrf-cookie'],
+    'paths' => ['v1/*', 'int/v1/*', 'sanctum/csrf-cookie'],
 
-    'allowed_methods' => ['*'],
+    'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
-    'allowed_origins' => array_filter(['http://localhost:4200', env('CONSOLE_HOST'), Utils::addWwwToUrl(env('CONSOLE_HOST')), ...Utils::arrayFrom(env('FRONTEND_HOSTS', ''))]),
+    'allowed_origins' => $bffOrigins,
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => ['*'],
+    'allowed_headers' => [
+        'Accept',
+        'Authorization',
+        'Content-Type',
+        'Origin',
+        'X-Requested-With',
+        'X-CSRF-TOKEN',
+        'X-XSRF-TOKEN',
+        'X-Expedicao-Gate',
+    ],
 
-    'exposed_headers' => ['x-compressed-json', 'access-console-sandbox', 'access-console-sandbox-key', 'content-disposition'],
+    'exposed_headers' => ['content-disposition'],
 
-    // Browsers may reuse a preflight for a day; 0 sent an OPTIONS before every console request (perf audit X-1).
-    'max_age' => 86400,
+    'max_age' => 600,
 
-    'supports_credentials' => true,
+    'supports_credentials' => $bffOrigins !== [],
 
 ];
