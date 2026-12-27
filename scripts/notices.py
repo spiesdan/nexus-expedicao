@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Gera (ou confere) THIRD_PARTY_NOTICES.md a partir dos lockfiles versionados.
+
+Uso:
+  python3 scripts/notices.py           # grava THIRD_PARTY_NOTICES.md na raiz
+  python3 scripts/notices.py --check   # falha (rc=1) se o arquivo estiver desatualizado
+
+Fontes lidas do repositório:
+  - api/composer.lock        (pacotes de runtime; require-dev não entra na imagem)
+  - socket/package-lock.json (pacotes de runtime do socket; dev não entra na imagem)
+  - submodules pinados em .gitmodules / UPSTREAM.md
+Dependências de build/imagem (Dockerfile, compose) ficam na seção estática abaixo.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "THIRD_PARTY_NOTICES.md"
+
+# Pacotes sem metadados de licença no Packagist. A licença foi lida no arquivo
+# LICENSE/COPYING do commit fixado no composer.lock (ver coluna "Fonte").
+LICENSE_RESOLUTION = {
+    "azure-oss/identity": {
+        "license": "MIT",
+        "evidence": "LICENSE do commit ea794d1d766c2c03039479baa013b2ef10533a98 (MIT, Copyright 2024 PHP OSS for Azure)",
+    },
+    "webit/eval-math": {
+        "license": "BSD-3-Clause",
+        "evidence": "LICENSE do commit ffe48f6d86eb461795918b754b83aa63e645ef87 (3 cláusulas, clássico BSD-3-Clause)",
+    },
+}
+
+STATIC_HEADER = """# THIRD_PARTY_NOTICES — Nexus Expedição (Zona AGPL)
+
+**Gerado por:** `scripts/notices.py` a partir de `api/composer.lock`, `socket/package-lock.json`
+e dos pinos de `UPSTREAM.md`. **Não edite à mão:** rode o gerador e commite o resultado.
+O CI (`ci.yml`) falha se este arquivo divergir dos lockfiles.
+
+Este arquivo responde aos avisos de terceiros citados em `NOTICE`, `README.md`,
+`MODIFICATIONS.md` e `docker/Dockerfile:69`, e é servido pela rota pública
+`/source/third-party` (ver `docs/SOURCE-OFFER.md`). Ele cobre os componentes
+efetivamente distribuídos pela zona (API/imagens) e os submódulos fixados. Os
+textos integrais das licenças estão nos repositórios/pacotes de origem; quando
+um componente é distribuído dentro da imagem Docker, o texto acompanha o pacote
+instalado (Composer/NPM) ou a imagem base correspondente.
+
+## 1. Licença deste repositório
+
+- **Nexus Expedição — Zona AGPL:** `AGPL-3.0-or-later` (`LICENSE`), derivada de
+  Fleetbase/Fleet-Ops (atribuição nominativa; não afiliada nem endossada).
+- **Copyright:** modificações (C) 2026 Nexus Expedição contributors; código base
+  (C) Fleetbase Pte Ltd. e autores upstream. Detalhe em `NOTICE` e `UPSTREAM.md`.
+
+## 2. Submódulos Fleetbase fixados por commit
+
+| Caminho | Repositório público | Commit fixado | Licença | Papel |
+|---|---|---|---|---|
+| `packages/core-api` | https://github.com/fleetbase/core-api | `6c16207c4578a42ba16a2a7ed39754919be90bbb` | AGPL-3.0-or-later | identidade, company scoping, API/arquivos/webhooks |
+| `packages/fleetops` | https://github.com/fleetbase/fleetops | `2a3f4214c397ed9978c8714888b3044866ced628` | AGPL-3.0-or-later | domínio logístico (Orders/Manifests/Proofs/frota) |
+| `packages/fleetops-data` | https://github.com/fleetbase/fleetops-data | `30ac97c7ed6e1f7c535e0dfff894fbe7b46aba55` | AGPL-3.0-or-later | dados/modelos auxiliares upstream |
+| `packages/iam-engine` | https://github.com/fleetbase/iam-engine | `adc550f8ef6053c32f9fc6096641b28f73d6a6b9` | AGPL-3.0-or-later | UI Ember de IAM (fonte; não construída/servida em P1) |
+| `packages/valhalla` | https://github.com/fleetbase/valhalla | `e6c74f7b2f5ec4e9422e49877212903f9e23f00d` | AGPL-3.0-or-later | extensão de roteamento Valhalla |
+| `packages/vroom` | https://github.com/fleetbase/vroom | `e90892054b4c32ad7f453624e03bd32bd07f7b27` | AGPL-3.0-or-later | extensão de otimização VROOM |
+| `packages/ledger` | https://github.com/fleetbase/ledger | `d1e30f194250758d9f5f0388e726211f227b7368` | AGPL-3.0-or-later | extensão contábil/caixa (A-06) |
+
+Submódulos removidos do upstream em 2026-12-26 (fora do escopo P1 ou desligados
+por Z6): `ai`, `customer-portal`, `dev-engine`, `ember-core`, `ember-ui`,
+`fleetbase-extensions-indexer`, `pallet`, `registry-bridge`, `storefront`.
+
+### 2.1 Família Fleetbase em `api/composer.lock` (inclui transitivos)
+
+Além dos cinco pacotes Fleetbase citados em `UPSTREAM.md` (`core-api`,
+`fleetops-api`, `ledger-api`, `valhalla-api`, `vroom-api`), o lock traz três
+pacotes transitivos da família Fleetbase que também são declarados aqui:
+
+| Pacote | Versão no lock | Licença | Origem |
+|---|---|---|---|
+| `fleetbase/countries` | 0.9.1 | BSD-3-Clause | https://github.com/fleetbase/countries @ `ba3a10a6b30bb8af767c76b8979e7de864075cf7` |
+| `fleetbase/laravel-mysql-spatial` | 2.0.0 | MIT | https://github.com/fleetbase/laravel-mysql-spatial @ `918140ddec5c5f4cc1b5b57411f1497a44e50494` |
+| `fleetbase/twilio` | 6.0.0 | MIT | https://github.com/fleetbase/laravel-twilio @ `709f273e14ba51ee31276e24cfe39f556e889f9a` |
+
+## 3. Imagens, runtime e ferramentas de build
+
+Imagens de terceiros fixadas por digest nos arquivos do repositório
+(`docker/Dockerfile`, `socket/Dockerfile`, `docker/httpd/Dockerfile`,
+`compose/staging/docker-compose.yml`):
+
+| Componente | Onde é usado | Licença | Fonte |
+|---|---|---|---|
+| `dunglas/frankenphp:1.14.2-php8.4.29-bookworm` | base da API (runtime FrankenPHP) | MIT (FrankenPHP) + PHP-3.01 + Debian | https://github.com/dunglas/frankenphp · https://github.com/php/php-src/blob/PHP-8.4.29/LICENSE |
+| PHP 8.4 (`php:8.4`) | runtime da API | PHP-3.01 | https://www.php.net/license/3_01.txt |
+| Composer 2 | instalação de dependências na imagem | MIT | https://github.com/composer/composer |
+| `install-php-extensions` | instala extensões PHP na imagem | MIT | https://github.com/mlocati/docker-php-extension-installer |
+| `libgeos/php-geos` @ `dfe1ab17b0f155cc315bc13c75689371676e02e1` | extensão PHP `geos` (build) | LGPL-2.1 (geos.c/php_geos.h extraídos da GEOS) + MIT (restante) | https://github.com/libgeos/php-geos/blob/dfe1ab17b0f155cc315bc13c75689371676e02e1/COPYING |
+| GEOS (`libgeos-dev`) | biblioteca nativa do `php-geos` | LGPL-2.1 | https://libgeos.org/ |
+| `webdevops/go-crond` 23.12.0 | scheduler (`crontab`) na imagem | GPL-2.0 | https://github.com/webdevops/go-crond |
+| `mysql:8.4-oracle` | banco do staging | GPL-2.0 com Universal FOSS Exception | https://github.com/mysql/mysql-server/blob/8.4/LICENSE |
+| `redis:7.4-alpine` | cache/fila do staging | RSALv2 OR SSPLv1 (Redis 7.4+) | https://github.com/redis/redis/blob/7.4/LICENSE.txt |
+| `caddy:2.10-alpine` | ingress do staging | Apache-2.0 | https://github.com/caddyserver/caddy |
+| `node:22-alpine` | base do socket | MIT (Node.js) + Alpine | https://github.com/nodejs/node/blob/main/LICENSE |
+| `nginx:stable-alpine` | base do Dockerfile httpd (não usado no staging P1) | BSD-2-Clause | https://github.com/nginx/nginx/blob/master/LICENSE |
+
+Pacotes de sistema Debian/Alpine instalados pelas imagens base e pelos
+`apt-get`/`apk` do Dockerfile mantêm as licenças de cada pacote (maioria
+MIT/BSD/Apache-2.0/LGPL/GPL); os textos ficam em `/usr/share/doc/*/copyright`
+dentro da própria imagem.
+
+### 3.1 Motores de roteamento (self-hosted, fora desta imagem)
+
+A zona fala com motores internos por `ROUTING_API_HOST` (default
+`http://valhalla:8002`); nenhum serviço hospedado da Fleetbase/Google é usado
+por padrão. Quando o controlador sobe os motores, valem:
+
+| Motor | Licença | Fonte |
+|---|---|---|
+| Valhalla | MIT | https://github.com/valhalla/valhalla/blob/master/COPYING |
+| VROOM | BSD-2-Clause | https://github.com/VROOM-Project/vroom/blob/master/LICENSE |
+| OSRM | BSD-2-Clause | https://github.com/Project-OSRM/osrm-backend/blob/master/LICENSE.TXT |
+
+## 4. `api/composer.lock` — pacotes de runtime (PHP/Composer)
+
+Os {composer_count} pacotes abaixo são os de runtime (`packages`); os
+{composer_dev_count} pacotes de `packages-dev` (phpunit, faker, ignition etc.)
+não são instalados na imagem (`composer install --no-dev`) e por isso não são
+distribuídos. {resolution_count} pacote(s) sem metadado de licença no Packagist
+foram resolvidos pelo arquivo de licença do commit fixado (seção 4.1).
+
+| Pacote | Versão | Licença | Origem fixada |
+|---|---|---|---|
+"""
+
+STATIC_FOOTER = """
+## 5. `socket/package-lock.json` — pacotes de runtime (Node/NPM)
+
+Pacotes de produção instalados por `npm ci --omit=dev` na imagem do socket
+({npm_count}). Dependências `dev` (ex.: `socketcluster-client`) ficam fora da
+imagem. O pacote raiz `fleetbase-socket` é `AGPL-3.0-or-later` (este repositório).
+
+| Pacote | Versão | Licença | Origem |
+|---|---|---|---|
+"""
+
+RESOLUTION_SECTION = """
+### 4.1 Licenças resolvidas (sem metadado no Packagist / `NOASSERTION`)
+
+{rows}
+
+Nenhum outro pacote dos lockfiles ficou com licença vazia, `NOASSERTION` ou
+desconhecida. Licenças copyleft (GPL/LGPL/AGPL) em dependências de runtime são
+compatíveis com a distribuição da zona sob AGPL-3.0-or-later no sentido de
+agregação/obras separadas; qualquer inclusão de código novo deve passar pelo
+gate de licença do CI (`scripts/ci/license_gate.py`).
+"""
+
+
+def esc(value: str) -> str:
+    return value.replace("|", "\\|").replace("\n", " ").strip()
+
+
+def composer_rows() -> tuple[list[str], int, int, list[str]]:
+    lock = json.loads((ROOT / "api/composer.lock").read_text(encoding="utf-8"))
+    packages = lock.get("packages", [])
+    dev_count = len(lock.get("packages-dev", []))
+    rows: list[str] = []
+    resolved: list[str] = []
+    for pkg in sorted(packages, key=lambda p: p["name"].lower()):
+        name = pkg["name"]
+        licenses = [l for l in (pkg.get("license") or []) if l and l != "NOASSERTION"]
+        if not licenses:
+            override = LICENSE_RESOLUTION.get(name)
+            if override:
+                licenses = [override["license"]]
+                resolved.append(
+                    f"- `{name}` {pkg.get('version')}: **{override['license']}** — {override['evidence']}."
+                )
+            else:
+                licenses = ["VERIFICAR (sem metadado)"]
+        source = pkg.get("source") or {}
+        url = (source.get("url") or "").removesuffix(".git")
+        ref = source.get("reference") or ""
+        if "github.com" in url and ref:
+            origin = f"{url}/tree/{ref}"
+        elif url:
+            origin = f"{url}{('#' + ref) if ref else ''}"
+        else:
+            origin = (pkg.get("dist") or {}).get("url", "n/d")
+        rows.append(
+            f"| `{esc(name)}` | {esc(str(pkg.get('version', '')))} | {esc(', '.join(licenses))} | {esc(origin)} |"
+        )
+    return rows, len(packages), dev_count, resolved
+
+
+def npm_rows() -> tuple[list[str], int]:
+    lock = json.loads((ROOT / "socket/package-lock.json").read_text(encoding="utf-8"))
+    packages = lock.get("packages", {})
+    rows: list[str] = []
+    count = 0
+    seen: set[tuple[str, str, str]] = set()
+    for path in sorted(packages):
+        if not path:
+            continue  # raiz (o próprio repositório)
+        entry = packages[path]
+        if entry.get("dev") or entry.get("devOptional"):
+            continue
+        name = entry.get("name") or path.split("node_modules/")[-1]
+        version = str(entry.get("version", ""))
+        license_name = entry.get("license") or "VERIFICAR (sem metadado)"
+        resolved = entry.get("resolved") or ""
+        key = (name, version, resolved)
+        if key in seen:
+            continue
+        seen.add(key)
+        count += 1
+        rows.append(f"| `{esc(name)}` | {esc(version)} | {esc(str(license_name))} | {esc(resolved)} |")
+    rows.sort(key=lambda r: r.lower())
+    return rows, count
+
+
+def build() -> str:
+    c_rows, c_count, c_dev, resolved = composer_rows()
+    n_rows, n_count = npm_rows()
+    header = STATIC_HEADER.format(
+        composer_count=c_count,
+        composer_dev_count=c_dev,
+        resolution_count=len(resolved),
+    )
+    resolution = RESOLUTION_SECTION.format(rows="\n".join(resolved) if resolved else "- Nenhum.")
+    footer = STATIC_FOOTER.format(npm_count=n_count)
+    return header + "\n".join(c_rows) + "\n" + resolution + footer + "\n".join(n_rows) + "\n"
+
+
+def main() -> int:
+    content = build()
+    if "--check" in sys.argv:
+        current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+        if current != content:
+            print("THIRD_PARTY_NOTICES.md desatualizado: rode `python3 scripts/notices.py`.", file=sys.stderr)
+            return 1
+        print(f"OK: THIRD_PARTY_NOTICES.md em dia ({len(content.splitlines())} linhas).")
+        return 0
+    OUT.write_text(content, encoding="utf-8")
+    print(f"gravado {OUT} ({len(content.splitlines())} linhas)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

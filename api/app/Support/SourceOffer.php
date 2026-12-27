@@ -98,8 +98,20 @@ final class SourceOffer
         if (!isset($allowed[$name])) {
             abort(404);
         }
-        $path = base_path('../licenses/'.$allowed[$name]);
-        if (!is_file($path)) {
+        // Imagem Docker: /fleetbase/licenses/<arquivo> (COPY no Dockerfile).
+        // Checkout do repositório (testes/CI): <raiz>/<arquivo>.
+        $candidates = [
+            base_path('../licenses/'.$allowed[$name]),
+            base_path('../'.$allowed[$name]),
+        ];
+        $path = null;
+        foreach ($candidates as $candidate) {
+            if (is_file($candidate)) {
+                $path = $candidate;
+                break;
+            }
+        }
+        if ($path === null) {
             abort(404);
         }
 
