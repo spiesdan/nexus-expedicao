@@ -55,7 +55,15 @@ REQUIRED_PATHS = [
     "api/app/Support/EgressAllowlist.php",
     "api/app/Support/UploadPolicy.php",
     "scripts/notices.py",
+    ".gitleaks.toml",
     "scripts/ci/license_gate.py",
+    "scripts/ci/g2-rota-caso.mjs",
+    "qa/expedicao-p1-g2/catalogo/validar_suite_g2.mjs",
+    "qa/expedicao-p1-g2/catalogo/casos-g2.json",
+    "qa/expedicao-p1-g2/catalogo/fixtures-g2.json",
+    "qa/expedicao-p1-g2/catalogo/mapa-rotas-g2.json",
+    "qa/expedicao-p1-g2/catalogo/rotas-planejadas-g2.json",
+    "qa/expedicao-p1-g2/catalogo/PROVENIENCIA.json",
     "scripts/egress-lockdown.sh",
     "docker/scripts/run-scheduler.sh",
 ]
@@ -192,7 +200,7 @@ def check(root: Path) -> list[str]:
             errors.append(f"SECURITY.md contém marca/canal herdado: {bad}")
 
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
+    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
         if needle not in workflow:
             errors.append(f"ci.yml não contém o gate/etapa esperada: {needle}")
     use_re = re.compile(r"^\s*uses:\s*([^\s@]+)@([0-9a-f]{40})\b", re.MULTILINE)

@@ -1,0 +1,13 @@
+# Configuração do secret scan (gitleaks) — regras padrão + allowlist estreita.
+# O branch release-map guarda apenas metadados públicos de build (tags, commit
+# e digests de imagem, ex.: ghcr.io/...-api:sha-<commit>): o padrão genérico de
+# "api key" confunde o sufixo -api:sha-... com segredo. Nada mais é permitido.
+title = "nexus-expedicao gitleaks"
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "release-map publico (tags/commit/digest de imagens; sem segredos)"
+paths = [
+  '''^release-map/''',
+]
