@@ -54,8 +54,12 @@ em `webhook-server.webhook_job`) usa cliente Guzzle próprio com
 `allow_redirects=false` e `App\Support\WebhookEgress::handlerStack()`, que
 aplica a mesma allowlist no handler do job cobrindo host, IP literal e DNS
 resolvido (nome interno só resolve para loopback/RFC1918/ULA; link-local,
-metadata, multicast e falha de DNS são recusados). Testes:
-`api/tests/Unit/Webhook/ExpedicaoCallWebhookJobTest.php`. Defaults: `localhost,127.0.0.1,::1,application,database,cache,socket,valhalla,vroom,osrm`.
+metadata, multicast e falha de DNS são recusados). Os dois dispatches de
+webhook do core-api (`SendResourceLifecycleWebhook` e
+`WebhookRequestLogController`) passam por `WebhookCall::create()`, que usa
+`webhook-server.webhook_job`; o app da zona não chama webhook por Guzzle/Http
+direto. Testes (incluindo dispatch real por `WebhookCall` e mutação negativa
+sem a correção): `api/tests/Unit/Webhook/ExpedicaoCallWebhookJobTest.php`. Defaults: `localhost,127.0.0.1,::1,application,database,cache,socket,valhalla,vroom,osrm`.
 Sufixos `fleetbase.io` e `fleetbase.com` são **sempre** negados, mesmo que
 alguém tente adicioná-los à lista. Desligar só por decisão explícita
 (`EGRESS_ALLOWLIST_ENABLED=false`) e nunca em instância real.

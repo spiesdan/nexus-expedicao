@@ -251,7 +251,18 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
   da allowlist é bloqueado sem entrega; host permitido retorna 200; HTTPS
   self-signed é rejeitado com `verify_ssl=true`; config aponta para o job
   guardado; mutação negativa com o job upstream sem a correção seguindo o 302
-  e entregando no alias). `api/tests/Unit/Support/EgressAllowlistTest.php`
+  e entregando no alias). O caminho real de dispatch também é coberto:
+  `WebhookCall::create()->dispatch()` enfileira `ExpedicaoCallWebhookJob` e
+  `dispatchSync()` contra servidor HTTP local (`api/tests/Fixtures/webhook-counting-server.php`)
+  não segue 302, entrega host permitido e bloqueia alias fora da allowlist sem
+  conectar; com `webhook_job = CallWebhookJob::class` (sem a correção) o mesmo
+  dispatch faz a segunda requisição do 302. TLS self-signed via `WebhookCall`
+  falha no dispatch real. `api/tests/Unit/Support/EgressAllowlistTest.php`
   cobre `destinationAllowed()` e faixas de IP; servidor TLS local de teste em
   `api/tests/Fixtures/self-signed-tls-server.php`.
+- Auditoria de dispatches: no core-api os únicos `WebhookCall::create()` são
+  `Listeners/SendResourceLifecycleWebhook` e
+  `Http/Controllers/Internal/v1/WebhookRequestLogController`, ambos usam
+  `webhook-server.webhook_job`; `api/app` não tem chamada direta de Guzzle/Http
+  para webhook (o único Guzzle de saída é o próprio job guardado).
 - Docs: `docs/SECURITY-DEFAULTS.md` e `docs/EGRESS-ALLOWLIST.md` atualizados.
