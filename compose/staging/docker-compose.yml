@@ -47,6 +47,8 @@ x-expedicao-env: &expedicao-env
   OAUTH_MICROSOFT_ENABLED: "false"
   OAUTH_GITHUB_ENABLED: "false"
   OAUTH_APPLE_ENABLED: "false"
+  # C-06: onboarding/join/request-code bloqueados fail-closed (404) na API interna.
+  EXPEDICAO_ONBOARDING_ENABLED: "false"
   # C-09: defaults externos desligados; sem registry/update/hosted routing Fleetbase.
   UPDATE_CHECK_ENABLED: "false"
   ROUTING_AUTO_REGISTER: "false"

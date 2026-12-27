@@ -77,4 +77,27 @@ return [
         'directory'       => (string) env('EXPEDICAO_UPLOAD_DIRECTORY', 'expedicao-uploads'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | C-06 — onboarding/join/request-code desligados fail-closed na zona
+    |--------------------------------------------------------------------------
+    | O console nao e servido e o provisionamento fica no BFF/SSO (G2). Mesmo
+    | chamadas diretas na API interna (rede internal) respondem 404 para
+    | /int/v1/onboard/*, /v1/onboard/* e /v1/customers/request-code enquanto
+    | EXPEDICAO_ONBOARDING_ENABLED=false (default). Ver docs/SECURITY-DEFAULTS.md.
+    */
+    'onboarding' => [
+        'enabled' => filter_var(env('EXPEDICAO_ONBOARDING_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'blocked_paths' => [
+            'int/v1/onboard',
+            'int/v1/onboard/*',
+            'v1/onboard',
+            'v1/onboard/*',
+            'v1/customers/request-code',
+            // C-02/C-06: registro/join self-service também fecham fail-closed na zona.
+            'int/v1/auth/sign-up',
+            'int/v1/auth/join-organization',
+        ],
+    ],
+
 ];

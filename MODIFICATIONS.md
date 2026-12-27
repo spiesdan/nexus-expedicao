@@ -188,3 +188,19 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
   `/health`, `/oauth/token` e `/console` 404 no ingress).
 - `scripts/ci/structure_gate.py` passa a exigir o catálogo/gate G2 e o comando
   de seed; `docs/STAGING-SYNTHETIC.md` documenta seed, migrations e gate.
+
+### G1 — bloqueio fail-closed de onboarding/join e log do teste L1 (2026-12-27)
+
+- `api/config/expedicao.php` + `api/app/Http/Middleware/BlockDisabledOnboarding.php`
+  (novo, middleware global em `App\Http\Kernel`): com `EXPEDICAO_ONBOARDING_ENABLED=false`
+  (default e explícito no compose de staging), respondem **404** sem chegar ao
+  controller — mesmo chamadas direto na API interna — para `/int/v1/onboard*`,
+  `/v1/onboard*` (driver, join, request-code, driver-onboard-settings),
+  `/v1/customers/request-code`, `/int/v1/auth/sign-up` e
+  `/int/v1/auth/join-organization`. Teste negativo: `api/tests/Feature/OnboardingDisabledTest.php`.
+- `.github/workflows/ci.yml`: o job `php` passa a publicar no log o `--testdox`
+  de `LegalFailClosedTest` (modo real sem `LEGAL_*` → 503/falha de boot; staging
+  sintético → 200 com placeholders marcados), anexável como prova do L1.
+- Docs alinhados: `README.md`, `docs/SECURITY-DEFAULTS.md`,
+  `compose/staging/docker-compose.yml`, `compose/staging/.env.staging.example`.
+- `scripts/ci/structure_gate.py` passa a exigir o middleware e o teste de onboarding.

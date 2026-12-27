@@ -20,7 +20,9 @@ pela Fleetbase) e licenciada em **AGPL-3.0-or-later**.
   staging tudo escuta apenas em `127.0.0.1`/rede interna.
 - OAuth server/registro/social/onboarding/join de motorista desligados
   (`OAUTH_SERVER_ENABLED=false`, `OAUTH_SERVER_REGISTRATION_ENABLED=false`,
-  `OAUTH_ENABLED=false`, `OAUTH_ALLOW_REGISTRATION=false`).
+  `OAUTH_ENABLED=false`, `OAUTH_ALLOW_REGISTRATION=false`); as rotas de
+  onboarding/join/request-code também respondem 404 fail-closed no próprio app
+  (`EXPEDICAO_ONBOARDING_ENABLED=false`, middleware `BlockDisabledOnboarding`).
 - Registry/marketplace/extensões dinâmicas e auto-update Fleetbase removidos
   ou desligados (`REGISTRY_SERVICE_URL` ausente, `UPDATE_CHECK_ENABLED=false`,
   `ROUTING_AUTO_REGISTER=false`, `FILE_RESOLVER_ALLOW_REMOTE_URLS=false`).

@@ -54,6 +54,8 @@ REQUIRED_PATHS = [
     "api/app/Support/GateVerifier.php",
     "api/app/Support/EgressAllowlist.php",
     "api/app/Support/UploadPolicy.php",
+    "api/app/Http/Middleware/BlockDisabledOnboarding.php",
+    "api/tests/Feature/OnboardingDisabledTest.php",
     "scripts/notices.py",
     ".gitleaks.toml",
     "scripts/ci/license_gate.py",

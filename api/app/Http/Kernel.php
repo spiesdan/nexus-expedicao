@@ -24,6 +24,9 @@ class Kernel extends HttpKernel
         // Modificado pela Expedição Nexus em 2026-12-27: gate fail-closed C-08 nas
         // rotas de publicação/despacho/transição (config/expedicao.php).
         \App\Http\Middleware\EnforcePublicationGate::class,
+        // C-06: onboarding/join/request-code bloqueados fail-closed (404) na API
+        // interna; o ingress já nega o resto. Ver config/expedicao.php.
+        \App\Http\Middleware\BlockDisabledOnboarding::class,
     ];
 
     /**

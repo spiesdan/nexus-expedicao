@@ -139,6 +139,14 @@ jobs:
           EXPEDICAO_SYNTHETIC_STAGING: 'true'
         run: vendor/bin/phpunit --colors=never
 
+      - name: Log do teste negativo L1 fail-closed (testdox)
+        working-directory: api
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          EXPEDICAO_SYNTHETIC_STAGING: 'true'
+        run: vendor/bin/phpunit --colors=never --testdox --filter LegalFailClosedTest
+
   socket:
     name: socket (node test)
     runs-on: ubuntu-24.04

@@ -22,6 +22,14 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
   (`api/config/oauth.php`, `api/config/oauth-server.php`, compose).
 - Console Ember não é construído nem servido; registry de extensões, installer
   worker e `REGISTRY_SERVICE_URL` removidos/desligados (`MODIFICATIONS.md`).
+- Onboarding/join/request-code bloqueados **fail-closed no app** (C-06):
+  `EXPEDICAO_ONBOARDING_ENABLED=false` (default) + middleware global
+  `App\Http\Middleware\BlockDisabledOnboarding` responde **404** sem chegar ao
+  controller para `/int/v1/onboard/*`, `/v1/onboard/*` (driver, join,
+  request-code, driver-onboard-settings), `/v1/customers/request-code`,
+  `/int/v1/auth/sign-up` e `/int/v1/auth/join-organization`, mesmo chamando
+  direto a API interna; o ingress já responde 404 para o resto. Teste:
+  `tests/Feature/OnboardingDisabledTest.php`.
 - `SMS_AUTH_BYPASS_CODE` ausente; sem platform token no repositório.
 
 ## Serviços externos e egress (C-09)
