@@ -101,7 +101,7 @@ function evidenciaRota(pkg, relArquivo, regex, groupRegex) {
   };
 }
 
-// Tabela de evidência das rotas de zona do contrato P1 (QA v1.8). Cada entrada
+// Tabela de evidência das rotas de zona do contrato P1 (QA v1.9). Cada entrada
 // aponta o literal no arquivo do submódulo fixado no head.
 export const EVIDENCIA_ZONA = {
   'GET /v1/orders': {
@@ -304,7 +304,7 @@ async function executar(root, packagesDir, exportDir) {
     writeFileSync(join(exportDir, 'mapa-real.json'), JSON.stringify(mapaReal, null, 2) + '\n');
   }
   const chavesCobertura = Object.keys(mapaReal.rotas).length;
-  console.log(`G2 rota->caso (zona): ${manifesto.rotas.length} rotas reais, ${chavesCobertura} chaves no mapa real, ${catalogo.casos.length} casos no catálogo v1.8.`);
+  console.log(`G2 rota->caso (zona): ${manifesto.rotas.length} rotas reais, ${chavesCobertura} chaves no mapa real, ${catalogo.casos.length} casos no catálogo v1.9.`);
   console.log(`rotas de zona do contrato ainda não implementadas no head: ${naoImplementadas.length} (${naoImplementadas.join(', ') || 'nenhuma'})`);
   if (exportDir) console.log(`manifesto/mapa gravados em ${exportDir}`);
   if (unicos.length) {

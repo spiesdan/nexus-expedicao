@@ -1,8 +1,8 @@
 # Catálogo e gate G2 (C-07) na Zona AGPL
 
-`catalogo/` é cópia fiel do catálogo adversarial G2 do QA (**errata v1.8**,
+`catalogo/` é cópia fiel do catálogo adversarial G2 do QA (**errata v1.9**,
 144 registros = 129 negativos + 14 controles positivos + 1 readiness
-`T2-READY-01`; fixtures v1.5), com hashes conferidos contra
+`T2-READY-01`; fixtures v1.6), com hashes conferidos contra
 `catalogo/PROVENIENCIA.json` no CI. A fonte canônica é
 `Shared/nexus-expedicao/qa/expedicao-p1-g2/`; atualizar só junto com o QA.
 

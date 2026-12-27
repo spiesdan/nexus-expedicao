@@ -1,7 +1,7 @@
 <?php
 
 // Adicionado pela Expedição Nexus em 2026-12-27 (ver MODIFICATIONS.md).
-// P3/G2: seed sintético idempotente das fixtures-g2.json (contrato QA v1.5) na
+// P3/G2: seed sintético idempotente das fixtures-g2.json (contrato QA v1.6) na
 // zona AGPL. Só roda em staging sintético declarado (EXPEDICAO_SYNTHETIC_STAGING=true);
 // nunca em instância real. Rodar 2x produz o mesmo estado e o mesmo manifesto
 // (checksums/timestamps determinísticos), sem ler nem gravar segredo literal.
@@ -20,9 +20,9 @@ final class ExpedicaoSeedG2Command extends Command
 
     protected $description = 'Seed sintetico idempotente das fixtures G2 (somente staging sintetico declarado)';
 
-    // data_utc das fixtures v1.5 (2026-12-26T23:33:44Z): timestamps fixos para
+    // data_utc das fixtures v1.6 (2026-12-27T10:45:00Z): timestamps fixos para
     // a 2a execução não alterar linhas nem checksums.
-    private const TS = '2026-12-26 23:33:44';
+    private const TS = '2026-12-27 10:45:00';
 
     // bcrypt de uma senha placeholder sintética (não é segredo; staging sem login real).
     private const PASSWORD_HASH = '$2y$12$gVYukowX9126Hr5beHNDq.M.OwBKZWG/D8dYZQtfEF90OKKIhqdNi';

@@ -78,6 +78,9 @@ x-expedicao-env: &expedicao-env
   SESSION_SECURE_COOKIE: "true"
   SESSION_HTTP_ONLY: "true"
   SESSION_SAME_SITE: lax
+  # P3/P5/P6: fixtures sintéticas read-only montadas no application; a fonte
+  # viva de contagens (G2_CONTAGENS_CMD) exige este caminho (fail-closed sem ele).
+  G2_CONTAGENS_FIXTURES: "/fleetbase/seed/fixtures-g2.json"
   # L1: placeholders permitidos SOMENTE porque o staging sintético é declarado aqui.
   EXPEDICAO_SYNTHETIC_STAGING: "true"
   LEGAL_CONTROLLER_NAME: "[controlador de exemplo — staging sintético]"

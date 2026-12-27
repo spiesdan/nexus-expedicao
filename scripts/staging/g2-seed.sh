@@ -11,16 +11,19 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 OUT="${1:?uso: g2-seed.sh <out-dir> [env-file]}"
-ENV_FILE="${2:-compose/staging/.env.staging}"
-COMPOSE_FILE="compose/staging/docker-compose.yml"
+# P3/G2 no stack integrado: permite apontar para o compose do ambiente
+# integrado sem alterar o caminho padrao do staging isolado da zona.
+COMPOSE_FILE="${G2_COMPOSE_FILE:-compose/staging/docker-compose.yml}"
+ENV_FILE="${2:-${G2_COMPOSE_ENV_FILE:-compose/staging/.env.staging}}"
+SERVICE="${G2_ZONA_SERVICE:-application}"
+FIXTURES="${G2_SEED_FIXTURES_PATH:-/fleetbase/seed/fixtures-g2.json}"
 DC=(docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE")
-FIXTURES=/fleetbase/seed/fixtures-g2.json
 
 mkdir -p "$OUT"
 
 run_seed() {
   local dest="$1"
-  "${DC[@]}" exec -T -e LOG_CHANNEL=stderr application \
+  "${DC[@]}" exec -T -e LOG_CHANNEL=stderr "$SERVICE" \
     php artisan expedicao:seed-g2 --fixtures="$FIXTURES" > "$dest"
 }
 

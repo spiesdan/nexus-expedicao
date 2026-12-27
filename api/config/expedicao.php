@@ -100,4 +100,19 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | G2 — P3/P5/P6: fontes vivas e refs sinteticas da zona no staging
+    |--------------------------------------------------------------------------
+    | A zona nao aceita valor padrao inseguro: G2_CONTAGENS_FIXTURES e o unico
+    | caminho das fixtures sinteticas (montadas read-only no staging) e, ausente
+    | ou ilegivel, o comando expedicao:contagens-g2 falha fechado (rc=2). O
+    | contrato do runner (G2_CONTAGENS_URL > G2_CONTAGENS_CMD > G2_CONTAGENS_ARQUIVO)
+    | e externo ao app; a zona e consumida por G2_CONTAGENS_CMD via
+    | scripts/staging/g2-contagens.sh. Nenhum valor de segredo/PII e exposto.
+    */
+    'g2' => [
+        'fixtures_path' => (string) env('G2_CONTAGENS_FIXTURES', ''),
+    ],
+
 ];

@@ -204,3 +204,25 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
 - Docs alinhados: `README.md`, `docs/SECURITY-DEFAULTS.md`,
   `compose/staging/docker-compose.yml`, `compose/staging/.env.staging.example`.
 - `scripts/ci/structure_gate.py` passa a exigir o middleware e o teste de onboarding.
+
+### G2 — P3/P5/P6 lado zona (2026-12-27)
+
+- `api/app/Support/G2Contagens.php` + `api/app/Console/Commands/ExpedicaoContagensG2Command.php`:
+  fonte viva de contagens/checksums por company A/B/SUSPENSA (MySQL + storage
+  privado), sem PII/segredo no JSON; roda só com `EXPEDICAO_SYNTHETIC_STAGING=true`
+  e `G2_CONTAGENS_FIXTURES` (fail-closed).
+- `api/app/Support/G2Config.php` + `api/app/Console/Commands/ExpedicaoRefsG2Command.php`:
+  checklist P6 apenas por nome/booleano das refs `G2_*` aceitas pela zona;
+  `G2_CONTAGENS_FIXTURES` ausente/ilegível falha fechado (rc=2).
+- `scripts/staging/g2-contagens.sh`: wrapper para o runner via `G2_CONTAGENS_CMD`
+  (stdout JSON puro; `LOG_CHANNEL=stderr`); `scripts/staging/g2-seed.sh` aceita
+  `G2_COMPOSE_FILE`/`G2_COMPOSE_ENV_FILE`/`G2_ZONA_SERVICE` para o stack
+  integrado do G2, mantendo o caminho padrão do staging da zona.
+- `compose/staging/docker-compose.yml`: passa `G2_CONTAGENS_FIXTURES` explícito
+  no serviço da zona (fixtures montadas read-only).
+- Testes: `api/tests/Feature/G2ZonaTest.php` (fail-closed sem fixtures, modo
+  real bloqueado, checklist sem valores). `structure_gate.py` exige os novos
+  arquivos.
+- `qa/expedicao-p1-g2/catalogo/` sincronizado com a errata QA **v1.9**
+  (fixtures v1.6, UUIDs hexadecimais `e0000000-...`; 144 casos e mapa v1.8 sem
+  mudança) e seed/contagens alinhados aos timestamps das fixtures v1.6.

@@ -89,8 +89,48 @@ checksums por tabela/company (A/B/SUSPENSA), objetos de storage e hashes dos
 arquivos (`sha256_arquivos_bucket`), `linhas_audit`, notificações e timestamps.
 
 O CI (`job g2-rota-caso`) exporta o manifesto real de rotas da zona do head e
-reprova rota nova sem caso adversarial negativo no catálogo/mapa QA v1.8; ver
+reprova rota nova sem caso adversarial negativo no catálogo/mapa QA v1.9; ver
 `qa/expedicao-p1-g2/README.md`. Este gate é estático: **não** é PASS de G2.
+
+## Fonte viva de contagens G2 (P5) e refs G2_* (P6)
+
+A zona expõe uma **fonte viva** (lida do MySQL e do storage privado no momento
+da chamada) em `php artisan expedicao:contagens-g2`, que devolve somente JSON
+com `companies.{A,B,SUSPENSA}` (contagens/checksums por tabela, storage,
+`linhas_audit`, eventos/notificações e timestamps; nunca PII ou segredo).
+O comando é fail-closed: exige `EXPEDICAO_SYNTHETIC_STAGING=true` e a ref
+`G2_CONTAGENS_FIXTURES` apontando para o `fixtures-g2.json` sintético
+(read-only); no compose de staging o caminho é
+`/fleetbase/seed/fixtures-g2.json`.
+
+O runner consome a fonte por **`G2_CONTAGENS_CMD`** (precedência do runner:
+`G2_CONTAGENS_URL` > `G2_CONTAGENS_CMD` > `G2_CONTAGENS_ARQUIVO`; a zona não
+expõe rota HTTP nova no P1):
+
+```bash
+# no host do staging, dentro do worktree da zona:
+G2_CONTAGENS_CMD='bash scripts/staging/g2-contagens.sh' node qa/expedicao-p1-g2/runner/cli.mjs ...
+# ou manualmente (stdout = JSON puro, logs em stderr):
+bash scripts/staging/g2-contagens.sh
+```
+
+Para o stack integrado do G2, `scripts/staging/g2-contagens.sh` e
+`scripts/staging/g2-seed.sh` aceitam `G2_COMPOSE_FILE`, `G2_COMPOSE_ENV_FILE`
+(ou o argumento `[env-file]` do seed) e `G2_ZONA_SERVICE` (default
+`application`) para apontar ao compose do ambiente integrado sem tocar o
+compose padrão da zona. O seed (`g2-seed.sh`) continua aceitando
+`G2_SEED_FIXTURES_PATH` (default `/fleetbase/seed/fixtures-g2.json`).
+
+Checklist P6 (somente nomes/booleanos, nunca valores):
+
+```bash
+docker compose ... exec -T application php artisan expedicao:refs-g2
+# {"schema":"g2-refs-v1","escopo":"zona AGPL","refs":[{"nome":"G2_CONTAGENS_FIXTURES",...}]}
+```
+
+As demais refs `G2_*` de fixture/sessão (`G2_EXPEDICAO_BFF_SESSION_*`,
+`G2_API_KEY_*`, etc.) são de outros componentes (Nexus/BFF/SSO/runner) e não
+são consumidas pela zona; ver `compose/staging` e os handoffs P2/P6.
 
 ## Limites conhecidos do P1
 
