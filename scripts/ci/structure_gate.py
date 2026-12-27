@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Gate de estrutura/links/segurança estática do repo nexus-expedicao (F-Z2).
+
+Uso:
+  python3 scripts/ci/structure_gate.py             # valida o repositório atual
+  python3 scripts/ci/structure_gate.py --self-test # prova que mutações reprovam
+
+Valida:
+  - docs/* e .github/workflows/ci.yml presentes; links docs/ do README resolvem;
+  - Dockerfile/compose: imagens fixadas por digest; downloads de build com
+    sha256sum -c; sem pnpm solto; portas só em 127.0.0.1;
+  - .gitignore ignora compose/staging/.env.staging e mantém o .example;
+  - CORS restrito ao BFF (sem localhost:4200/CONSOLE_HOST/FRONTEND_HOSTS/`*`);
+  - SECURITY.md sem marca/canal Fleetbase; docs com conteúdo mínimo;
+  - .env.staging.example só com placeholders.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+REQUIRED_DOCS = [
+    "docs/SELF-HOST.md",
+    "docs/STAGING-SYNTHETIC.md",
+    "docs/SECURITY-DEFAULTS.md",
+    "docs/BACKUP-RESTORE.md",
+    "docs/EGRESS-ALLOWLIST.md",
+    "docs/SIZING.md",
+    "docs/SOURCE-OFFER.md",
+    "docs/GATE-C08.md",
+]
+
+REQUIRED_PATHS = [
+    ".github/workflows/ci.yml",
+    "THIRD_PARTY_NOTICES.md",
+    "SECURITY.md",
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "docker/Dockerfile",
+    "socket/Dockerfile",
+    "docker/httpd/Dockerfile",
+    "compose/staging/docker-compose.yml",
+    "compose/staging/.env.staging.example",
+    "api/config/expedicao.php",
+    "api/config/cors.php",
+    "api/app/Support/LegalIdentity.php",
+    "api/app/Support/GateVerifier.php",
+    "api/app/Support/EgressAllowlist.php",
+    "api/app/Support/UploadPolicy.php",
+    "scripts/notices.py",
+    "scripts/ci/license_gate.py",
+    "scripts/egress-lockdown.sh",
+]
+
+DIGEST_RE = re.compile(r"@sha256:[0-9a-f]{64}\b")
+FROM_RE = re.compile(r"^\s*FROM\s+(\S+)", re.MULTILINE)
+IMAGE_RE = re.compile(r"^\s*image:\s*(.+?)\s*$", re.MULTILINE)
+PORT_RE = re.compile(r"^\s*-\s*[\"']?([^\"']+)[\"']?\s*$", re.MULTILINE)
+
+FORBIDDEN_CORS_PATTERNS = [
+    "localhost:4200",
+    "CONSOLE_HOST",
+    "FRONTEND_HOSTS",
+    "'allowed_methods' => ['*']",
+    "'allowed_headers' => ['*']",
+    "'paths' => ['*'",
+]
+FORBIDDEN_SECURITY_PATTERNS = ["hello@fleetbase.io", "At Fleetbase"]
+PLACEHOLDER_ALLOWED_PREFIXES = (
+    "http://127.0.0.1:8088",
+    "http://valhalla:8002",
+    "8088",
+    "http://bff",
+    "https://bff",
+)
+
+
+def git_check_ignore(root: Path, rel: str) -> bool:
+    proc = subprocess.run(
+        ["git", "-C", str(root), "check-ignore", "-q", "--no-index", rel],
+        capture_output=True,
+    )
+    return proc.returncode == 0
+
+
+def check(root: Path) -> list[str]:
+    errors: list[str] = []
+
+    for rel in REQUIRED_PATHS + REQUIRED_DOCS:
+        if not (root / rel).is_file():
+            errors.append(f"arquivo obrigatório ausente: {rel}")
+    if errors:
+        return errors
+
+    for doc in REQUIRED_DOCS:
+        size = len((root / doc).read_text(encoding="utf-8").strip())
+        if size < 300:
+            errors.append(f"doc muito curto ({size} chars): {doc}")
+
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    for doc_ref in sorted(set(re.findall(r"docs/[A-Za-z0-9._-]+\.md", readme))):
+        if not (root / doc_ref).is_file():
+            errors.append(f"README cita {doc_ref}, que não existe")
+
+    # Dockerfiles: FROM por digest (ou estágio alias) e downloads com checksum.
+    for rel in ("docker/Dockerfile", "socket/Dockerfile", "docker/httpd/Dockerfile"):
+        text = (root / rel).read_text(encoding="utf-8")
+        for image in FROM_RE.findall(text):
+            if image.startswith("base") or image in ("scheduler", "queue", "app"):
+                continue
+            if not DIGEST_RE.search(image):
+                errors.append(f"{rel}: FROM sem digest: {image}")
+        lines = text.splitlines()
+        for i, line in enumerate(lines):
+            remote_curl = re.search(r"curl\s+.*https?://", line) and not re.search(r"https?://(127\.0\.0\.1|localhost)", line)
+            remote_wget = re.search(r"wget\s+.*https?://", line) and not re.search(r"https?://(127\.0\.0\.1|localhost)", line)
+            if remote_curl or remote_wget:
+                window = "\n".join(lines[i : i + 4])
+                if "sha256sum -c" not in window:
+                    errors.append(f"{rel}:{i + 1}: download sem verificação sha256sum -c")
+        if "npm install -g pnpm" in text:
+            errors.append(f"{rel}: pnpm instalado sem versão/checksum")
+
+    compose = (root / "compose/staging/docker-compose.yml").read_text(encoding="utf-8")
+    env_example = (root / "compose/staging/.env.staging.example").read_text(encoding="utf-8")
+    for image in IMAGE_RE.findall(compose):
+        if image.startswith("${"):
+            var = image[2:].split(":")[0].split("}")[0]
+            if var not in env_example:
+                errors.append(f"compose: variável de imagem {var} sem definição no .env.staging.example")
+            if f"{var}=" not in env_example or "@sha256:" not in env_example.split(f"{var}=", 1)[1].splitlines()[0]:
+                errors.append(f"compose: {var} não aponta para imagem por @sha256 no exemplo")
+        elif not DIGEST_RE.search(image):
+            errors.append(f"compose: imagem sem digest: {image}")
+    if "internal: true" not in compose:
+        errors.append("compose: rede internal (internal: true) ausente")
+    if "127.0.0.1:${INGRESS_PORT" not in compose:
+        errors.append("compose: publicação do ingress não está restrita a 127.0.0.1")
+    for match in re.finditer(r"^\s*ports:\s*\n((?:\s+-.*\n)+)", compose, re.MULTILINE):
+        for port in PORT_RE.findall(match.group(1)):
+            if not port.startswith("127.0.0.1:"):
+                errors.append(f"compose: porta não restrita a loopback: {port}")
+    for forbidden in ("privileged: true", "network_mode: host"):
+        if forbidden in compose:
+            errors.append(f"compose: configuração proibida presente: {forbidden}")
+    if "EXPEDICAO_SYNTHETIC_STAGING: \"true\"" not in compose:
+        errors.append("compose: staging sintético sem EXPEDICAO_SYNTHETIC_STAGING=true explícito")
+    for required_env in ("EXPEDICAO_GATE_SECRET", "EGRESS_ALLOWLIST", "EGRESS_ALLOWLIST_ENABLED", "EXPEDICAO_BFF_ORIGINS"):
+        if required_env not in compose:
+            errors.append(f"compose: variável obrigatória ausente: {required_env}")
+
+    # .env.staging.example: sem segredo com cara de real.
+    for i, line in enumerate(env_example.splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        if value and not any(tag in value for tag in ("GERAR", "SUBSTITUIR")) and not value.startswith(PLACEHOLDER_ALLOWED_PREFIXES) and value not in ("", "sha-SUBSTITUIR"):
+            errors.append(f".env.staging.example:{i}: valor não-placeholder em {key}")
+
+    # .gitignore
+    gitignore = (root / ".gitignore").read_text(encoding="utf-8")
+    if "compose/staging/.env.staging" not in gitignore:
+        errors.append(".gitignore não ignora compose/staging/.env.staging")
+    else:
+        if not git_check_ignore(root, "compose/staging/.env.staging"):
+            errors.append("git check-ignore deveria ignorar compose/staging/.env.staging")
+        if git_check_ignore(root, "compose/staging/.env.staging.example"):
+            errors.append("git check-ignore não deveria ignorar compose/staging/.env.staging.example")
+
+    # CORS (avalia só o código, sem comentários)
+    cors_raw = (root / "api/config/cors.php").read_text(encoding="utf-8")
+    cors = re.sub(r"/\*.*?\*/", "", cors_raw, flags=re.DOTALL)
+    cors = re.sub(r"^\s*//[^\n]*", "", cors, flags=re.MULTILINE)
+    for bad in FORBIDDEN_CORS_PATTERNS:
+        if bad in cors:
+            errors.append(f"api/config/cors.php contém padrão permissivo proibido: {bad}")
+    if "EXPEDICAO_BFF_ORIGINS" not in cors:
+        errors.append("api/config/cors.php deve ler EXPEDICAO_BFF_ORIGINS")
+
+    security = (root / "SECURITY.md").read_text(encoding="utf-8")
+    for bad in FORBIDDEN_SECURITY_PATTERNS:
+        if bad in security:
+            errors.append(f"SECURITY.md contém marca/canal herdado: {bad}")
+
+    workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "linux/amd64,linux/arm64", "sbom"):
+        if needle not in workflow:
+            errors.append(f"ci.yml não contém o gate/etapa esperada: {needle}")
+    use_re = re.compile(r"^\s*uses:\s*([^\s@]+)@([0-9a-f]{40})\b", re.MULTILINE)
+    for line_no, line in enumerate(workflow.splitlines(), 1):
+        if re.match(r"^\s*uses:\s*", line) and not use_re.match(line):
+            errors.append(f"ci.yml:{line_no}: action não fixada por SHA de commit: {line.strip()}")
+
+    return errors
+
+
+def self_test() -> int:
+    root = Path(__file__).resolve().parent.parent.parent
+    copy_paths = (
+        REQUIRED_PATHS
+        + REQUIRED_DOCS
+        + ["README.md", ".gitignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile"]
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / "repo"
+        work.mkdir()
+        for rel in copy_paths:
+            src = root / rel
+            if not src.is_file():
+                raise AssertionError(f"autoteste: arquivo base ausente {rel}")
+            dst = work / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+
+        subprocess.run(["git", "init", "-q"], cwd=work, check=True)
+
+        def must_fail(label: str, mutate) -> None:
+            target = Path(tmp) / ("mut_" + label)
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.copytree(work, target)
+            mutate(target)
+            problems = check(target)
+            if not problems:
+                raise AssertionError(f"autoteste falhou: mutação {label!r} não foi reprovada")
+            print(f"  autoteste OK ({label}): {problems[0]}")
+
+        if check(work):
+            raise AssertionError("autoteste falhou: cópia íntegra deveria passar: " + "; ".join(check(work)))
+
+        must_fail(
+            "from-sem-digest",
+            lambda r: (r / "docker/Dockerfile").write_text(
+                (r / "docker/Dockerfile").read_text(encoding="utf-8") + "\nFROM alpine:3.20 AS extra\n",
+                encoding="utf-8",
+            ),
+        )
+        must_fail("doc-ausente", lambda r: (r / "docs/SELF-HOST.md").unlink())
+
+        def cors_bad(r: Path) -> None:
+            p = r / "api/config/cors.php"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("'allowed_origins' => $bffOrigins,", "'allowed_origins' => ['http://localhost:4200'],")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei allowed_origins para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("cors-localhost", cors_bad)
+
+        def docker_download_bad(r: Path) -> None:
+            p = r / "docker/Dockerfile"
+            p.write_text(p.read_text(encoding="utf-8") + "\nRUN curl -fsSL https://example.com/x.tgz -o /tmp/x.tgz\n", encoding="utf-8")
+
+        must_fail("download-sem-checksum", docker_download_bad)
+
+        def compose_tag_bad(r: Path) -> None:
+            p = r / "compose/staging/docker-compose.yml"
+            p.write_text(p.read_text(encoding="utf-8") + "\n  extra:\n    image: redis:7.4-alpine\n", encoding="utf-8")
+
+        must_fail("imagem-sem-digest", compose_tag_bad)
+
+        def compose_port_bad(r: Path) -> None:
+            p = r / "compose/staging/docker-compose.yml"
+            p.write_text(p.read_text(encoding="utf-8").replace("127.0.0.1:${INGRESS_PORT:-8088}:8080", "0.0.0.0:8088:8080"), encoding="utf-8")
+
+        must_fail("porta-fora-de-loopback", compose_port_bad)
+
+        def gitignore_bad(r: Path) -> None:
+            p = r / ".gitignore"
+            p.write_text(p.read_text(encoding="utf-8").replace("compose/staging/.env.staging\n", ""), encoding="utf-8")
+
+        must_fail("env-staging-nao-ignorado", gitignore_bad)
+
+        def workflow_unpinned(r: Path) -> None:
+            p = r / ".github/workflows/ci.yml"
+            p.write_text(p.read_text(encoding="utf-8") + "\n# uses: actions/checkout@v4\n", encoding="utf-8")
+
+        # Linha comentada não conta; mutação real é trocar um uses por @v4.
+        def workflow_unpinned_real(r: Path) -> None:
+            p = r / ".github/workflows/ci.yml"
+            text = p.read_text(encoding="utf-8")
+            text2 = re.sub(r"(uses:\s*[^\s@]+)@[0-9a-f]{40}", r"\1@v4", text, count=1)
+            if text2 == text:
+                raise AssertionError("autoteste: não achei uses para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("action-sem-sha", workflow_unpinned_real)
+
+        def env_secret_real(r: Path) -> None:
+            p = r / "compose/staging/.env.staging.example"
+            p.write_text(p.read_text(encoding="utf-8") + "\nDB_PASSWORD=SenhaRealMuitoSecreta123\n", encoding="utf-8")
+
+        must_fail("env-segredo-real", env_secret_real)
+
+    print("structure_gate self-test OK: cópia íntegra passa; 9 mutações proibidas reprovam.")
+    return 0
+
+
+def main() -> int:
+    if "--self-test" in sys.argv:
+        return self_test()
+    root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT
+    problems = check(root)
+    if problems:
+        for p in problems:
+            print(f"FAIL structure_gate: {p}", file=sys.stderr)
+        return 1
+    print(f"OK structure_gate: {len(REQUIRED_DOCS)} docs, digests, checksums, gitignore, CORS, SECURITY e ci.yml conferem.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

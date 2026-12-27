@@ -1,0 +1,77 @@
+# Staging sintético isolado da Zona AGPL
+
+Objetivo: subir a zona AGPL (API, fila, scheduler, socket, MySQL, Redis,
+ingress) **isolada**, só em `127.0.0.1`, **somente com dado sintético** e sem
+qualquer credencial live, para validar build, healthchecks, oferta de fonte,
+defaults desligados, portas fechadas e egress.
+
+## Regras invioláveis
+
+- **Nenhum dado real** de tenant/cliente/motorista e **nenhuma credencial live**
+  (produção, Fleetbase, Google, S3 real, SMTP real). Seed/fixtures G2 são
+  sintéticos e entram só na integração com o stack Nexus/BFF.
+- Portas **só em loopback** (`127.0.0.1:${INGRESS_PORT}:8080`); `database`,
+  `cache`, `application`, `queue`, `scheduler` e `socket` ficam só na rede
+  `internal` (`internal: true`, sem rota para a internet).
+- `.env.staging` é local e ignorado pelo git (`.gitignore`); o exemplo
+  versionado só tem placeholders.
+- Placeholders de controlador/DPO só valem aqui, porque o compose fixa
+  `EXPEDICAO_SYNTHETIC_STAGING=true`. Em modo real a guarda L1 bloqueia.
+
+## Passo a passo
+
+```bash
+cp compose/staging/.env.staging.example compose/staging/.env.staging
+# preencha (arquivo local, nunca versionado):
+#   APP_KEY=base64:$(openssl rand -base64 32)
+#   DB_PASSWORD=$(openssl rand -hex 24)
+#   REDIS_PASSWORD=$(openssl rand -hex 24)
+#   SOCKETCLUSTER_AUTH_KEY=$(openssl rand -hex 32)
+#   EXPEDICAO_GATE_SECRET=$(openssl rand -hex 32)   # >=32 chars
+#   NEXUS_EXPEDICAO_API_IMAGE=ghcr.io/spiesdan/nexus-expedicao-api@sha256:<digest>
+#   NEXUS_EXPEDICAO_SOCKET_IMAGE=ghcr.io/spiesdan/nexus-expedicao-socket@sha256:<digest>
+#   NEXUS_EXPEDICAO_VERSION=sha-<commit>  NEXUS_EXPEDICAO_COMMIT=<commit completo>
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging config >/dev/null
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d
+```
+
+O digest de cada imagem vem do run verde do CI em `main` (resumo do job
+`images` e artefato `digest-map`). O compose referencia MySQL 8.4, Redis 7.4 e
+Caddy 2.10 por digest fixo; as imagens da API/socket também são sempre `@sha256:`.
+
+## Checks de aceite (executar de fora, no host)
+
+```bash
+BASE=http://127.0.0.1:8088
+# 1) oferta de fonte/legal: 200
+for p in /source /source.json /source/license /source/notice /source/third-party /licenses /legal/privacy /legal/terms; do
+  printf '%-22s %s\n' "$p" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE$p")"
+done
+# 2) superfícies fechadas no ingress: 404
+for p in / /health /v1 /v1/organizations /int/v1 /oauth/authorize /oauth/register /sanctum/csrf-cookie /console; do
+  printf '%-22s %s\n' "$p" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE$p")"
+done
+# 3) saúde dos containers e portas publicadas
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging ps
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging images
+docker port nexus-expedicao-staging-ingress-1 2>/dev/null || docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging port ingress 8080
+# 4) egress do app (deve falhar ao tentar sair para a internet)
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging exec -T application \
+  curl -sS -m 5 -o /dev/null -w '%{http_code}\n' https://api.fleetbase.io/ || echo "egress bloqueado (esperado)"
+# 5) logs sem segredo/PII
+docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging logs --tail=100
+```
+
+O TLS do ingress e o firewall de egress do container `ingress` (`edge`) são do
+host/controlador: ver `docs/EGRESS-ALLOWLIST.md` (em Docker Desktop o
+`DOCKER-USER` não existe; em Linux rode `scripts/egress-lockdown.sh apply`).
+
+## Limites conhecidos do P1
+
+- Não há console Ember, UI, seed sintético G2 nem integração SSO/BFF nesta
+  stack: só a zona AGPL e sua oferta de fonte/legal.
+- `/health` responde 200 na API interna (healthcheck do compose), mas o
+  ingress nega `/health` com 404.
+- Backups/restore e rotação: procedimento em `docs/BACKUP-RESTORE.md`; o ensaio
+  de restore é registrar comando e saída no relatório de evidência.
+- `docker compose down -v` apaga os volumes sintéticos e recomeça do zero.

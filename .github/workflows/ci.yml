@@ -1,0 +1,278 @@
+# CI próprio da Zona AGPL — Nexus Expedição (F-Z2 / C-12).
+# Gates: licença/AGPL + autoteste, estrutura/links/segurança estática + autoteste,
+# avisos de terceiros em dia, secret scan (árvore + histórico) + autoteste,
+# testes PHP e do socket; imagens multi-arch (amd64/arm64) de API e socket
+# publicadas no GHCR por tag de commit imutável + digest, com SBOM CycloneDX
+# por imagem e mapa tag <-> commit <-> digest no resumo/artefato do run.
+# Ações fixadas por SHA de commit; downloads de ferramenta por sha256.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_API: ghcr.io/spiesdan/nexus-expedicao-api
+  IMAGE_SOCKET: ghcr.io/spiesdan/nexus-expedicao-socket
+  GITLEAKS_VERSION: 8.30.1
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  PHP_VERSION: '8.4'
+  NODE_VERSION: '22'
+
+jobs:
+  gates:
+    name: gates (licenca, estrutura, avisos, secret scan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: Gate de licenca/AGPL (valida + autoteste)
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/license_gate.py
+          python3 scripts/ci/license_gate.py --self-test
+
+      - name: Gate de estrutura/links/seguranca estatica (valida + autoteste)
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/structure_gate.py
+          python3 scripts/ci/structure_gate.py --self-test
+
+      - name: THIRD_PARTY_NOTICES.md em dia com os lockfiles
+        run: python3 scripts/notices.py --check
+
+      - name: Secret scan (arvore + historico) com autoteste
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks version
+          echo "== arvore versionada =="
+          /tmp/gitleaks detect --source . --no-git --redact --exit-code 1
+          echo "== historico git =="
+          /tmp/gitleaks detect --source . --redact --exit-code 1
+          echo "== autoteste: segredo sintetico montado em runtime deve reprovar =="
+          TMP="$(mktemp -d)"
+          git -C "$TMP" init -q
+          FAKE="ghp_$(printf 'A%.0s' $(seq 1 36))"
+          echo "token=${FAKE}" > "$TMP/segredo-sintetico.txt"
+          git -C "$TMP" add segredo-sintetico.txt
+          if /tmp/gitleaks detect --source "$TMP" --no-git --redact --exit-code 1 >/dev/null 2>&1; then
+            echo "autoteste do secret scan FALHOU: segredo sintetico nao foi detectado" >&2
+            exit 1
+          fi
+          echo "secret scan self-test OK: segredo sintetico reprovado"
+
+  php:
+    name: php (phpunit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: PHP 8.4 + extensoes
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: bcmath, gd, intl, zip, exif, pdo_mysql, fileinfo, mbstring, curl, openssl, sodium, xml, dom
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar dependencias PHP (lockfile)
+        working-directory: api
+        run: composer install --no-interaction --prefer-dist --no-scripts --no-progress
+
+      - name: Rodar testes PHP (unit + feature)
+        working-directory: api
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          EXPEDICAO_SYNTHETIC_STAGING: 'true'
+        run: vendor/bin/phpunit --colors=never
+
+  socket:
+    name: socket (node test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: socket/package-lock.json
+
+      - name: Instalar e testar socket
+        working-directory: socket
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+  images:
+    name: images (multi-arch, SBOM, digest)
+    needs: [gates, php, socket]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: QEMU (arm64)
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+        with:
+          platforms: arm64
+
+      - name: Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Login no GHCR (GITHUB_TOKEN)
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build e push API (linux/amd64 + linux/arm64, tag de commit + digest)
+        id: build_api
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: app
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.IMAGE_API }}:sha-${{ github.sha }}
+          build-args: |
+            APP_VERSION=sha-${{ github.sha }}
+            APP_COMMIT=${{ github.sha }}
+            APP_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=sha-${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build e push socket (linux/amd64 + linux/arm64, tag de commit + digest)
+        id: build_socket
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: socket
+          file: socket/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.IMAGE_SOCKET }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=sha-${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=socket
+          cache-to: type=gha,mode=max,scope=socket
+
+      - name: SBOM CycloneDX da imagem da API (por digest)
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          image: ${{ env.IMAGE_API }}@${{ steps.build_api.outputs.digest }}
+          format: cyclonedx-json
+          output-file: sbom-api.cyclonedx.json
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          upload-artifact: false
+
+      - name: SBOM CycloneDX da imagem do socket (por digest)
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          image: ${{ env.IMAGE_SOCKET }}@${{ steps.build_socket.outputs.digest }}
+          format: cyclonedx-json
+          output-file: sbom-socket.cyclonedx.json
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          upload-artifact: false
+
+      - name: Mapa tag <-> commit <-> digest (resumo + artefato)
+        run: |
+          set -euo pipefail
+          API_DIGEST="${{ steps.build_api.outputs.digest }}"
+          SOCKET_DIGEST="${{ steps.build_socket.outputs.digest }}"
+          test -n "$API_DIGEST" && test -n "$SOCKET_DIGEST"
+          cat > digest-map.json <<EOF
+          {
+            "commit": "${GITHUB_SHA}",
+            "ref": "${GITHUB_REF}",
+            "run_id": "${GITHUB_RUN_ID}",
+            "run_url": "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",
+            "api": {
+              "tag": "${IMAGE_API}:sha-${GITHUB_SHA}",
+              "digest": "${API_DIGEST}",
+              "image": "${IMAGE_API}@${API_DIGEST}",
+              "sbom": "sbom-api.cyclonedx.json"
+            },
+            "socket": {
+              "tag": "${IMAGE_SOCKET}:sha-${GITHUB_SHA}",
+              "digest": "${SOCKET_DIGEST}",
+              "image": "${IMAGE_SOCKET}@${SOCKET_DIGEST}",
+              "sbom": "sbom-socket.cyclonedx.json"
+            }
+          }
+          EOF
+          python3 -m json.tool digest-map.json
+          {
+            echo '### digest-map'
+            echo '```json'
+            cat digest-map.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publicar mapa e SBOMs como artefato do run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: digest-map-and-sbom-${{ github.sha }}
+          path: |
+            digest-map.json
+            sbom-api.cyclonedx.json
+            sbom-socket.cyclonedx.json
+          retention-days: 90
+          if-no-files-found: error

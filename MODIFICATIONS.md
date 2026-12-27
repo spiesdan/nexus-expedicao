@@ -63,3 +63,64 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
   `NOTICE`, `UPSTREAM.md`, `THIRD_PARTY_NOTICES.md`, `README.md` e docs de
   self-host/segurança/backup/egress/sizing em `docs/`.
 - Nenhuma tag, release, deploy ou dado real foram criados nesta rodada.
+
+## 2026-12-27 — Endurecimento G1 (F-Z1..F-Z6)
+
+**F-Z1 — avisos de terceiros e oferta de fonte**
+- `THIRD_PARTY_NOTICES.md` gerado por `scripts/notices.py` a partir de
+  `api/composer.lock`, `socket/package-lock.json`, submódulos e imagens/ferramentas;
+  inclui transitivos Fleetbase (`countries`, `laravel-mysql-spatial`, `twilio`) e
+  resolve os dois pacotes sem metadado (`azure-oss/identity` MIT, `webit/eval-math`
+  BSD-3-Clause). `/source/third-party` passa a responder 200 (`SourceOffer::file`
+  procura em `/fleetbase/licenses/` e na raiz do checkout).
+
+**F-Z2 — CI próprio e documentação**
+- `.github/workflows/ci.yml`: gates de licença/AGPL, estrutura/links/segurança
+  estática, avisos em dia, secret scan (árvore+histórico) com autotestes; phpunit
+  e testes do socket; imagens multi-arch amd64/arm64 de API e socket publicadas no
+  GHCR por tag de commit + digest, SBOM CycloneDX e mapa `tag ↔ commit ↔ digest`.
+- `scripts/ci/license_gate.py`, `scripts/ci/structure_gate.py` (com `--self-test`).
+- `docs/SELF-HOST.md`, `STAGING-SYNTHETIC.md`, `SECURITY-DEFAULTS.md`,
+  `BACKUP-RESTORE.md`, `EGRESS-ALLOWLIST.md`, `SIZING.md`, `SOURCE-OFFER.md`,
+  `GATE-C08.md`.
+
+**F-Z3 — segredos locais de staging**
+- `.gitignore` ignora `compose/staging/.env.staging` e `.env.staging.*`, mantendo
+  `compose/staging/.env.staging.example` versionado só com placeholders.
+
+**F-Z4 — pinos de cadeia de suprimentos**
+- `docker/Dockerfile`, `socket/Dockerfile`, `docker/httpd/Dockerfile` e
+  `compose/staging/docker-compose.yml` fixam imagens por `tag@sha256` (manifest
+  list multi-arch).
+- php-geos (zip do commit `dfe1ab17`) e go-crond 23.12.0 (amd64/arm64) são
+  verificados por sha256; removida a instalação global de pnpm (sem versão e sem uso).
+
+**F-Z5 — política de segurança e L1 fail-closed**
+- `SECURITY.md` substituído pela política da zona (canal do controlador/DPO e
+  relato privado do GitHub; sem canal/marca Fleetbase).
+- `api/config/expedicao.php`, `App\Support\LegalIdentity`,
+  `AppServiceProvider::assertLegalIdentityForBoot`, guarda em `/health`, `/source*`,
+  `/licenses` e `/legal/*`: modo real sem identidade legal real falha no boot e
+  responde 503 sem placeholder; placeholders só com `EXPEDICAO_SYNTHETIC_STAGING=true`
+  (ligado no `compose/staging`). Em modo real `/legal/*` redireciona para as URLs
+  configuradas.
+
+**F-Z6 — C-08, C-04, CORS e egress**
+- C-08: `App\Support\GateVerifier` + middleware global
+  `App\Http\Middleware\EnforcePublicationGate` (registrado em `Http/Kernel.php`)
+  exige `X-Expedicao-Gate` HMAC-SHA256 (`EXPEDICAO_GATE_SECRET` >= 32 chars,
+  `_PREVIOUS` para rotação, janela ±300 s) nas rotas de publicação/despacho/transição
+  (`v1/fleet-ops/manifests/*`, `v1/orders/*/dispatch`, `int/v1/orders/*/dispatch`);
+  sem segredo 503, inválido 403, `deny` 422 estruturado. Ver `docs/GATE-C08.md`.
+- C-04: `api/config/filesystems.php` com default `local`, disco `public` e link
+  público removidos, `s3` privado; `App\Support\UploadPolicy` (allowlist de
+  disco/MIME, 8 MiB, reencode sem EXIF/GPS, headers de download) e comando
+  `expedicao:purge-uploads` agendado diariamente em `App\Console\Kernel`.
+- CORS (`api/config/cors.php`): só `EXPEDICAO_BFF_ORIGINS`, sem `localhost:4200`,
+  `CONSOLE_HOST`, `FRONTEND_HOSTS` nem `*`; credenciais só com origem configurada.
+- Egress (C-09): `App\Support\EgressAllowlist` + middleware global em
+  `AppServiceProvider` (default-deny; Fleetbase sempre negado); compose com
+  `EGRESS_ALLOWLIST*`, `edge` com `enable_ip_masquerade=false` (Linux) e
+  `scripts/egress-lockdown.sh` para `DOCKER-USER`; defaults externos seguem off.
+- Testes novos: `LegalIdentityTest`, `LegalFailClosedTest`, `GateFailClosedTest`,
+  `EgressAllowlistTest`, `UploadPolicyTest`, `CorsConfigTest`, `SourceOfferTest`.

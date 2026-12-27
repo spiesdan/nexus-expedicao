@@ -29,8 +29,16 @@ pela Fleetbase) e licenciada em **AGPL-3.0-or-later**.
 - `APP_ENV=production`, `APP_DEBUG=false`, sample data/telemetria/Sentry off,
   `SMS_AUTH_BYPASS_CODE` ausente, impersonation desligada, admin da zona fora
   da internet, 2FA obrigatório sem carência.
-- Storage privado (`FILESYSTEM_DRIVER=local`/`s3` privado; sem disco público),
-  uploads com allowlist de MIME/disco e limites (C-04 — implementação G2).
+- Storage privado (`FILESYSTEM_DRIVER=local`/`s3` privado; disco público
+  removido); `UploadPolicy` aplica allowlist de disco/MIME, limite de 8 MiB,
+  reencode de imagens sem EXIF/GPS e expurgo diário por retenção (C-04).
+- Gate fail-closed de publicação/despacho/transição (`X-Expedicao-Gate` HMAC)
+  bloqueia chamada direta à API base sem o comprovante do gate (C-08; ver
+  `docs/GATE-C08.md`).
+- CORS só para as origens explícitas do BFF (`EXPEDICAO_BFF_ORIGINS`);
+  allowlist de egress default-deny no cliente HTTP (`EGRESS_ALLOWLIST`);
+  L1 fail-closed: instância real sem controlador/DPO/políticas reais não sobe
+  nem serve placeholders (`EXPEDICAO_SYNTHETIC_STAGING=true` só no staging).
 
 ## Build e execução (somente pelo CI)
 
@@ -45,9 +53,14 @@ cp compose/staging/.env.staging.example compose/staging/.env.staging
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d
 ```
 
+O mapa `tag ↔ commit ↔ digest` e os SBOMs CycloneDX de cada imagem saem no
+resumo e no artefato `digest-map-and-sbom-<commit>` do job `images` do CI.
+Imagens de terceiros (FrankenPHP, MySQL, Redis, Caddy, Node, Nginx) e downloads
+de build (php-geos, go-crond) são fixados por digest/sha256 no repositório.
+
 Guia completo: `docs/SELF-HOST.md`, `docs/STAGING-SYNTHETIC.md`,
 `docs/SECURITY-DEFAULTS.md`, `docs/BACKUP-RESTORE.md`, `docs/EGRESS-ALLOWLIST.md`,
-`docs/SIZING.md`, `docs/SOURCE-OFFER.md`.
+`docs/SIZING.md`, `docs/SOURCE-OFFER.md`, `docs/GATE-C08.md`.
 
 ## Controlador, DPO e retenção (L1/L5)
 
