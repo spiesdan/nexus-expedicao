@@ -1,13 +1,17 @@
 # Configuração do secret scan (gitleaks) — regras padrão + allowlist estreita.
-# O branch release-map guarda apenas metadados públicos de build (tags, commit
-# e digests de imagem, ex.: ghcr.io/...-api:sha-<commit>): o padrão genérico de
-# "api key" confunde o sufixo -api:sha-... com segredo. Nada mais é permitido.
+# 1) release-map: metadados públicos de build (tags, commit, digests de imagem,
+#    ex.: ghcr.io/...-api:sha-<commit>); o padrão genérico de "api key" confunde
+#    o sufixo -api:sha-... com segredo.
+# 2) catálogo QA G2: nomes de referências sintéticas de token (G2_*_TOKEN_*,
+#    G2_IDEMPOTENCY_KEY) usados só em fixtures/regras; nenhum valor de segredo.
 title = "nexus-expedicao gitleaks"
 [extend]
 useDefault = true
 
 [[allowlists]]
-description = "release-map publico (tags/commit/digest de imagens; sem segredos)"
+description = "release-map publico + nomes de referencias sinteticas do catalogo QA G2"
 paths = [
   '''^release-map/''',
+  '''^qa/expedicao-p1-g2/catalogo/fixtures-g2\.json$''',
+  '''^qa/expedicao-p1-g2/catalogo/validar_suite_g2\.mjs$''',
 ]
