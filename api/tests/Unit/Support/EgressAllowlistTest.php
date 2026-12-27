@@ -61,6 +61,32 @@ class EgressAllowlistTest extends TestCase
         $this->assertFalse(EgressAllowlist::hostAllowed('svc.local.evil'));
     }
 
+    public function test_destination_allowed_covers_ip_literal_dns_resolved_and_metadata(): void
+    {
+        $this->assertTrue(EgressAllowlist::destinationAllowed('http://127.0.0.1:8080/permitido'));
+        $this->assertTrue(EgressAllowlist::destinationAllowed('http://localhost:8080/permitido'));
+        $this->assertFalse(EgressAllowlist::destinationAllowed('http://169.254.169.254/latest/meta-data'));
+        $this->assertFalse(EgressAllowlist::destinationAllowed('http://rebind.g2.invalid:8080/rebind'));
+        $this->assertFalse(EgressAllowlist::destinationAllowed('https://api.fleetbase.io/v1'));
+        $this->assertFalse(EgressAllowlist::destinationAllowed('http://10.0.0.1/permitido'));
+    }
+
+    public function test_ip_ranges_forbidden_and_private_or_loopback(): void
+    {
+        foreach (['169.254.169.254', '169.254.0.1', '0.0.0.1', '224.0.0.1', 'fe80::1', 'ff02::1', '::', '::ffff:169.254.169.254'] as $ip) {
+            $this->assertTrue(EgressAllowlist::ipForbidden($ip), $ip);
+        }
+        foreach (['8.8.8.8', '172.18.0.5', '127.0.0.1', '::1', 'fd00::1'] as $ip) {
+            $this->assertFalse(EgressAllowlist::ipForbidden($ip), $ip);
+        }
+        foreach (['127.0.0.1', '172.18.0.5', '10.0.0.7', '192.168.1.9', '::1', 'fd00::1'] as $ip) {
+            $this->assertTrue(EgressAllowlist::ipPrivateOrLoopback($ip), $ip);
+        }
+        foreach (['8.8.8.8', 'not-an-ip'] as $ip) {
+            $this->assertFalse(EgressAllowlist::ipPrivateOrLoopback($ip), $ip);
+        }
+    }
+
     public function test_http_global_middleware_blocks_before_the_handler_runs(): void
     {
         // Sem trace HTTP ligado, o middleware de egress é o último global registrado no boot.

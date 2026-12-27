@@ -226,3 +226,43 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
 - `qa/expedicao-p1-g2/catalogo/` sincronizado com a errata QA **v1.9**
   (fixtures v1.6, UUIDs hexadecimais `e0000000-...`; 144 casos e mapa v1.8 sem
   mudança) e seed/contagens alinhados aos timestamps das fixtures v1.6.
+
+### G2 — WH-06 (C-05/C-09) no job de webhook (2026-12-27)
+
+- `api/app/Webhook/ExpedicaoCallWebhookJob.php` (novo): subclasse própria de
+  `Fleetbase\Webhook\CallWebhookJob` (o pacote `fleetbase/core-api` é submódulo
+  upstream fixado e não é editado) usada por
+  `api/config/webhook-server.php` (`webhook_job`). O job monta cliente Guzzle
+  próprio com `allow_redirects => false` e `WebhookEgress::handlerStack()`;
+  `verify_ssl` continua vindo de `webhook-server.verify_ssl` (default `true`).
+- `api/app/Support/WebhookEgress.php` (novo): middleware Guzzle que aplica a
+  allowlist C-09 no próprio cliente do job (o `Http::globalMiddleware` do
+  `AppServiceProvider` só cobre o cliente HTTP do Laravel, não o Guzzle do
+  webhook). Bloqueia antes do handler qualquer host/IP fora de
+  `EGRESS_ALLOWLIST`, sufixos Fleetbase, IP link-local/metadata/multicast e
+  nome interno que resolva para IP público; resolve DNS do host e recusa
+  falha de resolução (fail-closed).
+- `api/app/Support/EgressAllowlist.php`: novos `destinationAllowed()`,
+  `resolveHost()`, `ipForbidden()` e `ipPrivateOrLoopback()` usados pelo
+  middleware do job (mesma regra de host/IP da allowlist, agora cobrindo DNS
+  resolvido).
+- Testes: `api/tests/Unit/Webhook/ExpedicaoCallWebhookJobTest.php` (302 não é
+  seguido e não há segunda requisição; alias interno `rebind.g2.invalid` fora
+  da allowlist é bloqueado sem entrega; host permitido retorna 200; HTTPS
+  self-signed é rejeitado com `verify_ssl=true`; config aponta para o job
+  guardado; mutação negativa com o job upstream sem a correção seguindo o 302
+  e entregando no alias). O caminho real de dispatch também é coberto:
+  `WebhookCall::create()->dispatch()` enfileira `ExpedicaoCallWebhookJob` e
+  `dispatchSync()` contra servidor HTTP local (`api/tests/Fixtures/webhook-counting-server.php`)
+  não segue 302, entrega host permitido e bloqueia alias fora da allowlist sem
+  conectar; com `webhook_job = CallWebhookJob::class` (sem a correção) o mesmo
+  dispatch faz a segunda requisição do 302. TLS self-signed via `WebhookCall`
+  falha no dispatch real. `api/tests/Unit/Support/EgressAllowlistTest.php`
+  cobre `destinationAllowed()` e faixas de IP; servidor TLS local de teste em
+  `api/tests/Fixtures/self-signed-tls-server.php`.
+- Auditoria de dispatches: no core-api os únicos `WebhookCall::create()` são
+  `Listeners/SendResourceLifecycleWebhook` e
+  `Http/Controllers/Internal/v1/WebhookRequestLogController`, ambos usam
+  `webhook-server.webhook_job`; `api/app` não tem chamada direta de Guzzle/Http
+  para webhook (o único Guzzle de saída é o próprio job guardado).
+- Docs: `docs/SECURITY-DEFAULTS.md` e `docs/EGRESS-ALLOWLIST.md` atualizados.
