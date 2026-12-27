@@ -34,6 +34,7 @@ class GateFailClosedTest extends TestCase
             'expedicao.gate.secret_previous' => '',
             'expedicao.gate.max_skew_seconds' => 300,
         ]);
+        $this->markFleetbaseConfiguredInTests();
         $this->registerTestRoutes();
     }
 
@@ -41,6 +42,22 @@ class GateFailClosedTest extends TestCase
     {
         config(['expedicao.gate' => $this->originalGate]);
         parent::tearDown();
+    }
+
+    /**
+     * O middleware global da core-api (EnsureFleetbaseConfigured) devolve 503 em
+     * /v1/* quando não há banco; nos testes de unidade marcamos a flag estática
+     * para o request chegar ao gate da zona como em uma instalação já configurada.
+     */
+    private function markFleetbaseConfiguredInTests(): void
+    {
+        $class = \Fleetbase\Http\Middleware\EnsureFleetbaseConfigured::class;
+        if (!class_exists($class)) {
+            return;
+        }
+        $property = new \ReflectionProperty($class, 'configured');
+        $property->setAccessible(true);
+        $property->setValue(null, true);
     }
 
     private function registerTestRoutes(): void

@@ -21,7 +21,9 @@ return [
         'path'      => env('CONSOLE_PATH', '/fleetbase/console'),
         'host'      => env('CONSOLE_HOST', 'localhost'),
         'subdomain' => env('CONSOLE_SUBDOMAIN'),
-        'secure'    => env('CONSOLE_SECURE', !app()->environment(['development', 'local'])),
+        // Corrigido pela Expedição Nexus em 2026-12-27: não chamar app() durante
+        // o carregamento de config (LoadConfiguration ainda não fixou o ambiente).
+        'secure'    => env('CONSOLE_SECURE', !in_array(env('APP_ENV', 'production'), ['development', 'local'], true)),
     ],
     'services' => [
         'ipinfo' => [

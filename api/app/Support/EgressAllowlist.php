@@ -67,6 +67,9 @@ final class EgressAllowlist
                 $entry = explode(':', $entry)[0];
             }
             $entry = self::normalizeHost($entry);
+            if (str_starts_with($entry, '*.')) {
+                $entry = '.'.substr($entry, 2);
+            }
             if ($entry === '') {
                 continue;
             }
