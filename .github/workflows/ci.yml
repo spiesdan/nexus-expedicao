@@ -191,10 +191,10 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
-      - name: Autoteste do validador QA (15 mutações)
+      - name: Autoteste do validador QA (59 mutações)
         run: node qa/expedicao-p1-g2/catalogo/validar_suite_g2.mjs --self-test
 
-      - name: Manifesto real do head + rota->caso adversarial (catálogo v1.9)
+      - name: Manifesto real do head + rota->caso adversarial (catálogo v1.16)
         run: node scripts/ci/g2-rota-caso.mjs --export g2-rotas
 
       - name: Autoteste do gate (rota nova sem caso = CI vermelho)

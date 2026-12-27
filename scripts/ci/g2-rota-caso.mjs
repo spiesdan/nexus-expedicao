@@ -101,7 +101,7 @@ function evidenciaRota(pkg, relArquivo, regex, groupRegex) {
   };
 }
 
-// Tabela de evidência das rotas de zona do contrato P1 (QA v1.9). Cada entrada
+// Tabela de evidência das rotas de zona do contrato P1 (catálogo QA v1.16). Cada entrada
 // aponta o literal no arquivo do submódulo fixado no head.
 export const EVIDENCIA_ZONA = {
   'GET /v1/orders': {
@@ -163,6 +163,26 @@ export const EVIDENCIA_ZONA = {
     grupo: /\['prefix' => 'webhook-endpoints'\]/,
     nota: 'grupo prefix webhook-endpoints dentro do prefix v1 (core-api src/routes.php)',
   },
+  // 3 chaves requisitoRota existentes no /v1 (já no catálogo v1.16, origem zona):
+  // handlers nos submódulos fixados, agora com evidência literal no gate.
+  'GET /v1/manifests/:id': {
+    pkg: 'fleetops', arquivo: 'server/src/routes.php',
+    regex: /\$router->get\('\{id\}', 'ManifestController@show'\);/,
+    grupo: /\['prefix' => 'manifests'\]/,
+    nota: 'grupo prefix manifests dentro do prefix v1 (fleetops routes.php)',
+  },
+  'GET /v1/vehicles/:id': {
+    pkg: 'fleetops', arquivo: 'server/src/routes.php',
+    regex: /\$router->get\('\{id\}', 'VehicleController@find'\);/,
+    grupo: /\['prefix' => 'vehicles'\]/,
+    nota: 'grupo prefix vehicles dentro do prefix v1 (fleetops routes.php)',
+  },
+  'GET /v1/issues/:id': {
+    pkg: 'fleetops', arquivo: 'server/src/routes.php',
+    regex: /\$router->get\('\{id\}', 'IssueController@find'\);/,
+    grupo: /\['prefix' => 'issues'\]/,
+    nota: 'grupo prefix issues dentro do prefix v1 (fleetops routes.php)',
+  },
 };
 
 // Rotas G2 implementadas no próprio app (api/routes/expedicao-g2.php) porque
@@ -219,24 +239,22 @@ export const EVIDENCIA_APP = {
     regex: /Route::post\('\/v1\/reports\/export', \[ReportsG2Controller::class, 'export'\]\);/,
     nota: 'app-level (api/routes/expedicao-g2.php): export validado e escopado à company',
   },
-};
-
-// Chaves requisitoRota novas (decisão do dono 27/12: 144/144 exige as 6).
-// As 3 rotas abaixo existem no app; o catálogo/mapa selado v1.9 ainda não as
-// contém (QA emite a v1.16). Ficam fora do manifesto real até a cópia oficial
-// do QA no repo ser atualizada; qualquer outra rota nova segue reprovando.
-export const ROTAS_REQUISITO_144_AGUARDANDO_CATALOGO = {
+  // 3 chaves requisitoRota novas (decisão do dono 27/12: 144/144 exige as 6),
+  // agora no catálogo/mapa oficial v1.16 (QA) com origem zona/api_v1_int_v1.
   'GET /v1/proofs/:id': {
     arquivo: 'api/routes/expedicao-g2.php',
     regex: /Route::get\('\/v1\/proofs\/\{id\}', \[RecursosG2Controller::class, 'proof'\]\);/,
+    nota: 'app-level (api/routes/expedicao-g2.php): requisitoRota escopada à company',
   },
   'GET /v1/positions/:id': {
     arquivo: 'api/routes/expedicao-g2.php',
     regex: /Route::get\('\/v1\/positions\/\{id\}', \[RecursosG2Controller::class, 'position'\]\);/,
+    nota: 'app-level (api/routes/expedicao-g2.php): requisitoRota escopada à company',
   },
   'GET /v1/documents/:id': {
     arquivo: 'api/routes/expedicao-g2.php',
     regex: /Route::get\('\/v1\/documents\/\{id\}', \[RecursosG2Controller::class, 'document'\]\);/,
+    nota: 'app-level (api/routes/expedicao-g2.php): requisitoRota escopada à company',
   },
 };
 
@@ -365,15 +383,14 @@ function montarManifesto(root, packagesDir, catalogo) {
     erros.push('scheduler real existe no head mas não está no contrato planejado do QA');
   }
 
-  // 5) Rotas declaradas pelo próprio app: allowlist G1/Z3, presentes no
-  // manifesto (pacote ou app com evidência) ou requisitoRota 144/144 cuja
-  // evidência literal existe e aguarda a cópia v1.16 do catálogo do QA.
+  // 5) Rotas declaradas pelo próprio app: allowlist G1/Z3 ou presentes no
+  // manifesto (pacote ou app com evidência, incluindo as 3 requisitoRota
+  // novas já no catálogo/mapa oficial v1.16). Qualquer rota nova fora do
+  // catálogo reprova.
   const chavesManifesto = new Set(rotas.flatMap((r) => [chave(r), ...(r.cobre?.length ? r.cobre : [])]));
   for (const r of rotasDeclaradasNoApp(root)) {
     const k = normalizarChaveApp(r.metodo, r.padrao);
     if (ROTAS_APP_G1.has(k) || chavesManifesto.has(k)) continue;
-    const requisito = ROTAS_REQUISITO_144_AGUARDANDO_CATALOGO[k];
-    if (requisito && evidenciaRotaApp(root, requisito.arquivo, requisito.regex)) continue;
     erros.push(`rota nova do app sem caso adversarial no catálogo/mapa G2: ${k} (${r.arquivo})`);
   }
 
@@ -411,7 +428,7 @@ async function executar(root, packagesDir, exportDir) {
     writeFileSync(join(exportDir, 'mapa-real.json'), JSON.stringify(mapaReal, null, 2) + '\n');
   }
   const chavesCobertura = Object.keys(mapaReal.rotas).length;
-  console.log(`G2 rota->caso (zona): ${manifesto.rotas.length} rotas reais, ${chavesCobertura} chaves no mapa real, ${catalogo.casos.length} casos no catálogo v1.9.`);
+  console.log(`G2 rota->caso (zona): ${manifesto.rotas.length} rotas reais, ${chavesCobertura} chaves no mapa real, ${catalogo.casos.length} casos no catálogo ${catalogo.prov.versao ?? 'QA'}.`);
   console.log(`rotas de zona do contrato ainda não implementadas no head: ${naoImplementadas.length} (${naoImplementadas.join(', ') || 'nenhuma'})`);
   if (exportDir) console.log(`manifesto/mapa gravados em ${exportDir}`);
   if (unicos.length) {

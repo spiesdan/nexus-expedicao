@@ -31,11 +31,13 @@ Todas exigem API key da organização (`fleetbase.api`); token pessoal responde 
 | `GET /v1/positions/{id}` | `Position` da company por uuid (modelo não tem public_id); retorna `id`, `order_id`, latitude/longitude/speed/heading/bearing/altitude, timestamps; senão 404 uniforme. |
 | `GET /v1/documents/{id}` | `File` da company por uuid/public_id ou documento (`type=document`) vinculado a `subject_uuid=id`; retorna metadados sem path/bucket; senão 404 uniforme. |
 
-As 3 chaves existentes `GET /v1/manifests/{id}`, `GET /v1/vehicles/{id}` e `GET /v1/issues/{id}` já têm handler nos pacotes fixados; entram em errata/manifesto do QA sem alteração de código.
+As 3 chaves existentes `GET /v1/manifests/{id}`, `GET /v1/vehicles/{id}` e `GET /v1/issues/{id}` já têm handler nos pacotes fixados (submódulo `fleetops`); o gate reconhece a evidência literal delas e o catálogo v1.16 as lista como implementadas, sem alteração de código.
 
 ## Gate CI e catálogo
 
-`scripts/ci/g2-rota-caso.mjs` reconhece a evidência literal em `api/routes/expedicao-g2.php` para as 10 rotas planejadas (com normalização `{id}` -> `:id`) e valida `--self-test`. As 3 chaves novas de `requisitoRota` aguardam a cópia oficial do catálogo v1.16 do QA no repositório (`qa/expedicao-p1-g2/catalogo`); até lá ficam em allowlist explícita com evidência literal obrigatória. Nenhuma outra rota nova do app é aceita sem caso adversarial.
+`qa/expedicao-p1-g2/catalogo/` foi sincronizado com o snapshot oficial **v1.16** do QA (casos 144/144 em escopo, 67 entradas/70 chaves planejadas, fixtures v1.6 inalteradas, `ERRATA-v1.16.md` e `PROVENIENCIA.json` conferidos por hash).
+
+`scripts/ci/g2-rota-caso.mjs` reconhece a evidência literal das 10 rotas do app em `api/routes/expedicao-g2.php` (com normalização `{id}` -> `:id`), das 3 `requisitoRota` novas (`proofs`, `positions`, `documents`) e das 3 existentes (`manifests`, `vehicles`, `issues`) nos submódulos fixados, e valida `--self-test`. A allowlist transitória foi removida: qualquer rota nova do app fora do catálogo/mapa v1.16 reprova. No head do PR o manifesto real tem 29 entradas/30 chaves (26 rotas de zona + socket + job + scheduler) e 0 rotas de zona do contrato sem evidência; as 38 entradas restantes do planejado (BFF P2+, Backend 2) seguem fora do head da zona.
 
 ## Limites
 

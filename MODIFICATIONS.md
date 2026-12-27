@@ -296,10 +296,17 @@ foram implementadas na camada de aplicação (`api/routes/expedicao-g2.php` +
   uuid/public_id/internal_id somente dentro de `session('company')`; token
   pessoal nessas rotas responde 403 (só API key da organização); sem company
   falha fechado. `QueryConfigGuard` é lógica pura testável sem banco.
-- `scripts/ci/g2-rota-caso.mjs`: passa a reconhecer a evidência literal das
-  rotas G2 declaradas no app (`api/routes/expedicao-g2.php`) e normaliza
-  parâmetros `{id}` -> `:id`; as 3 chaves novas de `requisitoRota` ficam em
-  allowlist explícita até a cópia oficial v1.16 do catálogo do QA no repo.
+- `qa/expedicao-p1-g2/catalogo/` sincronizado com o snapshot oficial **v1.16**
+  do QA (144/144 casos em escopo; 67 entradas/70 chaves planejadas; as 6
+  chaves `requisitoRota` em `ADV-API-01`; fixtures v1.6 inalteradas;
+  `ERRATA-v1.16.md` e `PROVENIENCIA.json` conferidos por hash).
+- `scripts/ci/g2-rota-caso.mjs`: reconhece a evidência literal das rotas G2
+  declaradas no app (`api/routes/expedicao-g2.php`), das 3 `requisitoRota`
+  novas (`proofs`, `positions`, `documents`) e das 3 existentes
+  (`manifests`, `vehicles`, `issues`) nos submódulos fixados; normaliza
+  parâmetros `{id}` -> `:id`; allowlist transitória removida (rota nova do app
+  fora do catálogo/mapa v1.16 reprova). Manifesto real do head: 29 entradas/30
+  chaves, 0 rotas de zona do contrato sem evidência.
 - Testes: `api/tests/Feature/ExpedicaoG2RotasTest.php` (registro das 11 rotas
   protegidas com `fleetbase.api`, 401 sem credencial, OAuth/api-or-platform
   404 sem token, guarda pura de `query_config`). `docs/EXPEDICAO-G2-ROTAS.md`
