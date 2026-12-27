@@ -86,6 +86,12 @@ class RouteServiceProvider extends ServiceProvider
 
                     return redirect()->away(\App\Support\LegalIdentity::data()['terms_url']);
                 }));
+
+                // Modificado pela Expedição Nexus em 2026-12-27: rotas G2 públicas /v1
+                // que faltavam no head (10 do contrato + 3 requisitoRota). Vivem no app
+                // porque os pacotes core-api/fleetops são submódulos upstream fixados
+                // por commit em api/composer.lock. Ver MODIFICATIONS.md.
+                require base_path('routes/expedicao-g2.php');
             }
         );
     }
