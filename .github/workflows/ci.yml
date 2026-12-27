@@ -105,6 +105,9 @@ jobs:
           fi
           echo "secret scan self-test OK: segredo sintetico reprovado"
 
+      - name: Guarda de tags imutáveis do GHCR (autoteste negativo + workflow)
+        run: python3 scripts/ci/ghcr_release.py --self-test
+
   php:
     name: php (phpunit)
     runs-on: ubuntu-24.04
@@ -241,6 +244,13 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Guarda de imutabilidade (não sobrescrever tag de commit/arquitetura)
+        run: |
+          python3 scripts/ci/ghcr_release.py guard-absent \
+            --image "$IMAGE_API" --image "$IMAGE_SOCKET" \
+            --tag "sha-${GITHUB_SHA}" \
+            --tag "sha-${GITHUB_SHA}-${{ matrix.arch }}"
+
       - name: Build e push API ${{ matrix.arch }} (${{ matrix.platform }}, digest por arquitetura)
         id: build_api
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
@@ -340,6 +350,12 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Guarda de imutabilidade (não sobrescrever sha-<sha> no GHCR)
+        run: |
+          python3 scripts/ci/ghcr_release.py guard-absent \
+            --image "$IMAGE_API" --image "$IMAGE_SOCKET" \
+            --tag "sha-${GITHUB_SHA}"
 
       - name: Baixar digests das duas arquiteturas
         env:
