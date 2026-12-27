@@ -103,6 +103,16 @@ compose mantém `internal: true`, portas só em loopback e a allowlist presentes
   `compose/staging` do P1; a configuração aponta `ROUTING_API_HOST` para o
   hostname interno `valhalla` e nega os domínios Fleetbase (a prova de engine
   real fica para a integração interna do stack Nexus/BFF).
-- TLS/redirect/DNS rebinding do webhook (C-05): cobertos no job da zona
-  (`ExpedicaoCallWebhookJob` + `WebhookEgress`); o critério G2 segue medido
-  pelo adaptador ADV-WH-06 no staging.
+- TLS/redirect/DNS rebinding do webhook (C-05): TLS inválido rejeitado com
+  `verify_ssl=true` e redirect 3xx não seguido pelo job
+  (`ExpedicaoCallWebhookJob` + `WebhookEgress`) estão cobertos. A allowlist
+  bloqueia host fora da lista e valida os IPs resolvidos (link-local/metadata/
+  multicast e nome interno que resolva para IP público são recusados), mas a
+  resolução é feita antes da conexão e o Guzzle resolve o host de novo ao
+  conectar (janela TOCTOU de DNS rebinding): rebinding real de um hostname
+  permitido não é medido pelo b3′/b4′ (o coletor simula alias fora da
+  allowlist). Mitigação atual: allowlist default só com loopback/IPs/nomes
+  internos da rede `internal` + firewall `DOCKER-USER`; pinagem do IP validado
+  (ex.: `CURLOPT_RESOLVE`) é requisito antes de apontar o job para webhooks
+  públicos em produção. O critério G2 segue medido pelo adaptador ADV-WH-06 no
+  staging.
