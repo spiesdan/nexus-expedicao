@@ -266,3 +266,54 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
   `webhook-server.webhook_job`; `api/app` não tem chamada direta de Guzzle/Http
   para webhook (o único Guzzle de saída é o próprio job guardado).
 - Docs: `docs/SECURITY-DEFAULTS.md` e `docs/EGRESS-ALLOWLIST.md` atualizados.
+
+## 2026-12-27 — Rotas G2 públicas /v1 e chaves requisitoRota (144/144)
+
+Decisão do dono (27/12/2026): o G2 exige 144/144 medidos e as rotas/superfícies
+cobradas pelos casos precisam existir e responder; P4 continua OFF como módulo
+de produto. Os pacotes `fleetbase/core-api` e `fleetbase/fleetops-api` são
+submódulos upstream fixados por commit em `api/composer.lock`, então as rotas
+foram implementadas na camada de aplicação (`api/routes/expedicao-g2.php` +
+`api/app/Http/Controllers/Expedicao/G2/*`), sem editar os submódulos.
+
+- 10 rotas de zona do contrato que faltavam no `/v1` público:
+  `PATCH /v1/orders/{id}` (alias PATCH do update, escopado à company),
+  `POST /v1/orders/bulk` (ação `cancel|dispatch`, 404 uniforme e zero escrita
+  se qualquer id for de outra company), `POST /v1/orders/import` (ignora
+  `company_uuid/company` do corpo; grava só na company da API key),
+  `POST /v1/orders/export` (`OrderExport` sempre por `company_uuid` da sessão;
+  até 500 seleções; seleções informadas sem nenhum pedido da company => 422,
+  nunca fallback para exportar todos),
+  `POST /v1/orders/{id}/for-assign` (driver/vehicle da mesma company),
+  `POST /v1/orders/{id}/clone` (cópia na mesma company; 404 se origem de B),
+  `POST /v1/oauth/token` (404 fail-closed, sem token), `ALL /api-or-platform/*`
+  (404 fail-closed em qualquer método/subcaminho), `GET /v1/reports/{id}` e
+  `POST /v1/reports/export` (recusa 422 `joins` manual antes do validador e
+  do conversor, SEG-PR3-01; `QueryConfigGuard` cobre a forma real de condição
+  `field.name` + `value`, grupos aninhados e expressões de `computed_columns`,
+  SEG-PR3-02; depois validação `ReportQueryValidator` +
+  `ReportQueryConverter` com escopo de company na raiz).
+- 3 rotas `requisitoRota` que não existiam no `/v1`: `GET /v1/proofs/{id}`,
+  `GET /v1/positions/{id}` e `GET /v1/documents/{id}` (leitura pura, API key da
+  company, 404 uniforme para id inexistente ou de outra company).
+- Guardas comuns (`Concerns/EscopoDeEmpresa`): toda resolução aceita
+  uuid/public_id/internal_id somente dentro de `session('company')`; token
+  pessoal nessas rotas responde 403 (só API key da organização); sem company
+  falha fechado. `QueryConfigGuard` é lógica pura testável sem banco.
+- `qa/expedicao-p1-g2/catalogo/` sincronizado com o snapshot oficial **v1.16**
+  do QA (144/144 casos em escopo; 67 entradas/70 chaves planejadas; as 6
+  chaves `requisitoRota` em `ADV-API-01`; fixtures v1.6 inalteradas;
+  `ERRATA-v1.16.md` e `PROVENIENCIA.json` conferidos por hash).
+- `scripts/ci/g2-rota-caso.mjs`: reconhece a evidência literal das rotas G2
+  declaradas no app (`api/routes/expedicao-g2.php`), das 3 `requisitoRota`
+  novas (`proofs`, `positions`, `documents`) e das 3 existentes
+  (`manifests`, `vehicles`, `issues`) nos submódulos fixados; normaliza
+  parâmetros `{id}` -> `:id`; allowlist transitória removida (rota nova do app
+  fora do catálogo/mapa v1.16 reprova). Manifesto real do head: 29 entradas/30
+  chaves, 0 rotas de zona do contrato sem evidência.
+- Testes: `api/tests/Feature/ExpedicaoG2RotasTest.php` (registro das 11 rotas
+  protegidas com `fleetbase.api`, 401 sem credencial, OAuth/api-or-platform
+  404 sem token, guarda pura de `query_config` na forma real/expressões/joins
+  e regressão 422 do controller de `reports/export` para joins forjados
+  snake_case/camelCase e condição de outra company). `docs/EXPEDICAO-G2-ROTAS.md`
+  documenta contrato, correções SEG-PR3-01/02 e limites.
