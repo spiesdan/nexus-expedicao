@@ -1,39 +1,61 @@
-Contact: hello@fleetbase.io
+# Política de Segurança — Nexus Expedição (Zona AGPL)
 
-Based on: https://supabase.com/.well-known/security.txt
+Este repositório (`spiesdan/nexus-expedicao`) é a zona AGPL da Expedição do
+Nexus, derivada de Fleetbase/Fleet-Ops (atribuição nominativa; **não afiliada
+nem endossada** pela Fleetbase). A política abaixo é da zona Nexus Expedição;
+o canal de segurança de terceiros do upstream **não** se aplica a esta zona.
 
+## Como relatar uma vulnerabilidade
 
-At Fleetbase, we consider the security of our systems a top priority. But no matter how much effort we put into system security, there can still be vulnerabilities present.
+- **Instância em operação (self-host ou controlador):** o canal responsável é
+  o **controlador** da instância, publicado em `/source.json` (campo `dpo`) e
+  na política de privacidade/termos do controlador (`/legal/privacy`,
+  `/legal/terms`). Instâncias reais só sobem com `LEGAL_CONTROLLER_NAME`,
+  `LEGAL_DPO_CONTACT`, `LEGAL_PRIVACY_URL` e `LEGAL_TERMS_URL` reais (L1
+  fail-closed); em staging sintético os valores são placeholders e não há dado
+  real para proteger.
+- **Código deste repositório:** use o relato privado de vulnerabilidade do
+  GitHub no próprio repositório (`Security` → `Report a vulnerability`). Não
+  abra issue pública com detalhes exploráveis.
 
-If you discover a vulnerability, we would like to know about it so we can take steps to address it as quickly as possible. We would like to ask you to help us better protect our clients and our systems.
+Não envie segredos, dados pessoais reais ou dados de clientes no relato; use
+descrição, passos de reprodução e, se necessário, dados sintéticos.
 
-Out of scope vulnerabilities:
+## Escopo
 
-- Clickjacking on pages with no sensitive actions.
-- Unauthenticated/logout/login CSRF.
-- Attacks requiring MITM or physical access to a user's device.
-- Any activity that could lead to the disruption of our service (DoS).
-- Content spoofing and text injection issues without showing an attack vector/without being able to modify HTML/CSS.
-- Email spoofing
-- Missing DNSSEC, CAA, CSP headers
-- Lack of Secure or HTTP only flag on non-sensitive cookies
-- Deadlinks
+- Zona AGPL: `api/`, `socket/`, `docker/Dockerfile`, `compose/staging/`,
+  `.github/workflows/ci.yml`, scripts de build e documentação em `docs/`.
+- Superfícies sensíveis: oferta de fonte/legal (`/source*`, `/legal/*`),
+  ingress de staging, gate fail-closed de publicação/despacho/transição
+  (`docs/GATE-C08.md`), uploads em disco privado (C-04), CORS restrito ao BFF,
+  egress allowlist e defaults externos desligados.
+- Fora do escopo: código dos submódulos Fleetbase quando o problema for do
+  upstream (reporte também ao projeto de origem, mantendo a atribuição);
+  instâncias de terceiros; engenharia social, DoS volumetrico, spam,
+  scanners automatizados sem coordenação prévia e ataques que dependam de
+  acesso físico ou MITM no dispositivo da vítima.
 
-Please do the following:
+## O que pedimos
 
-- E-mail your findings to hello@fleetbase.io. 
-- Do not run automated scanners on our infrastructure or dashboard. If you wish to do this, contact us and we will set up a sandbox for you. 
-- Do not take advantage of the vulnerability or problem you have discovered, for example by downloading more data than necessary to demonstrate the vulnerability or deleting or modifying other people's data,
-- Do not reveal the problem to others until it has been resolved,
-- Do not use attacks on physical security, social engineering, distributed denial of service, spam or applications of third parties, and
-- Do provide sufficient information to reproduce the problem, so we will be able to resolve it as quickly as possible. Usually, the IP address or the URL of the affected system and a description of the vulnerability will be sufficient, but complex vulnerabilities may require further explanation.
+- Não acesse, altere nem baixe dados de outra pessoa/organização; pare assim
+  que confirmar o acesso e reporte.
+- Não rode testes contra instâncias de terceiros sem autorização do
+  controlador da instância.
+- Dê tempo hábil para correção antes de divulgar o problema.
+- Informe versão/commit (campo `commit` de `/source.json`), ambiente
+  (staging sintético ou real) e passos de reprodução.
 
-What we promise:
+## O que oferecemos
 
-- We will respond to your report within 3 business days with our evaluation of the report and an expected resolution date,
-- If you have followed the instructions above, we will not take any legal action against you in regard to the report,
-- We will handle your report with strict confidentiality, and not pass on your personal details to third parties without your permission,
-- We will keep you informed of the progress towards resolving the problem,
-- In the public information concerning the problem reported, we will give your name as the discoverer of the problem (unless you desire otherwise), and
+- Avaliação em melhor esforço, sem SLA contratual (o software é fornecido
+  “NO ESTADO EM QUE SE ENCONTRA”, na forma da AGPL-3.0).
+- Comunicação direta com quem reportou durante a análise e a correção.
+- Crédito como descobridor, se desejado, ao publicar o agraciamento.
 
-We strive to resolve all problems as quickly as possible, and we would like to play an active role in the ultimate publication on the problem after it is resolved.
+## Versões e atualizações
+
+Correções são publicadas no repositório e em imagens por digest geradas pelo
+CI (`.github/workflows/ci.yml`). Self-hosters devem acompanhar o commit/tag de
+release e o digest correspondente; não há promessa de atualização automática
+nem de disponibilidade. Documentação: `docs/SECURITY-DEFAULTS.md`,
+`docs/SELF-HOST.md` e `docs/EGRESS-ALLOWLIST.md`.

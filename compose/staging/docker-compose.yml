@@ -62,7 +62,8 @@ x-expedicao-env: &expedicao-env
   SESSION_SECURE_COOKIE: "true"
   SESSION_HTTP_ONLY: "true"
   SESSION_SAME_SITE: lax
-  # L1: placeholders de staging sintético.
+  # L1: placeholders permitidos SOMENTE porque o staging sintético é declarado aqui.
+  EXPEDICAO_SYNTHETIC_STAGING: "true"
   LEGAL_CONTROLLER_NAME: "[controlador de exemplo — staging sintético]"
   LEGAL_DPO_CONTACT: "[DPO de exemplo — staging sintético]"
   LEGAL_PRIVACY_URL: /legal/privacy

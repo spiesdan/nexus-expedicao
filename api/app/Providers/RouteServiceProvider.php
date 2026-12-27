@@ -32,6 +32,14 @@ class RouteServiceProvider extends ServiceProvider
                 Route::get(
                     '/health',
                     function (Request $request) {
+                        if (!\App\Support\LegalIdentity::bootAllowed()) {
+                            return response()->json(
+                                ['status' => 'unavailable', 'reason' => 'legal_identity_not_configured'],
+                                503,
+                                ['Cache-Control' => 'no-store']
+                            );
+                        }
+
                         return response()->json(
                             [
                                 'status' => 'ok',
@@ -41,15 +49,43 @@ class RouteServiceProvider extends ServiceProvider
                     }
                 );
 
-                // Modificado pela Expedição Nexus em 2026-12-26: oferta de fonte AGPL (Z3), pública e sem login.
-                Route::get('/source', fn () => \App\Support\SourceOffer::html());
-                Route::get('/licenses', fn () => \App\Support\SourceOffer::html());
-                Route::get('/source.json', fn () => \App\Support\SourceOffer::json());
-                Route::get('/source/license', fn () => \App\Support\SourceOffer::file('license'));
-                Route::get('/source/notice', fn () => \App\Support\SourceOffer::file('notice'));
-                Route::get('/source/third-party', fn () => \App\Support\SourceOffer::file('third-party'));
-                Route::get('/legal/privacy', fn () => response('Política de privacidade de exemplo — staging sintético. Configure LEGAL_PRIVACY_URL na instância real.', 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']));
-                Route::get('/legal/terms', fn () => response('Termos de uso de exemplo — staging sintético. Configure LEGAL_TERMS_URL na instância real.', 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']));
+                // Modificado pela Expedição Nexus em 2026-12-26/27: oferta de fonte AGPL (Z3),
+                // pública e sem login, mas fail-closed (L1) sem identidade legal real fora do
+                // staging sintético declarado. Ver docs/SOURCE-OFFER.md.
+                $legalGuard = function (callable $handler) {
+                    return function () use ($handler) {
+                        if (!\App\Support\LegalIdentity::bootAllowed()) {
+                            return response(
+                                'Serviço indisponível: identidade legal (controlador/DPO/políticas) não configurada — L1 fail-closed.',
+                                503,
+                                ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store', 'X-Content-Type-Options' => 'nosniff']
+                            );
+                        }
+
+                        return $handler();
+                    };
+                };
+
+                Route::get('/source', $legalGuard(fn () => \App\Support\SourceOffer::html()));
+                Route::get('/licenses', $legalGuard(fn () => \App\Support\SourceOffer::html()));
+                Route::get('/source.json', $legalGuard(fn () => \App\Support\SourceOffer::json()));
+                Route::get('/source/license', $legalGuard(fn () => \App\Support\SourceOffer::file('license')));
+                Route::get('/source/notice', $legalGuard(fn () => \App\Support\SourceOffer::file('notice')));
+                Route::get('/source/third-party', $legalGuard(fn () => \App\Support\SourceOffer::file('third-party')));
+                Route::get('/legal/privacy', $legalGuard(function () {
+                    if (\App\Support\LegalIdentity::syntheticStaging()) {
+                        return response('Política de privacidade de exemplo — staging sintético. Configure LEGAL_PRIVACY_URL na instância real.', 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']);
+                    }
+
+                    return redirect()->away(\App\Support\LegalIdentity::data()['privacy_url']);
+                }));
+                Route::get('/legal/terms', $legalGuard(function () {
+                    if (\App\Support\LegalIdentity::syntheticStaging()) {
+                        return response('Termos de uso de exemplo — staging sintético. Configure LEGAL_TERMS_URL na instância real.', 200, ['Content-Type' => 'text/plain; charset=utf-8', 'Cache-Control' => 'no-store']);
+                    }
+
+                    return redirect()->away(\App\Support\LegalIdentity::data()['terms_url']);
+                }));
             }
         );
     }

@@ -16,6 +16,12 @@ final class SourceOffer
         $commit = (string) (env('APP_COMMIT') ?: getenv('APP_COMMIT') ?: 'unknown');
         $url = rtrim((string) (env('APP_SOURCE_URL') ?: 'https://github.com/spiesdan/nexus-expedicao'), '/');
         $ref = $commit !== 'unknown' ? $commit : 'main';
+        $legal = LegalIdentity::data();
+        $synthetic = LegalIdentity::syntheticStaging();
+        $controller = $legal['controller_name'] !== '' ? $legal['controller_name'] : ($synthetic ? '[controlador de exemplo — staging sintético]' : '');
+        $dpo = $legal['dpo_contact'] !== '' ? $legal['dpo_contact'] : ($synthetic ? '[DPO de exemplo — staging sintético]' : '');
+        $privacy = $legal['privacy_url'] !== '' ? $legal['privacy_url'] : ($synthetic ? '/legal/privacy' : '');
+        $terms = $legal['terms_url'] !== '' ? $legal['terms_url'] : ($synthetic ? '/legal/terms' : '');
 
         return [
             'product' => 'Nexus Expedição — Zona AGPL',
@@ -33,10 +39,12 @@ final class SourceOffer
                 'upstream_pins' => $url.'/blob/'.$ref.'/UPSTREAM.md',
                 'modifications' => $url.'/blob/'.$ref.'/MODIFICATIONS.md',
             ],
-            'controller' => (string) (env('LEGAL_CONTROLLER_NAME') ?: '[controlador de exemplo — staging sintético]'),
-            'dpo' => (string) (env('LEGAL_DPO_CONTACT') ?: '[DPO de exemplo — staging sintético]'),
-            'privacy_url' => (string) (env('LEGAL_PRIVACY_URL') ?: '/legal/privacy'),
-            'terms_url' => (string) (env('LEGAL_TERMS_URL') ?: '/legal/terms'),
+            'synthetic_staging' => $synthetic,
+            'legal_mode' => $synthetic ? 'synthetic_staging' : 'real',
+            'controller' => $controller,
+            'dpo' => $dpo,
+            'privacy_url' => $privacy,
+            'terms_url' => $terms,
             'source_offer_note' => 'Se você modificar esta zona e servi-la pela rede, a AGPL-3.0 exige oferecer a Corresponding Source desta versão aos usuários.',
         ];
     }

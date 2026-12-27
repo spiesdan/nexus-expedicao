@@ -1,0 +1,80 @@
+<?php
+
+// Adicionado pela Expedição Nexus em 2026-12-27 (ver MODIFICATIONS.md).
+// Defaults fail-closed da zona: L1 (identidade legal real), C-08 (gate de
+// publicacao/despacho/transicao), C-09 (egress allowlist) e C-04 (uploads).
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | L1 — identidade legal / modo sintetico
+    |--------------------------------------------------------------------------
+    | Instancias reais (EXPEDICAO_SYNTHETIC_STAGING=false) so sobem com
+    | controlador, DPO e URLs de politica/termos reais. O compose de staging
+    | sintetico liga EXPEDICAO_SYNTHETIC_STAGING=true explicitamente.
+    */
+    'synthetic_staging' => filter_var(env('EXPEDICAO_SYNTHETIC_STAGING', false), FILTER_VALIDATE_BOOLEAN),
+
+    'legal' => [
+        'controller_name' => (string) env('LEGAL_CONTROLLER_NAME', ''),
+        'dpo_contact'     => (string) env('LEGAL_DPO_CONTACT', ''),
+        'privacy_url'     => (string) env('LEGAL_PRIVACY_URL', ''),
+        'terms_url'       => (string) env('LEGAL_TERMS_URL', ''),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | C-08 — gate fail-closed de publicacao/despacho/transicao
+    |--------------------------------------------------------------------------
+    | Rotas de escrita que casam com protected_routes exigem o header
+    | X-Expedicao-Gate assinado com HMAC-SHA256 por EXPEDICAO_GATE_SECRET
+    | (>=32 chars; _PREVIOUS opcional para rotacao). Sem segredo valido o
+    | bloqueio e 503; sem header/assinatura invalida/expirada, 403; decisao
+    | "deny" do gate devolve 422 estruturado. Ver docs/GATE-C08.md.
+    */
+    'gate' => [
+        'secret'          => (string) env('EXPEDICAO_GATE_SECRET', ''),
+        'secret_previous' => (string) env('EXPEDICAO_GATE_SECRET_PREVIOUS', ''),
+        'max_skew_seconds' => (int) env('EXPEDICAO_GATE_MAX_SKEW_SECONDS', 300),
+        'protected_routes' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+            'EXPEDICAO_GATE_PROTECTED_ROUTES',
+            implode(',', [
+                'v1/fleet-ops/manifests/*',
+                'v1/orders/*/dispatch',
+                'int/v1/orders/*/dispatch',
+            ])
+        ))))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | C-09 — allowlist de egress do cliente HTTP (default-deny)
+    |--------------------------------------------------------------------------
+    | Hosts permitidos para chamadas HTTP de saida; o resto e recusado antes
+    | de sair da rede. Dominios Fleetbase sao sempre negados. Defaults so
+    | incluem nomes internos da rede do compose e loopback.
+    */
+    'egress' => [
+        'enabled' => filter_var(env('EGRESS_ALLOWLIST_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'allowlist' => array_values(array_filter(array_map('trim', explode(',', (string) env(
+            'EGRESS_ALLOWLIST',
+            'localhost,127.0.0.1,::1,application,database,cache,socket,valhalla,vroom,osrm'
+        ))))),
+        'deny_suffixes' => ['fleetbase.io', 'fleetbase.com'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | C-04 — politica de uploads (disco privado, MIME, limite, EXIF, expurgo)
+    |--------------------------------------------------------------------------
+    */
+    'uploads' => [
+        'disk_allowlist'  => ['local', 's3'],
+        'mime_allowlist'  => ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+        'max_bytes'       => (int) env('EXPEDICAO_UPLOAD_MAX_BYTES', 8 * 1024 * 1024),
+        'retention_days'  => (int) env('EXPEDICAO_UPLOAD_RETENTION_DAYS', 30),
+        'directory'       => (string) env('EXPEDICAO_UPLOAD_DIRECTORY', 'expedicao-uploads'),
+    ],
+
+];

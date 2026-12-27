@@ -44,8 +44,23 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        $this->assertLegalIdentityForBoot();
         $this->configureOutboundHttpLogging();
         $this->configureTransactionTripwire();
+    }
+
+    /**
+     * L1 fail-closed: em runtime real (fora de testes) a aplicacao recusa subir
+     * sem controlador/DPO/politicas reais, a menos que o staging sintetico
+     * tenha sido declarado explicitamente (EXPEDICAO_SYNTHETIC_STAGING=true).
+     */
+    protected function assertLegalIdentityForBoot(): void
+    {
+        if ($this->app->runningUnitTests()) {
+            return;
+        }
+
+        \App\Support\LegalIdentity::assertBootable();
     }
 
     /**
