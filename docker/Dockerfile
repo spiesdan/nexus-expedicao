@@ -3,9 +3,9 @@
 # - copia LICENSE/NOTICE/THIRD_PARTY_NOTICES para a imagem e injeta OCI labels;
 # - corrige go-crond para multi-arch (amd64/arm64) e healthcheck interno.
 # Derivado de Fleetbase (AGPL-3.0-or-later). Veja NOTICE e UPSTREAM.md.
-# syntax = docker/dockerfile:1.2
+# syntax=docker/dockerfile:1.2
 
-FROM dunglas/frankenphp:1.14.2-php8.4.29-bookworm AS base
+FROM dunglas/frankenphp:1.14.2-php8.4.29-bookworm@sha256:984d856f4e0e356d60a1e0f62f54dd41c06abc65613ddda809ad0d7258599f50 AS base
 
 ARG TARGETARCH
 ARG APP_VERSION=0.0.0-dev
@@ -37,6 +37,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends pkg-config libgeos-dev libgeos++-dev autoconf build-essential unzip \
     && rm -rf /var/lib/apt/lists/* \
     && curl -fsSL -o php-geos.zip https://github.com/libgeos/php-geos/archive/dfe1ab17b0f155cc315bc13c75689371676e02e1.zip \
+    && echo "b04ad8d16e17e4d04ce7f03ee99a8849281ab367913f515bd75454bed3d46984  php-geos.zip" | sha256sum -c - \
     && unzip php-geos.zip && rm php-geos.zip && cd php-geos-* \
     && ./autogen.sh && ./configure && make -j"$(nproc)" install && docker-php-ext-enable geos \
     && cd .. && rm -rf php-geos-*
@@ -47,10 +48,6 @@ RUN sed -e 's/^expose_php.*/expose_php = Off/' "$PHP_INI_DIR/php.ini-production"
   && printf 'session.upload_progress.enabled = 0\n' > "$PHP_INI_DIR/conf.d/zz-expedicao-security.ini" \
   && php -r 'if (version_compare(PHP_VERSION, "8.4.29", "<")) { fwrite(STDERR, "PHP " . PHP_VERSION . " misses security fixes; need 8.4.29+\n"); exit(1); }' \
   && php -r 'if (ini_get("session.upload_progress.enabled")) { fwrite(STDERR, "session.upload_progress.enabled is still on\n"); exit(1); }'
-
-RUN npm install -g pnpm >/dev/null 2>&1 || true
-ENV PNPM_HOME=/root/.pnpm
-ENV PATH=/root/.pnpm/bin:$PATH
 
 ENV LOG_CHANNEL=stdout \
     CACHE_DRIVER=null \
@@ -90,8 +87,9 @@ RUN su www-data -s /bin/sh -c "composer dumpautoload --no-scripts" \
     && chmod -R 750 /fleetbase/api/storage
 
 RUN set -e; \
-  case "${TARGETARCH}" in amd64) GOCROND=amd64 ;; arm64) GOCROND=arm64 ;; *) echo "unsupported arch ${TARGETARCH}" >&2; exit 1 ;; esac; \
+  case "${TARGETARCH}" in amd64) GOCROND=amd64; GOCROND_SHA256=15f3f4cd76d6fbe397eec0ddd3f3f8589d7a98da57e6f5ff54852dec6a49badd ;; arm64) GOCROND=arm64; GOCROND_SHA256=361d5ff5601e5779339be3d0bbdcb878642af6b65feb69b5d3182b72e9cd1c35 ;; *) echo "unsupported arch ${TARGETARCH}" >&2; exit 1 ;; esac; \
   curl -fsSL "https://github.com/webdevops/go-crond/releases/download/23.12.0/go-crond.linux.${GOCROND}" -o /usr/local/bin/go-crond \
+  && echo "${GOCROND_SHA256}  /usr/local/bin/go-crond" | sha256sum -c - \
   && chmod +x /usr/local/bin/go-crond \
   && go-crond --version >/dev/null
 

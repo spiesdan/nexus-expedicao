@@ -70,7 +70,7 @@ x-expedicao-env: &expedicao-env
 
 services:
   database:
-    image: mysql:8.4-oracle
+    image: mysql:8.4-oracle@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
     command: ["mysqld", "--skip-log-bin"]
     restart: unless-stopped
     environment:
@@ -88,7 +88,7 @@ services:
       retries: 20
 
   cache:
-    image: redis:7.4-alpine
+    image: redis:7.4-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
     restart: unless-stopped
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?defina REDIS_PASSWORD de staging}", "--appendonly", "yes"]
     environment:
@@ -163,7 +163,7 @@ services:
   # Única publicação: 127.0.0.1 no host de staging. Só expõe source offer/legal;
   # /v1, /int/v1, console, health e qualquer outra rota respondem 404 no ingress.
   ingress:
-    image: caddy:2.10-alpine
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
     restart: unless-stopped
     ports:
       - "127.0.0.1:${INGRESS_PORT:-8088}:8080"

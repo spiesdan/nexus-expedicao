@@ -1,6 +1,6 @@
 # Fleetbase socket server: SocketCluster 17 with JWT subscription auth and a signed
 # internal publish endpoint. See README.md for configuration.
-FROM node:22-alpine
+FROM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
 
 ENV NODE_ENV=production
 WORKDIR /usr/src/app
