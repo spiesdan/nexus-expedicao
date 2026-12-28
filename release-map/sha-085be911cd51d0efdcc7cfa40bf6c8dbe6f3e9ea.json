@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "repo": "https://github.com/spiesdan/nexus-expedicao",
+  "version": "sha-085be911cd51d0efdcc7cfa40bf6c8dbe6f3e9ea",
+  "git_tag": null,
+  "commit": "085be911cd51d0efdcc7cfa40bf6c8dbe6f3e9ea",
+  "ref": "refs/heads/main",
+  "run_id": "52355220541",
+  "run_url": "https://github.com/spiesdan/nexus-expedicao/actions/runs/52355220541",
+  "built_at": "2026-12-28T18:19:37Z",
+  "images": {
+    "api": {
+      "tags": [
+        "ghcr.io/spiesdan/nexus-expedicao-api:sha-085be911cd51d0efdcc7cfa40bf6c8dbe6f3e9ea"
+      ],
+      "digest": "sha256:e957c8d313b90d5cac725d46bc84773837dbfae7302d1ed668159273e7dd6acd",
+      "image": "ghcr.io/spiesdan/nexus-expedicao-api@sha256:e957c8d313b90d5cac725d46bc84773837dbfae7302d1ed668159273e7dd6acd",
+      "sbom": "sbom-api.cyclonedx.json"
+    },
+    "socket": {
+      "tags": [
+        "ghcr.io/spiesdan/nexus-expedicao-socket:sha-085be911cd51d0efdcc7cfa40bf6c8dbe6f3e9ea"
+      ],
+      "digest": "sha256:49906300e0a2521aced4497258d2e521496f93d0a07cdb7607b0ebcf790bd51e",
+      "image": "ghcr.io/spiesdan/nexus-expedicao-socket@sha256:49906300e0a2521aced4497258d2e521496f93d0a07cdb7607b0ebcf790bd51e",
+      "sbom": "sbom-socket.cyclonedx.json"
+    }
+  },
+  "notes": "Imagens publicadas pelo CI do repositorio; deploy fixa o digest (@sha256). Nunca usar latest."
+}
