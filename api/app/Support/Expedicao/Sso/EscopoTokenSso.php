@@ -2,13 +2,63 @@
 
 // Adicionado pela Expedição Nexus em 2026-12-28 (ver MODIFICATIONS.md).
 // Decisão pura de escopo das habilidades do token curto SSO (nexus-sso):
-// só /v1/**, leitura/escrita/despacho/publicação por escopo Nexus.
+// allowlist explícita e ancorada de MÉTODO + rota por escopo Nexus (SEG-ZONA-02).
+// Só o que o BFF de console chama em /v1/orders*; todo o resto do /v1 público
+// (drivers, contacts, customers, vehicles, places, issues, fuel-reports,
+// devices, sensors, chat-channels, work-orders, tracker, etc.), /int/**,
+// health, source/legal, oauth e socket são negados (403).
 
 namespace App\Support\Expedicao\Sso;
 
 final class EscopoTokenSso
 {
     private const UUID_RE = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+    private const ID_RE = '[A-Za-z0-9._-]+';
+
+    /**
+     * Allowlist fechada (método + padrão ancorado + escopo Nexus exigido).
+     * Espelha exatamente as chamadas do BFF de console à zona:
+     * console-zona.ts (GET/POST /v1/orders, PUT|PATCH|DELETE /v1/orders/{id}) e
+     * pedidos.ts (GET /v1/orders/{id}, POST /v1/orders/{id}/publish).
+     *
+     * @var list<array{0:string, 1:string, 2:string}>
+     */
+    private const REGRAS = [
+        ['GET',    '#^/v1/orders$#',                        'expedicao:read'],
+        ['GET',    '#^/v1/orders/'.self::ID_RE.'$#',        'expedicao:read'],
+        ['POST',   '#^/v1/orders$#',                        'expedicao:write'],
+        ['PUT',    '#^/v1/orders/'.self::ID_RE.'$#',        'expedicao:write'],
+        ['PATCH',  '#^/v1/orders/'.self::ID_RE.'$#',        'expedicao:write'],
+        ['DELETE', '#^/v1/orders/'.self::ID_RE.'$#',        'expedicao:manage'],
+        ['POST',   '#^/v1/orders/'.self::ID_RE.'/publish$#', 'expedicao:manage'],
+        ['POST',   '#^/v1/orders/'.self::ID_RE.'/dispatch$#', 'expedicao:dispatch'],
+    ];
+
+    /**
+     * Normaliza o caminho antes de decidir: só path absoluto sem query, sem
+     * `..`/`.`, sem `//`, sem encoding (`%`), barra invertida ou controle.
+     * `null` = caminho malformado (negar).
+     */
+    public static function normalizarCaminho(string $caminho): ?string
+    {
+        $caminho = trim($caminho);
+        if ($caminho === '') {
+            return null;
+        }
+        $path = parse_url($caminho, PHP_URL_PATH);
+        if (!is_string($path) || $path === '') {
+            return null;
+        }
+        $path = '/' . ltrim($path, '/');
+        if (preg_match('/[%\x00-\x20\x7f\\\\?#]/', $path) === 1) {
+            return null;
+        }
+        if (str_contains($path, '//') || preg_match('#(^|/)\.\.?(/|$)#', $path) === 1) {
+            return null;
+        }
+
+        return $path;
+    }
 
     /**
      * @param array<int, mixed> $abilities
@@ -65,29 +115,20 @@ final class EscopoTokenSso
     public static function permitir(array $token, string $metodo, string $caminho): bool
     {
         $metodo = strtoupper($metodo);
-        $caminho = '/' . ltrim($caminho, '/');
-        // Token SSO de console só alcança a API pública /v1; nunca /int/**,
-        // health, source/legal, oauth, console ou socket.
-        if (!str_starts_with($caminho, '/v1/')) {
+        $normalizado = self::normalizarCaminho($caminho);
+        if ($normalizado === null) {
             return false;
         }
-        $scopes = $token['scopes'];
-        if (in_array($metodo, ['GET', 'HEAD', 'OPTIONS'], true)) {
-            return in_array('expedicao:read', $scopes, true);
-        }
-        if ($metodo === 'DELETE') {
-            return in_array('expedicao:manage', $scopes, true);
-        }
-        if (!in_array($metodo, ['POST', 'PUT', 'PATCH'], true)) {
-            return false;
-        }
-        if (preg_match('#/(dispatch)(/|$)#', $caminho) === 1) {
-            return in_array('expedicao:dispatch', $scopes, true);
-        }
-        if (preg_match('#/(publish)(/|$)#', $caminho) === 1) {
-            return in_array('expedicao:manage', $scopes, true);
+        foreach (self::REGRAS as [$metodoRegra, $padrao, $escopo]) {
+            if ($metodo !== $metodoRegra || preg_match($padrao, $normalizado) !== 1) {
+                continue;
+            }
+
+            return in_array($escopo, $token['scopes'], true);
         }
 
-        return in_array('expedicao:write', $scopes, true);
+        // Default-deny: nada fora da allowlist (inclusive /v1/... perigoso, tracker
+        // com token nexus-sso, /int/**, health, source/legal, oauth e socket).
+        return false;
     }
 }

@@ -41,9 +41,9 @@ class PedidoTrackerController extends Controller
         $ip = (string) ($request->ip() ?? 'desconhecido');
         try {
             foreach ([
-                ['tracker:tok:' . CacheCompartilhado::hashCurto($bearer, 32), (int) ($rate['token'] ?? 120)],
-                ['tracker:ip:' . CacheCompartilhado::hashCurto($ip), (int) ($rate['ip'] ?? 300)],
-                ['tracker:global', (int) ($rate['global'] ?? 1000)],
+                ['tracker:tok:' . CacheCompartilhado::hashCurto($bearer, 32), (int) ($rate['token'] ?? 240)],
+                ['tracker:ip:' . CacheCompartilhado::hashCurto($ip), (int) ($rate['ip'] ?? 600)],
+                ['tracker:global', (int) ($rate['global'] ?? 2000)],
             ] as [$chave, $maximo]) {
                 $espera = CacheCompartilhado::permitir($chave, $maximo, $janela);
                 if ($espera !== null) {

@@ -75,6 +75,11 @@ class RestrictNexusSsoToken
             return $this->negar();
         }
 
+        // Marca para ExpedicaoGatePersonalAccessToken: só este PAT, já validado
+        // aqui + allowlist, dispensa o GatePersonalAccessToken upstream (que
+        // exigiria papel Administrator persistido na membership).
+        $request->attributes->set('expedicao.sso.validada', true);
+
         return $next($request);
     }
 

@@ -19,6 +19,24 @@ final class PedidoTrackerSanctum implements PedidoTrackerContrato
 {
     private const UUID_RE = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
+    /**
+     * SEG-ZONA-03: o Contact resolvido para um PAT de User customer/contact
+     * SEMPRE precisa ter `user_uuid = tokenable.uuid` (mesmo quando `pat->name`
+     * traz o UUID do Contact). Assim um `name` adulterado não alcança pedido
+     * de outro cliente da mesma company.
+     *
+     * @return array<string, string>
+     */
+    public static function criterioContatoUsuario(string $tokenableUuid, ?string $nomeUuid): array
+    {
+        $criterio = ['type' => 'customer', 'user_uuid' => $tokenableUuid];
+        if ($nomeUuid !== null) {
+            $criterio['uuid'] = $nomeUuid;
+        }
+
+        return $criterio;
+    }
+
     public function consultar(string $bearer, string $id): array
     {
         try {
@@ -47,14 +65,11 @@ final class PedidoTrackerSanctum implements PedidoTrackerContrato
                 && $tokenable->deleted_at === null) {
                 $nome = is_string($pat->name) && preg_match(self::UUID_RE, $pat->name) ? $pat->name : null;
                 $query = Contact::query()
-                    ->where('type', 'customer')
                     ->where('company_uuid', $tokenable->company_uuid);
-                if ($nome !== null) {
-                    // Convenção Fleetbase (CustomerController): name = UUID do Contact.
-                    $contact = $query->where('uuid', $nome)->first();
-                } else {
-                    $contact = $query->where('user_uuid', $tokenable->uuid)->first();
+                foreach (self::criterioContatoUsuario($tokenable->uuid, $nome) as $coluna => $valor) {
+                    $query->where($coluna, $valor);
                 }
+                $contact = $query->first();
             }
         } catch (\Throwable) {
             return ['status' => 503, 'corpo' => ['error' => 'Rastreamento indisponível.']];

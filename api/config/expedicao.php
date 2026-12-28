@@ -153,9 +153,9 @@ return [
     'tracker' => [
         'rate' => [
             'window'  => 60,
-            'token'   => 120,
-            'ip'      => 300,
-            'global'  => 1000,
+            'token'   => 240,
+            'ip'      => 600,
+            'global'  => 2000,
         ],
     ],
 

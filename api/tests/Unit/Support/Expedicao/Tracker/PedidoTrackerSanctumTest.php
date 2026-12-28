@@ -42,4 +42,17 @@ class PedidoTrackerSanctumTest extends TestCase
         $this->assertSame('order_x', $q['numero']);
         $this->assertNull($q['status']);
     }
+
+    public function test_criterio_contato_sempre_amarra_user_uuid_do_tokenable(): void
+    {
+        $comNome = PedidoTrackerSanctum::criterioContatoUsuario('u-1', 'c-2');
+        $this->assertSame('customer', $comNome['type']);
+        $this->assertSame('u-1', $comNome['user_uuid']);
+        $this->assertSame('c-2', $comNome['uuid']);
+
+        $semNome = PedidoTrackerSanctum::criterioContatoUsuario('u-1', null);
+        $this->assertSame('customer', $semNome['type']);
+        $this->assertSame('u-1', $semNome['user_uuid']);
+        $this->assertArrayNotHasKey('uuid', $semNome);
+    }
 }
