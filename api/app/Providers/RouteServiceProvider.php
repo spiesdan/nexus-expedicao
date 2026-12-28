@@ -92,6 +92,11 @@ class RouteServiceProvider extends ServiceProvider
                 // porque os pacotes core-api/fleetops são submódulos upstream fixados
                 // por commit em api/composer.lock. Ver MODIFICATIONS.md.
                 require base_path('routes/expedicao-g2.php');
+
+                // Modificado pela Expedição Nexus em 2026-12-28: SSO A-03b
+                // (POST /int/v1/expedicao/sso/exchange) e tracker de cliente
+                // (GET /v1/expedicao/orders/{id}/tracker). Ver MODIFICATIONS.md.
+                require base_path('routes/expedicao-sso.php');
             }
         );
     }

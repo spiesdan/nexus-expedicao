@@ -36,7 +36,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // A-03b: emissor do token curto SSO (Sanctum PAT) injetável para teste.
+        $this->app->bind(
+            \App\Support\Expedicao\Sso\EmissorTokenSso::class,
+            \App\Support\Expedicao\Sso\EmissorTokenSsoSanctum::class
+        );
+        $this->app->bind(
+            \App\Support\Expedicao\Tracker\PedidoTrackerContrato::class,
+            \App\Support\Expedicao\Tracker\PedidoTrackerSanctum::class
+        );
     }
 
     /**
@@ -46,10 +54,42 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        $this->substituirGatePersonalAccessTokenNosGrupos();
         $this->assertLegalIdentityForBoot();
         $this->configureEgressAllowlist();
         $this->configureOutboundHttpLogging();
         $this->configureTransactionTripwire();
+    }
+
+    /**
+     * SEG-ZONA-01: troca o GatePersonalAccessToken upstream por
+     * ExpedicaoGatePersonalAccessToken nos grupos da API pública. O wrapper só
+     * dispensa o gate para PAT nexus-sso já validado pelo RestrictNexusSsoToken
+     * (atributo expedicao.sso.validada); todo o resto delega ao gate original.
+     * Feito no boot do app, depois de o CoreServiceProvider montar os grupos.
+     */
+    protected function substituirGatePersonalAccessTokenNosGrupos(): void
+    {
+        if (!class_exists(\Fleetbase\Http\Middleware\GatePersonalAccessToken::class)) {
+            return;
+        }
+        $router = $this->app->make('router');
+        foreach (['fleetbase.api', 'fleetbase.api-or-platform'] as $grupo) {
+            $grupos = $router->getMiddlewareGroups();
+            $atuais = $grupos[$grupo] ?? null;
+            if (!is_array($atuais)) {
+                continue;
+            }
+            $novo = array_map(
+                static fn ($middleware) => $middleware === \Fleetbase\Http\Middleware\GatePersonalAccessToken::class
+                    ? \App\Http\Middleware\ExpedicaoGatePersonalAccessToken::class
+                    : $middleware,
+                $atuais
+            );
+            if ($novo !== $atuais) {
+                $router->middlewareGroup($grupo, $novo);
+            }
+        }
     }
 
     /**

@@ -1,24 +1,52 @@
 <?php
 
-// Adicionado pela Expedição Nexus em 2026-12-27 (ver MODIFICATIONS.md).
-// P3/G2: seed sintético idempotente das fixtures-g2.json (contrato QA v1.6) na
-// zona AGPL. Só roda em staging sintético declarado (EXPEDICAO_SYNTHETIC_STAGING=true);
+// Adicionado pela Expedição Nexus em 2026-12-27 e estendido em 2026-12-28
+// (ver MODIFICATIONS.md).
+// P3/G2: seed sintético idempotente das fixtures-g2.json (v1.6/v1.7) na zona
+// AGPL. Só roda em staging sintético declarado (EXPEDICAO_SYNTHETIC_STAGING=true);
 // nunca em instância real. Rodar 2x produz o mesmo estado e o mesmo manifesto
-// (checksums/timestamps determinísticos), sem ler nem gravar segredo literal.
+// (checksums/timestamps determinísticos). O seed v0.1.7 cria também:
+// OrderConfig transport default A/B; usuários driver/customer e vínculos; e,
+// quando as refs sintéticas chegam por env ou --credenciais-arquivo, as
+// credenciais não-BFF (API keys, driver/customer/personal tokens, expirado e
+// revogado). Valores de token nunca são impressos nem incluídos no manifesto.
 
 namespace App\Console\Commands;
 
 use App\Support\LegalIdentity;
+use Fleetbase\FleetOps\Support\OrderConfig\OrderConfigTemplates;
+use Fleetbase\Models\Company;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 final class ExpedicaoSeedG2Command extends Command
 {
     protected $signature = 'expedicao:seed-g2
         {--fixtures=/fleetbase/seed/fixtures-g2.json : Caminho do fixtures-g2.json (somente staging sintetico)}
-        {--manifest= : Tambem grava o manifesto JSON neste arquivo}';
+        {--manifest= : Tambem grava o manifesto JSON neste arquivo}
+        {--credenciais-arquivo= : JSON opcional { G2_...: valor } com as credenciais sinteticas nao-BFF (nunca logado)}
+        {--exigir-credenciais : Falha fechado (rc=2) se faltar alguma credencial sintetica esperada}';
 
     protected $description = 'Seed sintetico idempotente das fixtures G2 (somente staging sintetico declarado)';
+
+    /** Refs sinteticas nao-BFF aceitas por env ou --credenciais-arquivo (nomes somente; nunca valores em log). */
+    public const CREDENCIAIS_ESPERADAS = [
+        'G2_API_KEY_A',
+        'G2_API_KEY_B',
+        'G2_API_KEY_SUSPENSA',
+        'G2_DRIVER_TOKEN_A1',
+        'G2_DRIVER_TOKEN_A2',
+        'G2_DRIVER_TOKEN_B1',
+        'G2_DRIVER_TOKEN_SUSPENSA',
+        'G2_CUSTOMER_TOKEN_A1',
+        'G2_CUSTOMER_TOKEN_B1',
+        'G2_PERSONAL_TOKEN_A_MANAGER',
+        'G2_PERSONAL_TOKEN_B_MANAGER',
+        'G2_PERSONAL_TOKEN_SUSPENSA',
+        'G2_EXPIRED_TOKEN',
+        'G2_REVOKED_TOKEN',
+    ];
 
     // data_utc das fixtures v1.6 (2026-12-27T10:45:00Z): timestamps fixos para
     // a 2a execução não alterar linhas nem checksums.
@@ -52,11 +80,21 @@ final class ExpedicaoSeedG2Command extends Command
             return 2;
         }
 
-        DB::transaction(function () use ($fx) {
-            $this->semear($fx);
+        $credenciais = $this->carregarCredenciais();
+        if ((bool) $this->option('exigir-credenciais')) {
+            $faltando = array_values(array_diff(self::CREDENCIAIS_ESPERADAS, array_keys($credenciais)));
+            if ($faltando !== []) {
+                fwrite(STDERR, 'RECUSADO: credenciais sinteticas ausentes (nomes): '.implode(', ', $faltando)."\n");
+
+                return 2;
+            }
+        }
+
+        DB::transaction(function () use ($fx, $credenciais) {
+            $this->semear($fx, $credenciais);
         });
 
-        $manifest = $this->gerarManifesto($fx, hash('sha256', (string) $raw));
+        $manifest = $this->gerarManifesto($fx, hash('sha256', (string) $raw), $credenciais);
         $json = json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n";
         $destino = $this->option('manifest');
         if ($destino) {
@@ -69,6 +107,51 @@ final class ExpedicaoSeedG2Command extends Command
         fwrite(STDOUT, $json);
 
         return 0;
+    }
+
+    /**
+     * Le credenciais sinteticas de --credenciais-arquivo (JSON) e/ou do ambiente
+     * do processo. Devolve somente refs nao vazias e sem espacos; valores nunca
+     * sao impressos. Ref fora da lista esperada e ignorada.
+     *
+     * @return array<string, string>
+     */
+    private function carregarCredenciais(): array
+    {
+        $encontradas = [];
+        $arquivo = $this->option('credenciais-arquivo');
+        if (is_string($arquivo) && $arquivo !== '') {
+            if (!is_file($arquivo)) {
+                fwrite(STDERR, "credenciais-arquivo ilegivel (caminho nao encontrado)\n");
+                $encontradas = [];
+            } else {
+                try {
+                    $bruto = json_decode((string) file_get_contents($arquivo), true, 64, JSON_THROW_ON_ERROR);
+                } catch (\JsonException) {
+                    $bruto = null;
+                }
+                if (is_array($bruto)) {
+                    foreach (self::CREDENCIAIS_ESPERADAS as $ref) {
+                        $v = $bruto[$ref] ?? null;
+                        if (is_string($v) && $v !== '' && trim($v) === $v && preg_match('/\s/', $v) !== 1) {
+                            $encontradas[$ref] = $v;
+                        }
+                    }
+                }
+            }
+        }
+        foreach (self::CREDENCIAIS_ESPERADAS as $ref) {
+            if (isset($encontradas[$ref])) {
+                continue;
+            }
+            $v = $_ENV[$ref] ?? $_SERVER[$ref] ?? getenv($ref);
+            if (is_string($v) && $v !== '' && trim($v) === $v && preg_match('/\s/', $v) !== 1) {
+                $encontradas[$ref] = $v;
+            }
+        }
+        ksort($encontradas);
+
+        return $encontradas;
     }
 
     private function validarFixtures(array $fx): array
@@ -124,7 +207,7 @@ final class ExpedicaoSeedG2Command extends Command
         return substr($h, 0, 8).'-'.substr($h, 8, 4).'-4'.substr($h, 13, 3).'-8'.substr($h, 17, 3).'-'.substr($h, 20, 12);
     }
 
-    private function semear(array $fx): void
+    private function semear(array $fx, array $credenciais = []): void
     {
         $empresas = [];
         foreach ($fx['companies'] as $c) {
@@ -134,6 +217,22 @@ final class ExpedicaoSeedG2Command extends Command
         foreach ($fx['fixtures_dominio']['settings'] ?? [] as $s) {
             $settingsPorRef[$s['company']] = $s;
         }
+
+        // Dono/owner da company (FK companies.owner_uuid -> users.uuid; exigido
+        // por AuthenticateOnceWithBasicAuth via company.owner) e mapa dos
+        // usuarios de console por company/papel.
+        $ownerPorRef = [];
+        $prioridadePapel = ['admin' => 4, 'manager' => 3, 'agent' => 2, 'viewer' => 1];
+        $usuariosConsolePorRef = [];
+        foreach ($fx['usuarios_console'] ?? [] as $u) {
+            $ref = $u['company'];
+            $usuariosConsolePorRef[$ref][] = $u;
+            $prio = $prioridadePapel[$u['papel']] ?? 0;
+            if (!isset($ownerPorRef[$ref]) || $prio > ($ownerPorRef[$ref]['prio'] ?? 0)) {
+                $ownerPorRef[$ref] = ['id' => $u['id'], 'prio' => $prio];
+            }
+        }
+        $ownerUuid = static fn (string $ref): ?string => $ownerPorRef[$ref]['id'] ?? null;
 
         // Companies + options (settings sintéticas; SUSPENSA fica suspensa).
         foreach ($empresas as $ref => $c) {
@@ -146,6 +245,7 @@ final class ExpedicaoSeedG2Command extends Command
             $this->upsert('companies', ['uuid' => $c['company_uuid']], [
                 'name'          => $c['nome'],
                 'slug'          => $c['slug'],
+                'owner_uuid'    => $ownerUuid($ref),
                 'description'   => 'Fixture sintética G2 — staging isolado (sem dado real)',
                 'status'        => $status,
                 'status_reason' => $ref === 'SUSPENSA' ? 'fixture sintética G2' : null,
@@ -185,10 +285,26 @@ final class ExpedicaoSeedG2Command extends Command
             $primeiroUsuario[$u['company']] ??= $u['id'];
         }
 
-        // Drivers.
+        // Drivers + usuario Fleetbase (User type driver) para PAT Sanctum
+        // (FleetOps DriverToken liga session user -> drivers.user_uuid).
+        $driverUserPorDriver = [];
         foreach ($fx['drivers'] ?? [] as $d) {
+            $cu = $companyUuid($d['company']);
+            $driverUserId = $this->uuidDeterministico('user:driver:'.$d['id']);
+            $driverUserPorDriver[$d['id']] = $driverUserId;
+            $this->upsert('users', ['uuid' => $driverUserId], [
+                'company_uuid'      => $cu,
+                'email'             => $d['email'],
+                'name'              => $d['nome'],
+                'password'          => self::PASSWORD_HASH,
+                'type'              => 'driver',
+                'status'            => 'active',
+                'email_verified_at' => self::TS,
+                'meta'              => $this->json(['driver_uuid' => $d['id'], 'synthetic' => true]),
+            ]);
             $this->upsert('drivers', ['uuid' => $d['id']], [
-                'company_uuid'            => $companyUuid($d['company']),
+                'company_uuid'            => $cu,
+                'user_uuid'               => $driverUserId,
                 'drivers_license_number'  => $d['documento'],
                 'location'                => DB::raw('ST_SRID(POINT(0, 0), 4326)'),
                 'status'                  => 'active',
@@ -203,10 +319,26 @@ final class ExpedicaoSeedG2Command extends Command
             ]);
         }
 
-        // Customers (contatos).
+        // Customers (contatos) + usuario Fleetbase (User type customer) para o
+        // PAT Sanctum convencional (name = UUID do Contact customer).
+        $customerUserPorContact = [];
         foreach ($fx['customers'] ?? [] as $k) {
+            $cu = $companyUuid($k['company']);
+            $customerUserId = $this->uuidDeterministico('user:customer:'.$k['id']);
+            $customerUserPorContact[$k['id']] = $customerUserId;
+            $this->upsert('users', ['uuid' => $customerUserId], [
+                'company_uuid'      => $cu,
+                'email'             => $k['email'],
+                'name'              => $k['nome'],
+                'password'          => self::PASSWORD_HASH,
+                'type'              => 'customer',
+                'status'            => 'active',
+                'email_verified_at' => self::TS,
+                'meta'              => $this->json(['contact_uuid' => $k['id'], 'synthetic' => true]),
+            ]);
             $this->upsert('contacts', ['uuid' => $k['id']], [
-                'company_uuid' => $companyUuid($k['company']),
+                'company_uuid' => $cu,
+                'user_uuid'    => $customerUserId,
                 'name'         => $k['nome'],
                 'email'        => $k['email'],
                 'type'         => 'customer',
@@ -490,9 +622,206 @@ final class ExpedicaoSeedG2Command extends Command
                 'region'          => 'SYNTH',
             ]);
         }
+
+        // v0.1.7 — OrderConfig transport default A/B (mesmo caminho do
+        // CompanyObserver/OrderConfigSeeder): sem a linha system:order-config:transport
+        // o POST /v1/orders devolve 400 "Invalid order type or order_config".
+        foreach (['A', 'B'] as $ref) {
+            if (!isset($empresas[$ref])) {
+                continue;
+            }
+            /** @var Company|null $company */
+            $company = Company::withoutGlobalScopes()->where('uuid', $companyUuid($ref))->first();
+            if ($company instanceof Company) {
+                OrderConfigTemplates::create('transport', $company);
+            }
+        }
+
+        // v0.1.7 — credenciais nao-BFF a partir das refs sinteticas (opcionais;
+        // fail-closed com --exigir-credenciais). Valores nunca vao para log/manifesto.
+        $this->semearCredenciais($fx, $credenciais, $companyUuid, $ownerUuid, $driverUserPorDriver, $customerUserPorContact);
+
     }
 
-    private function gerarManifesto(array $fx, string $fixturesSha): array
+    /**
+     * @param array<string, string> $credenciais
+     * @param callable(string): string $companyUuid
+     * @param callable(string): ?string $ownerUuid
+     * @param array<string, string> $driverUserPorDriver
+     * @param array<string, string> $customerUserPorContact
+     */
+    private function semearCredenciais(array $fx, array $credenciais, callable $companyUuid, callable $ownerUuid, array $driverUserPorDriver, array $customerUserPorContact): void
+    {
+        if ($credenciais === []) {
+            return;
+        }
+
+        // API keys por company (api_credentials.key = token da ref; nunca logado).
+        foreach (['A', 'B', 'SUSPENSA'] as $ref) {
+            $envRef = 'G2_API_KEY_'.$ref;
+            if (empty($credenciais[$envRef])) {
+                continue;
+            }
+            $cu = $companyUuid($ref);
+            $dono = $ownerUuid($ref);
+            if (!$dono) {
+                continue;
+            }
+            $uuid = $this->uuidDeterministico('api_credential:nexus-g2:'.$ref);
+            $existente = DB::table('api_credentials')->where('uuid', $uuid)->first();
+            $valores = [
+                'uuid'         => $uuid,
+                'company_uuid' => $cu,
+                'user_uuid'    => $dono,
+                'name'         => 'nexus-g2-api-key-'.strtolower($ref),
+                'key'          => $credenciais[$envRef],
+                'secret'       => is_object($existente) && is_string($existente->secret ?? null) && $existente->secret !== ''
+                    ? $existente->secret
+                    : Hash::make('synthetic-g2-'.$uuid),
+                'test_mode'    => 0,
+                'expires_at'   => null,
+                'created_at'   => self::TS,
+                'updated_at'   => self::TS,
+            ];
+            DB::table('api_credentials')->updateOrInsert(['uuid' => $uuid], $valores);
+        }
+
+        // Driver tokens: PAT Sanctum de User driver, name = drivers.uuid.
+        foreach ($fx['drivers'] ?? [] as $d) {
+            $sufixo = strtoupper(substr((string) $d['id'], -2));
+            $envRef = 'G2_DRIVER_TOKEN_'.($d['company'] === 'SUSPENSA' ? 'SUSPENSA' : $sufixo);
+            if (empty($credenciais[$envRef])) {
+                continue;
+            }
+            $userId = $driverUserPorDriver[$d['id']] ?? null;
+            if (!$userId) {
+                continue;
+            }
+            $this->upsertPersonalToken(
+                $envRef,
+                'Fleetbase\\Models\\User',
+                $userId,
+                (string) $d['id'],
+                $credenciais[$envRef],
+                null
+            );
+        }
+
+        // Customer tokens: PAT Sanctum de User customer, name = contacts.uuid.
+        foreach ($fx['customers'] ?? [] as $k) {
+            $sufixo = strtoupper(substr((string) $k['id'], -2));
+            $envRef = 'G2_CUSTOMER_TOKEN_'.$sufixo;
+            if (empty($credenciais[$envRef]) || !in_array($sufixo, ['A1', 'B1'], true)) {
+                continue;
+            }
+            $userId = $customerUserPorContact[$k['id']] ?? null;
+            if (!$userId) {
+                continue;
+            }
+            $this->upsertPersonalToken(
+                $envRef,
+                'Fleetbase\\Models\\User',
+                $userId,
+                (string) $k['id'],
+                $credenciais[$envRef],
+                null
+            );
+        }
+
+        // Personal tokens de manager (console): tokenable User manager/admin da company.
+        $personalRefs = [
+            'G2_PERSONAL_TOKEN_A_MANAGER'    => 'A',
+            'G2_PERSONAL_TOKEN_B_MANAGER'    => 'B',
+            'G2_PERSONAL_TOKEN_SUSPENSA'     => 'SUSPENSA',
+        ];
+        foreach ($personalRefs as $envRef => $ref) {
+            if (empty($credenciais[$envRef])) {
+                continue;
+            }
+            $userId = $ownerUuid($ref);
+            if (!$userId) {
+                continue;
+            }
+            $this->upsertPersonalToken(
+                $envRef,
+                'Fleetbase\\Models\\User',
+                $userId,
+                'nexus-g2-personal-'.strtolower(str_replace('G2_PERSONAL_TOKEN_', '', $envRef)),
+                $credenciais[$envRef],
+                null
+            );
+        }
+
+        // Tokens expirado e revogado da company A (linha presente com expires_at
+        // no passado -> 401 uniforme; nunca aceitos).
+        $userA = $ownerUuid('A');
+        if ($userA) {
+            foreach (['G2_EXPIRED_TOKEN' => 'nexus-g2-expired-token', 'G2_REVOKED_TOKEN' => 'nexus-g2-revoked-token'] as $envRef => $nome) {
+                if (empty($credenciais[$envRef])) {
+                    continue;
+                }
+                $this->upsertPersonalToken(
+                    $envRef,
+                    'Fleetbase\\Models\\User',
+                    $userA,
+                    $nome,
+                    $credenciais[$envRef],
+                    '2026-12-01 00:00:00'
+                );
+            }
+        }
+    }
+
+    private function upsertPersonalToken(string $envRef, string $tokenableType, string $tokenableId, string $name, string $token, ?string $expiresAtFixo): void
+    {
+        $agora = now();
+        $expiraAtivo = $agora->copy()->addDays(30)->format('Y-m-d H:i:s');
+        $abilities = json_encode(['*'], JSON_THROW_ON_ERROR);
+        $expiracaoDesejada = $expiresAtFixo ?? $expiraAtivo;
+
+        if (preg_match('/^(\d+)\|([^\s|]+)$/', $token, $m) === 1) {
+            $id = (int) $m[1];
+            $hash = hash('sha256', $m[2]);
+            $existente = DB::table('personal_access_tokens')->where('id', $id)->first();
+            if ($existente && !hash_equals((string) $existente->token, $hash)) {
+                throw new \RuntimeException("conflito de id de token sintetico para {$envRef}");
+            }
+            $expira = $expiresAtFixo ?? (is_object($existente) && $existente->expires_at ? (string) $existente->expires_at : $expiraAtivo);
+            DB::table('personal_access_tokens')->updateOrInsert(
+                ['id' => $id],
+                [
+                    'tokenable_type' => $tokenableType,
+                    'tokenable_id'   => $tokenableId,
+                    'name'           => $name,
+                    'token'          => $hash,
+                    'abilities'      => $abilities,
+                    'expires_at'     => $expira,
+                    'created_at'     => is_object($existente) && $existente->created_at ? (string) $existente->created_at : self::TS,
+                    'updated_at'     => self::TS,
+                ]
+            );
+
+            return;
+        }
+
+        $hash = hash('sha256', $token);
+        $existente = DB::table('personal_access_tokens')->where('token', $hash)->first();
+        $expira = $expiresAtFixo ?? (is_object($existente) && $existente->expires_at ? (string) $existente->expires_at : $expiraAtivo);
+        DB::table('personal_access_tokens')->updateOrInsert(
+            ['token' => $hash],
+            [
+                'tokenable_type' => $tokenableType,
+                'tokenable_id'   => $tokenableId,
+                'name'           => $name,
+                'abilities'      => $abilities,
+                'expires_at'     => $expira,
+                'created_at'     => is_object($existente) && $existente->created_at ? (string) $existente->created_at : self::TS,
+                'updated_at'     => self::TS,
+            ]
+        );
+    }
+
+    private function gerarManifesto(array $fx, string $fixturesSha, array $credenciais = []): array
     {
         $tabelas = [
             'companies'               => ['col' => 'uuid', 'order' => 'uuid'],
@@ -625,6 +954,25 @@ final class ExpedicaoSeedG2Command extends Command
             'timestamps_inalterados'               => [
                 'sha256_por_tabela' => $flatTimestamps,
                 'referencia_utc'    => self::TS,
+            ],
+            'credenciais_seed'          => [
+                'esperadas'      => count(self::CREDENCIAIS_ESPERADAS),
+                'presentes'      => count(array_intersect(self::CREDENCIAIS_ESPERADAS, array_keys($credenciais))),
+                'presentes_refs' => array_values(array_intersect(self::CREDENCIAIS_ESPERADAS, array_keys($credenciais))),
+                'ausentes_refs'  => array_values(array_diff(self::CREDENCIAIS_ESPERADAS, array_keys($credenciais))),
+                'valores_incluidos' => false,
+            ],
+            'order_config_transport'    => [
+                'A' => DB::table('order_configs')
+                    ->where('company_uuid', collect($fx['companies'])->firstWhere('ref', 'A')['company_uuid'] ?? '')
+                    ->where('namespace', 'system:order-config:transport')
+                    ->where('key', 'transport')
+                    ->exists(),
+                'B' => DB::table('order_configs')
+                    ->where('company_uuid', collect($fx['companies'])->firstWhere('ref', 'B')['company_uuid'] ?? '')
+                    ->where('namespace', 'system:order-config:transport')
+                    ->where('key', 'transport')
+                    ->exists(),
             ],
         ];
 

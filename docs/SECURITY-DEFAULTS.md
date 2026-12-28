@@ -114,3 +114,10 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
 - C-05 (TLS/redirect/rebinding), C-10 (2FA/admin allowlist/impersonation) e
   C-11 (credencial por org) não são implementados neste repositório; ver
   critérios em `docs/SELF-HOST.md` e no parecer de Segurança.
+
+## SSO A-03b e tracker de cliente (v0.1.7, draft)
+
+- `POST /int/v1/expedicao/sso/exchange` (rota interna, só BFF): asserção JWT curta Nexus validada por chaves públicas `EXPEDICAO_SSO_JWT_PUBLIC_KEYS` (EdDSA/ES256, `kid` fechado, claims/papel/escopo estritos, `exp<=60s`), `jti` one-time em cache compartilhado, rate limit e token sanctum curto (15–30 min) preso a org/company/usuário/papel/escopo; sem chave/cache → 503 fail-closed; sem logar token/segredo. Nenhum papel é persistido no Fleetbase: `RestrictNexusSsoToken` valida identidade/company/membership e allowlist explícita método+rota (só `/v1/orders*` que o BFF chama; default-deny para o resto, inclusive `/int/**`/health/source/legal/oauth/socket/tracker) e `ExpedicaoGatePersonalAccessToken` só dispensa o gate upstream para o PAT já validado. Risco residual declarado (SEG-ZONA-05): token vale até o TTL (900–1800 s) após logout/rebaixamento no Nexus; vínculo revalidado a cada request. `TRUSTED_PROXIES` padrão só faixas privadas/loopback (nunca `*`, SEG-ZONA-06). Ver `docs/EXPEDICAO-SSO-EXCHANGE.md`.
+- `GET /v1/expedicao/orders/{id}/tracker`: só PAT Sanctum de cliente, com `contact.user_uuid = tokenable.uuid` obrigatório no caso de User customer/contact (SEG-ZONA-03); 200 sanitizado com `numero`; outro/inexistente → 404 uniforme; inválido → 401; `no-store`/`nosniff`/`no-referrer`; rate limit por token(`240`)/IP(`600`)/global(`2000`) por 60 s (inclui inválidos no global — monitorar).
+- Seed `expedicao:seed-g2`: OrderConfig transport A/B, usuários driver/customer e credenciais não-BFF (env ou `--credenciais-arquivo`, só hashes no banco, manifesto sem valores).
+

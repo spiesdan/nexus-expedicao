@@ -27,6 +27,9 @@ class Kernel extends HttpKernel
         // C-06: onboarding/join/request-code bloqueados fail-closed (404) na API
         // interna; o ingress já nega o resto. Ver config/expedicao.php.
         \App\Http\Middleware\BlockDisabledOnboarding::class,
+        // A-03b: guarda dos tokens curtos SSO Nexus (ability nexus-sso) em
+        // qualquer rota; só /v1/** com escopo Nexus. Ver MODIFICATIONS.md.
+        \App\Http\Middleware\RestrictNexusSsoToken::class,
     ];
 
     /**
