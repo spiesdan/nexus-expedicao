@@ -137,7 +137,28 @@ class ExpedicaoSeedG2MysqlTest extends TestCase
                 );
             }
 
-            // 4) OrderConfig transport default para A/B (system:order-config:transport).
+            // Z3: orders têm payloads + payload_uuid/order_config_uuid; recurso
+            // sintético tem public_id/internal_id determinísticos.
+            $pedidosZ3 = DB::table('orders')->get(['uuid', 'payload_uuid', 'order_config_uuid']);
+            $this->assertCount(3, $pedidosZ3);
+            foreach ($pedidosZ3 as $pedido) {
+                $this->assertNotNull($pedido->payload_uuid, "pedido {$pedido->uuid} sem payload_uuid");
+                $this->assertTrue(DB::table('payloads')->where('uuid', $pedido->payload_uuid)->exists());
+                $this->assertNotNull($pedido->order_config_uuid, "pedido {$pedido->uuid} sem order_config_uuid");
+            }
+            foreach ([['vehicles', 'internal_id'], ['manifests', 'internal_id']] as [$tabela, $extra]) {
+                foreach (DB::table($tabela)->get(['uuid', 'public_id', $extra]) as $recurso) {
+                    $this->assertNotSame('', (string) $recurso->public_id, "{$tabela} {$recurso->uuid} sem public_id");
+                    $this->assertNotSame('', (string) $recurso->{$extra}, "{$tabela} {$recurso->uuid} sem {$extra}");
+                }
+            }
+            foreach (['proofs', 'issues', 'files'] as $tabela) {
+                foreach (DB::table($tabela)->get(['uuid', 'public_id']) as $recurso) {
+                    $this->assertNotSame('', (string) $recurso->public_id, "{$tabela} {$recurso->uuid} sem public_id");
+                }
+            }
+
+            // 4) OrderConfig transport default para A/B/SUSPENSA (system:order-config:transport).
             $configs = DB::table('order_configs')
                 ->where('namespace', 'system:order-config:transport')
                 ->where('key', 'transport')
@@ -145,6 +166,7 @@ class ExpedicaoSeedG2MysqlTest extends TestCase
                 ->all();
             $this->assertContains('a0000000-0000-4000-8000-000000000001', $configs);
             $this->assertContains('b0000000-0000-4000-8000-000000000002', $configs);
+            $this->assertContains('c0000000-0000-4000-8000-000000000003', $configs);
 
             // 5) Credenciais sintéticas criadas (e PAT só com hash SHA-256).
             $this->assertSame(3, (int) DB::table('api_credentials')->count());
