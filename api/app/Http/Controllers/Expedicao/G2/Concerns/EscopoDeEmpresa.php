@@ -2,11 +2,17 @@
 
 namespace App\Http\Controllers\Expedicao\G2\Concerns;
 
+use Fleetbase\FleetOps\Models\Contact;
+use Fleetbase\FleetOps\Models\Driver;
+use Fleetbase\FleetOps\Models\Order;
+use Fleetbase\FleetOps\Support\DriverToken;
+use Fleetbase\Models\User;
 use Fleetbase\Support\Auth;
 use Fleetbase\Support\SchemaColumns;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Escopo por company e guarda de credencial das rotas G2 da zona.
@@ -51,6 +57,89 @@ trait EscopoDeEmpresa
         }
 
         return null;
+    }
+
+    /**
+     * Escopo de leitura para PAT de motorista/cliente em GET /v1/orders/{id}
+     * (Z1 · v0.1.11): devolve o vínculo do token na company da sessão ou null
+     * quando não é PAT pessoal elegível. Outros PAT (membro/console comum)
+     * continuam recebendo 403 em recusarTokenPessoal.
+     *
+     * @return array{tipo:'driver', driver:Driver}|array{tipo:'customer', contact_uuid:string}|null
+     */
+    protected function escopoLeituraPessoal(Request $request): ?array
+    {
+        if ($request->attributes->get('expedicao.sso.validada') === true) {
+            return null;
+        }
+        $pat = Auth::personalAccessToken($request);
+        if (!$pat instanceof PersonalAccessToken) {
+            return null;
+        }
+        $tokenable = $pat->tokenable;
+        $company = $this->empresaDaSessao();
+        if (!$tokenable instanceof User || !$company) {
+            return null;
+        }
+        if ((string) $tokenable->status !== 'active' || $tokenable->deleted_at !== null) {
+            return null;
+        }
+        if ((string) $tokenable->company_uuid !== $company) {
+            return null;
+        }
+        $tipo = (string) $tokenable->getType();
+        if ($tipo === 'driver') {
+            $driver = $this->driverDoToken($tokenable);
+
+            return $driver ? ['tipo' => 'driver', 'driver' => $driver] : null;
+        }
+        if ($tipo === 'customer') {
+            $contact = $this->contatoDoToken($tokenable, $pat);
+
+            return $contact ? ['tipo' => 'customer', 'contact_uuid' => (string) $contact->uuid] : null;
+        }
+
+        return null;
+    }
+
+    protected function driverDoToken(User $user): ?Driver
+    {
+        return Driver::query()
+            ->where('user_uuid', $user->uuid)
+            ->where('company_uuid', $this->empresaDaSessao())
+            ->first();
+    }
+
+    protected function contatoDoToken(User $user, PersonalAccessToken $pat): ?Contact
+    {
+        $nome = $pat->name;
+        $query = Contact::query()
+            ->where('company_uuid', $this->empresaDaSessao())
+            ->where('user_uuid', $user->uuid)
+            ->where('type', 'customer');
+        if (is_string($nome) && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $nome)) {
+            $query->where('uuid', $nome);
+        }
+
+        return $query->first();
+    }
+
+    /**
+     * O pedido já foi resolvido dentro da company da sessão; aqui aplica o
+     * vínculo do PAT (motorista dono/oferta aberta ou cliente do pedido).
+     *
+     * @param array{tipo:'driver', driver:Driver}|array{tipo:'customer', contact_uuid:string} $escopo
+     */
+    protected function pedidoVisivelAoEscopoPessoal(array $escopo, Order $order): bool
+    {
+        if ($escopo['tipo'] === 'driver') {
+            return DriverToken::ownsOrder($escopo['driver'], $order)
+                || DriverToken::isOpenOffer($order);
+        }
+
+        return is_string($order->customer_uuid)
+            && $order->customer_uuid !== ''
+            && $order->customer_uuid === $escopo['contact_uuid'];
     }
 
     /**

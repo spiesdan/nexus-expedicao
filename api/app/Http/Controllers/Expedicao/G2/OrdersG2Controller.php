@@ -73,8 +73,14 @@ class OrdersG2Controller extends BaseOrderController
         // SEG-ZONA-07: o PAT nexus-sso validado pelo middleware (atributo
         // expedicao.sso.validada) passa aqui como no vendor do b7; findOrder
         // segue escopado por company_uuid = session('company') (404 uniforme).
+        // Z1: PAT de motorista/cliente lê o próprio pedido na própria company;
+        // pedido de outra company/inexistente segue 404 uniforme e escrita
+        // continua 403 (demais rotas não chamam escopoLeituraPessoal).
+        $escopoPessoal = $this->escopoLeituraPessoal($request);
         if ($recusa = $this->recusarTokenPessoal($request)) {
-            return $recusa;
+            if ($escopoPessoal === null) {
+                return $recusa;
+            }
         }
         if (!$this->empresaDaSessao()) {
             return $this->recusarSemEmpresa();
@@ -91,6 +97,10 @@ class OrdersG2Controller extends BaseOrderController
                 'facilitator',
             ]);
         } catch (ModelNotFoundException) {
+            return $this->jsonResponse(['error' => 'Order resource not found.'], 404);
+        }
+
+        if ($escopoPessoal !== null && !$this->pedidoVisivelAoEscopoPessoal($escopoPessoal, $order)) {
             return $this->jsonResponse(['error' => 'Order resource not found.'], 404);
         }
 
