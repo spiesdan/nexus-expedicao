@@ -152,6 +152,33 @@ class ExpedicaoSeedG2MysqlTest extends TestCase
             $hashEsperado = hash('sha256', substr($segredoCliA1, strpos($segredoCliA1, '|') + 1));
             $this->assertTrue(DB::table('personal_access_tokens')->where('token', $hashEsperado)->exists());
             $this->assertFalse(DB::table('personal_access_tokens')->where('token', 'like', '%'.$segredoCliA1.'%')->exists());
+
+            // ADV-API-12 / ADV-API-08 (mapeamento aprovado): api_key_A sobre
+            // recurso de B → 404 uniforme e B intacto (sobre o banco real).
+            $orderB = '0b000000-0000-4000-8000-0000000000b1';
+            $proofB = 'p0000000-0000-4000-8000-0000000000b1';
+            session(['company' => 'a0000000-0000-4000-8000-000000000001']);
+
+            $del = app(\App\Http\Controllers\Expedicao\G2\OrdersG2Controller::class)->destroy(
+                $orderB,
+                \Illuminate\Http\Request::create('/v1/orders/'.$orderB, 'DELETE')
+            );
+            $this->assertSame(404, $del->getStatusCode());
+            $this->assertTrue(
+                DB::table('orders')->where('uuid', $orderB)->whereNull('deleted_at')->exists(),
+                'pedido de B foi alterado pelo DELETE cross-company'
+            );
+
+            $proof = app(\App\Http\Controllers\Expedicao\G2\RecursosG2Controller::class)->proof(
+                \Illuminate\Http\Request::create('/v1/proofs/'.$proofB, 'GET'),
+                $proofB
+            );
+            $this->assertSame(404, $proof->getStatusCode());
+            $this->assertTrue(DB::table('proofs')->where('uuid', $proofB)->exists());
+            $this->assertSame(
+                'b0000000-0000-4000-8000-000000000002',
+                DB::table('proofs')->where('uuid', $proofB)->value('company_uuid')
+            );
         } finally {
             @unlink($credPath);
         }

@@ -95,6 +95,30 @@ class OrdersG2Controller extends BaseOrderController
     }
 
     /**
+     * DELETE /v1/orders/{id}: exclusão escopada à company por uuid/public_id/
+     * internal_id; recurso de outra company → 404 uniforme sem escrita.
+     */
+    public function destroy($id, Request $request)
+    {
+        if ($recusa = $this->recusarTokenPessoal($request)) {
+            return $recusa;
+        }
+        if (!$this->empresaDaSessao()) {
+            return $this->recusarSemEmpresa();
+        }
+
+        try {
+            $order = $this->findOrder($id);
+        } catch (ModelNotFoundException) {
+            return $this->jsonResponse(['error' => 'Order resource not found.'], 404);
+        }
+
+        $order->delete();
+
+        return $this->deletedOrderResource($order);
+    }
+
+    /**
      * PATCH /v1/orders/{id}: alias PATCH do update público /v1/orders/{id}.
      * Reaproveita validação e efeitos do OrderController do pacote; o lookup
      * aceita uuid/public_id/internal_id escopado à company.

@@ -37,6 +37,8 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\BlockTenantWebhookEndpoints::class,
         // Uniformidade: /v1/* não devolve Set-Cookie de sessão rotativo.
         \App\Http\Middleware\StripApiSessionCookie::class,
+        // ADV-API-20: sort de GET /v1/orders validado (422 em vez de 500).
+        \App\Http\Middleware\ValidateOrderListSort::class,
     ];
 
     /**

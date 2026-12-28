@@ -32,6 +32,8 @@ Route::middleware(['fleetbase.api', TransformLocationMiddleware::class])->group(
     // A1: GET /v1/orders/{id} resolve uuid/public_id/internal_id escopado à company.
     Route::get('/v1/orders/{id}', [OrdersG2Controller::class, 'show']);
     Route::patch('/v1/orders/{id}', [OrdersG2Controller::class, 'update']);
+    // ADV-API-12 (proposta de mapeamento): DELETE escopado à company, 404 uniforme.
+    Route::delete('/v1/orders/{id}', [OrdersG2Controller::class, 'destroy']);
     Route::post('/v1/orders/bulk', [OrdersG2Controller::class, 'bulk']);
     Route::post('/v1/orders/import', [OrdersG2Controller::class, 'importOrders']);
     Route::post('/v1/orders/export', [OrdersG2Controller::class, 'exportOrders']);

@@ -174,6 +174,61 @@ class ExpedicaoG2ProtecoesTest extends TestCase
         $this->assertNotEmpty($int->headers->all('set-cookie'));
     }
 
+    public function test_destroy_de_recurso_de_outra_company_responde_404_sem_delete(): void
+    {
+        session(['company' => 'a0000000-0000-4000-8000-000000000001']);
+        $ctrl = new class extends OrdersG2Controller {
+            public function __construct() {}
+            protected function findOrder(string $id, array $with = [], array $withCount = []): \Fleetbase\FleetOps\Models\Order
+            {
+                throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(\Fleetbase\FleetOps\Models\Order::class, [$id]);
+            }
+        };
+        $res = $ctrl->destroy(
+            '0b000000-0000-4000-8000-0000000000b1',
+            \Illuminate\Http\Request::create('/v1/orders/0b000000-0000-4000-8000-0000000000b1', 'DELETE')
+        );
+        $this->assertSame(404, $res->getStatusCode());
+        $this->assertSame(['error' => 'Order resource not found.'], $res->getData(true));
+    }
+
+    public function test_get_orders_sort_invalido_responde_422_nunca_500(): void
+    {
+        foreach ([
+            'id;DROP TABLE orders',
+            'id;DROP%20TABLE%20orders',
+            'id desc',
+            'id,notes;select 1',
+            'status:lado',
+            '-id;--',
+        ] as $sort) {
+            $resposta = $this->call(
+                'GET',
+                '/v1/orders?sort=' . $sort,
+                [],
+                [],
+                [],
+                ['HTTP_ACCEPT' => 'application/json']
+            );
+            $resposta->assertStatus(422);
+            $resposta->assertHeader('Cache-Control', 'no-store, private');
+            $this->assertSame(['error' => 'Parâmetro sort inválido.'], $resposta->json());
+        }
+
+        // Sort válido não é barrado pelo middleware: sem credencial → 401.
+        foreach (['-created_at', 'status:desc', 'internal_id', 'latest', 'created_at,id'] as $sort) {
+            $resposta = $this->call(
+                'GET',
+                '/v1/orders?sort=' . $sort,
+                [],
+                [],
+                [],
+                ['HTTP_ACCEPT' => 'application/json']
+            );
+            $resposta->assertStatus(401);
+        }
+    }
+
     public function test_get_order_por_id_usa_controller_g2_com_fleetbase_api(): void
     {
         $rota = null;
@@ -192,5 +247,17 @@ class ExpedicaoG2ProtecoesTest extends TestCase
         $action = $rota->getActionName();
         $this->assertStringContainsString(OrdersG2Controller::class, $action);
         $this->assertStringContainsString('show', $action);
+
+        // ADV-API-12: DELETE /v1/orders/{id} também usa o controller G2 escopado.
+        $delete = null;
+        foreach (Route::getRoutes() as $r) {
+            if ('/' . ltrim($r->uri(), '/') === '/v1/orders/{id}' && in_array('DELETE', $r->methods(), true)) {
+                $delete = $r;
+            }
+        }
+        $this->assertNotNull($delete, 'DELETE /v1/orders/{id} ausente');
+        $this->assertContains('fleetbase.api', $delete->gatherMiddleware());
+        $this->assertStringContainsString(OrdersG2Controller::class, $delete->getActionName());
+        $this->assertStringContainsString('destroy', $delete->getActionName());
     }
 }

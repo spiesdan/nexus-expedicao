@@ -53,6 +53,19 @@ function validateClaims(claims) {
     if (!KINDS.includes(claims.kind)) {
         return 'bad_kind';
     }
+    if (claims.kind === 'system') {
+        // ADV-SOCK-03/07: principal system só é aceito com adm:true e sem
+        // tenant/cid/cpid/ids (um token system emitido para tenant não é admin).
+        // tracking/checkout NÃO entram aqui: o core emite tracking legítimo com
+        // cid=$companyId + scp=['tracking.<opaco>'] (SocketToken::forTracking);
+        // nesses tipos o cid não autoriza canal e o escopo é o scp.
+        if (claims.adm !== true) {
+            return 'system_requires_admin';
+        }
+        if (isNonEmptyString(claims.cid) || isNonEmptyString(claims.cpid) || ownIds(claims).length > 0) {
+            return 'system_tenant_forbidden';
+        }
+    }
     if (!KINDS_WITHOUT_COMPANY.includes(claims.kind) && !isNonEmptyString(claims.cid)) {
         return 'missing_cid';
     }
@@ -106,6 +119,14 @@ function localDecision(claims, channel, nowSeconds) {
     }
 
     if (claims.kind === 'system') {
+        if (
+            claims.adm !== true ||
+            isNonEmptyString(claims.cid) ||
+            isNonEmptyString(claims.cpid) ||
+            ownIds(claims).length > 0
+        ) {
+            return deny(claims.adm !== true ? 'system_requires_admin' : 'system_tenant_forbidden');
+        }
         return allow('system');
     }
 
