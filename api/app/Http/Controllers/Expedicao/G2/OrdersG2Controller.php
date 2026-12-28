@@ -70,7 +70,10 @@ class OrdersG2Controller extends BaseOrderController
      */
     public function show($id, Request $request)
     {
-        if ($recusa = $this->recusarTokenPessoal($request)) {
+        // SEG-ZONA-07: GET /v1/orders/{id} aceita também o PAT nexus-sso de
+        // leitura do console (viewer/agent/manager), que o b7 lia pelo vendor;
+        // escrita continua só com API key. findOrder segue escopado à company.
+        if ($recusa = $this->recusarTokenPessoal($request, true)) {
             return $recusa;
         }
         if (!$this->empresaDaSessao()) {

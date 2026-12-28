@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers\Expedicao\G2\Concerns;
 
+use App\Support\Expedicao\Sso\EscopoTokenSso;
 use Fleetbase\Support\Auth;
 use Fleetbase\Support\SchemaColumns;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Escopo por company e guarda de credencial das rotas G2 da zona.
@@ -34,14 +36,54 @@ trait EscopoDeEmpresa
      * Rotas de integração/gestão da organização são de API key. Token pessoal
      * (motorista, cliente ou membro do console) não passa aqui: fecha em 403
      * antes de qualquer consulta, sem ampliar o alcance do token.
+     *
+     * Exceção positiva e estreita (`$permitirLeituraSso`): somente leitura de
+     * pedido por PAT `nexus-sso` de membro do console (viewer/agent/manager)
+     * com escopo `expedicao:read`, já validado pelo RestrictNexusSsoToken e
+     * preso à mesma company da sessão (SEG-ZONA-07).
      */
-    protected function recusarTokenPessoal(Request $request): ?JsonResponse
+    protected function recusarTokenPessoal(Request $request, bool $permitirLeituraSso = false): ?JsonResponse
     {
-        if (Auth::isPersonalAccessTokenRequest($request)) {
-            return response()->apiError('This endpoint needs the organization\'s API key.', 403);
+        if (!Auth::isPersonalAccessTokenRequest($request)) {
+            return null;
+        }
+        if ($permitirLeituraSso && $this->tokenSsoComLeituraValido($request)) {
+            return null;
         }
 
-        return null;
+        return response()->apiError('This endpoint needs the organization\'s API key.', 403);
+    }
+
+    /**
+     * PAT `nexus-sso` de leitura para GET /v1/orders/{id}: exige o atributo
+     * posto por RestrictNexusSsoToken (identidade/company/membership ativos),
+     * claims de papel/escopo íntegros, escopo `expedicao:read`, rota permitida
+     * na allowlist e company do token igual à company da sessão. Qualquer
+     * outro PAT (motorista, cliente, membro sem read) continua recusado.
+     */
+    protected function tokenSsoComLeituraValido(Request $request): bool
+    {
+        if ($request->attributes->get('expedicao.sso.validada') !== true) {
+            return false;
+        }
+        $token = Auth::personalAccessToken($request);
+        if (!$token instanceof PersonalAccessToken) {
+            return false;
+        }
+        $abilities = is_array($token->abilities) ? $token->abilities : [];
+        $analise = EscopoTokenSso::analisar($abilities);
+        if ($analise === null) {
+            return false;
+        }
+        if (!in_array('expedicao:read', $analise['scopes'], true)) {
+            return false;
+        }
+        if (!EscopoTokenSso::permitir($analise, $request->getMethod(), $request->path())) {
+            return false;
+        }
+        $company = $this->empresaDaSessao();
+
+        return is_string($company) && $company !== '' && hash_equals($analise['company'], $company);
     }
 
     /**
