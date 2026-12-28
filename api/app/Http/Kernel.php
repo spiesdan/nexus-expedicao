@@ -30,6 +30,13 @@ class Kernel extends HttpKernel
         // A-03b: guarda dos tokens curtos SSO Nexus (ability nexus-sso) em
         // qualquer rota; só /v1/** com escopo Nexus. Ver MODIFICATIONS.md.
         \App\Http\Middleware\RestrictNexusSsoToken::class,
+        // ADV-GATE-09: PATCH/PUT /v1/orders/{id} não aceita campos de
+        // gate/versão/status fora do fluxo POST publish/dispatch (C-08).
+        \App\Http\Middleware\BlockUnsafeOrderUpdate::class,
+        // ADV-WH-07: /v1/webhook-endpoints fechado para API key de tenant.
+        \App\Http\Middleware\BlockTenantWebhookEndpoints::class,
+        // Uniformidade: /v1/* não devolve Set-Cookie de sessão rotativo.
+        \App\Http\Middleware\StripApiSessionCookie::class,
     ];
 
     /**
