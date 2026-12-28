@@ -174,6 +174,24 @@ class ExpedicaoG2ProtecoesTest extends TestCase
         $this->assertNotEmpty($int->headers->all('set-cookie'));
     }
 
+    public function test_destroy_de_recurso_de_outra_company_responde_404_sem_delete(): void
+    {
+        session(['company' => 'a0000000-0000-4000-8000-000000000001']);
+        $ctrl = new class extends OrdersG2Controller {
+            public function __construct() {}
+            protected function findOrder(string $id, array $with = [], array $withCount = []): \Fleetbase\FleetOps\Models\Order
+            {
+                throw (new \Illuminate\Database\Eloquent\ModelNotFoundException())->setModel(\Fleetbase\FleetOps\Models\Order::class, [$id]);
+            }
+        };
+        $res = $ctrl->destroy(
+            '0b000000-0000-4000-8000-0000000000b1',
+            \Illuminate\Http\Request::create('/v1/orders/0b000000-0000-4000-8000-0000000000b1', 'DELETE')
+        );
+        $this->assertSame(404, $res->getStatusCode());
+        $this->assertSame(['error' => 'Order resource not found.'], $res->getData(true));
+    }
+
     public function test_get_orders_sort_invalido_responde_422_nunca_500(): void
     {
         foreach ([
