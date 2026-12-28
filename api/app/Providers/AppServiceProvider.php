@@ -55,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->substituirGatePersonalAccessTokenNosGrupos();
+        $this->configurarEscopoDeCanaisSocket();
         $this->assertLegalIdentityForBoot();
         $this->configureEgressAllowlist();
         $this->configureOutboundHttpLogging();
@@ -90,6 +91,27 @@ class AppServiceProvider extends ServiceProvider
                 $router->middlewareGroup($grupo, $novo);
             }
         }
+    }
+
+    /**
+     * Z2/ADV-SOCK-P01: sobrescreve o singleton ChannelAuthorizer do upstream
+     * pelo da app (sem company.* local) e registra o resolver de company que
+     * exige Company real/ativa com uuid === principal.cid.
+     */
+    protected function configurarEscopoDeCanaisSocket(): void
+    {
+        if (!class_exists(\Fleetbase\Support\SocketCluster\ChannelAuthorizer::class)
+            || !class_exists(\Fleetbase\Support\SocketCluster\SocketChannelRegistry::class)) {
+            return;
+        }
+        $this->app->singleton(
+            \Fleetbase\Support\SocketCluster\ChannelAuthorizer::class,
+            fn ($app) => new \App\Support\Expedicao\Socket\ChannelAuthorizer(
+                $app->make(\Fleetbase\Support\SocketCluster\SocketChannelRegistry::class)
+            )
+        );
+        $registry = $this->app->make(\Fleetbase\Support\SocketCluster\SocketChannelRegistry::class);
+        $registry->register('company', [\App\Support\Expedicao\Socket\ChannelAuthorizer::class, 'company']);
     }
 
     /**

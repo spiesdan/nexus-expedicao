@@ -144,11 +144,13 @@ test('system tokens with adm:true and no tenant may subscribe anywhere; sem adm 
     );
 });
 
-test('company-scoped tokens own their company channel by uuid or public id', () => {
+test('company.* é sempre decidido pela API (cid/cpid locais não autorizam; Z2/ADV-SOCK-P01)', () => {
     for (const kind of ['user', 'api']) {
-        assert.deepEqual(localDecision(claims({ kind }), 'company.company-uuid', NOW), { allow: true, reason: 'own_company' });
-        assert.deepEqual(localDecision(claims({ kind }), 'company.company_pub', NOW), { allow: true, reason: 'own_company' });
+        // cid=company_uuid, cpid=public_id ou cid=organizations.id: nenhum atalho local.
+        assert.equal(localDecision(claims({ kind }), 'company.company-uuid', NOW), null);
+        assert.equal(localDecision(claims({ kind }), 'company.company_pub', NOW), null);
         assert.equal(localDecision(claims({ kind }), 'company.other', NOW), null);
+        assert.equal(localDecision(claims({ kind, cid: 'organizations-id', cpid: null }), 'company.organizations-id', NOW), null);
     }
     // Drivers and customers go through the API for company channels.
     assert.equal(localDecision(claims({ kind: 'driver' }), 'company.company-uuid', NOW), null);

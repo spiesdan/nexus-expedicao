@@ -10,7 +10,6 @@ const TOKEN_AUDIENCE = 'fleetbase-socket';
 const MAX_TOKEN_LIFETIME_SECONDS = 3600;
 const KINDS = Object.freeze(['user', 'api', 'driver', 'customer', 'checkout', 'system', 'tracking']);
 const KINDS_WITHOUT_COMPANY = Object.freeze(['system', 'tracking', 'checkout']);
-const COMPANY_SCOPED_KINDS = Object.freeze(['user', 'api']);
 const INSTALL_CHANNEL = 'fleetbase.install';
 const MAX_CHANNEL_LENGTH = 255;
 
@@ -130,11 +129,9 @@ function localDecision(claims, channel, nowSeconds) {
         return allow('system');
     }
 
-    if (COMPANY_SCOPED_KINDS.includes(claims.kind)) {
-        if ((isNonEmptyString(claims.cid) && channel === `company.${claims.cid}`) || (isNonEmptyString(claims.cpid) && channel === `company.${claims.cpid}`)) {
-            return allow('own_company');
-        }
-    }
+    // Z2/ADV-SOCK-P01: company.* nunca é decidido localmente pelo cid/cpid do
+    // token; a API resolve Company real/ativa com company->uuid === principal.cid
+    // (CoreChannelResolvers::company). Demais canais próprios seguem locais.
 
     if (claims.kind === 'api' && isNonEmptyString(claims.sub) && channel === `api.${claims.sub}`) {
         return allow('own_api');
