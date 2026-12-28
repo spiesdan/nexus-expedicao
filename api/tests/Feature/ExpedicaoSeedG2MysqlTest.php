@@ -137,7 +137,53 @@ class ExpedicaoSeedG2MysqlTest extends TestCase
                 );
             }
 
-            // 4) OrderConfig transport default para A/B (system:order-config:transport).
+            // Z3: orders têm payloads + payload_uuid/order_config_uuid da própria
+            // company; a query pública (whereNotNull payload_uuid) devolve A.
+            $this->assertSame(3, (int) DB::table('payloads')->count());
+            foreach (DB::table('orders')->get(['uuid', 'company_uuid', 'payload_uuid', 'order_config_uuid']) as $pedido) {
+                $this->assertNotNull($pedido->payload_uuid, "pedido {$pedido->uuid} sem payload_uuid");
+                $payload = DB::table('payloads')->where('uuid', $pedido->payload_uuid)->first();
+                $this->assertNotNull($payload, "pedido {$pedido->uuid} aponta payload inexistente");
+                $this->assertSame($pedido->company_uuid, $payload->company_uuid);
+                $this->assertSame('payload_'.substr(md5('payload:'.$pedido->uuid), 0, 10), (string) $payload->public_id);
+                $this->assertNotNull($pedido->order_config_uuid, "pedido {$pedido->uuid} sem order_config_uuid");
+                $this->assertSame(
+                    $pedido->company_uuid,
+                    DB::table('order_configs')->where('uuid', $pedido->order_config_uuid)->value('company_uuid')
+                );
+            }
+            $this->assertSame(1, DB::table('orders')
+                ->where('company_uuid', 'a0000000-0000-4000-8000-000000000001')
+                ->whereNotNull('payload_uuid')
+                ->count(), 'query pública de A deveria listar o pedido A');
+
+            // Z3/API-01: public_id/internal_id preenchidos (serializer expõe id).
+            foreach (DB::table('vehicles')->get(['uuid', 'public_id', 'internal_id']) as $veiculo) {
+                $this->assertSame($veiculo->uuid, (string) $veiculo->public_id);
+                $this->assertSame($veiculo->uuid, (string) $veiculo->internal_id);
+            }
+            foreach (DB::table('manifests')->get(['uuid', 'public_id', 'internal_id']) as $manifest) {
+                $esperado = 'manifest_'.substr(md5('manifest:'.$manifest->uuid), 0, 10);
+                $this->assertSame($esperado, (string) $manifest->public_id);
+                $this->assertLessThanOrEqual(23, strlen((string) $manifest->public_id), 'public_id de manifest excede varchar(23)');
+                $this->assertNotSame('', (string) $manifest->internal_id);
+            }
+            foreach (DB::table('issues')->get(['uuid', 'public_id']) as $issue) {
+                $this->assertSame($issue->uuid, (string) $issue->public_id);
+            }
+
+            // Controle positivo do recurso: id exposto no corpo é o public_id do A.
+            session(['company' => 'a0000000-0000-4000-8000-000000000001']);
+            $manifestA = 'm0000000-0000-4000-8000-0000000000a1';
+            $resposta = app(\Fleetbase\FleetOps\Http\Controllers\Api\v1\ManifestController::class)->show($manifestA);
+            $corpo = $resposta->toResponse(\Illuminate\Http\Request::create('/v1/manifests/'.$manifestA, 'GET'))->getContent();
+            $this->assertStringContainsString(
+                'manifest_'.substr(md5('manifest:'.$manifestA), 0, 10),
+                (string) $corpo,
+                'resposta de GET /v1/manifests/:id_A deve expor id=public_id'
+            );
+
+            // 4) OrderConfig transport default A/B/SUSPENSA (system:order-config:transport).
             $configs = DB::table('order_configs')
                 ->where('namespace', 'system:order-config:transport')
                 ->where('key', 'transport')
@@ -145,6 +191,7 @@ class ExpedicaoSeedG2MysqlTest extends TestCase
                 ->all();
             $this->assertContains('a0000000-0000-4000-8000-000000000001', $configs);
             $this->assertContains('b0000000-0000-4000-8000-000000000002', $configs);
+            $this->assertContains('c0000000-0000-4000-8000-000000000003', $configs);
 
             // 5) Credenciais sintéticas criadas (e PAT só com hash SHA-256).
             $this->assertSame(3, (int) DB::table('api_credentials')->count());

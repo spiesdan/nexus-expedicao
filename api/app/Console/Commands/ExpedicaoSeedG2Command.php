@@ -366,6 +366,10 @@ final class ExpedicaoSeedG2Command extends Command
             $veiculosPorCompany[$v['company']] = $v['id'];
             $this->upsert('vehicles', ['uuid' => $v['id']], [
                 'company_uuid' => $companyUuid($v['company']),
+                // Z3/API-01: o serializer expõe id=public_id e esconde uuid; o
+                // public_id igual ao uuid da fixture mantém o id de A no corpo.
+                'public_id'    => $v['id'],
+                'internal_id'  => $v['id'],
                 'name'         => 'Veículo Sintético '.$v['placa'],
                 'plate_number' => $v['placa'],
                 'online'       => 0,
@@ -374,17 +378,46 @@ final class ExpedicaoSeedG2Command extends Command
             ]);
         }
 
-        // Orders.
+        // OrderConfig transport default A/B/SUSPENSA antes das orders, para o
+        // seed preencher orders.order_config_uuid (Z3: criação/listagem/exports).
+        $orderConfigPorCompany = [];
+        foreach (['A', 'B', 'SUSPENSA'] as $ref) {
+            if (!isset($empresas[$ref])) {
+                continue;
+            }
+            /** @var Company|null $company */
+            $company = Company::withoutGlobalScopes()->where('uuid', $companyUuid($ref))->first();
+            if ($company instanceof Company) {
+                OrderConfigTemplates::create('transport', $company);
+                $orderConfigPorCompany[$ref] = DB::table('order_configs')
+                    ->where('company_uuid', $companyUuid($ref))
+                    ->where('namespace', 'system:order-config:transport')
+                    ->where('key', 'transport')
+                    ->orderBy('id')
+                    ->value('uuid');
+            }
+        }
+
+        // Orders (com payloads sintéticos; Z3: a query pública exige payload_uuid).
         $ordersPorCompany = [];
         foreach ($fx['fixtures_dominio']['orders'] ?? [] as $o) {
             $ordersPorCompany[$o['company']] = $o['id'];
             $motorista = $o['drivers'][0] ?? null;
+            $payloadUuid = $this->uuidDeterministico('payload:'.$o['id']);
+            $this->upsert('payloads', ['uuid' => $payloadUuid], [
+                'company_uuid' => $companyUuid($o['company']),
+                'public_id'    => 'payload_'.substr(md5('payload:'.$o['id']), 0, 10),
+                'type'         => 'fleetops',
+                'meta'         => $this->json(['synthetic' => true, 'origem' => 'seed-g2']),
+            ]);
             // A1: public_id determinístico (formato Fleetbase order_xxxxxxxxxx) —
             // o serializer usa public_id como `id` e GET /v1/orders/{id} precisa
             // resolver; antes ficava NULL no MySQL da zona.
             $this->upsert('orders', ['uuid' => $o['id']], [
                 'company_uuid'         => $companyUuid($o['company']),
                 'public_id'            => 'order_'.substr(md5('order:'.$o['id']), 0, 10),
+                'payload_uuid'         => $payloadUuid,
+                'order_config_uuid'    => $orderConfigPorCompany[$o['company']] ?? null,
                 'customer_uuid'        => $o['cliente'],
                 'customer_type'        => 'Fleetbase\\FleetOps\\Models\\Contact',
                 'driver_assigned_uuid' => $motorista,
@@ -412,6 +445,10 @@ final class ExpedicaoSeedG2Command extends Command
             }
             $this->upsert('manifests', ['uuid' => $m['manifest_id']], [
                 'company_uuid'     => $companyUuid($m['company']),
+                // Z3/API-01: id exposto = public_id. A coluna no submódulo
+                // fleetops é varchar(23); 'manifest_'+10 = 19 chars cabe.
+                'public_id'        => 'manifest_'.substr(md5('manifest:'.$m['manifest_id']), 0, 10),
+                'internal_id'      => 'SYNTH-MAN-'.strtoupper(substr($m['manifest_id'], -2)),
                 'driver_uuid'      => $pedidoDaEmpresa['drivers'][0] ?? null,
                 'vehicle_uuid'     => $veiculosPorCompany[$m['company']] ?? null,
                 'status'           => 'draft',
@@ -525,6 +562,8 @@ final class ExpedicaoSeedG2Command extends Command
         foreach ($fx['fixtures_dominio']['issues'] ?? [] as $i) {
             $this->upsert('issues', ['uuid' => $i['id']], [
                 'company_uuid' => $companyUuid($i['company']),
+                // Z3/API-01: public_id = uuid da fixture (coluna varchar(191)).
+                'public_id'    => $i['id'],
                 'order_uuid'   => $i['order'] ?? null,
                 'location'     => DB::raw('ST_SRID(POINT(0, 0), 4326)'),
                 'title'        => $i['titulo'],
@@ -639,20 +678,6 @@ final class ExpedicaoSeedG2Command extends Command
                 'tracking_number' => $t['numero'],
                 'region'          => 'SYNTH',
             ]);
-        }
-
-        // v0.1.7 — OrderConfig transport default A/B (mesmo caminho do
-        // CompanyObserver/OrderConfigSeeder): sem a linha system:order-config:transport
-        // o POST /v1/orders devolve 400 "Invalid order type or order_config".
-        foreach (['A', 'B'] as $ref) {
-            if (!isset($empresas[$ref])) {
-                continue;
-            }
-            /** @var Company|null $company */
-            $company = Company::withoutGlobalScopes()->where('uuid', $companyUuid($ref))->first();
-            if ($company instanceof Company) {
-                OrderConfigTemplates::create('transport', $company);
-            }
         }
 
         // v0.1.7 — credenciais nao-BFF a partir das refs sinteticas (opcionais;
