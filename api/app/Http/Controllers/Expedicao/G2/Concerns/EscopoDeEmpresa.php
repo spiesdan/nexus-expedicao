@@ -34,10 +34,19 @@ trait EscopoDeEmpresa
      * Rotas de integração/gestão da organização são de API key. Token pessoal
      * (motorista, cliente ou membro do console) não passa aqui: fecha em 403
      * antes de qualquer consulta, sem ampliar o alcance do token.
+     *
+     * Exceção única para o PAT `nexus-sso` já validado pelo middleware global
+     * RestrictNexusSsoToken (SEG-ZONA-07): ele só marca o atributo server-side
+     * `expedicao.sso.validada === true` depois de conferir ability nexus-sso,
+     * claims/papel/escopo íntegros, allowlist de método+rota, usuário/company/
+     * membership ativos. Os controllers não repetem a regra de escopo; quem
+     * limita escrita/manage/dispatch ao papel é a allowlist do middleware.
+     * Qualquer outro PAT (motorista, cliente, comum) segue 403.
      */
     protected function recusarTokenPessoal(Request $request): ?JsonResponse
     {
-        if (Auth::isPersonalAccessTokenRequest($request)) {
+        if (Auth::isPersonalAccessTokenRequest($request)
+            && $request->attributes->get('expedicao.sso.validada') !== true) {
             return response()->apiError('This endpoint needs the organization\'s API key.', 403);
         }
 
