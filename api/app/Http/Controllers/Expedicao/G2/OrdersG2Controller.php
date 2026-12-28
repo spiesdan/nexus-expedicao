@@ -70,10 +70,10 @@ class OrdersG2Controller extends BaseOrderController
      */
     public function show($id, Request $request)
     {
-        // SEG-ZONA-07: GET /v1/orders/{id} aceita também o PAT nexus-sso de
-        // leitura do console (viewer/agent/manager), que o b7 lia pelo vendor;
-        // escrita continua só com API key. findOrder segue escopado à company.
-        if ($recusa = $this->recusarTokenPessoal($request, true)) {
+        // SEG-ZONA-07: o PAT nexus-sso validado pelo middleware (atributo
+        // expedicao.sso.validada) passa aqui como no vendor do b7; findOrder
+        // segue escopado por company_uuid = session('company') (404 uniforme).
+        if ($recusa = $this->recusarTokenPessoal($request)) {
             return $recusa;
         }
         if (!$this->empresaDaSessao()) {
