@@ -160,18 +160,33 @@ class ExpedicaoG2ProtecoesTest extends TestCase
             $this->assertEmpty($resposta->headers->all('set-cookie'), "Set-Cookie vazou em {$metodo} {$caminho}");
         }
 
-        // Middleware puro: remove Set-Cookie só em /v1/* e preserva /int/v1/*.
+        // Middleware puro: remove Set-Cookie em /v1/* e /int/v1/* (Z1/ADV-API-15).
         $mw = new \App\Http\Middleware\StripApiSessionCookie();
-        $v1 = $mw->handle(
-            \Illuminate\Http\Request::create('/v1/orders', 'GET'),
+        foreach (['/v1/orders', '/int/v1/orders'] as $caminho) {
+            $resp = $mw->handle(
+                \Illuminate\Http\Request::create($caminho, 'GET'),
+                fn ($r) => new \Illuminate\Http\Response('ok', 200, ['Set-Cookie' => 'nexus=x; Path=/'])
+            );
+            $this->assertSame([], $resp->headers->all('set-cookie'), "Set-Cookie vazou em {$caminho}");
+        }
+        // Fora da API tokenizada, o cookie de sessão continua sendo preservado.
+        $fora = $mw->handle(
+            \Illuminate\Http\Request::create('/app', 'GET'),
             fn ($r) => new \Illuminate\Http\Response('ok', 200, ['Set-Cookie' => 'nexus=x; Path=/'])
         );
-        $this->assertSame([], $v1->headers->all('set-cookie'));
-        $int = $mw->handle(
-            \Illuminate\Http\Request::create('/int/v1/orders', 'GET'),
-            fn ($r) => new \Illuminate\Http\Response('ok', 200, ['Set-Cookie' => 'nexus=x; Path=/'])
+        $this->assertNotEmpty($fora->headers->all('set-cookie'));
+
+        // Integração: 401 em /int/v1/* também não emite Set-Cookie.
+        $int401 = $this->call(
+            'GET',
+            '/int/v1/orders/0b000000-0000-4000-8000-0000000000b1',
+            [],
+            [],
+            [],
+            ['HTTP_ACCEPT' => 'application/json']
         );
-        $this->assertNotEmpty($int->headers->all('set-cookie'));
+        $int401->assertStatus(401);
+        $this->assertEmpty($int401->headers->all('set-cookie'));
     }
 
     public function test_destroy_de_recurso_de_outra_company_responde_404_sem_delete(): void

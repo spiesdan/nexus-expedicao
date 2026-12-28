@@ -18,7 +18,9 @@ class StripApiSessionCookie
         $response = $next($request);
 
         $caminho = '/' . ltrim($request->path(), '/');
-        if (str_starts_with($caminho, '/v1/')) {
+        // Uniformidade (Z1/ADV-API-15): toda resposta de API tokenizada
+        // (/v1/* e /int/v1/*, inclusive 401/403/404) sai sem Set-Cookie.
+        if (str_starts_with($caminho, '/v1/') || str_starts_with($caminho, '/int/v1/')) {
             $response->headers->remove('Set-Cookie');
         }
 
