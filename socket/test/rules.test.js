@@ -55,18 +55,27 @@ test('validateClaims requires cid except for system, tracking and checkout token
         assert.equal(validateClaims(claims({ kind, cid: '' })), 'missing_cid', kind);
     }
     for (const kind of ['tracking', 'checkout']) {
-        assert.equal(validateClaims(claims({ kind, cid: undefined })), null, kind);
+        assert.equal(validateClaims(claims({ kind, cid: undefined, cpid: undefined, ids: [] })), null, kind);
+        assert.equal(validateClaims(claims({ kind, cid: 'company-uuid', cpid: undefined, ids: [] })), 'tenant_claims_forbidden', kind);
+        assert.equal(validateClaims(claims({ kind, cid: undefined, cpid: undefined, ids: ['tenant-id'] })), 'tenant_claims_forbidden', kind);
     }
-    // system só com adm:true e sem tenant/cid/cpid (ADV-SOCK-03/07).
-    assert.equal(validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, adm: true })), null);
+    // system só com adm:true e sem tenant/cid/cpid/ids (ADV-SOCK-03/07).
+    assert.equal(
+        validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, ids: [], adm: true })),
+        null
+    );
 });
 
-test('system token exige adm:true e rejeita tenant/cid/cpid (ADV-SOCK-03/07)', () => {
-    assert.equal(validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined })), 'system_requires_admin');
-    assert.equal(validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, adm: false })), 'system_requires_admin');
-    assert.equal(validateClaims(claims({ kind: 'system', adm: true })), 'system_tenant_forbidden');
+test('system token exige adm:true e rejeita tenant/cid/cpid/ids (ADV-SOCK-03/07)', () => {
+    assert.equal(validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, ids: [] })), 'system_requires_admin');
+    assert.equal(validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, ids: [], adm: false })), 'system_requires_admin');
+    assert.equal(validateClaims(claims({ kind: 'system', ids: [], adm: true })), 'system_tenant_forbidden');
     assert.equal(
-        validateClaims(claims({ kind: 'system', cid: undefined, cpid: 'company_pub', adm: true })),
+        validateClaims(claims({ kind: 'system', cid: undefined, cpid: 'company_pub', ids: [], adm: true })),
+        'system_tenant_forbidden'
+    );
+    assert.equal(
+        validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, ids: ['order-a'], adm: true })),
         'system_tenant_forbidden'
     );
 });
@@ -98,21 +107,21 @@ test('an expired token is denied', () => {
 });
 
 test('scp restricts the token to exactly those channels', () => {
-    const scoped = claims({ kind: 'checkout', cid: undefined, scp: ['checkout.checkout_abc'] });
+    const scoped = claims({ kind: 'checkout', cid: undefined, cpid: undefined, ids: [], scp: ['checkout.checkout_abc'] });
     assert.deepEqual(localDecision(scoped, 'checkout.checkout_abc', NOW), { allow: true, reason: 'scope' });
     assert.deepEqual(localDecision(scoped, 'checkout.checkout_other', NOW), { allow: false, reason: 'out_of_scope' });
     // scp wins even over the self rules.
     assert.deepEqual(localDecision(claims({ scp: [] }), 'user.user-uuid', NOW), { allow: false, reason: 'out_of_scope' });
-    assert.deepEqual(localDecision(claims({ kind: 'system', scp: ['a.b'] }), 'c.d', NOW), { allow: false, reason: 'out_of_scope' });
+    assert.deepEqual(localDecision(claims({ kind: 'system', cid: undefined, cpid: undefined, ids: [], adm: true, scp: ['a.b'] }), 'c.d', NOW), { allow: false, reason: 'out_of_scope' });
 });
 
 test('system tokens with adm:true and no tenant may subscribe anywhere; sem adm ou com cid é negado', () => {
     assert.deepEqual(
-        localDecision(claims({ kind: 'system', cid: undefined, cpid: undefined, adm: true, sub: 'system' }), 'order.anything', NOW),
+        localDecision(claims({ kind: 'system', cid: undefined, cpid: undefined, ids: [], adm: true, sub: 'system' }), 'order.anything', NOW),
         { allow: true, reason: 'system' }
     );
     assert.deepEqual(
-        localDecision(claims({ kind: 'system', cid: undefined, cpid: undefined, adm: false }), 'order.anything', NOW),
+        localDecision(claims({ kind: 'system', cid: undefined, cpid: undefined, ids: [], adm: false }), 'order.anything', NOW),
         { allow: false, reason: 'system_requires_admin' }
     );
     assert.deepEqual(

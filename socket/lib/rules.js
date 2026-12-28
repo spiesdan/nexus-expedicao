@@ -55,12 +55,17 @@ function validateClaims(claims) {
     }
     if (claims.kind === 'system') {
         // ADV-SOCK-03/07: principal system só é aceito com adm:true e sem
-        // tenant/cid/cpid (um token system emitido para tenant não é admin).
+        // tenant/cid/cpid/ids (um token system emitido para tenant não é admin).
         if (claims.adm !== true) {
             return 'system_requires_admin';
         }
-        if (isNonEmptyString(claims.cid) || isNonEmptyString(claims.cpid)) {
+        if (isNonEmptyString(claims.cid) || isNonEmptyString(claims.cpid) || ownIds(claims).length > 0) {
             return 'system_tenant_forbidden';
+        }
+    } else if (claims.kind === 'tracking' || claims.kind === 'checkout') {
+        // Contrato G2: tokens tracking/checkout não carregam tenant (cid/cpid/ids).
+        if (isNonEmptyString(claims.cid) || isNonEmptyString(claims.cpid) || ownIds(claims).length > 0) {
+            return 'tenant_claims_forbidden';
         }
     }
     if (!KINDS_WITHOUT_COMPANY.includes(claims.kind) && !isNonEmptyString(claims.cid)) {
@@ -116,7 +121,12 @@ function localDecision(claims, channel, nowSeconds) {
     }
 
     if (claims.kind === 'system') {
-        if (claims.adm !== true || isNonEmptyString(claims.cid) || isNonEmptyString(claims.cpid)) {
+        if (
+            claims.adm !== true ||
+            isNonEmptyString(claims.cid) ||
+            isNonEmptyString(claims.cpid) ||
+            ownIds(claims).length > 0
+        ) {
             return deny(claims.adm !== true ? 'system_requires_admin' : 'system_tenant_forbidden');
         }
         return allow('system');
