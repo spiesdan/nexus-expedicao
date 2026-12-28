@@ -13,7 +13,9 @@ const { ENFORCE_RECONNECT_CODE } = require('../lib/app');
 const { deriveKey, PURPOSE_AUTHORIZE } = require('../lib/signing');
 
 const allowOrders = (body) =>
-    body.channel.startsWith('order.allowed') ? { allow: true, ttl: 300, reason: 'company_match' } : { allow: false, ttl: 30, reason: 'not_found' };
+    body.channel.startsWith('order.allowed') || body.channel.startsWith('company.')
+        ? { allow: true, ttl: 300, reason: 'company_match' }
+        : { allow: false, ttl: 30, reason: 'not_found' };
 
 function denyLogs(logs) {
     return logs.filter((record) => record.event === 'socket_auth_deny');
@@ -42,15 +44,18 @@ test('enforce: a valid token authenticates; own channels are allowed locally, ot
 
     const own = await trySubscribe(socket, 'user.user-uuid-1');
     assert.equal(own.ok, true);
+    assert.equal(env.fake.calls.length, 0, 'self rules never call the API');
     const company = await trySubscribe(socket, 'company.company_abc123');
     assert.equal(company.ok, true);
-    assert.equal(env.fake.calls.length, 0, 'self rules never call the API');
+    assert.equal(env.fake.calls.length, 1, 'company.* is always decided by the API (Z2)');
+    assert.equal(env.fake.calls[0].signatureOk, true);
+    assert.deepEqual(env.fake.calls[0].body, { token, channel: 'company.company_abc123' });
 
     const allowed = await trySubscribe(socket, 'order.allowed_1');
     assert.equal(allowed.ok, true);
-    assert.equal(env.fake.calls.length, 1);
-    assert.equal(env.fake.calls[0].signatureOk, true);
-    assert.deepEqual(env.fake.calls[0].body, { token, channel: 'order.allowed_1' });
+    assert.equal(env.fake.calls.length, 2);
+    assert.equal(env.fake.calls[1].signatureOk, true);
+    assert.deepEqual(env.fake.calls[1].body, { token, channel: 'order.allowed_1' });
 
     const denied = await trySubscribe(socket, 'order.someone_else');
     assert.equal(denied.ok, false);
@@ -271,7 +276,7 @@ test('an unreachable authorize endpoint fails closed', async (t) => {
 });
 
 test('sockets are kicked out of every channel when their token expires', async (t) => {
-    const env = await startServer({ env: { SOCKETCLUSTER_OPTIONS: JSON.stringify({ pingInterval: 200, pingTimeout: 5000 }) } });
+    const env = await startServer({ decide: allowOrders, env: { SOCKETCLUSTER_OPTIONS: JSON.stringify({ pingInterval: 200, pingTimeout: 5000 }) } });
     t.after(() => env.close());
 
     const now = nowSeconds();
