@@ -84,8 +84,8 @@ export const HEAD_ZONA_D26 = "eef09b8ad053380219dab2e0714c43a39fa72531";
 export const HEAD_NEXUS_D26 = "c16e2486647f99a468923c45cb67985cccec8325";
 export const HEAD_BASE_D26 = "3a9da34296870f84c841f49e824e22b8817cc629";
 export const HEADS_CONGELADOS_D26 = { head_zona: HEAD_ZONA_D26, head_nexus: HEAD_NEXUS_D26, head_base: HEAD_BASE_D26 };
-export const CATALOGO_G2_SHA256_D26 = "b681a75f41d654a15272b90fe4fcf093cc830d927661182ae5a22201327cd850";
-export const FIXTURES_G2_SHA256_D26 = "08c929aa99485f96fbc1894edfa12f9966ed0a4a37f7b81e6104a8f7bb6f4873";
+export const CATALOGO_G2_SHA256_D26 = "ce6690433efc0197581474477661e2a8cbcb6f45e8dc8df4868e0e5a11cc2f30";
+export const FIXTURES_G2_SHA256_D26 = "dc9d168e3bd7a9fc3fb670a9b87c85c957b18bd2f23fdd777093a357ee3b24f8"; // fixtures v1.7 (v1.6 + refs G2_ADMIN_CONSOLE_SESSION e G2_REVOKED_TOKEN)
 // Manifesto/mapa reais do head congelado 0b6b91d8 (diagnóstico): o novo manifesto 144 será
 // regenerado no novo head e pinado aqui na selagem final (QA+Segurança).
 export const ROTAS_REAL_SHA256_D26 = "f3ffc5aff5222ceb7f5b0148cad6b7abde9797dd1429c6b85d3e0098a857a838";
@@ -95,7 +95,8 @@ export const MAPA_REAL_SHA256_D26 = "27bceb7d3a7d797c4dab53a417ae6d986f75568bd96
 export const SELO_B3_ANTIGO_SHA256SUMS = "1654faaef8baef5f92ea2cbb9770e31b6f93120dfcd91bf5a53b3f65bbc2a854";
 export const SELO_B3_SHA256SUMS = "6066fac8e9ee256222242330d659065d0f5b38187124b358588efec2b13308fc";
 export const SELO_B3P_SHA256SUMS = "769c528fb1fa0984229d306ebf8645a863c2ad0e0a213d5f105214a0661938f5";
-export const SELOS_ACEITOS_D26 = [SELO_B3_SHA256SUMS, SELO_B3P_SHA256SUMS];
+export const SELO_B5_SHA256SUMS = "97f8f17a76708fcd00f6a0b424f1217165a1d6f12656dd25ed2a14a44861a2bf"; // selo b5 (staging limpo Nexus c16e2486 + zona v0.1.6/7fde0cbe; 19/19 OK)
+export const SELOS_ACEITOS_D26 = [SELO_B5_SHA256SUMS, SELO_B3_SHA256SUMS, SELO_B3P_SHA256SUMS];
 
 export function hashEscopo(casos) {
   const impl = (casos ?? [])
@@ -395,10 +396,10 @@ function sha256Arquivo(caminho) {
 }
 
 export function validarSeloB3(caminho, esperados = SELOS_ACEITOS_D26) {
-  if (!caminho || !existsSync(caminho) || !statSync(caminho).isFile()) return ["selo b3/b3' ausente: informe --selo-b3 <staging-g2-b3p/SHA256SUMS>"];
+  if (!caminho || !existsSync(caminho) || !statSync(caminho).isFile()) return ["selo b5/b3/b3' ausente: informe --selo-b3 <staging-g2/SHA256SUMS>"];
   const real = sha256Arquivo(caminho);
   if (!esperados.includes(real)) {
-    return [`selo b3/b3' divergente: obtido ${real} não está nos selos aceitos v1.16 (${esperados.map((x) => String(x).slice(0, 12)).join(", ")})`];
+    return [`selo b5/b3/b3' divergente: obtido ${real} não está nos selos aceitos v1.16 (${esperados.map((x) => String(x).slice(0, 12)).join(", ")})`];
   }
   return [];
 }
@@ -456,7 +457,7 @@ export function verificarRodada144(dir, casos, opts = {}) {
         erros.push("rodada: RESULTADOS.json ainda declara auth11_nao_medido_registrado (AUTH-11 precisa ser medido)");
       }
       if (j?.catalogo_sha256 !== CATALOGO_G2_SHA256_D26) erros.push(`rodada: catalogo_sha256 divergente do catálogo selado v1.16 (esperado ${CATALOGO_G2_SHA256_D26.slice(0, 12)}…)`);
-      if (j?.fixtures_sha256 !== FIXTURES_G2_SHA256_D26) erros.push(`rodada: fixtures_sha256 divergente da v1.6 selada (esperado ${FIXTURES_G2_SHA256_D26.slice(0, 12)}…)`);
+      if (j?.fixtures_sha256 !== FIXTURES_G2_SHA256_D26) erros.push(`rodada: fixtures_sha256 divergente da v1.7 selada (esperado ${FIXTURES_G2_SHA256_D26.slice(0, 12)}…)`);
       if (j?.rotas_sha256 !== ROTAS_REAL_SHA256_D26) erros.push(`rodada: rotas_sha256 divergente do rotas-real congelado (esperado ${ROTAS_REAL_SHA256_D26.slice(0, 12)}…)`);
       const res = j?.resumo;
       if (!res || res.total !== 144 || res.PASS !== 144 || res.FAIL !== 0 || res.PENDENTE !== 0 || res.NAO_MEDIDO !== 0) {
@@ -561,7 +562,7 @@ function rodarGate() {
   }
   const caminhoSelo = arg("--selo-b5", arg("--selo-b3", null));
   const pre = [];
-  if (!caminhoSelo) pre.push("gate: --selo-b3 <staging-g2-b3p/SHA256SUMS> é obrigatório (selos aceitos v1.16 pinados)");
+  if (!caminhoSelo) pre.push("gate: --selo-b3 <staging-g2/SHA256SUMS> é obrigatório (selos aceitos v1.16 pinados: b5, b3, b3')");
   else pre.push(...validarSeloB3(resolve(caminhoSelo)));
   for (const [nome, caminho, esperado] of [
     ["--rotas", caminhoRotas, ROTAS_REAL_SHA256_D26],
