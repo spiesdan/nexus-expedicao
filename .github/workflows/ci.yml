@@ -147,6 +147,75 @@ jobs:
           EXPEDICAO_SYNTHETIC_STAGING: 'true'
         run: vendor/bin/phpunit --colors=never --testdox --filter LegalFailClosedTest
 
+
+  seed-mysql:
+    name: seed-mysql (expedicao:seed-g2 em MySQL limpo 2x)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    if: ${{ !inputs.reconcile_sha }}
+    services:
+      mysql:
+        image: mysql:8.4-oracle@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+        env:
+          MYSQL_ROOT_PASSWORD: root-sintetico-ci
+          MYSQL_DATABASE: expedicao
+          MYSQL_USER: expedicao
+          MYSQL_PASSWORD: expedicao-sintetico-ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u expedicao -pexpedicao-sintetico-ci --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+      valkey:
+        image: valkey/valkey:8.1-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="valkey-cli ping"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: PHP 8.4 + extensoes
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
+        with:
+          php-version: ${{ env.PHP_VERSION }}
+          extensions: bcmath, gd, intl, zip, exif, pdo_mysql, fileinfo, mbstring, curl, openssl, sodium, xml, dom
+          tools: composer:v2
+          coverage: none
+
+      - name: Instalar dependencias PHP (lockfile)
+        working-directory: api
+        run: composer install --no-interaction --prefer-dist --no-scripts --no-progress
+
+      - name: Seed G2 2x em MySQL 8.4 limpo (FK owner_uuid + idempotencia + credenciais)
+        working-directory: api
+        env:
+          APP_ENV: testing
+          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+          EXPEDICAO_SYNTHETIC_STAGING: 'true'
+          CACHE_DRIVER: redis
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: '6379'
+          REDIS_PASSWORD: ''
+          REDIS_URL: tcp://127.0.0.1:6379
+          QUEUE_CONNECTION: sync
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_DATABASE: expedicao
+          DB_USERNAME: expedicao
+          DB_PASSWORD: expedicao-sintetico-ci
+          G2_MYSQL_TEST: 'true'
+        run: vendor/bin/phpunit --colors=never --filter ExpedicaoSeedG2MysqlTest
+
   socket:
     name: socket (node test)
     runs-on: ubuntu-24.04
@@ -210,7 +279,7 @@ jobs:
 
   images:
     name: images ${{ matrix.arch }} (build nativo por arquitetura)
-    needs: [gates, php, socket, g2-rota-caso]
+    needs: [gates, php, seed-mysql, socket, g2-rota-caso]
     if: ${{ !inputs.reconcile_sha && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
@@ -582,7 +651,7 @@ jobs:
   # versao para o mesmo digest (sem rebuild) e gera o mapa verificado da tag.
   tag-verify:
     name: tag-verify (verifica digest da main sem rebuild)
-    needs: [gates, php, socket, g2-rota-caso]
+    needs: [gates, php, seed-mysql, socket, g2-rota-caso]
     if: ${{ !inputs.reconcile_sha && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15

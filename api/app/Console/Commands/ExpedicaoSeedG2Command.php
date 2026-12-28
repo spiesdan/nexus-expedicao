@@ -242,10 +242,13 @@ final class ExpedicaoSeedG2Command extends Command
                 $options['features_desligadas'] = $settingsPorRef[$ref]['features_desligadas'];
             }
             $status = $ref === 'SUSPENSA' ? 'suspended' : 'active';
+            // owner_uuid fica NULL aqui: companies.owner_uuid tem FK para
+            // users.uuid e os usuários de console só entram depois (users.company_uuid
+            // também tem FK para companies). O dono é gravado após o loop de usuários.
             $this->upsert('companies', ['uuid' => $c['company_uuid']], [
                 'name'          => $c['nome'],
                 'slug'          => $c['slug'],
-                'owner_uuid'    => $ownerUuid($ref),
+                'owner_uuid'    => null,
                 'description'   => 'Fixture sintética G2 — staging isolado (sem dado real)',
                 'status'        => $status,
                 'status_reason' => $ref === 'SUSPENSA' ? 'fixture sintética G2' : null,
@@ -283,6 +286,17 @@ final class ExpedicaoSeedG2Command extends Command
                 'external'     => 0,
             ]);
             $primeiroUsuario[$u['company']] ??= $u['id'];
+        }
+
+        // owner_uuid da company só depois dos usuários (FK companies.owner_uuid ->
+        // users.uuid; AuthenticateOnceWithBasicAuth exige company.owner resolvido).
+        foreach ($empresas as $ref => $c) {
+            $dono = $ownerUuid($ref);
+            if ($dono !== null) {
+                DB::table('companies')
+                    ->where('uuid', $c['company_uuid'])
+                    ->update(['owner_uuid' => $dono, 'updated_at' => self::TS]);
+            }
         }
 
         // Drivers + usuario Fleetbase (User type driver) para PAT Sanctum
