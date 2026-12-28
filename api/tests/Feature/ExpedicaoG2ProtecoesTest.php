@@ -229,5 +229,17 @@ class ExpedicaoG2ProtecoesTest extends TestCase
         $action = $rota->getActionName();
         $this->assertStringContainsString(OrdersG2Controller::class, $action);
         $this->assertStringContainsString('show', $action);
+
+        // ADV-API-12: DELETE /v1/orders/{id} também usa o controller G2 escopado.
+        $delete = null;
+        foreach (Route::getRoutes() as $r) {
+            if ('/' . ltrim($r->uri(), '/') === '/v1/orders/{id}' && in_array('DELETE', $r->methods(), true)) {
+                $delete = $r;
+            }
+        }
+        $this->assertNotNull($delete, 'DELETE /v1/orders/{id} ausente');
+        $this->assertContains('fleetbase.api', $delete->gatherMiddleware());
+        $this->assertStringContainsString(OrdersG2Controller::class, $delete->getActionName());
+        $this->assertStringContainsString('destroy', $delete->getActionName());
     }
 }
