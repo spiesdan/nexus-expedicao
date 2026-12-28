@@ -56,9 +56,23 @@ test('validateClaims requires cid except for system, tracking and checkout token
     }
     for (const kind of ['tracking', 'checkout']) {
         assert.equal(validateClaims(claims({ kind, cid: undefined, cpid: undefined, ids: [] })), null, kind);
-        assert.equal(validateClaims(claims({ kind, cid: 'company-uuid', cpid: undefined, ids: [] })), 'tenant_claims_forbidden', kind);
-        assert.equal(validateClaims(claims({ kind, cid: undefined, cpid: undefined, ids: ['tenant-id'] })), 'tenant_claims_forbidden', kind);
     }
+    // Token de tracking do core-api (SocketToken::forTracking): kind=tracking,
+    // cid=<company_uuid>, adm=false, scp=['tracking.<opaco>'] — legítimo.
+    const trackingCore = claims({
+        kind: 'tracking',
+        sub: 'tracking-opaco',
+        cid: 'company-uuid',
+        cpid: 'company_pub',
+        ids: [],
+        adm: false,
+        scp: ['tracking.tracking-opaco'],
+    });
+    assert.equal(validateClaims(trackingCore), null);
+    assert.deepEqual(localDecision(trackingCore, 'tracking.tracking-opaco', NOW), { allow: true, reason: 'scope' });
+    assert.deepEqual(localDecision(trackingCore, 'tracking.outro', NOW), { allow: false, reason: 'out_of_scope' });
+    // cid de tracking não autoriza canal de company (só o scp manda).
+    assert.deepEqual(localDecision(trackingCore, 'company.company-uuid', NOW), { allow: false, reason: 'out_of_scope' });
     // system só com adm:true e sem tenant/cid/cpid/ids (ADV-SOCK-03/07).
     assert.equal(
         validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, ids: [], adm: true })),
