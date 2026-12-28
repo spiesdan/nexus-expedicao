@@ -67,6 +67,10 @@ x-expedicao-env: &expedicao-env
   EXPEDICAO_GATE_MAX_SKEW_SECONDS: "300"
   # C-10: CORS só para a origem do BFF (vazio no staging isolado = nenhuma origem).
   EXPEDICAO_BFF_ORIGINS: ${EXPEDICAO_BFF_ORIGINS:-}
+  # A-03b: chaves publicas do emissor SSO Nexus (JSON por kid) e TTL do token curto.
+  EXPEDICAO_SSO_JWT_PUBLIC_KEYS: ${EXPEDICAO_SSO_JWT_PUBLIC_KEYS:-}
+  EXPEDICAO_SSO_JWT_KID: ${EXPEDICAO_SSO_JWT_KID:-v1}
+  EXPEDICAO_SSO_TOKEN_TTL: ${EXPEDICAO_SSO_TOKEN_TTL:-1200}
   # C-04: uploads privados (limite 8 MiB, retencao 30 dias) no disco local.
   EXPEDICAO_UPLOAD_MAX_BYTES: "8388608"
   EXPEDICAO_UPLOAD_RETENTION_DAYS: "30"

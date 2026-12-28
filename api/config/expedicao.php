@@ -115,4 +115,48 @@ return [
         'fixtures_path' => (string) env('G2_CONTAGENS_FIXTURES', ''),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | SSO A-03b — troca de asserção curta Nexus → token curto de usuário
+    |--------------------------------------------------------------------------
+    | POST /int/v1/expedicao/sso/exchange: rota interna (rede internal, só
+    | chamada pelo BFF), sem segredo em repouso no código. Chaves públicas por
+    | kid em JSON fechado { "<kid>": { "alg": "EdDSA"|"ES256", "public_key_pem":
+    | "..." } }; EXPEDICAO_SSO_JWT_KID é o kid ativo (prontidão/rotação) e
+    | histórico aceito é só o que estiver no mapa. Sem chave válida = 503
+    | fail-closed. Token curto TTL 900..1800 s (default 1200 s). Na dúvida, o
+    | endpoint recusa (401/503) e nunca emite token sem anti-replay em cache
+    | compartilhado (Redis/Valkey no staging). Ver docs/EXPEDICAO-SSO-EXCHANGE.md.
+    */
+    'sso' => [
+        'public_keys'    => (string) env('EXPEDICAO_SSO_JWT_PUBLIC_KEYS', ''),
+        'active_kid'     => (string) env('EXPEDICAO_SSO_JWT_KID', 'v1'),
+        'token_ttl'      => (int) env('EXPEDICAO_SSO_TOKEN_TTL', 1200),
+        'max_body_bytes' => 16384,
+        'rate'           => [
+            'window'         => 60,
+            'pre_ip'         => 120,
+            'invalid'        => 60,
+            'invalid_global' => 120,
+            'valid'          => 120,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Tracker de cliente — GET /v1/expedicao/orders/{id}/tracker
+    |--------------------------------------------------------------------------
+    | Leitura sanitizada escopada ao PAT Sanctum de Contact customer (decisão
+    | TL 50fc1cbe; regra Segurança §2.1). Rate limit por hash do token + IP +
+    | global; cache compartilhado necessário (sem cache = 503 fail-closed).
+    */
+    'tracker' => [
+        'rate' => [
+            'window'  => 60,
+            'token'   => 120,
+            'ip'      => 300,
+            'global'  => 1000,
+        ],
+    ],
+
 ];

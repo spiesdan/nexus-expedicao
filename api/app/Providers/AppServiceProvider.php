@@ -36,7 +36,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // A-03b: emissor do token curto SSO (Sanctum PAT) injetável para teste.
+        $this->app->bind(
+            \App\Support\Expedicao\Sso\EmissorTokenSso::class,
+            \App\Support\Expedicao\Sso\EmissorTokenSsoSanctum::class
+        );
+        $this->app->bind(
+            \App\Support\Expedicao\Tracker\PedidoTrackerContrato::class,
+            \App\Support\Expedicao\Tracker\PedidoTrackerSanctum::class
+        );
     }
 
     /**

@@ -114,3 +114,10 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
 - C-05 (TLS/redirect/rebinding), C-10 (2FA/admin allowlist/impersonation) e
   C-11 (credencial por org) não são implementados neste repositório; ver
   critérios em `docs/SELF-HOST.md` e no parecer de Segurança.
+
+## SSO A-03b e tracker de cliente (v0.1.7, draft)
+
+- `POST /int/v1/expedicao/sso/exchange` (rota interna, só BFF): asserção JWT curta Nexus validada por chaves públicas `EXPEDICAO_SSO_JWT_PUBLIC_KEYS` (EdDSA/ES256, `kid` fechado, claims/papel/escopo estritos, `exp<=60s`), `jti` one-time em cache compartilhado, rate limit e token sanctum curto (15–30 min) preso a org/company/usuário/papel/escopo; sem chave/cache → 503 fail-closed; sem logar token/segredo. `RestrictNexusSsoToken` aplica escopo Nexus e bloqueia `/int/**`/health/source/legal/oauth/socket. Ver `docs/EXPEDICAO-SSO-EXCHANGE.md`.
+- `GET /v1/expedicao/orders/{id}/tracker`: só PAT Sanctum de cliente; 200 sanitizado com `numero`; outro/inexistente → 404 uniforme; inválido → 401; `no-store`/`nosniff`/`no-referrer`; rate limit por token/IP/global.
+- Seed `expedicao:seed-g2`: OrderConfig transport A/B, usuários driver/customer e credenciais não-BFF (env ou `--credenciais-arquivo`, só hashes no banco, manifesto sem valores).
+

@@ -141,3 +141,14 @@ são consumidas pela zona; ver `compose/staging` e os handoffs P2/P6.
 - Backups/restore e rotação: procedimento em `docs/BACKUP-RESTORE.md`; o ensaio
   de restore é registrar comando e saída no relatório de evidência.
 - `docker compose down -v` apaga os volumes sintéticos e recomeça do zero.
+
+## v0.1.7 — seed de credenciais não-BFF, OrderConfig e SSO/tracker
+
+O `expedicao:seed-g2` passa a criar `OrderConfig` transport default das companies A/B, usuários driver/customer e, quando recebidas, as credenciais sintéticas não-BFF (`G2_API_KEY_*`, `G2_DRIVER_TOKEN_*`, `G2_CUSTOMER_TOKEN_*`, `G2_PERSONAL_TOKEN_*`, `G2_EXPIRED_TOKEN`, `G2_REVOKED_TOKEN`). Para o seed com credenciais, rode com o JSON local (chmod 600, fora do git):
+
+```bash
+G2_SEED_CREDENCIAIS_ARQUIVO=/caminho/credenciais-sinteticas.json bash scripts/staging/g2-seed.sh <out-dir>
+```
+
+O script envia o JSON por stdin para `/tmp/g2-credenciais-sinteticas.json` no container (umask 077), roda `--credenciais-arquivo` + `--exigir-credenciais` e apaga o arquivo ao final; nenhum valor vai para log/manifesto. `EXPEDICAO_SSO_JWT_PUBLIC_KEYS`/`EXPEDICAO_SSO_JWT_KID`/`EXPEDICAO_SSO_TOKEN_TTL` configuram o exchange (`docs/EXPEDICAO-SSO-EXCHANGE.md`).
+
