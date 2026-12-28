@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Expedicao\G2;
 
 use App\Http\Controllers\Expedicao\G2\Concerns\EscopoDeEmpresa;
+use App\Support\Expedicao\G2\AtualizacaoDePedidoProibida;
 use Fleetbase\FleetOps\Exports\OrderExport;
 use Fleetbase\FleetOps\Http\Controllers\Api\v1\OrderController as BaseOrderController;
 use Fleetbase\FleetOps\Http\Requests\UpdateOrderRequest;
@@ -63,12 +64,49 @@ class OrdersG2Controller extends BaseOrderController
     }
 
     /**
+     * GET /v1/orders/{id}: resolve por uuid, public_id ou internal_id dentro
+     * da company da sessão (A1 — pedidos semeados têm uuid da fixture; a rota
+     * pública resolve estável e 404 uniforme cross-company).
+     */
+    public function show($id, Request $request)
+    {
+        if ($recusa = $this->recusarTokenPessoal($request)) {
+            return $recusa;
+        }
+        if (!$this->empresaDaSessao()) {
+            return $this->recusarSemEmpresa();
+        }
+
+        try {
+            $order = $this->findOrder($id, [
+                'trackingNumber',
+                'trackingStatuses',
+                'driverAssigned',
+                'vehicleAssigned',
+                'purchaseRate.serviceQuote.items',
+                'customer',
+                'facilitator',
+            ]);
+        } catch (ModelNotFoundException) {
+            return $this->jsonResponse(['error' => 'Order resource not found.'], 404);
+        }
+
+        return $this->orderResource($order);
+    }
+
+    /**
      * PATCH /v1/orders/{id}: alias PATCH do update público /v1/orders/{id}.
      * Reaproveita validação e efeitos do OrderController do pacote; o lookup
      * aceita uuid/public_id/internal_id escopado à company.
      */
     public function update($id, UpdateOrderRequest $request)
     {
+        // ADV-GATE-09: defense in depth (o middleware global já barra antes);
+        // campos de gate/versão/status não passam pelo PATCH/PUT direto.
+        $proibidos = AtualizacaoDePedidoProibida::presentes($request->all());
+        if ($proibidos !== []) {
+            return AtualizacaoDePedidoProibida::resposta($proibidos);
+        }
         if ($recusa = $this->recusarTokenPessoal($request)) {
             return $recusa;
         }

@@ -124,6 +124,19 @@ class ExpedicaoSeedG2MysqlTest extends TestCase
                 $this->assertTrue(DB::table('users')->where('uuid', $c->owner_uuid)->exists(), 'owner_uuid deve existir em users');
             }
 
+            // A1: os 3 pedidos têm public_id determinístico (formato order_xxxxxxxxxx)
+            // — o serializer devolve id=public_id e GET /v1/orders/{id} resolve.
+            $pedidos = DB::table('orders')->orderBy('internal_id')->get(['uuid', 'public_id', 'internal_id']);
+            $this->assertCount(3, $pedidos);
+            foreach ($pedidos as $pedido) {
+                $this->assertNotNull($pedido->public_id, "pedido {$pedido->uuid} sem public_id");
+                $this->assertMatchesRegularExpression('/^order_[0-9a-f]{10}$/', (string) $pedido->public_id);
+                $this->assertSame(
+                    'order_'.substr(md5('order:'.$pedido->uuid), 0, 10),
+                    (string) $pedido->public_id
+                );
+            }
+
             // 4) OrderConfig transport default para A/B (system:order-config:transport).
             $configs = DB::table('order_configs')
                 ->where('namespace', 'system:order-config:transport')

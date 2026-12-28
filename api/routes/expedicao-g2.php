@@ -29,6 +29,8 @@ use Fleetbase\FleetOps\Http\Middleware\TransformLocationMiddleware;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['fleetbase.api', TransformLocationMiddleware::class])->group(function () {
+    // A1: GET /v1/orders/{id} resolve uuid/public_id/internal_id escopado à company.
+    Route::get('/v1/orders/{id}', [OrdersG2Controller::class, 'show']);
     Route::patch('/v1/orders/{id}', [OrdersG2Controller::class, 'update']);
     Route::post('/v1/orders/bulk', [OrdersG2Controller::class, 'bulk']);
     Route::post('/v1/orders/import', [OrdersG2Controller::class, 'importOrders']);

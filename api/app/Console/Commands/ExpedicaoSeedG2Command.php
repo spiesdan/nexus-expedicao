@@ -379,8 +379,12 @@ final class ExpedicaoSeedG2Command extends Command
         foreach ($fx['fixtures_dominio']['orders'] ?? [] as $o) {
             $ordersPorCompany[$o['company']] = $o['id'];
             $motorista = $o['drivers'][0] ?? null;
+            // A1: public_id determinístico (formato Fleetbase order_xxxxxxxxxx) —
+            // o serializer usa public_id como `id` e GET /v1/orders/{id} precisa
+            // resolver; antes ficava NULL no MySQL da zona.
             $this->upsert('orders', ['uuid' => $o['id']], [
                 'company_uuid'         => $companyUuid($o['company']),
+                'public_id'            => 'order_'.substr(md5('order:'.$o['id']), 0, 10),
                 'customer_uuid'        => $o['cliente'],
                 'customer_type'        => 'Fleetbase\\FleetOps\\Models\\Contact',
                 'driver_assigned_uuid' => $motorista,
