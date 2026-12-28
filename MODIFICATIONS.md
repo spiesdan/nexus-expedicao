@@ -337,3 +337,10 @@ foram implementadas na camada de aplicação (`api/routes/expedicao-g2.php` +
 - **Uniformidade (`Set-Cookie`):** middleware global `StripApiSessionCookie` remove `Set-Cookie` de respostas `/v1/*` (sessão Laravel segue só servindo auth/company na requisição; API tokenizada não devolve cookie rotativo).
 - **Testes:** `tests/Feature/ExpedicaoG2ProtecoesTest.php` (422 PATCH/PUT, 403 webhooks públicos, GET orders registrado/controller, ausência de Set-Cookie em /v1), `ExpedicaoSeedG2MysqlTest.php` com assert de `public_id` dos 3 pedidos; `g2-rota-caso` rc=0 e self-test; sem migration/schema. Nota: A2 (ingress webhook 404) é do seed Nexus `seed-b7-0401.mjs`, que não insere `expedicao_webhook_endpoints`; reportado a DevOps/QA/CTO.
 
+## 2026-12-28 — v0.1.9 (draft, PR #8): ADV-API-20 e ADV-SOCK-03/07
+
+- **ADV-API-20:** middleware global `ValidateOrderListSort` valida `sort` de `GET /v1/orders` (keywords `latest`/`oldest`/`distance`, colunas simples com `-` ou `:asc|desc`); qualquer outro texto (`id;DROP TABLE orders`, espaços, `;`, `--`, `:lado`) → **422** no-store uniforme, nunca 500.
+- **ADV-SOCK-03/07:** `socket/lib/rules.js` endurecido: token `kind=system` só é aceito com `adm:true` e sem `cid`/`cpid` (tenant); `validateClaims` devolve `system_requires_admin`/`system_tenant_forbidden` e `localDecision` nega os mesmos casos. Testes `socket/test/rules.test.js` atualizados (16/16).
+- **Investigação SOCK-P01/REP-06/DRV-P01:** SOCK-P01 usa token de probe com `cid = G2_ORGANIZACAO_A`; o resolver de canal `order.<id>` compara com `orders.company_uuid` (zona) — verificar no b8 se `G2_ORGANIZACAO_A` é o org id ou o company uuid; com o seed atualizado (`public_id` preenchido) os pedidos passam a ter `id` não nulo e o mesmo lookup serve REP-06/DRV-P01. Re-medir no b8.
+- **ADV-API-08/12:** casos genéricos (`/v1/{recurso}/{id}/{relacao}/{id_B}`, restore/forceDelete) sem rota concreta no manifesto; decisão de contrato mínimo pendente com TL/QA (não inventar rotas).
+
