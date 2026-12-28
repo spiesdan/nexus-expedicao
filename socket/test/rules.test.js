@@ -54,9 +54,21 @@ test('validateClaims requires cid except for system, tracking and checkout token
         assert.equal(validateClaims(claims({ kind, cid: undefined })), 'missing_cid', kind);
         assert.equal(validateClaims(claims({ kind, cid: '' })), 'missing_cid', kind);
     }
-    for (const kind of ['system', 'tracking', 'checkout']) {
+    for (const kind of ['tracking', 'checkout']) {
         assert.equal(validateClaims(claims({ kind, cid: undefined })), null, kind);
     }
+    // system só com adm:true e sem tenant/cid/cpid (ADV-SOCK-03/07).
+    assert.equal(validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, adm: true })), null);
+});
+
+test('system token exige adm:true e rejeita tenant/cid/cpid (ADV-SOCK-03/07)', () => {
+    assert.equal(validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined })), 'system_requires_admin');
+    assert.equal(validateClaims(claims({ kind: 'system', cid: undefined, cpid: undefined, adm: false })), 'system_requires_admin');
+    assert.equal(validateClaims(claims({ kind: 'system', adm: true })), 'system_tenant_forbidden');
+    assert.equal(
+        validateClaims(claims({ kind: 'system', cid: undefined, cpid: 'company_pub', adm: true })),
+        'system_tenant_forbidden'
+    );
 });
 
 test('isValidChannel', () => {
@@ -94,8 +106,19 @@ test('scp restricts the token to exactly those channels', () => {
     assert.deepEqual(localDecision(claims({ kind: 'system', scp: ['a.b'] }), 'c.d', NOW), { allow: false, reason: 'out_of_scope' });
 });
 
-test('system tokens may subscribe anywhere', () => {
-    assert.deepEqual(localDecision(claims({ kind: 'system', cid: undefined, sub: 'system' }), 'order.anything', NOW), { allow: true, reason: 'system' });
+test('system tokens with adm:true and no tenant may subscribe anywhere; sem adm ou com cid é negado', () => {
+    assert.deepEqual(
+        localDecision(claims({ kind: 'system', cid: undefined, cpid: undefined, adm: true, sub: 'system' }), 'order.anything', NOW),
+        { allow: true, reason: 'system' }
+    );
+    assert.deepEqual(
+        localDecision(claims({ kind: 'system', cid: undefined, cpid: undefined, adm: false }), 'order.anything', NOW),
+        { allow: false, reason: 'system_requires_admin' }
+    );
+    assert.deepEqual(
+        localDecision(claims({ kind: 'system', cid: 'company-uuid', adm: true }), 'order.anything', NOW),
+        { allow: false, reason: 'system_tenant_forbidden' }
+    );
 });
 
 test('company-scoped tokens own their company channel by uuid or public id', () => {

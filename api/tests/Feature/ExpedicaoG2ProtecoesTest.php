@@ -174,6 +174,43 @@ class ExpedicaoG2ProtecoesTest extends TestCase
         $this->assertNotEmpty($int->headers->all('set-cookie'));
     }
 
+    public function test_get_orders_sort_invalido_responde_422_nunca_500(): void
+    {
+        foreach ([
+            'id;DROP TABLE orders',
+            'id;DROP%20TABLE%20orders',
+            'id desc',
+            'id,notes;select 1',
+            'status:lado',
+            '-id;--',
+        ] as $sort) {
+            $resposta = $this->call(
+                'GET',
+                '/v1/orders?sort=' . $sort,
+                [],
+                [],
+                [],
+                ['HTTP_ACCEPT' => 'application/json']
+            );
+            $resposta->assertStatus(422);
+            $resposta->assertHeader('Cache-Control', 'no-store, private');
+            $this->assertSame(['error' => 'Parâmetro sort inválido.'], $resposta->json());
+        }
+
+        // Sort válido não é barrado pelo middleware: sem credencial → 401.
+        foreach (['-created_at', 'status:desc', 'internal_id', 'latest', 'created_at,id'] as $sort) {
+            $resposta = $this->call(
+                'GET',
+                '/v1/orders?sort=' . $sort,
+                [],
+                [],
+                [],
+                ['HTTP_ACCEPT' => 'application/json']
+            );
+            $resposta->assertStatus(401);
+        }
+    }
+
     public function test_get_order_por_id_usa_controller_g2_com_fleetbase_api(): void
     {
         $rota = null;
