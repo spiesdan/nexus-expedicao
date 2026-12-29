@@ -55,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot()
     {
         $this->substituirGatePersonalAccessTokenNosGrupos();
+        $this->substituirLogApiRequestsNosGrupos();
         $this->configurarEscopoDeCanaisSocket();
         $this->assertLegalIdentityForBoot();
         $this->configureEgressAllowlist();
@@ -84,6 +85,37 @@ class AppServiceProvider extends ServiceProvider
             $novo = array_map(
                 static fn ($middleware) => $middleware === \Fleetbase\Http\Middleware\GatePersonalAccessToken::class
                     ? \App\Http\Middleware\ExpedicaoGatePersonalAccessToken::class
+                    : $middleware,
+                $atuais
+            );
+            if ($novo !== $atuais) {
+                $router->middlewareGroup($grupo, $novo);
+            }
+        }
+    }
+
+    /**
+     * ADV-API-11: troca o LogApiRequests upstream por ExpedicaoLogApiRequests
+     * nos grupos da API pública. O wrapper evita capturar corpo de
+     * BinaryFileResponse/StreamedResponse no job de log (POST /v1/orders/export
+     * usa Excel::download), mantendo log normal para JSON. Feito no boot do
+     * app, depois de o CoreServiceProvider montar os grupos.
+     */
+    protected function substituirLogApiRequestsNosGrupos(): void
+    {
+        if (!class_exists(\Fleetbase\Http\Middleware\LogApiRequests::class)) {
+            return;
+        }
+        $router = $this->app->make('router');
+        foreach (['fleetbase.api', 'fleetbase.api-or-platform'] as $grupo) {
+            $grupos = $router->getMiddlewareGroups();
+            $atuais = $grupos[$grupo] ?? null;
+            if (!is_array($atuais)) {
+                continue;
+            }
+            $novo = array_map(
+                static fn ($middleware) => $middleware === \Fleetbase\Http\Middleware\LogApiRequests::class
+                    ? \App\Http\Middleware\ExpedicaoLogApiRequests::class
                     : $middleware,
                 $atuais
             );
