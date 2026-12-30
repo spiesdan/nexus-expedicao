@@ -30,7 +30,9 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
   `REGISTRY_SERVICE_URL` seguem removidos/desligados (`MODIFICATIONS.md`).
 - Console/P3.0: `console/config/environment.js` sem `flb-assets`/OSRM público,
   `DISABLE_FLEETBASE_ATTRIBUTION=true`, marca visível trocada por
-  "Expedição"/placeholder; `docker/console/nginx.conf` aplica CSP restritiva
+  "Expedição"/placeholder; o `dist` passa por `console/scripts/sanitize-dist-hosts.mjs`
+  para remover origens `flb-assets`/S3, API/registry Fleetbase e OSRM público
+  herdadas dos pacotes Ember/engines; `docker/console/nginx.conf` aplica CSP restritiva
   (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`,
   `script-src 'self'`, sem `unsafe-eval`), `nosniff`, `X-Frame-Options DENY`,
   `Referrer-Policy no-referrer`, `Permissions-Policy`, COOP/CORP e

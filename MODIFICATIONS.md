@@ -39,6 +39,12 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
   strings visíveis; logos/favicons binários Fleetbase removidos. A atribuição
   legal permanece em `NOTICE`/`UPSTREAM.md`/tela de fontes (P3.2 concluirá
   tokens/tema e PT-BR completo).
+- Build do console limpa o `dist` de defaults hospedados herdados das dependências
+  Ember/engines (`console/scripts/sanitize-dist-hosts.mjs`): origens
+  `flb-assets`/S3, `api.fleetbase.io`, `registry.fleetbase.io` e
+  `router.project-osrm.org` viram caminhos locais antes da precompressão, tanto
+  no job `console` do CI quanto em `docker/console/Dockerfile`; o gate falha se
+  sobrar qualquer um deles.
 - `docker/console/nginx.conf`: CSP estrita (`default-src 'self'`, sem
   `unsafe-eval`/script inline/externo, `frame-ancestors 'none'`,
   `base-uri 'none'`, `object-src 'none'`, `connect-src 'self'`), `nosniff`,

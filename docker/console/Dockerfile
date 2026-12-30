@@ -32,6 +32,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY console/ ./
 
 RUN pnpm build --environment production \
+    && node scripts/sanitize-dist-hosts.mjs dist \
     && node scripts/precompress-assets.mjs dist
 
 FROM nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce AS runtime

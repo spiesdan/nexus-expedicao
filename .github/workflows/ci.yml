@@ -278,9 +278,10 @@ jobs:
           DISABLE_FLEETBASE_ATTRIBUTION: 'true'
         run: |
           pnpm build --environment production
+          node scripts/sanitize-dist-hosts.mjs dist
           node scripts/precompress-assets.mjs dist
           test -f dist/index.html
-          ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io' dist
+          ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org' dist
 
       - name: Publicar dist do console como artefato
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

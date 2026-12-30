@@ -9,9 +9,17 @@ title = "nexus-expedicao gitleaks"
 useDefault = true
 
 [[allowlists]]
-description = "release-map publico + nomes de referencias sinteticas do catalogo QA G2"
+description = "release-map publico + nomes de referencias sinteticas do catalogo QA G2 + seletor de teste do console"
 paths = [
   '''^release-map/''',
   '''^qa/expedicao-p1-g2/catalogo/fixtures-g2\.json$''',
   '''^qa/expedicao-p1-g2/catalogo/validar_suite_g2\.mjs$''',
+  '''^console/tests/integration/components/admin/pages/api-access-test\.js$''',
+]
+# O seletor `data-test-api-access-app-row` do teste upstream dispara a regra
+# genérica de API key; allowlist estreita por caminho + conteúdo, não é segredo.
+condition = "AND"
+regexTarget = "match"
+regexes = [
+  '''data-test-api-access-app-row''',
 ]
