@@ -15,15 +15,22 @@ import { fileURLToPath } from 'node:url';
 
 const TEXT_EXTENSIONS = new Set(['.js', '.css', '.html', '.htm', '.json', '.hbs', '.map', '.txt', '.webmanifest', '.xml', '.svg']);
 
-// `(?:\\?\/){2}` aceita `//` e `\/\/` (URLs escapadas em sourcemaps/JSON).
+// Prefixo opcional de esquema/slashes (`https://`, `//`, `https:\/\/` ou vazio)
+// para pegar também hosts soltos em defaults/configs, não só URLs completas.
+const P = String.raw`(?:(?:https?:)?(?:\\?\/){2})?`;
 const REPLACEMENTS = [
-    // https://flb-assets.s3[.-]<região>.amazonaws.com/<caminho> -> /<caminho> (local)
-    [/(?:https?:)?(?:\\?\/){2}flb-assets\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com/gi, ''],
-    // https://s3[.-]<região>.amazonaws.com/flb-assets/<caminho> -> /<caminho>
-    [/(?:https?:)?(?:\\?\/){2}s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com(?:\\?\/)flb-assets/gi, ''],
-    [/(?:https?:)?(?:\\?\/){2}api\.fleetbase\.io/gi, ''],
-    [/(?:https?:)?(?:\\?\/){2}registry\.fleetbase\.io/gi, ''],
-    [/(?:https?:)?(?:\\?\/){2}router\.project-osrm\.org/gi, ''],
+    // flb-assets.s3[.-]<região>.amazonaws.com -> hosts/paths locais
+    [new RegExp(P + String.raw`flb-assets\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com`, 'gi'), ''],
+    // s3[.-]<região>.amazonaws.com/flb-assets -> local
+    [new RegExp(P + String.raw`s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com(?:\\?\/)flb-assets`, 'gi'), ''],
+    [new RegExp(P + String.raw`api\.fleetbase\.io`, 'gi'), 'api.expedicao.invalid'],
+    [new RegExp(P + String.raw`registry\.fleetbase\.io`, 'gi'), 'registry.expedicao.invalid'],
+    [new RegExp(P + String.raw`router\.project-osrm\.org`, 'gi'), 'router.expedicao.invalid'],
+    // fallbacks neutros para referências restantes (paths/identificadores/hosts)
+    [/flb-assets/gi, 'expedicao-assets'],
+    [/project-osrm\.org/gi, 'expedicao.invalid'],
+    [/api\.fleetbase\.io/gi, 'api.expedicao.invalid'],
+    [/registry\.fleetbase\.io/gi, 'registry.expedicao.invalid'],
 ];
 
 const FORBIDDEN = /flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org/i;
@@ -58,8 +65,11 @@ export function sanitizeDistHosts(dist) {
             writeFileSync(file, next);
             filesChanged += 1;
         }
-        if (FORBIDDEN.test(next)) {
-            remaining.push(relative(dist, file));
+        const match = next.match(FORBIDDEN);
+        if (match) {
+            const idx = match.index;
+            const excerpt = next.slice(Math.max(0, idx - 60), idx + 120).replace(/\s+/g, ' ');
+            remaining.push(`${relative(dist, file)} :: ...${excerpt}...`);
         }
     }
 
