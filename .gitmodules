@@ -1,6 +1,8 @@
-# Modificado pela Expedição Nexus em 2026-12-26: apenas submódulos públicos
-# aprovados, fixados por commit em UPSTREAM.md. Console Ember e módulos fora do
-# escopo P1/desligados por Z6 foram removidos.
+# Modificado pela Expedição Nexus em 2026-12-26/30: apenas submódulos públicos
+# aprovados, fixados por commit em UPSTREAM.md. Em P3.0 o console Ember e suas
+# dependências Ember (ember-core/ember-ui) e o indexer de extensões voltam,
+# fixados no snapshot upstream; módulos hosted/registry/IA/portal/pallet/
+# storefront continuam removidos/desligados (C-02/C-09).
 [submodule "packages/core-api"]
 	path = packages/core-api
 	url = https://github.com/fleetbase/core-api.git
@@ -22,3 +24,12 @@
 [submodule "packages/ledger"]
 	path = packages/ledger
 	url = https://github.com/fleetbase/ledger.git
+[submodule "packages/ember-core"]
+	path = packages/ember-core
+	url = https://github.com/fleetbase/ember-core.git
+[submodule "packages/ember-ui"]
+	path = packages/ember-ui
+	url = https://github.com/fleetbase/ember-ui.git
+[submodule "packages/fleetbase-extensions-indexer"]
+	path = packages/fleetbase-extensions-indexer
+	url = https://github.com/fleetbase/fleetbase-extensions-indexer.git

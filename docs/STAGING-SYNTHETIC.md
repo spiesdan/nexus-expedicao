@@ -30,6 +30,7 @@ cp compose/staging/.env.staging.example compose/staging/.env.staging
 #   EXPEDICAO_GATE_SECRET=$(openssl rand -hex 32)   # >=32 chars
 #   NEXUS_EXPEDICAO_API_IMAGE=ghcr.io/spiesdan/nexus-expedicao-api@sha256:<digest>
 #   NEXUS_EXPEDICAO_SOCKET_IMAGE=ghcr.io/spiesdan/nexus-expedicao-socket@sha256:<digest>
+#   NEXUS_EXPEDICAO_CONSOLE_IMAGE=ghcr.io/spiesdan/nexus-expedicao-console@sha256:<digest>
 #   NEXUS_EXPEDICAO_VERSION=v0.1.0 (ou sha-<commit>)  NEXUS_EXPEDICAO_COMMIT=<commit completo>
 bash scripts/egress-lockdown.sh apply   # firewall do host (rede edge 172.31.238.0/24); rode antes do up
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging config >/dev/null
@@ -134,8 +135,11 @@ são consumidas pela zona; ver `compose/staging` e os handoffs P2/P6.
 
 ## Limites conhecidos do P1
 
-- Não há console Ember, UI nem integração SSO/BFF nesta stack: só a zona AGPL,
-  sua oferta de fonte/legal, o seed sintético G2 e o gate estático rota→caso.
+- P3.0 entrega o console Ember como imagem/serviço interno (`console`, porta
+  4200 apenas na rede `internal`, sem publicação no ingress) com build próprio
+  multi-arch/SBOM; ainda não há SSO/BFF do console nem exposição ao browser
+  (P3.1). O ingress continua só com oferta de fonte/legal, seed sintético G2 e
+  gate estático rota→caso.
 - `/health` responde 200 na API interna (healthcheck do compose), mas o
   ingress nega `/health` com 404.
 - Backups/restore e rotação: procedimento em `docs/BACKUP-RESTORE.md`; o ensaio

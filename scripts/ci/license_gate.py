@@ -36,6 +36,8 @@ REQUIRED_FILES = [
     "api/composer.json",
     "api/composer.lock",
     "socket/package-lock.json",
+    "console/package.json",
+    "console/pnpm-lock.yaml",
 ]
 
 ALLOWED_LICENSES = {
@@ -70,6 +72,13 @@ REQUIRED_NOTICES_TOKENS = [
     "Valhalla",
     "VROOM",
     "OSRM",
+    "node:22-alpine",
+    "nginx:stable-alpine",
+    "pnpm 11.0.9",
+    "console/pnpm-lock.yaml",
+    "@fleetbase/ember-core",
+    "@fleetbase/ember-ui",
+    "@fleetbase/fleetops-engine",
 ]
 
 FORBIDDEN_SECURITY_MARKERS = ["hello@fleetbase.io", "At Fleetbase"]
@@ -109,6 +118,15 @@ def check(root: Path) -> list[str]:
     composer = json.loads((root / "api/composer.json").read_text(encoding="utf-8"))
     if composer.get("license") != "AGPL-3.0-or-later":
         errors.append("api/composer.json license deve ser AGPL-3.0-or-later")
+
+    console_pkg = json.loads((root / "console/package.json").read_text(encoding="utf-8"))
+    if console_pkg.get("license") != "AGPL-3.0-or-later":
+        errors.append("console/package.json license deve ser AGPL-3.0-or-later")
+    console_lock = (root / "console/pnpm-lock.yaml").read_text(encoding="utf-8")
+    if "lockfileVersion:" not in console_lock or "importers:" not in console_lock:
+        errors.append("console/pnpm-lock.yaml inválido/sem lockfileVersion/importers")
+    if "fleetbase.io" in console_lock or "registry.fleetbase" in console_lock:
+        errors.append("console/pnpm-lock.yaml referencia host Fleetbase")
 
     lock = json.loads((root / "api/composer.lock").read_text(encoding="utf-8"))
     for section in ("packages", "packages-dev"):

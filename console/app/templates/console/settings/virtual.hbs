@@ -1,0 +1,5 @@
+{{page-title @model.title}}
+{{! An extension's settings (billing, the customer portal…): framed like every settings page, its own panels restyled until it is. }}
+<Settings::Page @title={{@model.title}} @class="console-settings-virtual">
+    <LazyEngineComponent @component={{@model.component}} @params={{@model.componentParams}} />
+</Settings::Page>

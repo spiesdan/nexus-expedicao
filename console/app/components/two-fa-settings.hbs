@@ -1,0 +1,42 @@
+{{! The 2FA rows of a settings card (Settings::Section): on/off, whether users must set it up, and the method. }}
+<Settings::Row @label="Two-factor authentication" @sub="A code on top of the password at sign-in">
+    <Toggle @isToggled={{this.isTwoFaEnabled}} @onToggle={{this.onTwoFaToggled}} aria-label="Two-factor authentication" />
+</Settings::Row>
+
+{{#if this.isTwoFaEnabled}}
+    {{#if this.showEnforceOption}}
+        <Settings::Row @label="Require users to set up 2FA" @sub="Users without it set it up at their next sign-in" @indent={{true}}>
+            <Toggle @isToggled={{this.isTwoFaEnforced}} @onToggle={{this.onTwoFaEnforcedToggled}} aria-label="Require users to set up 2FA" />
+        </Settings::Row>
+    {{/if}}
+    {{#if this.showMethodSelection}}
+        <Settings::Row @label="Method" @tip="In addition to the password, a code delivered by app, email or SMS is needed to sign in." @stacked={{true}} @indent={{true}}>
+            <div class="console-two-fa-methods" role="radiogroup" aria-label="Authentication method">
+                {{#each @twoFaMethods as |method|}}
+                    <label class="console-two-fa-method {{if (eq this.selectedTwoFaMethod method.key) 'is-selected'}}">
+                        <input
+                            type="radio"
+                            name="2fa-method"
+                            id="{{method.name}}"
+                            value={{method.key}}
+                            checked={{eq this.selectedTwoFaMethod method.key}}
+                            {{on "change" (fn this.onTwoFaSelected method.key)}}
+                        />
+                        <span class="console-two-fa-method-text">
+                            <span class="console-two-fa-method-name">
+                                {{method.name}}
+                                {{#if method.recommended}}
+                                    <span class="console-tag is-accent">Recommended</span>
+                                {{/if}}
+                                {{#if method.requiresSetup}}
+                                    <span class="console-tag">Needs setup</span>
+                                {{/if}}
+                            </span>
+                            <span class="console-two-fa-method-description">{{method.description}}</span>
+                        </span>
+                    </label>
+                {{/each}}
+            </div>
+        </Settings::Row>
+    {{/if}}
+{{/if}}

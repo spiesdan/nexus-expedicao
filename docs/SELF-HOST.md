@@ -34,7 +34,7 @@ homologada é **staging sintético**; instância real exige identidade legal rea
 cp compose/staging/.env.staging.example compose/staging/.env.staging
 # edite .env.staging: APP_KEY, DB_PASSWORD, REDIS_PASSWORD (senha do Valkey),
 # SOCKETCLUSTER_AUTH_KEY, EXPEDICAO_GATE_SECRET (>=32 chars) e as imagens
-# ghcr.io/spiesdan/nexus-expedicao-{api,socket}@sha256:<digest do CI>
+# ghcr.io/spiesdan/nexus-expedicao-{api,socket,console}@sha256:<digest do CI>
 bash scripts/egress-lockdown.sh apply   # firewall do host fecha egress da rede edge (antes do up)
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging config >/dev/null
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d --wait
@@ -66,12 +66,12 @@ controlador/DPO. Para instância real:
 ## Atualização e rollback (por digest)
 
 1. O CI constrói `linux/amd64` + `linux/arm64` e publica
-   `ghcr.io/spiesdan/nexus-expedicao-api` e `...-socket` com a tag imutável de
+   `ghcr.io/spiesdan/nexus-expedicao-api`, `...-socket` e `...-console` com a tag imutável de
    versão (`vX.Y.Z`, para tag git) e a de commit (`sha-<commit completo>`); o
    digest imutável é `@sha256:…` no mapa (`release-map`/artefato do run).
    Tags nunca são movidas: nova versão = nova tag + novo digest.
-2. Troque `NEXUS_EXPEDICAO_API_IMAGE` / `NEXUS_EXPEDICAO_SOCKET_IMAGE` no
-   `.env` local pelo novo `@sha256:…`, rode `docker compose pull` e
+2. Troque `NEXUS_EXPEDICAO_API_IMAGE` / `NEXUS_EXPEDICAO_SOCKET_IMAGE` /
+   `NEXUS_EXPEDICAO_CONSOLE_IMAGE` no `.env` local pelo novo `@sha256:…`, rode `docker compose pull` e
    `up -d`. Nunca use `:latest` nem tag móvel.
 3. Rollback: volte os valores anteriores de digest no `.env` e rode `up -d`.
 4. Não há GitHub Release nem auto-update nesta fase; existem apenas tags git

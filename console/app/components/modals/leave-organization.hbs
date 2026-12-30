@@ -1,0 +1,26 @@
+<Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}}>
+    <div class="modal-body-container console-leave-org">
+        {{#if @options.needsOwner}}
+            {{#if @options.leave}}
+                <p>You own {{@options.organization.name}}. Give it to someone before you leave.</p>
+            {{/if}}
+            <InputGroup @name="New owner" @wrapperClass="mb-0i">
+                <Select
+                    @options={{@options.organization.users}}
+                    @value={{@options.newOwnerId}}
+                    @onSelect={{@options.selectNewOwner}}
+                    @optionLabel="name"
+                    @optionValue="id"
+                    @placeholder="Select a member"
+                    class="w-full"
+                    aria-label="New owner"
+                />
+            </InputGroup>
+            {{#unless @options.leave}}
+                <p class="is-hint">They become the owner. You stay a member.</p>
+            {{/unless}}
+        {{else}}
+            <p>You lose its orders and settings at once. An administrator can invite you again.</p>
+        {{/if}}
+    </div>
+</Modal::Default>

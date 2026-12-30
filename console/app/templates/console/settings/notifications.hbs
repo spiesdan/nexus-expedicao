@@ -1,0 +1,54 @@
+{{page-title (t "common.notifications")}}
+<Settings::Page @title={{t "common.notifications"}} @isLoading={{this.getSettings.isRunning}}>
+    <:actions>
+        <Button @type="primary" @icon="save" @text={{t "common.save-changes"}} @onClick={{perform this.saveSettings}} @isLoading={{this.saveSettings.isRunning}} />
+    </:actions>
+    <:default>
+        {{#each-in this.groupedNotifications as |groupName notifications|}}
+            <Settings::Section
+                @title={{concat (smart-humanize groupName) " " (t "console.admin.notifications.notification-settings")}}
+                @tip="Who receives each notification, by email and SMS."
+            >
+                {{#each notifications as |notification|}}
+                    <Settings::Row @label={{titleize notification.name}} @tip={{notification.description}} @stacked={{true}}>
+                        <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                            <PowerSelectMultiple
+                                @searchEnabled={{true}}
+                                @options={{this.notifiables}}
+                                @selected={{get this.notificationSettings (concat (get-notification-key notification.definition notification.name) ".notifiables")}}
+                                @onChange={{fn this.onSelectNotifiable notification}}
+                                @placeholder="Select notifiables..."
+                                @triggerClass="form-select form-input flex-1"
+                                as |notifiable|
+                            >
+                                {{notifiable.label}}
+                            </PowerSelectMultiple>
+                        </div>
+                    </Settings::Row>
+                {{/each}}
+            </Settings::Section>
+        {{/each-in}}
+
+        <Settings::Section
+            @title="SMS"
+            @tip="A sender name such as your brand in place of a phone number, for every SMS sent for your organization. Delivery depends on local carriers: some regions require one, some block it, and you are responsible for local messaging rules."
+        >
+            <Settings::Row @label="Alphanumeric sender ID" @sub="Replaces the number shown as the SMS sender">
+                <Toggle @isToggled={{this.company.options.alpha_numeric_sender_id_enabled}} @onToggle={{this.toggleAlphaNumericSenderId}} aria-label="Alphanumeric sender ID" />
+            </Settings::Row>
+            {{#if this.company.options.alpha_numeric_sender_id_enabled}}
+                <Settings::Row @label="Sender ID" @sub="Up to 11 letters or numbers" @indent={{true}}>
+                    <input
+                        type="text"
+                        class="form-input"
+                        maxlength="11"
+                        value={{this.company.options.alpha_numeric_sender_id}}
+                        placeholder="ACMELOGIST"
+                        aria-label="Sender ID"
+                        {{on "input" this.setAlphaNumericSenderId}}
+                    />
+                </Settings::Row>
+            {{/if}}
+        </Settings::Section>
+    </:default>
+</Settings::Page>

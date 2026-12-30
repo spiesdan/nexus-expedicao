@@ -140,7 +140,7 @@ def validate_commit_map(commit_map, commit_sha: str) -> dict:
     images = commit_map.get("images")
     if not isinstance(images, dict):
         raise ReleaseError("mapa do commit sem campo images")
-    for key in ("api", "socket"):
+    for key in ("api", "socket", "console"):
         entry = images.get(key)
         if not isinstance(entry, dict):
             raise ReleaseError("mapa do commit sem imagem %s" % key)
@@ -154,6 +154,7 @@ def verify_and_tag(
     commit_map: dict,
     api_repo: str,
     socket_repo: str,
+    console_repo: str,
     registry,
     run_id: str,
     run_url: str,
@@ -165,10 +166,11 @@ def verify_and_tag(
     guard_target_version(version, commit_sha)
     commit_map = validate_commit_map(commit_map, commit_sha)
     commit_tag = "sha-%s" % commit_sha
-    repos = {"api": api_repo, "socket": socket_repo}
+    repos = {"api": api_repo, "socket": socket_repo, "console": console_repo}
     expected = {
         "api": commit_map["images"]["api"]["digest"],
         "socket": commit_map["images"]["socket"]["digest"],
+        "console": commit_map["images"]["console"]["digest"],
     }
     actual = {}
     for key, repo in repos.items():
@@ -246,7 +248,7 @@ def canonical_json(data) -> str:
 def _map_identity(data: dict) -> str:
     """Campos imutáveis do mapa (ignora run_id/run_url/built_at de um re-run)."""
     images = {}
-    for key in ("api", "socket"):
+    for key in ("api", "socket", "console"):
         entry = (data.get("images") or {}).get(key) or {}
         images[key] = {
             field: entry.get(field)
@@ -284,6 +286,7 @@ def sync_commit_map(
     existing: dict,
     api_repo: str,
     socket_repo: str,
+    console_repo: str,
     registry,
     note: str = "",
 ) -> dict:
@@ -293,7 +296,7 @@ def sync_commit_map(
     if existing.get("version") != version:
         raise ReleaseError("sync-commit-map só aceita mapa version %s" % version)
     updated = json.loads(json.dumps(existing))
-    for key, repo in (("api", api_repo), ("socket", socket_repo)):
+    for key, repo in (("api", api_repo), ("socket", socket_repo), ("console", console_repo)):
         digest = registry.inspect("%s:%s" % (repo, version))
         if digest is None:
             raise ReleaseError("tag %s:%s não existe no GHCR" % (repo, version))
@@ -400,8 +403,10 @@ def run_self_test() -> None:
     commit = "a" * 40
     api_repo = "ghcr.io/spiesdan/nexus-expedicao-api"
     socket_repo = "ghcr.io/spiesdan/nexus-expedicao-socket"
+    console_repo = "ghcr.io/spiesdan/nexus-expedicao-console"
     api_digest = "sha256:" + "1" * 64
     socket_digest = "sha256:" + "2" * 64
+    console_digest = "sha256:" + "7" * 64
     commit_tag = "sha-%s" % commit
     base_map = {
         "schema": 1,
@@ -410,6 +415,7 @@ def run_self_test() -> None:
         "images": {
             "api": {"digest": api_digest, "tags": ["%s:%s" % (api_repo, commit_tag)]},
             "socket": {"digest": socket_digest, "tags": ["%s:%s" % (socket_repo, commit_tag)]},
+            "console": {"digest": console_digest, "tags": ["%s:%s" % (console_repo, commit_tag)]},
         },
     }
 
@@ -418,26 +424,29 @@ def run_self_test() -> None:
         {
             "%s:%s" % (api_repo, commit_tag): api_digest,
             "%s:%s" % (socket_repo, commit_tag): socket_digest,
+            "%s:%s" % (console_repo, commit_tag): console_digest,
         }
     )
     out = verify_and_tag(
-        "v1.2.3", commit, base_map, api_repo, socket_repo, reg,
+        "v1.2.3", commit, base_map, api_repo, socket_repo, console_repo, reg,
         run_id="123", run_url="https://example/run/123", now="2026-01-01T00:00:00Z",
     )
     assert out["images"]["api"]["digest"] == api_digest
     assert reg.refs["%s:v1.2.3" % api_repo] == api_digest
     assert reg.refs["%s:v1.2.3" % socket_repo] == socket_digest
+    assert reg.refs["%s:v1.2.3" % console_repo] == console_digest
     assert reg.refs["%s:%s" % (api_repo, commit_tag)] == api_digest
     assert reg.created == [
         (api_repo, "v1.2.3", api_digest),
         (socket_repo, "v1.2.3", socket_digest),
+        (console_repo, "v1.2.3", console_digest),
     ]
 
     # 2) NEGATIVO: tentativa de re-taguear sha-<commit> falha e não cria nada.
     created_before = list(reg.created)
     _assert_raises(
         lambda: verify_and_tag(
-            commit_tag, commit, base_map, api_repo, socket_repo, reg,
+            commit_tag, commit, base_map, api_repo, socket_repo, console_repo, reg,
             run_id="123", run_url="https://example/run/123",
         ),
         "re-taguear sha-<commit> via verify-and-tag",
@@ -453,12 +462,13 @@ def run_self_test() -> None:
         {
             "%s:%s" % (api_repo, commit_tag): api_digest,
             "%s:%s" % (socket_repo, commit_tag): socket_digest,
+            "%s:%s" % (console_repo, commit_tag): console_digest,
             "%s:v1.2.3" % api_repo: "sha256:" + "9" * 64,
         }
     )
     _assert_raises(
         lambda: verify_and_tag(
-            "v1.2.3", commit, base_map, api_repo, socket_repo, reg2,
+            "v1.2.3", commit, base_map, api_repo, socket_repo, console_repo, reg2,
             run_id="123", run_url="https://example/run/123",
         ),
         "mover tag de versão para outro digest",
@@ -470,12 +480,13 @@ def run_self_test() -> None:
         {
             "%s:%s" % (api_repo, commit_tag): "sha256:" + "3" * 64,
             "%s:%s" % (socket_repo, commit_tag): socket_digest,
+            "%s:%s" % (console_repo, commit_tag): console_digest,
             "%s:v1.2.3" % api_repo: api_digest,
         }
     )
     _assert_raises(
         lambda: verify_and_tag(
-            "v1.2.3", commit, base_map, api_repo, socket_repo, reg3,
+            "v1.2.3", commit, base_map, api_repo, socket_repo, console_repo, reg3,
             run_id="123", run_url="https://example/run/123",
         ),
         "digest divergente do mapa",
@@ -487,12 +498,14 @@ def run_self_test() -> None:
         {
             "%s:%s" % (api_repo, commit_tag): api_digest,
             "%s:%s" % (socket_repo, commit_tag): socket_digest,
+            "%s:%s" % (console_repo, commit_tag): console_digest,
             "%s:v1.2.3" % api_repo: api_digest,
             "%s:v1.2.3" % socket_repo: socket_digest,
+            "%s:v1.2.3" % console_repo: console_digest,
         }
     )
     verify_and_tag(
-        "v1.2.3", commit, base_map, api_repo, socket_repo, reg4,
+        "v1.2.3", commit, base_map, api_repo, socket_repo, console_repo, reg4,
         run_id="123", run_url="https://example/run/123",
     )
     assert reg4.created == []
@@ -500,10 +513,10 @@ def run_self_test() -> None:
     # 6) Guarda de presença: main não sobrescreve sha-<commit> já publicado.
     reg5 = FakeRegistry({"%s:%s" % (api_repo, commit_tag): api_digest})
     _assert_raises(
-        lambda: guard_absent(reg5, [api_repo, socket_repo], [commit_tag]),
+        lambda: guard_absent(reg5, [api_repo, socket_repo, console_repo], [commit_tag]),
         "publicar sha-<commit> já existente",
     )
-    guard_absent(FakeRegistry(), [api_repo, socket_repo], [commit_tag])
+    guard_absent(FakeRegistry(), [api_repo, socket_repo, console_repo], [commit_tag])
 
     # 7) Mapa imutável: existente igual passa; diferente falha.
     import tempfile
@@ -532,11 +545,13 @@ def run_self_test() -> None:
         {
             "%s:%s" % (api_repo, commit_tag): "sha256:" + "5" * 64,
             "%s:%s" % (socket_repo, commit_tag): "sha256:" + "6" * 64,
+            "%s:%s" % (console_repo, commit_tag): "sha256:" + "8" * 64,
         }
     )
-    synced = sync_commit_map(base_map, api_repo, socket_repo, reg6, note="realinhado")
+    synced = sync_commit_map(base_map, api_repo, socket_repo, console_repo, reg6, note="realinhado")
     assert synced["images"]["api"]["digest"] == "sha256:" + "5" * 64
     assert synced["images"]["socket"]["image"].endswith("sha256:" + "6" * 64)
+    assert synced["images"]["console"]["image"].endswith("sha256:" + "8" * 64)
     assert "realinhado" in synced["notes"]
 
     # 9) Guarda estática do workflow.
@@ -553,6 +568,7 @@ def _cmd_verify_and_tag(args) -> int:
         commit_map,
         args.api_repo,
         args.socket_repo,
+        args.console_repo,
         registry,
         run_id=args.run_id,
         run_url=args.run_url,
@@ -580,7 +596,7 @@ def _cmd_guard_map(args) -> int:
 def _cmd_sync_commit_map(args) -> int:
     existing = json.loads(Path(args.existing).read_text(encoding="utf-8"))
     updated = sync_commit_map(
-        existing, args.api_repo, args.socket_repo, DockerRegistry(), note=args.note
+        existing, args.api_repo, args.socket_repo, args.console_repo, DockerRegistry(), note=args.note
     )
     text = json.dumps(updated, indent=2, ensure_ascii=False) + "\n"
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
@@ -609,6 +625,7 @@ def main(argv=None) -> int:
     p_verify.add_argument("--map-file", required=True)
     p_verify.add_argument("--api-repo", required=True)
     p_verify.add_argument("--socket-repo", required=True)
+    p_verify.add_argument("--console-repo", required=True)
     p_verify.add_argument("--output", required=True)
     p_verify.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", ""))
     p_verify.add_argument("--run-url", default="")
@@ -627,6 +644,7 @@ def main(argv=None) -> int:
     p_sync.add_argument("--output", required=True)
     p_sync.add_argument("--api-repo", required=True)
     p_sync.add_argument("--socket-repo", required=True)
+    p_sync.add_argument("--console-repo", required=True)
     p_sync.add_argument("--note", default="")
 
     args = parser.parse_args(argv)

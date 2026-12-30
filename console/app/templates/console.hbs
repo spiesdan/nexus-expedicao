@@ -1,0 +1,40 @@
+{{page-title (t "app.name")}}
+{{#if this.consoleLayout.isSplitPane}}
+    {{! The right pane of a split view: the page alone, on a canvas without chrome. }}
+    <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="pane">
+        <Layout::Section class="console-canvas-section fb-canvas-passthrough">
+            {{outlet}}
+        </Layout::Section>
+        <ResourceContextPanel />
+    </Layout::Canvas>
+{{else}}
+    <Layout::Canvas class="console-canvas {{this.currentRouteClass}}" data-console-layout="canvas">
+        <:default>
+            <Layout::Window>
+                <Layout::Section class="console-canvas-section fb-canvas-passthrough">
+                    {{outlet}}
+                </Layout::Section>
+                {{! The record stack opens in the window, so a record opened from a record stays with its page. }}
+                <ResourceContextPanel />
+            </Layout::Window>
+            <DocsPanel />
+        </:default>
+        <:chrome>
+            <Layout::ContextBar @brand={{@model}} />
+            <Layout::Dock />
+            <Layout::TopBar @onAction={{this.onAction}} @accountLinks={{this.accountLinks}} @version={{this.version}} />
+            <Layout::Taskbar @version={{this.version}} />
+            <Layout::PhoneNav />
+        </:chrome>
+    </Layout::Canvas>
+    <CommandPalette />
+{{/if}}
+{{#unless this.consoleLayout.isSplitPane}}
+    <ChatContainer />
+    <ConsoleWormhole />
+    <ImpersonatorTray />
+    {{! template-lint-disable no-potential-path-strings }}
+    <RegistryYield @registry="@fleetbase/console" as |RegistryComponent|>
+        <RegistryComponent @controller={{this}} />
+    </RegistryYield>
+{{/unless}}

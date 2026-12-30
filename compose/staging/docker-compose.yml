@@ -187,6 +187,20 @@ services:
       retries: 3
       start_period: 10s
 
+  # P3.0: console Ember da zona, somente na rede interna (sem porta publicada).
+  # Em P3.1 o browser so alcanca o console atraves do BFF/SSO Nexus; nenhum
+  # token/segredo da zona vai para o bundle ou browser.
+  console:
+    image: ${NEXUS_EXPEDICAO_CONSOLE_IMAGE:?use a imagem console do CI pinada por digest}
+    restart: unless-stopped
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -T 4 -O /dev/null http://127.0.0.1:4200/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   socket:
     image: ${NEXUS_EXPEDICAO_SOCKET_IMAGE:?use a imagem socket do CI pinada por digest}
     restart: unless-stopped

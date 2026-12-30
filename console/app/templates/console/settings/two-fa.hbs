@@ -1,0 +1,19 @@
+{{page-title (t "common.two-factor")}}
+<Settings::Page @title={{t "common.two-factor"}} @isLoading={{this.loadCompanyTwoFaSettings.isRunning}}>
+    <:actions>
+        <Button @type="primary" @icon="save" @text={{t "common.save-changes"}} @onClick={{this.saveTwoFactor}} @isLoading={{this.saveTwoFactorSettingsForCompany.isRunning}} />
+    </:actions>
+    <:default>
+        <Settings::Section @title="Organization 2FA" @tip="Applies to everyone in this organization. Users pick their own method under Account › Sign-in & security.">
+            <TwoFaSettings
+                @showEnforceOption={{true}}
+                @showMethodSelection={{false}}
+                @twoFaMethods={{this.methods}}
+                @twoFaSettings={{this.twoFaSettings}}
+                @onTwoFaToggled={{this.onTwoFaToggled}}
+                @onTwoFaMethodSelected={{this.onTwoFaMethodSelected}}
+                @onTwoFaEnforcedToggled={{this.onTwoFaEnforceToggled}}
+            />
+        </Settings::Section>
+    </:default>
+</Settings::Page>

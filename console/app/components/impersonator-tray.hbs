@@ -1,0 +1,4 @@
+{{#if this.isImpersonator}}
+    {{! J2: an amber frame and a banner with "End session". }}
+    <Layout::ImpersonationBanner @name={{this.currentUser.name}} @role={{this.currentUser.roleName}} @onEnd={{this.restoreSession}} />
+{{/if}}

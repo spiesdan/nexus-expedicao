@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Expedição</title>
+
+    {{content-for "head"}}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+    {{content-for "boot-head"}}
+    <link integrity="" rel="stylesheet" href="{{rootURL}}assets/vendor.css">
+    <link integrity="" rel="stylesheet" href="{{rootURL}}assets/@fleetbase/console.css">
+    <!-- /boot-head: this line ends the comment boot-head.js opens. Put no other comment above it, after boot-head. -->
+
+    {{content-for "head-footer"}}
+  </head>
+  <body>
+    {{content-for "body"}}
+    <div id="boot-loader" class="overloader">
+      <div class="loader-container">
+        <span class="console-loader" width="16" height="16"></span>
+        <div class="loading-message">Carregando…</div>
+      </div>
+    </div>
+    {{content-for "boot-screen"}}
+    <script src="{{rootURL}}assets/vendor.js"></script>
+    <script src="{{rootURL}}assets/@fleetbase/console.js"></script>
+    <!-- /boot-screen: this line ends the comment boot-screen.js opens. Put no other comment above it, after boot-screen. -->
+
+    {{content-for "body-footer"}}
+  </body>
+</html>

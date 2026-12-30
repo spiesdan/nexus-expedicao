@@ -3,6 +3,57 @@
 Todas as modificações são datadas UTC e ficam neste repositório público AGPL
 (Corresponding Source). Copyright e avisos upstream foram preservados.
 
+## 2026-12-30 — P3.0: base AGPL do console Ember Fleet-Ops (staging sintético)
+
+**Origem e pinos**
+- Console `console/` reincorporado de `fleetbase/fleetbase @ bf22d4315b424a21f9eaea20916e96309162c832`
+  (diretório `console/`, AGPL-3.0-or-later), com dependências fixadas em
+  `console/pnpm-lock.yaml` (lockfileVersion 9.0, `packageManager` `pnpm@11.0.9`).
+- Submódulos adicionados/fixados por commit em `.gitmodules`/`UPSTREAM.md`:
+  `packages/ember-core @ 0d9d86aa420f4e8b5563df6a77e08cb212ff9f16`,
+  `packages/ember-ui @ 49c9046ced410abfc7cc9206e8cd7ec3a12102ea` e
+  `packages/fleetbase-extensions-indexer @ db26b8add36a53345997fe6263ef5b6a151c712f`.
+- Build/imagem do console substituem os arquivos upstream não fixados:
+  `docker/console/Dockerfile` e `docker/console/nginx.conf`; removidos
+  `console/Dockerfile`, `console/Dockerfile.server-build`, `console/nginx.conf`
+  e `console/app.yaml`. Imagem `nexus-expedicao-console` construída no CI da
+  zona, multi-arch, publicada por `sha-<commit>` e digest, com SBOM CycloneDX
+  `sbom-console.cyclonedx.json`; `LICENSE`/`NOTICE`/`THIRD_PARTY_NOTICES.md`
+  entram na imagem em `/fleetbase/licenses/`.
+
+**Security defaults e marca (P3.0)**
+- Console removido de rotas de self-signup/onboarding/join/social: `router.js`
+  não expõe `install`, `onboard`, `invite`, `oauth`/`oauth-callback` nem
+  `portal-login`; o fluxo de onboarding vira no-op; login não carrega provedores
+  sociais, não cria organização e não redireciona para onboarding/install; o
+  inicializador de runtime engines/registry hospedado não busca manifesto
+  externo; widget de blog/GitHub externos removidos.
+- Defaults hospedados/registry removidos: `console/config/environment.js` troca
+  os placeholders `flb-assets...` por SVGs inline locais, remove o default
+  público `router.project-osrm.org` e mantém `DISABLE_FLEETBASE_ATTRIBUTION`
+  ligado por padrão; `console/environments/.env.production` e
+  `console/fleetbase.config.json` apontam para a API same-origin do BFF
+  (`API_HOST=`, namespace `api/v1/expedicao/console`) sem host hospedado.
+- Marca visível trocada por "Expedição"/placeholder neutro: título,
+  `site.webmanifest`, ícone SVG neutro, README do console, tradução `pt-br` e
+  strings visíveis; logos/favicons binários Fleetbase removidos. A atribuição
+  legal permanece em `NOTICE`/`UPSTREAM.md`/tela de fontes (P3.2 concluirá
+  tokens/tema e PT-BR completo).
+- `docker/console/nginx.conf`: CSP estrita (`default-src 'self'`, sem
+  `unsafe-eval`/script inline/externo, `frame-ancestors 'none'`,
+  `base-uri 'none'`, `object-src 'none'`, `connect-src 'self'`), `nosniff`,
+  `X-Frame-Options DENY`, `Referrer-Policy no-referrer`, `Permissions-Policy`,
+  COOP/CORP, `server_tokens off` e healthcheck `/healthz`; o console fica só na
+  rede `internal` do compose de staging, sem porta publicada. O ingress de
+  staging ganhou CSP/headers para as rotas de fonte/legal.
+- `compose/staging/docker-compose.yml` ganhou o serviço interno `console`
+  (`NEXUS_EXPEDICAO_CONSOLE_IMAGE`), `.env.staging.example` o placeholder de
+  imagem por digest; CI `.github/workflows/ci.yml` ganhou job `console`, build
+  multi-arch, digest-map/SBOM/release-map com `console`; gates
+  `license_gate.py`/`structure_gate.py`/`notices.py` cobrem console/lockfile.
+- Nenhum código AGPL foi adicionado ao repo MIT `spiesdan/nexus`; nenhum dado
+  real, migration, tag, release, deploy ou produção foi tocado.
+
 ## 2026-12-26 — Abertura da zona (P1, staging sintético)
 
 **Escopo e seleção de módulos**

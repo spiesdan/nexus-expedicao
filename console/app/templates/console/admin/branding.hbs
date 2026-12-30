@@ -1,0 +1,43 @@
+{{page-title (t "console.admin.branding.title")}}
+<Admin::Page @title={{t "console.admin.branding.title"}} @description="Console icon and logo, and the default theme" @slot="console:admin:platform:branding">
+    <:default>
+        <Settings::Page class="console-admin-settings">
+            <Settings::Section @title={{t "console.admin.branding.title"}}>
+                <Settings::Row @label={{t "console.admin.branding.icon-text"}} @sub="The square mark in the header and the browser tab">
+                    <Image src={{@model.icon_url}} @fallbackSrc="/images/icon.svg" alt={{t "app.name"}} width="32" height="32" class="console-settings-icon" />
+                    <FileUpload @name={{t "console.admin.branding.icon-text"}} @accept="image/*" @onFileAdded={{this.uploadIcon}} as |queue|>
+                        <a tabindex={{0}} class="btn btn-xs btn-default console-settings-upload" disabled={{queue.files.length}}>
+                            {{#if queue.files.length}}
+                                <Spinner class="mr-1" />
+                                <span>{{t "common.uploading"}}</span>
+                            {{else}}
+                                <FaIcon @icon="image" class="mr-1" />
+                                <span>{{t "console.admin.branding.upload-new"}}</span>
+                            {{/if}}
+                        </a>
+                    </FileUpload>
+                    <Button @size="xs" @text={{t "console.admin.branding.reset-default"}} @onClick={{this.unsetIcon}} />
+                </Settings::Row>
+                <Settings::Row @label={{t "console.admin.branding.logo-text"}} @sub="On the sign-in pages and in emails">
+                    <Image src={{@model.logo_url}} @fallbackSrc="/images/fleetbase-logo-svg.svg" alt={{t "app.name"}} width="160" height="56" class="console-settings-image" />
+                    <FileUpload @name={{t "console.admin.branding.logo-text"}} @accept="image/*" @onFileAdded={{this.uploadLogo}} as |queue|>
+                        <a tabindex={{0}} class="btn btn-xs btn-default console-settings-upload" disabled={{queue.files.length}}>
+                            {{#if queue.files.length}}
+                                <Spinner class="mr-1" />
+                                <span>{{t "common.uploading"}}</span>
+                            {{else}}
+                                <FaIcon @icon="image" class="mr-1" />
+                                <span>{{t "console.admin.branding.upload-new"}}</span>
+                            {{/if}}
+                        </a>
+                    </FileUpload>
+                    <Button @size="xs" @text={{t "console.admin.branding.reset-default"}} @onClick={{this.unsetLogo}} />
+                </Settings::Row>
+                <Settings::Row @label="Default theme" @sub="The theme new users start with">
+                    <Select @value={{@model.default_theme}} @onSelect={{this.setTheme}} @options={{this.themeOptions}} @optionValue="value" @optionLabel="label" />
+                </Settings::Row>
+            </Settings::Section>
+        </Settings::Page>
+        <Settings::Draft @changes={{this.changes}} @onSave={{this.save}} @onDiscard={{this.discard}} data-test-branding-draft />
+    </:default>
+</Admin::Page>

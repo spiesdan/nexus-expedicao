@@ -46,6 +46,13 @@ REQUIRED_PATHS = [
     "docker/Dockerfile",
     "socket/Dockerfile",
     "docker/httpd/Dockerfile",
+    "docker/console/Dockerfile",
+    "docker/console/nginx.conf",
+    "console/package.json",
+    "console/pnpm-lock.yaml",
+    "console/app/router.js",
+    "console/app/index.html",
+    "console/config/environment.js",
     "compose/staging/docker-compose.yml",
     "compose/staging/.env.staging.example",
     "api/config/expedicao.php",
@@ -129,7 +136,7 @@ def check(root: Path) -> list[str]:
             errors.append(f"README cita {doc_ref}, que não existe")
 
     # Dockerfiles: FROM por digest (ou estágio alias) e downloads com checksum.
-    for rel in ("docker/Dockerfile", "socket/Dockerfile", "docker/httpd/Dockerfile"):
+    for rel in ("docker/Dockerfile", "socket/Dockerfile", "docker/httpd/Dockerfile", "docker/console/Dockerfile"):
         text = (root / rel).read_text(encoding="utf-8")
         for image in FROM_RE.findall(text):
             if image.startswith("base") or image in ("scheduler", "queue", "app"):
@@ -215,6 +222,38 @@ def check(root: Path) -> list[str]:
     for bad in FORBIDDEN_SECURITY_PATTERNS:
         if bad in security:
             errors.append(f"SECURITY.md contém marca/canal herdado: {bad}")
+
+    # P3.0: console Ember — rotas self-service/social desligadas, marca/hosted
+    # defaults removidos, CSP/headers estritos e imagem interna no compose.
+    console_router = (root / "console/app/router.js").read_text(encoding="utf-8")
+    for route in ("this.route('install'", "this.route('onboard'", "this.route('invite'", "this.route('oauth'"):
+        if route in console_router:
+            errors.append(f"console/app/router.js ainda expõe rota desligada: {route}")
+    console_index = (root / "console/app/index.html").read_text(encoding="utf-8")
+    if "Fleetbase Console" in console_index or "fleetbase-loader" in console_index:
+        errors.append("console/app/index.html ainda tem marca Fleetbase visível")
+    console_env = (root / "console/config/environment.js").read_text(encoding="utf-8")
+    for bad in ("flb-assets", "router.project-osrm.org", "api.fleetbase.io", "registry.fleetbase.io"):
+        if bad in console_env:
+            errors.append(f"console/config/environment.js ainda tem default hospedado: {bad}")
+    console_nginx = (root / "docker/console/nginx.conf").read_text(encoding="utf-8")
+    for token in (
+        "Content-Security-Policy",
+        "default-src 'self'",
+        "frame-ancestors 'none'",
+        "base-uri 'none'",
+        "script-src 'self'",
+        "X-Content-Type-Options",
+        "X-Frame-Options",
+        "Referrer-Policy",
+        "server_tokens off",
+    ):
+        if token not in console_nginx:
+            errors.append(f"docker/console/nginx.conf sem header/política: {token}")
+    if "unsafe-eval" in console_nginx:
+        errors.append("docker/console/nginx.conf contém unsafe-eval")
+    if "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in compose or "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in env_example:
+        errors.append("compose/env de staging sem a imagem interna do console (NEXUS_EXPEDICAO_CONSOLE_IMAGE)")
 
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):

@@ -1,7 +1,7 @@
 # THIRD_PARTY_NOTICES — Nexus Expedição (Zona AGPL)
 
-**Gerado por:** `scripts/notices.py` a partir de `api/composer.lock`, `socket/package-lock.json`
-e dos pinos de `UPSTREAM.md`. **Não edite à mão:** rode o gerador e commite o resultado.
+**Gerado por:** `scripts/notices.py` a partir de `api/composer.lock`, `socket/package-lock.json`,
+`console/pnpm-lock.yaml` e dos pinos de `UPSTREAM.md`. **Não edite à mão:** rode o gerador e commite o resultado.
 O CI (`ci.yml`) falha se este arquivo divergir dos lockfiles.
 
 Este arquivo responde aos avisos de terceiros citados em `NOTICE`, `README.md`,
@@ -26,14 +26,19 @@ instalado (Composer/NPM) ou a imagem base correspondente.
 | `packages/core-api` | https://github.com/fleetbase/core-api | `6c16207c4578a42ba16a2a7ed39754919be90bbb` | AGPL-3.0-or-later | identidade, company scoping, API/arquivos/webhooks |
 | `packages/fleetops` | https://github.com/fleetbase/fleetops | `2a3f4214c397ed9978c8714888b3044866ced628` | AGPL-3.0-or-later | domínio logístico (Orders/Manifests/Proofs/frota) |
 | `packages/fleetops-data` | https://github.com/fleetbase/fleetops-data | `30ac97c7ed6e1f7c535e0dfff894fbe7b46aba55` | AGPL-3.0-or-later | dados/modelos auxiliares upstream |
-| `packages/iam-engine` | https://github.com/fleetbase/iam-engine | `adc550f8ef6053c32f9fc6096641b28f73d6a6b9` | AGPL-3.0-or-later | UI Ember de IAM (fonte; não construída/servida em P1) |
+| `packages/iam-engine` | https://github.com/fleetbase/iam-engine | `adc550f8ef6053c32f9fc6096641b28f73d6a6b9` | AGPL-3.0-or-later | UI Ember de IAM |
+| `packages/ember-core` | https://github.com/fleetbase/ember-core | `0d9d86aa420f4e8b5563df6a77e08cb212ff9f16` | AGPL-3.0-or-later | base Ember do console (P3.0) |
+| `packages/ember-ui` | https://github.com/fleetbase/ember-ui | `49c9046ced410abfc7cc9206e8cd7ec3a12102ea` | AGPL-3.0-or-later | UI Ember do console (P3.0) |
+| `packages/fleetbase-extensions-indexer` | https://github.com/fleetbase/fleetbase-extensions-indexer | `db26b8add36a53345997fe6263ef5b6a151c712f` | AGPL-3.0-or-later | indexer de extensões (P3.0) |
 | `packages/valhalla` | https://github.com/fleetbase/valhalla | `e6c74f7b2f5ec4e9422e49877212903f9e23f00d` | AGPL-3.0-or-later | extensão de roteamento Valhalla |
 | `packages/vroom` | https://github.com/fleetbase/vroom | `e90892054b4c32ad7f453624e03bd32bd07f7b27` | AGPL-3.0-or-later | extensão de otimização VROOM |
 | `packages/ledger` | https://github.com/fleetbase/ledger | `d1e30f194250758d9f5f0388e726211f227b7368` | AGPL-3.0-or-later | extensão contábil/caixa (A-06) |
 
-Submódulos removidos do upstream em 2026-12-26 (fora do escopo P1 ou desligados
-por Z6): `ai`, `customer-portal`, `dev-engine`, `ember-core`, `ember-ui`,
-`fleetbase-extensions-indexer`, `pallet`, `registry-bridge`, `storefront`.
+Submódulos ainda removidos/desligados em P3.0 (fora do escopo ou hosted/registry/
+IA/portal): `ai`, `customer-portal`, `dev-engine`, `pallet`, `registry-bridge`,
+`storefront`. O console Ember e as dependências `ember-core`/`ember-ui`/
+`fleetbase-extensions-indexer` foram reincorporados em 2026-12-30 no pin
+upstream `fleetbase/fleetbase @ bf22d431…` (ver `UPSTREAM.md`).
 
 ### 2.1 Família Fleetbase em `api/composer.lock` (inclui transitivos)
 
@@ -64,8 +69,9 @@ Imagens de terceiros fixadas por digest nos arquivos do repositório
 | `mysql:8.4-oracle` | banco do staging | GPL-2.0 com Universal FOSS Exception | https://github.com/mysql/mysql-server/blob/8.4/LICENSE |
 | `valkey/valkey:8.1-alpine` | cache/fila do staging (compatível com Redis; substitui `redis:7.4`, RSALv2/SSPLv1) | BSD-3-Clause | https://github.com/valkey-io/valkey/blob/8.1/LICENSE |
 | `caddy:2.10-alpine` | ingress do staging | Apache-2.0 | https://github.com/caddyserver/caddy |
-| `node:22-alpine` | base do socket | MIT (Node.js) + Alpine | https://github.com/nodejs/node/blob/main/LICENSE |
-| `nginx:stable-alpine` | base do Dockerfile httpd (não usado no staging P1) | BSD-2-Clause | https://github.com/nginx/nginx/blob/master/LICENSE |
+| `node:22-alpine` | base do socket e do build do console | MIT (Node.js) + Alpine | https://github.com/nodejs/node/blob/main/LICENSE |
+| `nginx:stable-alpine` | base do Dockerfile httpd e da imagem do console | BSD-2-Clause | https://github.com/nginx/nginx/blob/master/LICENSE |
+| pnpm 11.0.9 (corepack) | instalação de dependências do console no build | MIT | https://github.com/pnpm/pnpm/blob/main/LICENSE |
 
 Pacotes de sistema Debian/Alpine instalados pelas imagens base e pelos
 `apt-get`/`apk` do Dockerfile mantêm as licenças de cada pacote (maioria
@@ -414,3 +420,7 @@ imagem. O pacote raiz `fleetbase-socket` é `AGPL-3.0-or-later` (este repositór
 | `writable-consumable-stream` | 4.2.0 | MIT | https://registry.npmjs.org/writable-consumable-stream/-/writable-consumable-stream-4.2.0.tgz |
 | `ws` | 8.22.0 | MIT | https://registry.npmjs.org/ws/-/ws-8.22.0.tgz |
 | `xtend` | 4.0.2 | MIT | https://registry.npmjs.org/xtend/-/xtend-4.0.2.tgz |
+
+## 6. Console Ember (P3.0) — lockfile PNPM e SBOM
+
+O console Ember (`console/`) é derivado do upstream `fleetbase/fleetbase @ bf22d431…` (AGPL-3.0-or-later); o lockfile `console/pnpm-lock.yaml` fixa 2145 entradas de pacote por integridade. Dependências Fleetbase de runtime incluem `@fleetbase/ember-core` 0.5.2, `@fleetbase/ember-ui` 0.5.0, `@fleetbase/fleetops-data` 0.2.6, `@fleetbase/fleetops-engine` 0.8.1, `@fleetbase/iam-engine` 0.2.0, `@fleetbase/valhalla-engine` 0.2.0, `@fleetbase/vroom-engine` 0.2.0 e `@fleetbase/ledger-engine` 0.2.0. O SBOM CycloneDX da imagem `nexus-expedicao-console` é gerado pelo CI da zona (`sbom-console.cyclonedx.json`) e publicado no run/release-map.

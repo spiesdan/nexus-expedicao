@@ -2,7 +2,7 @@
 # Gates: licença/AGPL + autoteste, estrutura/links/segurança estática + autoteste,
 # avisos de terceiros em dia, secret scan (árvore + histórico) + autoteste,
 # testes PHP e do socket. So o push em main constroi e publica as imagens
-# multi-arch (amd64/arm64) de API e socket no GHCR pela tag imutavel sha-<commit>
+# multi-arch (amd64/arm64) de API, socket e console no GHCR pela tag imutavel sha-<commit>
 # + digest, com SBOM CycloneDX por imagem, mapa sha-<commit> <-> digest no
 # resumo/artefato do run e em release-map/sha-<commit>.json no branch release-map.
 # O push de tag vX.Y.Z NAO recompila nem reescreve sha-<commit>: verifica o digest
@@ -43,6 +43,7 @@ env:
   REGISTRY: ghcr.io
   IMAGE_API: ghcr.io/spiesdan/nexus-expedicao-api
   IMAGE_SOCKET: ghcr.io/spiesdan/nexus-expedicao-socket
+  IMAGE_CONSOLE: ghcr.io/spiesdan/nexus-expedicao-console
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
   PHP_VERSION: '8.4'
@@ -240,6 +241,55 @@ jobs:
           npm ci --no-audit --no-fund
           npm test
 
+  console:
+    name: console (build Ember)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    if: ${{ !inputs.reconcile_sha }}
+    steps:
+      - name: Checkout (com submódulos públicos fixados)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - name: Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Habilitar pnpm fixado pelo package.json
+        working-directory: console
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.0.9 --activate
+          pnpm --version
+
+      - name: Instalar dependências pelo lockfile fixado
+        working-directory: console
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Build de produção do console (sem runtime config hospedado)
+        working-directory: console
+        env:
+          DISABLE_RUNTIME_CONFIG: 'true'
+          API_HOST: ''
+          API_NAMESPACE: api/v1/expedicao/console
+          DISABLE_FLEETBASE_ATTRIBUTION: 'true'
+        run: |
+          pnpm build --environment production
+          node scripts/precompress-assets.mjs dist
+          test -f dist/index.html
+          ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io' dist
+
+      - name: Publicar dist do console como artefato
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: console-dist-${{ github.sha }}
+          path: console/dist
+          retention-days: 14
+          if-no-files-found: error
+
   # Gate G2 / C-07: toda rota real do head precisa de caso adversarial negativo
   # no catálogo/mapa do QA; rota nova sem caso = CI vermelho. Roda o validador
   # oficial (v1.2) com o manifesto real exportado do head + autoteste de mutação.
@@ -279,7 +329,7 @@ jobs:
 
   images:
     name: images ${{ matrix.arch }} (build nativo por arquitetura)
-    needs: [gates, php, seed-mysql, socket, g2-rota-caso]
+    needs: [gates, php, seed-mysql, socket, console, g2-rota-caso]
     if: ${{ !inputs.reconcile_sha && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
@@ -324,7 +374,7 @@ jobs:
       - name: Guarda de imutabilidade (não sobrescrever tag de commit/arquitetura)
         run: |
           python3 scripts/ci/ghcr_release.py guard-absent \
-            --image "$IMAGE_API" --image "$IMAGE_SOCKET" \
+            --image "$IMAGE_API" --image "$IMAGE_SOCKET" --image "$IMAGE_CONSOLE" \
             --tag "sha-${GITHUB_SHA}" \
             --tag "sha-${GITHUB_SHA}-${{ matrix.arch }}"
 
@@ -373,6 +423,30 @@ jobs:
           cache-from: type=gha,scope=socket-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=socket-${{ matrix.arch }}
 
+      - name: Build e push console ${{ matrix.arch }} (${{ matrix.platform }}, digest por arquitetura)
+        id: build_console
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: docker/console/Dockerfile
+          platforms: ${{ matrix.platform }}
+          push: true
+          tags: ${{ env.IMAGE_CONSOLE }}:sha-${{ github.sha }}-${{ matrix.arch }}
+          build-args: |
+            APP_VERSION=${{ steps.meta.outputs.tag }}
+            APP_COMMIT=${{ github.sha }}
+            APP_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
+            API_HOST=
+            API_NAMESPACE=api/v1/expedicao/console
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.meta.outputs.tag }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+          provenance: false
+          cache-from: type=gha,scope=console-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=console-${{ matrix.arch }}
+
       - name: Registrar digests por arquitetura
         shell: bash
         run: |
@@ -380,10 +454,12 @@ jobs:
           mkdir -p artifacts
           API_DIGEST="${{ steps.build_api.outputs.digest }}"
           SOCKET_DIGEST="${{ steps.build_socket.outputs.digest }}"
+          CONSOLE_DIGEST="${{ steps.build_console.outputs.digest }}"
           [[ "$API_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           [[ "$SOCKET_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          jq -n --arg arch "${{ matrix.arch }}" --arg api_digest "$API_DIGEST" --arg socket_digest "$SOCKET_DIGEST" \
-            '{arch:$arch,api_digest:$api_digest,socket_digest:$socket_digest}' > "artifacts/image-${{ matrix.arch }}.json"
+          [[ "$CONSOLE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          jq -n --arg arch "${{ matrix.arch }}" --arg api_digest "$API_DIGEST" --arg socket_digest "$SOCKET_DIGEST" --arg console_digest "$CONSOLE_DIGEST" \
+            '{arch:$arch,api_digest:$api_digest,socket_digest:$socket_digest,console_digest:$console_digest}' > "artifacts/image-${{ matrix.arch }}.json"
           cat "artifacts/image-${{ matrix.arch }}.json"
 
       - name: Publicar digests da arquitetura como artefato
@@ -431,7 +507,7 @@ jobs:
       - name: Guarda de imutabilidade (não sobrescrever sha-<sha> no GHCR)
         run: |
           python3 scripts/ci/ghcr_release.py guard-absent \
-            --image "$IMAGE_API" --image "$IMAGE_SOCKET" \
+            --image "$IMAGE_API" --image "$IMAGE_SOCKET" --image "$IMAGE_CONSOLE" \
             --tag "sha-${GITHUB_SHA}"
 
       - name: Baixar digests das duas arquiteturas
@@ -455,22 +531,30 @@ jobs:
           API_ARM="$(jq -r .api_digest artifacts/arm64/image-arm64.json)"
           SOCK_A64="$(jq -r .socket_digest artifacts/amd64/image-amd64.json)"
           SOCK_ARM="$(jq -r .socket_digest artifacts/arm64/image-arm64.json)"
-          for d in "$API_A64" "$API_ARM" "$SOCK_A64" "$SOCK_ARM"; do
+          CONSOLE_A64="$(jq -r .console_digest artifacts/amd64/image-amd64.json)"
+          CONSOLE_ARM="$(jq -r .console_digest artifacts/arm64/image-arm64.json)"
+          for d in "$API_A64" "$API_ARM" "$SOCK_A64" "$SOCK_ARM" "$CONSOLE_A64" "$CONSOLE_ARM"; do
             [[ "$d" =~ ^sha256:[0-9a-f]{64}$ ]]
           done
           [[ "$TAG" == "sha-${GITHUB_SHA}" ]]
           API_ARGS=(-t "${IMAGE_API}:sha-${GITHUB_SHA}")
           SOCKET_ARGS=(-t "${IMAGE_SOCKET}:sha-${GITHUB_SHA}")
+          CONSOLE_ARGS=(-t "${IMAGE_CONSOLE}:sha-${GITHUB_SHA}")
           docker buildx imagetools create "${API_ARGS[@]}" "${IMAGE_API}@${API_A64}" "${IMAGE_API}@${API_ARM}"
           docker buildx imagetools create "${SOCKET_ARGS[@]}" "${IMAGE_SOCKET}@${SOCK_A64}" "${IMAGE_SOCKET}@${SOCK_ARM}"
+          docker buildx imagetools create "${CONSOLE_ARGS[@]}" "${IMAGE_CONSOLE}@${CONSOLE_A64}" "${IMAGE_CONSOLE}@${CONSOLE_ARM}"
           API_DIGEST="$(docker buildx imagetools inspect "${IMAGE_API}:sha-${GITHUB_SHA}" --format '{{.Manifest.Digest}}')"
           SOCKET_DIGEST="$(docker buildx imagetools inspect "${IMAGE_SOCKET}:sha-${GITHUB_SHA}" --format '{{.Manifest.Digest}}')"
+          CONSOLE_DIGEST="$(docker buildx imagetools inspect "${IMAGE_CONSOLE}:sha-${GITHUB_SHA}" --format '{{.Manifest.Digest}}')"
           [[ "$API_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           [[ "$SOCKET_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          [[ "$CONSOLE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
           echo "api_digest=$API_DIGEST" >> "$GITHUB_OUTPUT"
           echo "socket_digest=$SOCKET_DIGEST" >> "$GITHUB_OUTPUT"
+          echo "console_digest=$CONSOLE_DIGEST" >> "$GITHUB_OUTPUT"
           echo "API merge: ${IMAGE_API}:${TAG} -> ${API_DIGEST}"
           echo "Socket merge: ${IMAGE_SOCKET}:${TAG} -> ${SOCKET_DIGEST}"
+          echo "Console merge: ${IMAGE_CONSOLE}:${TAG} -> ${CONSOLE_DIGEST}"
 
       - name: SBOM CycloneDX da imagem da API (por digest multi-arch)
         uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
@@ -492,21 +576,34 @@ jobs:
           registry-password: ${{ secrets.GITHUB_TOKEN }}
           upload-artifact: false
 
+      - name: SBOM CycloneDX da imagem do console (por digest multi-arch)
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        with:
+          image: ${{ env.IMAGE_CONSOLE }}@${{ steps.merge.outputs.console_digest }}
+          format: cyclonedx-json
+          output-file: sbom-console.cyclonedx.json
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GITHUB_TOKEN }}
+          upload-artifact: false
+
       - name: Mapa tag <-> commit <-> digest (resumo + artefato)
         env:
           TAG: ${{ steps.meta.outputs.tag }}
           GIT_TAG: ${{ steps.meta.outputs.git_tag }}
           API_DIGEST: ${{ steps.merge.outputs.api_digest }}
           SOCKET_DIGEST: ${{ steps.merge.outputs.socket_digest }}
+          CONSOLE_DIGEST: ${{ steps.merge.outputs.console_digest }}
         run: |
           set -euo pipefail
-          test -n "$API_DIGEST" && test -n "$SOCKET_DIGEST"
+          test -n "$API_DIGEST" && test -n "$SOCKET_DIGEST" && test -n "$CONSOLE_DIGEST"
           if [[ "$TAG" == "sha-$GITHUB_SHA" ]]; then
             API_TAGS_JSON="[\"${IMAGE_API}:${TAG}\"]"
             SOCKET_TAGS_JSON="[\"${IMAGE_SOCKET}:${TAG}\"]"
+            CONSOLE_TAGS_JSON="[\"${IMAGE_CONSOLE}:${TAG}\"]"
           else
             API_TAGS_JSON="[\"${IMAGE_API}:sha-${GITHUB_SHA}\", \"${IMAGE_API}:${TAG}\"]"
             SOCKET_TAGS_JSON="[\"${IMAGE_SOCKET}:sha-${GITHUB_SHA}\", \"${IMAGE_SOCKET}:${TAG}\"]"
+            CONSOLE_TAGS_JSON="[\"${IMAGE_CONSOLE}:sha-${GITHUB_SHA}\", \"${IMAGE_CONSOLE}:${TAG}\"]"
           fi
           cat > digest-map.json <<EOF
           {
@@ -529,6 +626,12 @@ jobs:
               "digest": "${SOCKET_DIGEST}",
               "image": "${IMAGE_SOCKET}@${SOCKET_DIGEST}",
               "sbom": "sbom-socket.cyclonedx.json"
+            },
+            "console": {
+              "tags": ${CONSOLE_TAGS_JSON},
+              "digest": "${CONSOLE_DIGEST}",
+              "image": "${IMAGE_CONSOLE}@${CONSOLE_DIGEST}",
+              "sbom": "sbom-console.cyclonedx.json"
             }
           }
           EOF
@@ -548,6 +651,7 @@ jobs:
             digest-map.json
             sbom-api.cyclonedx.json
             sbom-socket.cyclonedx.json
+            sbom-console.cyclonedx.json
           retention-days: 90
           if-no-files-found: error
 
@@ -597,7 +701,7 @@ jobs:
               'run_id': m['run_id'],
               'run_url': m['run_url'],
               'built_at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-              'images': {'api': m['api'], 'socket': m['socket']},
+              'images': {'api': m['api'], 'socket': m['socket'], 'console': m['console']},
               'notes': 'Imagens publicadas pelo CI do repositorio; deploy fixa o digest (@sha256). Nunca usar latest.',
           }
           text = json.dumps(out, indent=2, ensure_ascii=False) + '\n'
@@ -606,6 +710,7 @@ jobs:
           PY
           cp release-map-artifacts/sbom-api.cyclonedx.json /tmp/release-artifacts/
           cp release-map-artifacts/sbom-socket.cyclonedx.json /tmp/release-artifacts/
+          cp release-map-artifacts/sbom-console.cyclonedx.json /tmp/release-artifacts/
           cat /tmp/release-artifacts/release-map.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -651,7 +756,7 @@ jobs:
   # versao para o mesmo digest (sem rebuild) e gera o mapa verificado da tag.
   tag-verify:
     name: tag-verify (verifica digest da main sem rebuild)
-    needs: [gates, php, seed-mysql, socket, g2-rota-caso]
+    needs: [gates, php, seed-mysql, socket, console, g2-rota-caso]
     if: ${{ !inputs.reconcile_sha && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -694,24 +799,30 @@ jobs:
           m = json.load(open('tag-artifacts/main-map.json', encoding='utf-8'))
           if m.get('version') != commit_tag or m.get('commit') != sha or m.get('ref') != 'refs/heads/main':
               raise SystemExit(f'mapa da main invalido: version={m.get("version")} commit={m.get("commit")} ref={m.get("ref")}')
-          for name in ('api', 'socket'):
+          for name in ('api', 'socket', 'console'):
               d = m['images'][name]['digest']
               if not (d.startswith('sha256:') and len(d) == 71):
                   raise SystemExit(f'digest invalido em {name}: {d}')
               if not m['images'][name]['image'].endswith('@' + d):
                   raise SystemExit(f'image/digest incoerentes em {name}')
-          print('main-map ok:', commit_tag, m['images']['api']['digest'], m['images']['socket']['digest'])
+          print('main-map ok:', commit_tag, m['images']['api']['digest'], m['images']['socket']['digest'], m['images']['console']['digest'])
           PY
           API_EXPECTED="$(python3 -c 'import json; print(json.load(open("tag-artifacts/main-map.json"))["images"]["api"]["digest"])')"
           SOCKET_EXPECTED="$(python3 -c 'import json; print(json.load(open("tag-artifacts/main-map.json"))["images"]["socket"]["digest"])')"
+          CONSOLE_EXPECTED="$(python3 -c 'import json; print(json.load(open("tag-artifacts/main-map.json"))["images"]["console"]["digest"])')"
           API_SHA_ACTUAL="$(docker buildx imagetools inspect "${IMAGE_API}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
           SOCKET_SHA_ACTUAL="$(docker buildx imagetools inspect "${IMAGE_SOCKET}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
+          CONSOLE_SHA_ACTUAL="$(docker buildx imagetools inspect "${IMAGE_CONSOLE}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
           if [[ "$API_SHA_ACTUAL" != "$API_EXPECTED" ]]; then
             echo "REPROVADO: ${IMAGE_API}:${COMMIT_TAG} divergente: main=${API_EXPECTED} GHCR=${API_SHA_ACTUAL}" >&2
             exit 1
           fi
           if [[ "$SOCKET_SHA_ACTUAL" != "$SOCKET_EXPECTED" ]]; then
             echo "REPROVADO: ${IMAGE_SOCKET}:${COMMIT_TAG} divergente: main=${SOCKET_EXPECTED} GHCR=${SOCKET_SHA_ACTUAL}" >&2
+            exit 1
+          fi
+          if [[ "$CONSOLE_SHA_ACTUAL" != "$CONSOLE_EXPECTED" ]]; then
+            echo "REPROVADO: ${IMAGE_CONSOLE}:${COMMIT_TAG} divergente: main=${CONSOLE_EXPECTED} GHCR=${CONSOLE_SHA_ACTUAL}" >&2
             exit 1
           fi
           create_or_check_tag() {
@@ -734,9 +845,11 @@ jobs:
           }
           create_or_check_tag api "$IMAGE_API" "$API_EXPECTED"
           create_or_check_tag socket "$IMAGE_SOCKET" "$SOCKET_EXPECTED"
+          create_or_check_tag console "$IMAGE_CONSOLE" "$CONSOLE_EXPECTED"
           API_SHA_DEPOIS="$(docker buildx imagetools inspect "${IMAGE_API}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
           SOCKET_SHA_DEPOIS="$(docker buildx imagetools inspect "${IMAGE_SOCKET}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
-          if [[ "$API_SHA_DEPOIS" != "$API_EXPECTED" || "$SOCKET_SHA_DEPOIS" != "$SOCKET_EXPECTED" ]]; then
+          CONSOLE_SHA_DEPOIS="$(docker buildx imagetools inspect "${IMAGE_CONSOLE}:${COMMIT_TAG}" --format '{{.Manifest.Digest}}')"
+          if [[ "$API_SHA_DEPOIS" != "$API_EXPECTED" || "$SOCKET_SHA_DEPOIS" != "$SOCKET_EXPECTED" || "$CONSOLE_SHA_DEPOIS" != "$CONSOLE_EXPECTED" ]]; then
             echo "REPROVADO: sha-${GITHUB_SHA} mudou durante o run de tag" >&2
             exit 1
           fi
@@ -746,7 +859,7 @@ jobs:
           tag, commit_tag, sha, ref, run_id, run_url = sys.argv[1:]
           m = json.load(open('tag-artifacts/main-map.json', encoding='utf-8'))
           images = {}
-          for name in ('api', 'socket'):
+          for name in ('api', 'socket', 'console'):
               img = dict(m['images'][name])
               tags = list(img['tags'])
               version_ref = img['image'].rsplit('@', 1)[0] + ':' + tag
@@ -768,7 +881,7 @@ jobs:
               'notes': 'Tag de versao aponta para o digest do build da main (run de tag nao recompila nem reescreve sha-<commit>); deploy fixa o digest (@sha256). Nunca usar latest.',
           }
           open('tag-artifacts/tag-digest-map.json', 'w', encoding='utf-8').write(json.dumps(out, indent=2, ensure_ascii=False) + '\n')
-          print(json.dumps({'tag': tag, 'commit': sha, 'api': images['api']['digest'], 'socket': images['socket']['digest']}))
+          print(json.dumps({'tag': tag, 'commit': sha, 'api': images['api']['digest'], 'socket': images['socket']['digest'], 'console': images['console']['digest']}))
           PY
           echo "VERIFICADO: ${TAG} -> digest da main ${GITHUB_SHA} (sem rebuild; sha-${GITHUB_SHA} intacto)"
           {
@@ -835,7 +948,7 @@ jobs:
           sha_map = json.load(open(sha_map_path, encoding='utf-8'))
           if sha_map.get('commit') != sha:
               raise SystemExit('release-map/sha-<commit>.json nao corresponde ao commit')
-          for name in ('api', 'socket'):
+          for name in ('api', 'socket', 'console'):
               if sha_map['images'][name]['digest'] != m['images'][name]['digest']:
                   raise SystemExit(f'digest de {name} divergente entre tag e mapa da main')
           text = json.dumps(m, indent=2, ensure_ascii=False) + '\n'
@@ -931,14 +1044,15 @@ jobs:
           m = json.load(open(path, encoding='utf-8'))
           if m.get('commit') != sha:
               raise SystemExit(f'{path}: commit {m.get("commit")} != {sha}')
-          for name in ('api', 'socket'):
+          for name in ('api', 'socket', 'console'):
               d = m['images'][name]['digest']
               if not (d.startswith('sha256:') and len(d) == 71):
                   raise SystemExit(f'digest invalido em {name}')
           PY
           API_EXPECTED="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["images"]["api"]["digest"])' "$TAG_MAP")"
           SOCKET_EXPECTED="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["images"]["socket"]["digest"])' "$TAG_MAP")"
-          for pair in "api:${IMAGE_API}:${API_EXPECTED}" "socket:${IMAGE_SOCKET}:${SOCKET_EXPECTED}"; do
+          CONSOLE_EXPECTED="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["images"]["console"]["digest"])' "$TAG_MAP")"
+          for pair in "api:${IMAGE_API}:${API_EXPECTED}" "socket:${IMAGE_SOCKET}:${SOCKET_EXPECTED}" "console:${IMAGE_CONSOLE}:${CONSOLE_EXPECTED}"; do
             name="${pair%%:*}"; rest="${pair#*:}"; repo="${rest%%:*}"; expected="${rest#*:}"
             actual_sha="$(docker buildx imagetools inspect "${repo}:sha-${RECONCILE_SHA}" --format '{{.Manifest.Digest}}')"
             actual_tag="$(docker buildx imagetools inspect "${repo}:${RECONCILE_TAG}" --format '{{.Manifest.Digest}}')"
@@ -954,7 +1068,7 @@ jobs:
           tag_map_path, sha, tag, run_id, run_url = sys.argv[1:]
           m = json.load(open(tag_map_path, encoding='utf-8'))
           images = {}
-          for name in ('api', 'socket'):
+          for name in ('api', 'socket', 'console'):
               img = dict(m['images'][name])
               img['tags'] = [img['image'].rsplit('@', 1)[0] + f':sha-{sha}']
               images[name] = img
