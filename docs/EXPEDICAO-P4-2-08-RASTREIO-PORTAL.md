@@ -23,8 +23,8 @@ Frontend público ──► BFF /public/tracking/:numero(/verify)
                      rate limit público          └─► zona /int/v1/expedicao/rastreio/publico/consultar
 ```
 
-- **Rotas de console (zona):** grupo `fleetbase.api` (API key da organização), 8 rotas abaixo; o BFF chama a zona server-side com a credencial da org (nunca no browser). Se o console usar SSO/PAT em vez de API key, a allowlist `EscopoTokenSso::REGRAS` precisaria de entrada explícita — **não está incluída neste contrato** (decisão do Backend/TL; por ora, API key da org como no P4.2-09).
-- **Rota interna pública (zona):** `POST /int/v1/expedicao/rastreio/publico/consultar` (rede interna, fora de `/v1`, sem CORS; chamada só pelo BFF; não aparece no browser). O BFF mantém as páginas/rotas públicas já existentes (`/public/tracking/:numero` e `/public/tracking/:numero/verify`) e o rate limit de primeira camada; a zona aplica a segunda camada e a decisão de negócio.
+- **Rotas de console (zona):** grupo `fleetbase.api` (API key da organização), 8 rotas de console abaixo (mais 2 rotas internas em §4.1/§4.1.1); o BFF chama a zona server-side com a credencial da org (nunca no browser). Se o console usar SSO/PAT em vez de API key, a allowlist `EscopoTokenSso::REGRAS` precisaria de entrada explícita — **não está incluída neste contrato** (decisão do Backend/TL; por ora, API key da org como no P4.2-09).
+- **Rota interna pública (zona):** `POST /int/v1/expedicao/rastreio/publico/consultar` e `POST /int/v1/expedicao/rastreio/publico/verificar-pin` (rede interna, fora de `/v1`, sem CORS; chamadas só pelo BFF; não aparecem no browser). O BFF mantém as páginas/rotas públicas já existentes (`/public/tracking/:numero` e `/public/tracking/:numero/verify`) e o rate limit de primeira camada; a zona aplica a segunda camada e a decisão de negócio.
 - **Envelopes:** sucesso `{"data": ..., "meta": {...}}` (201 na criação, 200 nas leituras, 204 na revogação); erro `{"error": "<mensagem PT-BR>", "codigo": "<slug>", "erros"?: {"<campo>": "<motivo>"}}`. Todas as respostas com `Cache-Control: no-store, private`, `Pragma: no-cache`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`.
 
 ## 3. Rotas de console — Live Operations (`fleetbase.api`, API key da org)
@@ -81,14 +81,14 @@ Cria um link público de rastreio para um pedido **em rota** da organização. C
 |---|---|---|
 | `validade_minutos` | inteiro | 15..10080 (máx. 7 dias); default 1440 (24 h) |
 | `exigir_pin` | booleano | default `false` |
-| `pin` | string 4..8 dígitos | obrigatório se `exigir_pin=true`; proibido se `false`; nunca retornado depois |
+| `pin` | string de exatamente 6 dígitos (`^\d{6}$`) | obrigatório se `exigir_pin=true`; proibido se `false`; nunca retornado depois |
 | `expor_provas` | booleano | default `false`; quando `true`, o payload público inclui a seção `provas` conforme §4.2 (sujeito a **L6/L4 — lacuna D-3**) |
 
 - Pedido de outra org/inexistente → 404 uniforme; pedido da org fora de rota → **409 `pedido_fora_de_rota`** (só depois de provar que o pedido é da org; não vaza existência cross-tenant).
 - Resposta 201 (com `no-store`, **única vez** em que o token aparece):
 
 ```json
-{"data":{"id":"…","numero":"PED-0001","url":"https://<origem-publica>/public/tracking/PED-0001?t=<token>",
+{"data":{"id":"…","numero":"PED-0001","url":"https://<origem-publica>/public/tracking/PED-0001?token=<token>",
          "token":"<token>","expira_em":"2027-01-01T12:00:00+00:00","exigir_pin":false,"expor_provas":false},
  "meta":{"versao":"p4208-v1"}}
 ```
@@ -115,12 +115,19 @@ Trilha **append-only** da organização (`company_uuid` da sessão; ator `api_ke
 ### 4.1 `POST /int/v1/expedicao/rastreio/publico/consultar`
 
 - **Rede interna apenas** (sem CORS; como `/int/v1/expedicao/sso/exchange`); não é rota do browser. O BFF só chama esta rota depois de validar a primeira camada (origem, número, token, PIN, rate limit público). Contrato estrito: `Content-Type: application/json` (415), corpo ≤ 4 KiB (413), JSON objeto (400/422), chaves exatas:
-  `{"numero":"<numero exibido no link>","token":"<token da URL>","pin":"<4..8 dígitos, se exigido>"}` — `pin` opcional; chave extra/inválida → 422 `payload_invalido`.
+  `{"numero":"<numero exibido no link>","token":"<token da URL>","pin":"<6 dígitos, se exigido>","comprovante_pin":"<opaco, ver 4.1.1>","ip_hash":"<sha256 hex 16..64, calculado pelo BFF; nunca IP cru>"}` — `pin` opcional; chave extra/inválida → 422 `payload_invalido`.
 - **Decisão (uniforme):**
-  - flag `p4_2_08_rastreio=false` na org, link inexistente, token errado, `numero` que não casa com o link, link expirado (`agora >= expira_em`), link revogado, pedido fora de rota (concluído/cancelado), PIN ausente/errado → **o mesmo 404 uniforme** `{"error":"Rastreamento não encontrado.","codigo":"nao_encontrado"}`, mesmos headers e (na medida do possível) mesmo custo (hash SHA-256 sempre calculado e comparação em tempo constante; lookup por `token_hash` único não revela existência).
+  - flag `p4_2_08_rastreio=false` na org, link inexistente, token errado, `numero` que não casa com o link, link expirado (`agora >= expira_em`), link revogado, pedido fora de rota (concluído/cancelado), PIN ausente/errado/comprovante inválido → **o mesmo 404 uniforme** `{"error":"Rastreamento não encontrado.","codigo":"nao_encontrado"}`, mesmos headers e (na medida do possível) mesmo custo (hash SHA-256 sempre calculado e comparação em tempo constante; lookup por `token_hash` único não revela existência).
   - Sem `token`/formato inválido → 422 `payload_invalido` (validação de forma, não de existência). Cache/DB indisponível → 503 `indisponivel`.
-  - Rate limit na zona (segunda camada, cache compartilhado fail-closed → 503): por `hash(token)` 60/60 s, por `hash(numero)` 30/60 s, por `hash(IP do BFF? encaminhado pelo BFF como hash — nunca IP cru no corpo)` 120/60 s e global 3000/60 s; estouro → **429** `{"error":"Muitas requisições.","codigo":"muitas_requisicoes"}` + `Retry-After`. A mesma janela/headers valem para existente e inexistente (anti-enumeração). O limite por link/PIN (10 tentativas/15 min) também → 429; PIN errado antes do limite → 404 uniforme.
+  - Rate limit: **1ª camada no BFF** (já existente, não muda: global POST 5000/min; GET da página global 5000/min + credencial número 60/min + IP 120/min; POST `/verify` global 5000/min + IP 10/60 s + número 15/min). **2ª camada na zona** (cache compartilhado fail-closed → 503): por `hash(token)` 60/60 s, por `hash(numero)` 30/60 s, por `hash(ip_hash)` 120/60 s e global 3000/60 s; estouro → **429** `{"error":"Muitas requisições.","codigo":"muitas_requisicoes"}` + `Retry-After`. `ip_hash` é o SHA-256 hexadecimal (16..64 chars) do IP calculado **no BFF** e enviado no corpo; a zona nunca recebe IP cru. A mesma janela/headers valem para existente e inexistente (anti-enumeração). O limite por link/PIN (10 tentativas/15 min) também → 429; PIN errado antes do limite → 404 uniforme.
   - Requisição bem-sucedida atualiza contador `consultas`/`ultima_consulta_em` do link e grava auditoria resumida (sem token/PIN/IP em claro).
+
+### 4.1.1 PIN e compatibilidade com `POST /public/tracking/:numero/verify` do BFF
+
+- O BFF mantém a rota pública existente `POST /public/tracking/:numero/verify` (corpo compatível `{pin}`, resposta `{data:{numero}}`), passando a aceitar também o `token` da página (corpo `{pin,token}` ou query `?token=`); o Frontend deve enviar o token junto do PIN quando o link exigir PIN.
+- O BFF encaminha ao novo endpoint interno `POST /int/v1/expedicao/rastreio/publico/verificar-pin` (mesmas regras de transporte/limite da §4.1): corpo estrito `{"numero","token","pin","ip_hash?"}`. Validação idêntica (token/numero/expiração/revogação/rota/uniformidade 404; PIN só dígitos 6). Sucesso 200: `{"data":{"comprovante_pin":"<opaco 256 bits>","expira_em":"<ISO-8601>"}}`, TTL ≤ 10 min; a zona guarda só o hash do comprovante em cache compartilhado, vinculado ao link (`token_hash`), e o devolve ao BFF. O BFF grava o comprovante em cookie `HttpOnly; Secure; SameSite=Lax; Path=/public/tracking` (nunca em localStorage/JS) e o Frontend apenas recarrega/consulta a página; o BFF envia `comprovante_pin` no corpo da consulta à zona. Link sem PIN ignora `/verify` (comprovante desnecessário).
+- O comprovante vale enquanto o link estiver ativo e o pedido em rota (máx. TTL de 10 min, renovável por novo `/verify`), é de uso único por consulta? — não: reutilizável dentro do TTL/limite; revogar o link invalida. Cache indisponível → 503 fail-closed (sem fallback para PIN em claro).
+- Sem mudança de contrato no corpo de sucesso do `/verify` do BFF (`{data:{numero}}`); o cookie é detalhe interno BFF/zona e não aparece em JSON/log.
 
 ### 4.2 Resposta 200 (allowlist fechada, `no-store`)
 
@@ -134,18 +141,24 @@ Trilha **append-only** da organização (`company_uuid` da sessão; ator `api_ke
   "expira_em":"2027-01-01T12:00:00+00:00",
   "janela":{"inicio":"2026-12-31T09:00:00+00:00","fim":"2026-12-31T15:00:00+00:00"},
   "instrucoes":[{"codigo":"entrega_em_rota","texto":"Seu pedido está em rota de entrega."}],
-  "eventos":[{"em":"2026-12-31T11:45:00+00:00","tipo":"em_rota","rotulo":"Saiu para entrega"}],
+  "eventos":[{"descricao":"Saiu para entrega","criado_em":"2026-12-31T11:45:00+00:00"}],
   "provas":[],
   "marca":{"nome":"<nome de exibição da org>","logo_url":"https://…","cor_primaria":"#RRGGBB","rodape_legal":"<texto legal literal L1>"}
 }}
 ```
 
-- **Campos permitidos (allowlist):** `numero`, `status` (valores controlados `preparando|em_rota|entregue|cancelado|indisponivel` — mapeamento de status FleetOps para rótulo público), `status_rotulo` (PT-BR controlado), `atualizado_em`, `em_rota`, `expira_em`, `janela` (prevista/início/fim, só se existir no pedido; nunca endereço), `instrucoes[]` (códigos controlados + texto público; sem nome/endereço/telefone), `eventos[]` (até 50 últimos; `em`, `tipo`, `rotulo` controlados; sem coordenadas), `provas[]` (vazio por padrão — ver abaixo) e `marca` (white-label).
+- **Campos permitidos (allowlist):** `numero`, `status` (vocabulário existente do BFF/Frontend: `preparando|em_rota|entregue|cancelado`; mapeamento de status FleetOps para o vocabulário público; status não mapeável → 404 uniforme), `status_rotulo` (PT-BR controlado), `atualizado_em`, `em_rota`, `expira_em`, `janela` (prevista/início/fim, só se existir no pedido; nunca endereço), `instrucoes[]` (códigos controlados + texto público; sem nome/endereço/telefone), `eventos[]` no formato existente do BFF `TrackingPublico`: `[{"descricao":"<rótulo PT-BR controlado>","criado_em":"<ISO-8601>"}]` (até 50 últimos, sem coordenadas), `provas[]` (vazio por padrão — ver abaixo) e `marca` (white-label).
 - **Provas:** só quando `expor_provas=true` no link e houver comprovante de entrega (POD) vinculado ao pedido; itens `{tipo:"foto_entrega"|"assinatura", criado_em, url_assinada, expira_em}` com URL assinada curta (TTL ≤ 300 s, via BFF/storage privado; nunca bucket público), **sem** nome do recebedor, documento, assinatura em claro, coordenadas ou `file_uuid`. `expor_provas=true` fica condicionado ao parecer L6/L4 (**lacuna D-3**); até o parecer, o campo existe no contrato mas a criação com `true` responde 422 `provas_desabilitadas` (config `EXPEDICAO_P4208_PROVAS_PUBLICAS=false` default).
 - **White-label:** `marca` vem da configuração da organização (P4.2-09/P3.2: nome de exibição, `logo_url` https limpa sem userinfo/segredo — regra SEG-02 —, `cor_primaria` `#RRGGBB`, `rodape_legal` literal aprovado L1). Fallback sem configuração: nome Nexus, sem logo, cor padrão, rodapé legal L1 do ambiente; **nunca** "Fleetbase" nem marca de terceiros. `rodape_legal`/`logo_url`/`cor_primaria` são strings/cores validadas (sem HTML).
 - **Nunca expõe:** GPS/posições, nome/telefone/e-mail/documento/endereço de destinatário, remetente, motorista ou cliente; `uuid`/`company_uuid`/`order_uuid`/`waypoint_uuid`/`place_uuid`; notas/meta/payload/instrução interna; nome de arquivo/bucket; IP do titular; token/PIN; marca Fleetbase.
-- `eventos` derivam de marcos controlados do pedido (criação, despacho/em rota, tentativa de entrega sem PII, entrega concluída, cancelamento), sem copiar texto livre de notas. `status` mapeia o status interno para o vocabulário público; status desconhecido → `indisponivel` (nunca ecoa o valor interno cru).
+- `eventos` derivam de marcos controlados do pedido (criação, despacho/em rota, tentativa de entrega sem PII, entrega concluída, cancelamento), sem copiar texto livre de notas, no shape `{descricao,criado_em}` já consumido por `TrackingPublico` do BFF. `status` mapeia o status interno para o vocabulário público `{preparando,em_rota,entregue,cancelado}`; status desconhecido/não mapeável → 404 uniforme (nunca ecoa o valor interno cru).
 - **Polling/realtime:** v1 usa **polling** (sem WebSocket): página pública recomenda intervalo ≥ 30 s (BFF/pages), console Live Operations 10 s (mínimo 5 s), ambos com `no-store`; `ETag` fraco opcional no console para 304. Realtime push (SSE/WebSocket) fica para onda posterior (depende de infraestrutura/socket e L4/L7) e não faz parte deste contrato.
+
+### 4.3 Coexistência com o tracking público legado (G2 `publico`) e marca
+
+- **Fonte de dados:** o BFF continua servindo as linhas legadas da tabela `expedicao_tracking_publico` (G2 `publico` existente, sem quebrar nenhum teste/seed). Na consulta pública o BFF tenta primeiro a **zona** (`POST /int/v1/expedicao/rastreio/publico/consultar`); se a zona responder o 404 uniforme, o BFF cai no caminho legado Supabase (linhas G2 existentes seguem respondendo igual). `429`/`503` da zona propagam sem fallback silencioso. Com a flag `p4_2_08_rastreio=false`, a zona responde 404 uniforme e o legado segue normal — a substituição é por link/organização habilitada (L10), nunca big-bang.
+- **Marca:** a zona envia `marca` da organização no payload público (fonte canônica do white-label da org: `nome`, `logo_url`, `cor_primaria`, `rodape_legal`). O BFF usa `tracking.marca ?? marcaDaSaida(null)` — o fallback atual de instalação/produto/L1 permanece para linhas legadas/G2 e para org sem branding configurado; a página pública do Frontend continua renderizando `marcaDaSaida`/marca recebida, nunca "Fleetbase".
+- **BFF (mapeamento):** `TrackingPublico` atual `{numero,status,atualizado_em,eventos:[{descricao,criado_em}]}` continua válido e é o shape mínimo garantido; os extras (`em_rota`, `expira_em`, `instrucoes`, `provas`, `marca`) são opcionais e o BFF os repassa quando o Frontend evoluir a página. Quem mapeia/encaminha é o BFF (a zona não conhece tipos TypeScript do BFF).
 
 ## 5. Erros, paginação e limites
 
@@ -168,7 +181,8 @@ Paginação por cursor opaco (base64url de `capturada_em|uuid` ou `criado_em|id`
 ## 6. Rate limit e anti-enumeração (L7)
 
 - **Console (por API key + org):** janela 60 s: leituras `live`/`posicoes`/`links`/`auditoria` 240/min por API key e 600/min por org; criação de link 10/min por API key e 30/h por org; revogação 60/min. Cache compartilhado obrigatório; indisponível → 503.
-- **Público (zona, segunda camada):** §4.1 — por hash de token 60/60 s, por hash de número 30/60 s, por hash de IP encaminhado 120/60 s, global 3000/60 s; PIN: 10 tentativas/15 min por link (hash do link), depois 429 mesmo com PIN correto até a janela. Tudo com `RateLimiter` sobre cache compartilhado (`redis`/`memcached`/`database`; `array` só em teste; `file`/`null` → 503).
+- **Público — BFF (1ª camada, existente):** global POST 5000/min; GET página global 5000/min + credencial número 60/min + IP 120/min; POST `/verify` global 5000/min + IP 10/60 s + número 15/min.
+- **Público — zona (2ª camada):** §4.1 — por hash de token 60/60 s, por hash de número 30/60 s, por hash de `ip_hash` (SHA-256 calculado no BFF; nunca IP cru) 120/60 s, global 3000/60 s; PIN: 10 tentativas/15 min por link (hash do link), depois 429 mesmo com PIN correto até a janela. Tudo com `RateLimiter` sobre cache compartilhado (`redis`/`memcached`/`database`; `array` só em teste; `file`/`null` → 503).
 - **Anti-enumeração:** 404 uniforme (corpo/headers/tamanho iguais) para todas as causas públicas; `token_hash` único indexado; comparação de hash de token/PIN em tempo constante (`hash_equals`); mensagens e códigos jamais distinguem "existe mas expirou" de "nunca existiu"; número público não é sequencial previsível? — `numero` é o id de exibição do pedido (já público ao cliente); o segredo é o token. Limites de taxa não dependem de o token ser válido.
 - **Cabeçalhos:** 429 sempre com `Retry-After` inteiro ≥ 1; `Cache-Control: no-store` também nos erros.
 
@@ -208,12 +222,12 @@ Bloqueiam ativação em produção (L10) e, para dado real, L4/L6/L7:
 - **D-6 (auditoria pública):** definir se o acesso público registra apenas contador agregado por link (proposto) ou também hash descartável de IP com prazo; não armazenar IP em claro.
 - **D-7 (white-label/L1):** confirmar a fonte dos campos `marca` (nome/logo/cor/rodapé legal) e o texto legal literal por org; fallback Nexus + L1 do ambiente.
 - **D-8 (L8):** provedores externos de mapa/notificação não são chamados por este backend; qualquer uso pelo Frontend/BFF segue a regra de subprocessadores (L8) e a chave Google server-side já decidida (P4.1).
-- **D-9 (status público):** mapeamento status interno → vocabulário público (`preparando|em_rota|entregue|cancelado|indisponivel`) e rótulos PT-BR a validar com Design/Frontend.
+- **D-9 (status público):** mapeamento status interno → vocabulário público (`preparando|em_rota|entregue|cancelado`) e rótulos PT-BR a validar com Design/Frontend.
 
 ## 10. Flag, config e fail-closed
 
 - Flag: `p4_2_08_rastreio` (tabela `expedicao_p4209_flags`, default `false`; `GET/PUT /v1/expedicao/flags/{flag}` já existente). Sem flag `true` na org: console → 404 `modulo_desativado`; público → 404 `nao_encontrado` uniforme (não revela que o módulo existe).
-- Config `api/config/expedicao_p4208.php` (nomes a confirmar): `EXPEDICAO_P4208_ORIGEM_PUBLICA` (https, sem userinfo/query), `EXPEDICAO_P4208_TOKEN_TTL_MAX_MIN` (10080), `EXPEDICAO_P4208_PIN_TTL...` (se aplicável), `EXPEDICAO_P4208_PROVAS_PUBLICAS` (default `false`), `EXPEDICAO_P4208_STATUS_EM_ROTA` (default `dispatched,started`), limites de rate e `cache_ttl_s`. Segredos nunca em resposta/log; nenhum segredo novo em `api/.env.example` além de nomes vazios/comentados (regra gitleaks/SEG-01/02).
+- Config `api/config/expedicao_p4208.php` (nomes a confirmar): `EXPEDICAO_P4208_ORIGEM_PUBLICA` (https, sem userinfo/query), `EXPEDICAO_P4208_TOKEN_TTL_MAX_MIN` (10080), `EXPEDICAO_P4208_PIN_TTL...` (se aplicável), `EXPEDICAO_P4208_PROVAS_PUBLICAS` (default `false`), `EXPEDICAO_P4208_STATUS_EM_ROTA` (default `dispatched,started`), `EXPEDICAO_P4208_COMPROVANTE_PIN_TTL_S` (≤ 600, default 600), limites de rate e `cache_ttl_s`. Segredos nunca em resposta/log; nenhum segredo novo em `api/.env.example` além de nomes vazios/comentados (regra gitleaks/SEG-01/02).
 - Log de API (`ExpedicaoLogApiRequests`): escritas `/v1/expedicao/*` já têm corpo/query/headers/response zerados (SEG-01 do P4.2-09); a rota `/int/v1/expedicao/rastreio/publico/consultar` está em `/int/v1` (fora do log de API upstream, `isInternalRequest`) e o controller não loga token/PIN; auditoria só com metadados redigidos.
 - CORS: rotas `/v1/expedicao/rastreio/**` herdam o grupo `fleetbase.api`; `/int/v1/**` sem CORS (rede interna); páginas públicas e CORS continuam no BFF/Frontend.
 
@@ -227,12 +241,23 @@ Bloqueiam ativação em produção (L10) e, para dado real, L4/L6/L7:
 6. PR draft contra `spiesdan/nexus-expedicao` main; CI 6/6 + CLEAN; **gate G5 + QA + Segurança + RQA + parecer Jurídico no SHA exato**; sem ativar flag em produção; sem tag/release/deploy; sem dado real; P5 HOLD.
 7. Alinhamento com Backend (`spiesdan/nexus`): rotas BFF `/api/v1/expedicao/rastreio/**` (console) e `/public/tracking/:numero(/verify)` + `/api/v1/expedicao/public/tracking/...` (público) chamando as rotas acima; contrato de resposta do BFF = §3/§4 (o BFF é dono da sessão/cookie/CSRF e da primeira camada de rate limit; a zona é dona do token/prazo/posição/ordem/auditoria).
 
-## 12. Perguntas abertas (para destravar Segurança/CTO/Jurídico/Frontend)
+## 12. Conciliação com BFF (`spiesdan/nexus` 049b449b) e Frontend — propostas registradas (aguardando confirmação)
+
+Levantadas pelo TL a partir do BFF atual (`app/public/tracking/[numero]/route.ts`, `verify/route.ts`, `lib/expedicao-bff/publico.ts`) e já refletidas nas §3–4:
+
+1. **Query do token:** manter `?token=` (não `?t=`); a URL emitida pela zona usa `?token=<token>`.
+2. **Shape público:** `TrackingPublico` do BFF (`{numero,status,atualizado_em,eventos:[{descricao,criado_em}]}`) é o mínimo garantido; status `{preparando,em_rota,entregue,cancelado}`; PIN exatamente 6 dígitos; extras opcionais repassados pelo BFF.
+3. **Rate limits:** 1ª camada BFF existente; 2ª camada zona com `ip_hash` (SHA-256 hex do IP calculado no BFF, nunca IP cru no corpo).
+4. **Marca:** zona envia `marca` da org; BFF usa `tracking.marca ?? marcaDaSaida(null)` (fallback instalação/produto/L1).
+5. **Fonte de dados:** BFF tenta zona primeiro e cai no legado Supabase/G2 quando a zona responde 404 uniforme; 429/503 propagam; flag false na org mantém legado.
+6. **PIN/verify:** BFF mantém `POST /public/tracking/:numero/verify` (`{pin}` + `token`), chama `verificar-pin` na zona, guarda `comprovante_pin` em cookie HttpOnly e o envia no `consultar`.
+
+## 13. Perguntas abertas (para destravar Segurança/CTO/Jurídico/Frontend)
 
 1. Segurança/CTO: OK rotas de console em `fleetbase.api` com API key da org (como P4.2-09), deixando SSO/PAT fora deste PR? OK rota interna `POST /int/v1/.../publico/consultar` como fronteira BFF→zona?
 2. Segurança/CTO: OK allowlist pública da §4.2 e os códigos de erro/limites? Ajustar limites de rate (valores propostos) ao probe de uniformidade do BFF (10/60 IP, 15/60 número, 5000/min global já existentes)?
 3. Jurídico/DPO: D-1..D-9 (§9) — em especial D-3 (provas default off), D-4 (prazos L5) e D-2 (textos L6).
-4. Frontend/Design: campos de `marca` (white-label) e `status_rotulo`/rótulos de eventos; polling 30 s público / 10 s console; página pública continua em `/public/tracking/:numero` com `?t=<token>` e PIN via `/verify`?
+4. Frontend/Design: campos de `marca` (white-label) e `status_rotulo`/rótulos de eventos; polling 30 s público / 10 s console; página pública continua em `/public/tracking/:numero` com `?token=<token>` e PIN via `/verify`?
 5. Backend (`spiesdan/nexus`): confirmação das rotas BFF e do encaminhamento do PIN/hash de IP (sem IP cru no corpo) para a consulta pública.
 
 ---
