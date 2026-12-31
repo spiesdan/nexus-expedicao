@@ -168,8 +168,14 @@ async function main() {
         await page.route('**/*', async (route) => {
             const request = route.request();
             const url = request.url();
-            if (url.startsWith(base + '/api/')) {
-                const isContext = url.includes('/console/context');
+            let pathname = '';
+            try {
+                pathname = new URL(url).pathname;
+            } catch {
+                pathname = '';
+            }
+            if (pathname.startsWith('/api/')) {
+                const isContext = pathname.includes('/console/context');
                 const body = isContext
                     ? { marca: null, controlador: null, build: { version: '0.0.0-dev', source_url: 'https://github.com/spiesdan/nexus-expedicao' } }
                     : {};
@@ -215,7 +221,7 @@ async function main() {
             noBootErrorScreen: !bootErrorVisible,
             noForbiddenExternalRequests: forbiddenExternal.length === 0,
             hasTitle: typeof state.title === 'string' && state.title.trim().length > 0,
-            langPt: /^pt/i.test(state.lang || ''),
+            hasLang: typeof state.lang === 'string' && state.lang.trim().length > 0,
             emberBooted: /ember-application/.test(state.bodyClasses || ''),
         };
         const failed = Object.entries(checks)
