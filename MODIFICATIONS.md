@@ -52,6 +52,15 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   Nenhum nome de rota/atalho/ícone/chave i18n/valor de opção/permissão é alterado; parâmetros `@for`/`@accept`/`@permission`
   preservados. Cobre os 195 literais/80 `.hbs`, o toast do engine, os 210 literais/86 `.js` apontados pelo Design/RQA
   (D-02) e os achados D-01/D-03; gerado por `pnpm patch`/`pnpm patch-commit`.
+  Gate anti-regressão (V-02, decisão do CTO: zero inglês residual, sem waiver): `console/scripts/check-engine-ptbr.mjs`
+  varre o `dist` pós-build (`engine-*.js` de todos os engines, sem `engine-vendor-*`, e `console-*.js`) e falha se
+  sobreviver literal inglês conhecido (`Not on a manifest.`, `What happened`, `What went wrong`, `Edit customer`,
+  `Drag to reorder stops`, `Dispatch or update the order to create activity`, `Try adjusting your filters`,
+  `Notification settings successfully saved.`, além dos resíduos RQA `Custom field`, `Pick a day`, `File Size`,
+  `Counting…`, `Actions for`, `Changes affect sync`, `of 100`, `an SMS`, `Too late`, `Dirigindo para a esquerda`,
+  `Nenhum driver`, `driver enviado`, `driver está obsoleta`, `Desistência`, `desistência`,
+  `Fleetbase_Order_Import_Template`, `Live Fleet Map`); CI passo `Gate PT-BR do engine` no job `console` e autoteste
+  em `console/tests/node/engine-ptbr-gate.test.mjs` (roda no self-test node:test do CI).
   (d) glossário oficial PT-BR (Design UX, 14 termos): Bill to→Faturar para, Bed Length→Comprimento da caçamba,
   Body Type→Tipo de carroceria, Staging→Em preparação (valor `staging` preservado), Breakdown→Quebra,
   Flatbed→Plataforma, Flatbed / Step-deck→Plataforma / Prancha rebaixada, Unmatched→Não conciliadas/Sem correspondência,
