@@ -16,6 +16,7 @@ Valida:
 """
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -55,6 +56,8 @@ REQUIRED_PATHS = [
     "console/config/environment.js",
     "console/scripts/sanitize-dist-hosts.mjs",
     "console/licenses-inventory.json",
+    "console/fleetbase.config.json",
+    "console/public/favicon/site.webmanifest",
     "scripts/ci/sbom-console.py",
     "compose/staging/docker-compose.yml",
     "compose/staging/.env.staging.example",
@@ -267,6 +270,20 @@ def check(root: Path) -> list[str]:
     if "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in compose or "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in env_example:
         errors.append("compose/env de staging sem a imagem interna do console (NEXUS_EXPEDICAO_CONSOLE_IMAGE)")
 
+    # JSON/manifest do console precisam ser JSON válido (não regredir com aviso
+    # em comentário "//" ou vírgula final).
+    console_dir = root / "console"
+    for path in sorted(console_dir.rglob("*")):
+        if not path.is_file() or path.suffix not in (".json", ".webmanifest"):
+            continue
+        if "node_modules" in path.parts or "dist" in path.parts:
+            continue
+        rel = path.relative_to(root).as_posix()
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel}: JSON/manifest inválido ({exc.msg} linha {exc.lineno})")
+
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "sanitize-dist-hosts.mjs", "sbom-console.py", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
         if needle not in workflow:
@@ -383,7 +400,19 @@ def self_test() -> int:
 
         must_fail("env-segredo-real", env_secret_real)
 
-    print("structure_gate self-test OK: cópia íntegra passa; 10 mutações proibidas reprovam.")
+        def json_config_bad(r: Path) -> None:
+            p = r / "console/fleetbase.config.json"
+            p.write_text('{"_modificacao": "x",}\n', encoding="utf-8")
+
+        must_fail("json-config-invalido", json_config_bad)
+
+        def manifest_bad(r: Path) -> None:
+            p = r / "console/public/favicon/site.webmanifest"
+            p.write_text('// comentário\n{"name": "Expedição"}\n', encoding="utf-8")
+
+        must_fail("manifest-com-comentario", manifest_bad)
+
+    print("structure_gate self-test OK: cópia íntegra passa; 12 mutações proibidas reprovam.")
     return 0
 
 
