@@ -1,57 +1,31 @@
-import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
-
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P3.2, ver MODIFICATIONS.md). */
 /*
- * P3.2 — override de `LogoIcon` (origem: @fleetbase/ember-ui@0.5.0, AGPL na zona).
- * Mudanças: sem `alt="Fleetbase"`, sem fallback `/images/icon.png`; usa o nome/logo
- * do contexto de marca quando existir e cai no texto "Expedição" (sem asset do fornecedor).
+ * P3.2 — override mínimo de `LogoIcon` (@fleetbase/ember-ui@0.5.0, AGPL na zona) para a
+ * marca white-label: mantém o carregamento do model `brand` do upstream (adaptador →
+ * contexto P3.1), troca o `alt` fixo "Fleetbase" e o fallback `/images/icon.png` pelo
+ * nome/logo da marca do contexto, com fallback textual "Expedição". Sem redesenho.
  */
-const DEFAULT_SIZE = 8;
+import Base from '@fleetbase/ember-ui/components/logo-icon';
 
-export default class LogoIconComponent extends Component {
-    @tracked size = DEFAULT_SIZE;
-    @tracked brand;
-    @tracked ready = true;
-
-    sizeMap = { 4: 16, 5: 20, 7: 28, 8: 32, 10: 40, 12: 48, 16: 64, 20: 80 };
-
-    constructor() {
-        super(...arguments);
-        const requested = parseInt(this.args.size, 10);
-        this.size = Number.isNaN(requested) ? DEFAULT_SIZE : requested;
-        if (this.args.brand) {
-            this.brand = this.args.brand;
-        }
-    }
-
-    get px() {
-        return this.sizeMap[this.size] || 32;
-    }
-
-    get contextMarca() {
-        // Contrato P3.1: marca{nome, logo_claro, logo_escuro, favicon, acento}.
-        const ctx = typeof window !== 'undefined' && window.__NEXUS_CONTEXT__;
-        return ctx && typeof ctx === 'object' && ctx.marca && typeof ctx.marca === 'object' ? ctx.marca : null;
-    }
-
+export default class MarcaLogoIcon extends Base {
     get displayName() {
-        const brand = this.brand || this.args.brand;
-        const name = this.contextMarca?.nome || brand?.nome || brand?.display_name || brand?.name;
-        return typeof name === 'string' && name.trim() ? name.trim() : 'Expedição';
+        const brand = this.brand || this.args.brand || {};
+        const nome = brand.nome || brand.display_name || brand.name;
+        return typeof nome === 'string' && nome.trim() ? nome.trim() : 'Expedição';
+    }
+
+    get temaAtual() {
+        if (typeof document === 'undefined') {
+            return 'dark';
+        }
+        return document.body?.dataset?.theme || document.documentElement?.dataset?.theme || 'dark';
     }
 
     get logoSrc() {
-        const brand = this.brand || this.args.brand;
-        return (
-            this.contextMarca?.logo_claro ||
-            this.contextMarca?.logo_escuro ||
-            brand?.logo_claro ||
-            brand?.logo_url_light ||
-            brand?.logo_url ||
-            brand?.logo_escuro ||
-            brand?.icon_url ||
-            null
-        );
+        const brand = this.brand || this.args.brand || {};
+        const claro = brand.logo_claro || brand.logo_url_light || brand.logo_url || brand.icon_url;
+        const escuro = brand.logo_escuro || brand.icon_url || brand.logo_url;
+        const src = this.temaAtual === 'light' ? claro || escuro : escuro || claro;
+        return typeof src === 'string' && src.trim() ? src.trim() : null;
     }
-
 }

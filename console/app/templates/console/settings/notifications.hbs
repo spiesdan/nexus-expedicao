@@ -31,7 +31,7 @@
 
         <Settings::Section
             @title="SMS"
-            @tip="Um nome remetente, como sua marca, no lugar de um número de telefone em cada SMS enviado pela sua organização. A entrega depende das operadoras locais e das regras de mensageria."
+            @tip="Um nome remetente, como sua marca, no lugar de um número de telefone em cada SMS enviado pela sua organização. A entrega depende das operadoras locais: algumas regiões exigem um remetente, outras o bloqueiam, e você é responsável pelas regras locais de mensageria."
         >
             <Settings::Row @label="Remetente alfanumérico" @sub="Substitui o número exibido como remetente do SMS">
                 <Toggle @isToggled={{this.company.options.alpha_numeric_sender_id_enabled}} @onToggle={{this.toggleAlphaNumericSenderId}} aria-label="Remetente alfanumérico" />

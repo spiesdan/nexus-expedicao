@@ -1,0 +1,152 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P3.2, ver MODIFICATIONS.md). */
+/*
+ * P3.2 — marca white-label do console (contrato P3.1: GET /api/v1/expedicao/console/context
+ * → `marca { nome, logo_claro, logo_escuro, favicon, rampa_accent }`).
+ *
+ * Este módulo aplica no documento somente o que é marca:
+ *  - paleta: rampa de acento JÁ VALIDADA pelo servidor (nunca calculamos contraste aqui),
+ *    no formato `{ claro: { ... }, escuro: { ... } }` (ou plano, vale nos dois temas);
+ *  - favicon (URL same-origin `/...` ou data URL de imagem);
+ *  - título (nome da marca/instalação) quando o título ainda é o fallback "Expedição".
+ *
+ * Sem marca/rampa válida, remove o override injetado e vale a paleta Nexus neutra de
+ * `app/styles/marca.css` (fallback determinístico; nunca asset/nome do fornecedor).
+ * Valores de cor só são aceitos em hex (#rgb/#rgba/#rrggbb/#rrggbbaa) — nada de
+ * url()/expressões/strings arbitrárias entram no CSS injetado.
+ */
+
+const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+const STYLE_ID = 'nexus-marca-rampa';
+const TITLE_FALLBACK = 'Expedição';
+const FAVICON_FALLBACK = '/favicon.svg';
+
+// chave semântica da rampa -> custom properties de marca do contrato --fb-* do console.
+export const VARIAVEIS_DE_MARCA = {
+    primary: ['--fb-primary', '--fb-auth-primary', '--fb-mod-fleet-ops'],
+    primary_hover: ['--fb-primary-hover'],
+    primary_fg: ['--fb-primary-fg', '--fb-auth-primary-fg'],
+    accent: ['--fb-accent'],
+    accent_fg: ['--fb-accent-fg'],
+    accent_soft: ['--fb-accent-soft', '--fb-accent-subtle', '--fb-mention-subtle', '--fb-tray-on'],
+    link: ['--fb-auth-link', '--fb-split-label', '--fb-mention', '--fb-tray-on-fg'],
+    link_hover: ['--fb-auth-link-hover'],
+    focus: ['--fb-focus'],
+};
+
+export function corValida(valor) {
+    return typeof valor === 'string' && HEX.test(valor.trim());
+}
+
+function texto(valor) {
+    return typeof valor === 'string' && valor.trim() ? valor.trim() : null;
+}
+
+function rampaDoTema(rampa, tema) {
+    if (!rampa || typeof rampa !== 'object') {
+        return null;
+    }
+    const porTema = rampa[tema];
+    if (porTema && typeof porTema === 'object') {
+        return porTema;
+    }
+    const plana = !rampa.claro && !rampa.escuro && typeof rampa === 'object' ? rampa : null;
+    return plana;
+}
+
+function declaracoes(rampa) {
+    if (!rampa || typeof rampa !== 'object') {
+        return [];
+    }
+    const out = [];
+    for (const [chave, variaveis] of Object.entries(VARIAVEIS_DE_MARCA)) {
+        const valor = rampa[chave];
+        if (!corValida(valor)) {
+            continue;
+        }
+        const cor = valor.trim();
+        for (const nome of variaveis) {
+            out.push(`${nome}: ${cor};`);
+        }
+        if (chave === 'focus') {
+            out.push(`--fb-focus-ring-soft: color-mix(in srgb, ${cor} 26%, transparent);`);
+        }
+        if (chave === 'link') {
+            out.push(`--fb-unread-row: color-mix(in srgb, ${cor} 6%, transparent);`);
+        }
+    }
+    return out;
+}
+
+/**
+ * CSS dos overrides de marca para a rampa recebida (string vazia se nada válido).
+ * Os seletores repetem os do upstream (`:root,[data-theme=light]` e `[data-theme=dark]`)
+ * e a <style> é anexada ao fim do <head>, então vencem por ordem de cascata.
+ *
+ * @param {object|null} rampa
+ * @returns {string}
+ */
+export function cssDaRampa(rampa) {
+    const claro = declaracoes(rampaDoTema(rampa, 'claro') || rampaDoTema(rampa, 'light'));
+    const escuro = declaracoes(rampaDoTema(rampa, 'escuro') || rampaDoTema(rampa, 'dark'));
+    const blocos = [];
+    if (claro.length) {
+        blocos.push(`:root, [data-theme='light'] { ${claro.join(' ')} }`);
+    }
+    if (escuro.length) {
+        blocos.push(`[data-theme='dark'] { ${escuro.join(' ')} }`);
+    }
+    return blocos.join('\n');
+}
+
+function aplicarFavicon(favicon) {
+    const link = document.querySelector('link[rel="icon"]');
+    if (!link) {
+        return;
+    }
+    const url = texto(favicon);
+    const seguro = url && (/^\/(?!\/)/.test(url) || /^data:image\/(?:png|svg\+xml|webp|gif);/.test(url));
+    link.setAttribute('href', seguro ? url : FAVICON_FALLBACK);
+}
+
+/**
+ * Aplica a marca do contexto ao documento. `marca` nula/ausente restaura o fallback neutro.
+ *
+ * @param {object|null} marca
+ */
+export function aplicarMarca(marca) {
+    if (typeof document === 'undefined') {
+        return;
+    }
+    const valida = marca && typeof marca === 'object' ? marca : null;
+
+    let style = document.getElementById(STYLE_ID);
+    const css = valida ? cssDaRampa(valida.rampa_accent) : '';
+    if (css) {
+        if (!style) {
+            style = document.createElement('style');
+            style.id = STYLE_ID;
+            document.head.appendChild(style);
+        }
+        style.textContent = css;
+    } else if (style) {
+        style.remove();
+    }
+
+    aplicarFavicon(valida ? valida.favicon : null);
+
+    const nome = valida ? texto(valida.nome) || texto(valida.display_name) : null;
+    if (nome && (!document.title || document.title === TITLE_FALLBACK)) {
+        document.title = nome;
+    }
+}
+
+/** Aplica `window.__NEXUS_CONTEXT__.marca` quando o BFF entrega o contexto antes do boot. */
+export function aplicarMarcaDoContextoGlobal() {
+    if (typeof window === 'undefined') {
+        return;
+    }
+    const ctx = window.__NEXUS_CONTEXT__;
+    if (ctx && typeof ctx === 'object' && ctx.marca) {
+        aplicarMarca(ctx.marca);
+    }
+}

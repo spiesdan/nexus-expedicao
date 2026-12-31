@@ -1,5 +1,6 @@
 /* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P3.2, ver MODIFICATIONS.md). */
 import ApplicationAdapter from './application';
+import { aplicarMarca } from '../utils/marca';
 
 /*
  * P3.2 — a marca do console vem do contexto same-origin do BFF Nexus
@@ -26,6 +27,8 @@ export default class BrandAdapter extends ApplicationAdapter {
     normalizeResponse(store, primaryModelClass, payload, id, requestType) {
         if (requestType === 'findRecord') {
             const marca = payload && typeof payload === 'object' && payload.marca && typeof payload.marca === 'object' ? payload.marca : {};
+            // P3.2 — paleta de marca por org, favicon e título saem do mesmo contexto P3.1.
+            aplicarMarca(payload && typeof payload === 'object' && payload.marca ? payload.marca : null);
             const text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
             return {
                 data: {

@@ -1,0 +1,317 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P3.2, ver MODIFICATIONS.md). */
+/*
+ * P3.2 — paleta do console Fleet-Ops (tema claro/escuro) na paleta Nexus.
+ * Só tokens de COR do contrato --fb-* do upstream (@fleetbase/ember-ui): fundo,
+ * superfície, texto, borda, primária, estados, mapa e autenticação. Nenhum token de
+ * layout, tipografia, raio, sombra, z-index ou espaçamento é alterado.
+ * A cor de marca por org (white-label, P3.1) sobrescreve em runtime o subconjunto
+ * de marca (--fb-primary*, --fb-accent*, --fb-auth-link*, --fb-focus, ...) por
+ * uma <style id="nexus-marca-rampa"> injetada por app/utils/marca.js; sem rampa
+ * válida, vale esta paleta Nexus neutra (fallback determinístico).
+ */
+:root,
+[data-theme='light'] {
+    --fb-surface: #ffffff;
+    --fb-subtle: #f5f5f5;
+    --fb-border: #e5e5e5;
+    --fb-text: #0a0a0a;
+    --fb-muted: #525252;
+    --fb-accent: #171717;
+    --fb-accent-fg: #fafafa;
+    --fb-focus: #737373;
+    --fb-chrome: #ffffff;
+    --fb-chrome-border: #e5e5e5;
+    --fb-info: #355d72;
+    --fb-info-subtle: rgba(74, 122, 147, 0.12);
+    --fb-warn: #875a1a;
+    --fb-warn-subtle: rgba(176, 122, 43, 0.12);
+    --fb-ok: #41673f;
+    --fb-ok-subtle: rgba(90, 138, 95, 0.12);
+    --fb-critical: #8a3a2e;
+    --fb-critical-subtle: rgba(169, 74, 60, 0.12);
+    --fb-map-land: #f1f0ec;
+    --fb-map-water: #d6e4ea;
+    --fb-map-road: #ffffff;
+    --fb-map-route: #171717;
+    --fb-canvas-bg: #ffffff;
+    --fb-canvas-dot: #d4d4d4;
+    --fb-live: #5a8a5f;
+    --fb-danger: #e7000b;
+    --fb-tone-progress: #355d72;
+    --fb-tone-bulk: #171717;
+    --fb-toast-bg: #ffffff;
+    --fb-toast-fg: #0a0a0a;
+    --fb-toast-border: #e5e5e5;
+    --fb-toast-ok: #41673f;
+    --fb-toast-action: #171717;
+    --fb-toast-warn: #875a1a;
+    --fb-toast-critical-bg: rgba(169, 74, 60, 0.12);
+    --fb-toast-critical-fg: #8a3a2e;
+    --fb-scrim: rgba(10, 10, 10, 0.42);
+    --fb-map-park: #e4eadf;
+    --fb-map-major: #f7f1dc;
+    --fb-auth-field-border: #737373;
+    --fb-auth-field-bg: #ffffff;
+    --fb-auth-divider: #e5e5e5;
+    --fb-auth-link: #171717;
+    --fb-auth-link-hover: #171717;
+    --fb-auth-check: #0a0a0a;
+    --fb-auth-primary: #171717;
+    --fb-split-grip: #d4d4d4;
+    --fb-focus-ring-soft: color-mix(in srgb, #737373 26%, transparent);
+    --fb-split-label: #171717;
+    --fb-mention: #171717;
+    --fb-tray-on: #f5f5f5;
+    --fb-tray-on-fg: #171717;
+    --fb-primary: #171717;
+    --fb-primary-hover: #262626;
+    --fb-primary-fg: #fafafa;
+    --fb-mention-subtle: #f5f5f5;
+    --fb-unread-row: color-mix(in srgb, #171717 6%, transparent);
+    --fb-mod-fleet-ops: #171717;
+    --fb-mod-storefront: #525252;
+    --fb-mod-ledger: #525252;
+    --fb-mod-pallet: #525252;
+    --fb-mod-iam: #525252;
+    --fb-mod-developers: #525252;
+    --fb-mod-extensions: #525252;
+    --fb-module-on: #fafafa;
+    --fb-neutral: #0a0a0a;
+    --fb-neutral-subtle: #f5f5f5;
+    --fb-neutral-dot: #525252;
+    --fb-ok-dot: #5a8a5f;
+    --fb-warn-dot: #b07a2b;
+    --fb-critical-dot: #a94a3c;
+    --fb-info-dot: #4a7a93;
+    --fb-hue-emerald: #41673f;
+    --fb-hue-emerald-subtle: rgba(90, 138, 95, 0.12);
+    --fb-hue-emerald-dot: #5a8a5f;
+    --fb-hue-sky: #355d72;
+    --fb-hue-sky-subtle: rgba(74, 122, 147, 0.12);
+    --fb-hue-sky-dot: #4a7a93;
+    --fb-hue-cyan: #355d72;
+    --fb-hue-cyan-subtle: rgba(74, 122, 147, 0.12);
+    --fb-hue-cyan-dot: #4a7a93;
+    --fb-hue-indigo: #171717;
+    --fb-hue-indigo-subtle: #f5f5f5;
+    --fb-hue-indigo-dot: #171717;
+    --fb-hue-violet: #171717;
+    --fb-hue-violet-subtle: #f5f5f5;
+    --fb-hue-violet-dot: #171717;
+    --fb-hue-orange: #875a1a;
+    --fb-hue-orange-subtle: rgba(176, 122, 43, 0.12);
+    --fb-hue-orange-dot: #b07a2b;
+    --fb-hue-slate: #525252;
+    --fb-hue-slate-subtle: #f5f5f5;
+    --fb-hue-slate-dot: #525252;
+    --fb-auth-primary-fg: #fafafa;
+}
+
+[data-theme='dark'] {
+    --fb-surface: #171717;
+    --fb-subtle: #262626;
+    --fb-border: rgba(255, 255, 255, 0.10);
+    --fb-text: #fafafa;
+    --fb-muted: #a1a1a1;
+    --fb-accent: #e5e5e5;
+    --fb-accent-fg: #171717;
+    --fb-focus: #737373;
+    --fb-chrome: #171717;
+    --fb-chrome-border: rgba(255, 255, 255, 0.10);
+    --fb-info: #9bbfd2;
+    --fb-info-subtle: rgba(125, 169, 191, 0.18);
+    --fb-warn: #e0ad77;
+    --fb-warn-subtle: rgba(208, 148, 85, 0.18);
+    --fb-ok: #a4ba9a;
+    --fb-ok-subtle: rgba(130, 160, 119, 0.18);
+    --fb-critical: #d99182;
+    --fb-critical-subtle: rgba(200, 114, 99, 0.18);
+    --fb-map-land: #17191b;
+    --fb-map-water: #16262d;
+    --fb-map-road: #282b2e;
+    --fb-map-route: #e5e5e5;
+    --fb-canvas-bg: #0a0a0a;
+    --fb-canvas-dot: rgba(255, 255, 255, 0.20);
+    --fb-live: #82a077;
+    --fb-danger: #ff6467;
+    --fb-tone-progress: #9bbfd2;
+    --fb-tone-bulk: #e5e5e5;
+    --fb-toast-bg: #171717;
+    --fb-toast-fg: #fafafa;
+    --fb-toast-border: rgba(255, 255, 255, 0.10);
+    --fb-toast-ok: #a4ba9a;
+    --fb-toast-action: #e5e5e5;
+    --fb-toast-warn: #e0ad77;
+    --fb-toast-critical-bg: rgba(200, 114, 99, 0.18);
+    --fb-toast-critical-fg: #d99182;
+    --fb-scrim: rgba(0, 0, 0, 0.55);
+    --fb-map-park: #1a241c;
+    --fb-map-major: #3b362b;
+    --fb-auth-field-border: #737373;
+    --fb-auth-field-bg: #171717;
+    --fb-auth-divider: rgba(255, 255, 255, 0.10);
+    --fb-auth-link: #e5e5e5;
+    --fb-auth-link-hover: #e5e5e5;
+    --fb-auth-check: #fafafa;
+    --fb-auth-primary: #e5e5e5;
+    --fb-split-grip: rgba(255, 255, 255, 0.20);
+    --fb-focus-ring-soft: color-mix(in srgb, #737373 26%, transparent);
+    --fb-split-label: #e5e5e5;
+    --fb-mention: #e5e5e5;
+    --fb-tray-on: #262626;
+    --fb-tray-on-fg: #e5e5e5;
+    --fb-primary: #e5e5e5;
+    --fb-primary-hover: #d4d4d4;
+    --fb-primary-fg: #171717;
+    --fb-mention-subtle: #262626;
+    --fb-unread-row: color-mix(in srgb, #e5e5e5 6%, transparent);
+    --fb-mod-fleet-ops: #e5e5e5;
+    --fb-mod-storefront: #a1a1a1;
+    --fb-mod-ledger: #a1a1a1;
+    --fb-mod-pallet: #a1a1a1;
+    --fb-mod-iam: #a1a1a1;
+    --fb-mod-developers: #a1a1a1;
+    --fb-mod-extensions: #a1a1a1;
+    --fb-module-on: #171717;
+    --fb-neutral: #fafafa;
+    --fb-neutral-subtle: #262626;
+    --fb-neutral-dot: #a1a1a1;
+    --fb-ok-dot: #82a077;
+    --fb-warn-dot: #d09455;
+    --fb-critical-dot: #c87263;
+    --fb-info-dot: #7da9bf;
+    --fb-hue-emerald: #a4ba9a;
+    --fb-hue-emerald-subtle: rgba(130, 160, 119, 0.18);
+    --fb-hue-emerald-dot: #82a077;
+    --fb-hue-sky: #9bbfd2;
+    --fb-hue-sky-subtle: rgba(125, 169, 191, 0.18);
+    --fb-hue-sky-dot: #7da9bf;
+    --fb-hue-cyan: #9bbfd2;
+    --fb-hue-cyan-subtle: rgba(125, 169, 191, 0.18);
+    --fb-hue-cyan-dot: #7da9bf;
+    --fb-hue-indigo: #e5e5e5;
+    --fb-hue-indigo-subtle: #262626;
+    --fb-hue-indigo-dot: #e5e5e5;
+    --fb-hue-violet: #e5e5e5;
+    --fb-hue-violet-subtle: #262626;
+    --fb-hue-violet-dot: #e5e5e5;
+    --fb-hue-orange: #e0ad77;
+    --fb-hue-orange-subtle: rgba(208, 148, 85, 0.18);
+    --fb-hue-orange-dot: #d09455;
+    --fb-hue-slate: #a1a1a1;
+    --fb-hue-slate-subtle: #262626;
+    --fb-hue-slate-dot: #a1a1a1;
+    --fb-auth-primary-fg: #171717;
+}
+
+/* ===== Marca (white-label) e rodapé legal — P3.2 ===== */
+
+/* Botão primário do acesso: o vendor fixa `color:#fff`; segue o par da paleta (AA nos 2 temas). */
+.fb-auth-submit,
+.fb-auth-shell .fb-auth-card a.fb-auth-submit {
+    color: var(--fb-auth-primary-fg, var(--fb-primary-fg));
+}
+
+/* Logo textual quando a marca não tem asset (fallback neutro "Expedição" ou nome da org). */
+.marca-logo-imagem {
+    display: block;
+    object-fit: contain;
+}
+.marca-logo-texto {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--fb-text);
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.fb-auth-brand .marca-logo-texto {
+    display: inline-block;
+    width: auto !important;
+    height: auto !important;
+    max-width: min(280px, 80vw);
+    padding: 6px 0;
+    font-size: 24px;
+    line-height: 32px;
+    white-space: normal;
+}
+
+/* Atribuição nominativa literal (uma linha no desktop; quebra no mobile) + links legais. */
+.marca-atribuicao {
+    max-width: 760px;
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+.marca-rodape-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 12px;
+}
+.marca-rodape-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 4px;
+    color: var(--fb-auth-link, var(--fb-accent));
+    font: inherit;
+    text-underline-offset: 3px;
+}
+.marca-rodape-links a:hover {
+    color: var(--fb-auth-link-hover, var(--fb-accent));
+}
+@media (max-width: 1023px) {
+    .marca-rodape-links a {
+        min-height: 44px;
+    }
+}
+
+/* Rodapé do AuthShell: mesma estrutura do upstream, sem o `nowrap` do vendor para a linha literal. */
+.fb-auth-shell .fb-auth-footer {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 4px;
+    max-width: min(780px, 100%);
+    height: auto;
+    padding: 4px 12px;
+    white-space: normal;
+    text-align: center;
+}
+.fb-auth-footer .marca-atribuicao {
+    max-width: 100%;
+}
+
+/* Rodapé estático do index.html (presente no HTML inicial em todas as rotas). Nas telas
+   autenticadas fica como barra inferior; nas de acesso o mesmo conteúdo vive no rodapé
+   do AuthShell (não duplica). Nunca é ocultado nas telas de console. */
+#nexus-legal-links {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 6px 12px;
+    border-top: 1px solid var(--fb-border);
+    background: var(--fb-surface);
+    color: var(--fb-muted);
+    font-size: 12px;
+    line-height: 16px;
+}
+body.ember-application[class*='auth-'] #nexus-legal-links {
+    display: none;
+}

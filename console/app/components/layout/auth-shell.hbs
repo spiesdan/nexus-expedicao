@@ -1,26 +1,30 @@
-{{! P3.2 — override de layout/auth-shell (origem @fleetbase/ember-ui@0.5.0, AGPL na zona).
-    Sem idioma estrangeiro, sem Privacy/Terms do fornecedor, sem FleetbaseAttribution.
-    Links Z3/L1 literais same-origin (o HTML inicial pré-paint é responsabilidade do BFF/P3.1). }}
+{{! P3.2 — override mínimo de layout/auth-shell (origem @fleetbase/ember-ui@0.5.0, AGPL na zona).
+    Mesma estrutura e classes do upstream; só o rodapé legal (atribuição nominativa literal
+    e links same-origin) e os rótulos em PT-BR. Tradução/legal, não redesenho. }}
 <div class="fb-auth-shell" data-test-auth-shell ...attributes>
     <div class="fb-auth-tools">
         {{#if @status.text}}
             <span class="fb-auth-status is-{{this.statusTone}}" role="status" data-test-auth-status><span aria-hidden="true">●</span> {{@status.text}}</span>
         {{/if}}
+        <Layout::AuthShell::Locale />
     </div>
 
     <div class="fb-auth-column {{if @wide 'is-wide'}}">
-        <header class="nexus-auth-header">
-            <div class="fb-auth-brand" data-test-auth-brand>
-                <LogoIcon @brand={{@brand}} @size="12" class="fb-auth-brand-logo" />
-            </div>
-        </header>
+        <div class="fb-auth-brand" data-test-auth-brand>
+            <LogoIcon @brand={{@brand}} @size="12" class="fb-auth-brand-logo" />
+        </div>
         <main class="fb-auth-card" aria-label={{@label}} data-test-auth-card>
             {{yield}}
         </main>
     </div>
 
     <footer class="fb-auth-footer" data-test-auth-footer>
-        <p class="nexus-attribution">Derivado de Fleetbase/Fleet-Ops (copyright Fleetbase Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Fleetbase.</p>
-        <Nexus::RodapePublico />
+        <p class="marca-atribuicao">Derivado de Fleetbase/Fleet-Ops (copyright Fleetbase Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Fleetbase.</p>
+        <nav class="marca-rodape-links" aria-label="Transparência e legal">
+            <a href="/source">Código-fonte (AGPL)</a>
+            <a href="/licenses">Licenças</a>
+            <a href="/legal/privacy">Privacidade</a>
+            <a href="/legal/terms">Termos</a>
+        </nav>
     </footer>
 </div>

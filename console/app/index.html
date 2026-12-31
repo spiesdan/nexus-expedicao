@@ -4,16 +4,13 @@
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
     <title>Expedição</title>
 
     {{content-for "head"}}
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/favicon/site.webmanifest" />
     {{content-for "boot-head"}}
     <link integrity="" rel="stylesheet" href="{{rootURL}}assets/vendor.css">
@@ -34,11 +31,14 @@
     <script src="{{rootURL}}assets/@fleetbase/console.js"></script>
 
     {{content-for "body-footer"}}
-    <footer id="nexus-legal-links" class="nexus-legal-links" lang="pt-BR">
-      <a href="/source">Código-fonte (AGPL)</a>
-      <a href="/sobre-e-licencas">Sobre e licenças</a>
-      <a href="/legal/privacy">Privacidade</a>
-      <a href="/legal/terms">Termos</a>
+    <footer id="nexus-legal-links" lang="pt-BR">
+      <p class="marca-atribuicao">Derivado de Fleetbase/Fleet-Ops (copyright Fleetbase Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Fleetbase.</p>
+      <nav class="marca-rodape-links" aria-label="Transparência e legal">
+        <a href="/source">Código-fonte (AGPL)</a>
+        <a href="/licenses">Licenças</a>
+        <a href="/legal/privacy">Privacidade</a>
+        <a href="/legal/terms">Termos</a>
+      </nav>
     </footer>
   </body>
 </html>

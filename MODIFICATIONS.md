@@ -3,6 +3,35 @@
 Todas as modificações são datadas UTC e ficam neste repositório público AGPL
 (Corresponding Source). Copyright e avisos upstream foram preservados.
 
+## 2026-12-31 — P3.2: console Fleet-Ops original + tradução PT-BR + marca/cor Nexus por org + rodapé legal
+
+**Escopo (decisão do dono via CTO, 31/12/2026; `gates/p3-2-reescopo-marca-e-cor-20261231.md`):** UI/UX do
+Fleet-Ops original preservada; só entram tradução PT-BR, paleta de marca por org, marca white-label
+(logo/favicon/título/login), rodapé/atribuição legal literal + oferta de fonte AGPL e o bloqueio de
+segurança já aprovado (admin/2FA/orgs). Sem tokens de layout/fonte/raio/tipografia, sem ícones ou
+componentes próprios, sem tela "Sobre e licenças" nova.
+
+**Arquivos (diff real vs `main` c6d56106):**
+- Tradução PT-BR: `console/translations/pt-br.yaml` (1041 chaves; cobre as 977 do `en-us.yaml` + 64 de
+  apoio, 0 faltando), `console/lib/locale-files/index.js` (pt-br e en-us no bundle), `console/app/routes/application.js`
+  (locale padrão `pt-BR`), textos fixos traduzidos em `console/app/templates/console/{account.hbs,account/index.hbs,account/auth.hbs,settings/auth.hbs,settings/index.hbs,settings/notifications.hbs}`.
+- Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
+  claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
+  (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
+  `--fb-accent*`, `--fb-auth-link*`, `--fb-focus`, só hex; favicon e título do contexto), `console/app/initializers/marca.js`,
+  `console/app/adapters/brand.js` (marca do contexto P3.1 `GET /api/v1/expedicao/console/context` em vez de
+  `/settings/branding`), `console/app/models/brand.js`.
+- Marca/legal: `console/app/components/logo-icon.{hbs,js}` (sem `alt="Fleetbase"` nem fallback do fornecedor;
+  logo/nome do contexto, fallback "Expedição"), `console/app/components/layout/auth-shell.{hbs,js}` (mesma
+  estrutura/classes do upstream; rodapé com a atribuição nominativa literal e links legais same-origin; rótulos
+  PT-BR) e o rodapé estático `#nexus-legal-links` de `console/app/index.html` com a mesma atribuição.
+- Bloqueio de segurança (sem redesenho): `console/app/templates/console/admin.hbs`,
+  `console/app/templates/console/account/organizations.hbs`, `console/app/templates/console/settings/two-fa.hbs`
+  (recurso indisponível) e remoção de `UpdateNotice`/`TwoFaEnforcementAlert` de `console/app/templates/console/home.hbs`.
+- `MODIFICATIONS.md` (esta entrada).
+
+**Fora do diff:** boot/SRI (PR #17, `c6d56106`); rota `/sobre-e-licencas`; tokens/ícones/componentes do escopo anterior.
+
 ## 2026-12-30 — P3.0: base AGPL do console Ember Fleet-Ops (staging sintético)
 
 **Origem e pinos**

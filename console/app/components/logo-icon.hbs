@@ -1,7 +1,11 @@
+{{! P3.2 — marca (white-label): o LogoIcon do upstream usa alt fixo "Fleetbase" e fallback
+    /images/icon.png. Aqui usa o nome/logo da marca resolvida pelo contexto (model brand do
+    adaptador → GET /api/v1/expedicao/console/context) e cai em texto "Expedição" (nunca
+    asset/nome do fornecedor). Dimensões/classes w-{{this.size}} h-{{this.size}} do upstream. }}
 {{#if this.ready}}
     {{#if this.logoSrc}}
-        <Image src={{this.logoSrc}} @fallbackSrc="/favicon.svg" height={{this.px}} width={{this.px}} class="nexus-logo-image w-{{this.size}} h-{{this.size}}" alt={{this.displayName}} ...attributes />
+        <Image src={{this.logoSrc}} @fallbackSrc="/favicon.svg" height={{this.px}} width={{this.px}} class="w-{{this.size}} h-{{this.size}} marca-logo-imagem" alt={{this.displayName}} ...attributes />
     {{else}}
-        <span class="nexus-logo-text {{@class}}" ...attributes>{{this.displayName}}</span>
+        <span class="marca-logo-texto w-{{this.size}} h-{{this.size}}" ...attributes>{{this.displayName}}</span>
     {{/if}}
 {{/if}}
