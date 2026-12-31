@@ -63,6 +63,22 @@ export const ROTAS_APP_V017 = new Set([
   'GET /v1/expedicao/orders/:id/tracker',
 ]);
 
+// Rotas P4.2-09 (settings/flags por organização + relatórios sob demanda) do
+// próprio app, fora do catálogo G2 v1.16 selado do QA. Allowlist ESTREITA e
+// exata (api/routes/expedicao-p4209.php): qualquer outra rota nova do app
+// continua reprovando até existir caso adversarial no catálogo/mapa.
+export const ROTAS_APP_P4209 = new Set([
+  'GET /v1/expedicao/settings',
+  'GET /v1/expedicao/settings/auditoria',
+  'GET /v1/expedicao/settings/:categoria',
+  'PUT /v1/expedicao/settings/:categoria',
+  'GET /v1/expedicao/flags',
+  'PUT /v1/expedicao/flags/:flag',
+  'GET /v1/expedicao/relatorios/resumo',
+  'GET /v1/expedicao/relatorios/tentativas-entrega',
+  'GET /v1/expedicao/relatorios/widgets-home',
+]);
+
 // Comandos agendados permitidos (o agendamento real é mapeado para a chave de contrato
 // SCHEDULE scheduler:retencao-expurgo; comando novo => reprova até existir caso/mapa).
 const COMANDOS_AGENDADOS_PERMITIDOS = new Set(['expedicao:purge-uploads']);
@@ -399,7 +415,7 @@ function montarManifesto(root, packagesDir, catalogo) {
   const chavesManifesto = new Set(rotas.flatMap((r) => [chave(r), ...(r.cobre?.length ? r.cobre : [])]));
   for (const r of rotasDeclaradasNoApp(root)) {
     const k = normalizarChaveApp(r.metodo, r.padrao);
-    if (ROTAS_APP_G1.has(k) || ROTAS_APP_V017.has(k) || chavesManifesto.has(k)) continue;
+    if (ROTAS_APP_G1.has(k) || ROTAS_APP_V017.has(k) || ROTAS_APP_P4209.has(k) || chavesManifesto.has(k)) continue;
     erros.push(`rota nova do app sem caso adversarial no catálogo/mapa G2: ${k} (${r.arquivo})`);
   }
 
@@ -476,7 +492,7 @@ async function selfTest(root, packagesDir) {
   const rotas = extrairRotasPhp("Route::get('/source', fn () => 1); Route::post('/v1/rota-app-nova', fn () => 2);");
   if (!rotas.some((r) => chave(r) === 'POST /v1/rota-app-nova')) falhas.push('detector de rota nova do app não encontrou POST /v1/rota-app-nova');
   const chavesManifesto = new Set(manifesto.rotas.flatMap((r) => (r.cobre?.length ? r.cobre : [chave(r)])));
-  if (ROTAS_APP_G1.has('POST /v1/rota-app-nova') || ROTAS_APP_V017.has('POST /v1/rota-app-nova') || chavesManifesto.has('POST /v1/rota-app-nova')) {
+  if (ROTAS_APP_G1.has('POST /v1/rota-app-nova') || ROTAS_APP_V017.has('POST /v1/rota-app-nova') || ROTAS_APP_P4209.has('POST /v1/rota-app-nova') || chavesManifesto.has('POST /v1/rota-app-nova')) {
     falhas.push('rota nova do app não reprovaria (está em allowlist/manifesto)');
   }
   // 2b) Allowlist v0.1.7 é estreita: isenta só exchange/tracker exatos; vizinho
@@ -492,6 +508,21 @@ async function selfTest(root, packagesDir) {
   if (!ROTAS_APP_V017.has('POST /int/v1/expedicao/sso/exchange') || !ROTAS_APP_V017.has('GET /v1/expedicao/orders/:id/tracker')) {
     falhas.push('allowlist v0.1.7 não contém exchange/tracker do PR');
   }
+  // 2c) Allowlist P4.2-09 é estreita: só as 9 rotas exatas; vizinho/sufixo
+  //     (inclusive DELETE ou subcaminho) continua reprovando.
+  const vizinhosP4209 = [
+    'GET /v1/expedicao/settings/mapa/extra',
+    'DELETE /v1/expedicao/settings/:categoria',
+    'GET /v1/expedicao/flags-extra',
+    'POST /v1/expedicao/relatorios/resumo',
+    'GET /v1/expedicao/relatorios/resumo/export',
+  ];
+  for (const v of vizinhosP4209) {
+    if (ROTAS_APP_P4209.has(v)) falhas.push(`allowlist P4.2-09 não é estreita: ${v}`);
+  }
+  if (ROTAS_APP_P4209.size !== 9 || !ROTAS_APP_P4209.has('GET /v1/expedicao/settings') || !ROTAS_APP_P4209.has('PUT /v1/expedicao/flags/:flag') || !ROTAS_APP_P4209.has('GET /v1/expedicao/relatorios/widgets-home')) {
+    falhas.push('allowlist P4.2-09 não contém exatamente as 9 rotas do módulo');
+  }
   // 3) Comando agendado novo fora da allowlist => reprova.
   if (COMANDOS_AGENDADOS_PERMITIDOS.has('expedicao:comando-novo')) falhas.push('comando agendado novo não reprovaria');
 
@@ -503,7 +534,7 @@ async function selfTest(root, packagesDir) {
     console.error('SELF-TEST g2-rota-caso (zona) FALHOU:\n - ' + falhas.join('\n - '));
     return 1;
   }
-  console.log('SELF-TEST g2-rota-caso (zona) OK: mutações reprovadas (rota nova sem caso no validador; rota nova do app fora das allowlists G1/v0.1.7; vizinho fora da allowlist estreita; comando agendado novo).');
+  console.log('SELF-TEST g2-rota-caso (zona) OK: mutações reprovadas (rota nova sem caso no validador; rota nova do app fora das allowlists G1/v0.1.7/P4.2-09; vizinho fora da allowlist estreita; comando agendado novo).');
   return 0;
 }
 

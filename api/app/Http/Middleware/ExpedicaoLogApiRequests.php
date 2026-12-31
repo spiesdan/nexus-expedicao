@@ -9,11 +9,24 @@
 // Aqui o log recebe uma Response vazia equivalente só para extrair status e
 // headers, sem capturar o corpo binário/stream; a resposta original segue
 // intacta para o cliente. Regra de export e payload de JSON continuam iguais.
+//
+// P4.2-09 / SEG-01: escritas do módulo (/v1/expedicao/* em método de escrita)
+// NUNCA persistem corpo/query/headers da requisição nem corpo da resposta em
+// api_request_logs. O job upstream LogApiRequest chama CredentialRedactor, que
+// só redige nomes exatos (secret, api_key, token...); campos como
+// google_maps_secret, senha_smtp, tiles_url com token na query ou um segredo
+// dentro de corpo rejeitado (415/400/422) ficariam em texto claro. Aqui o
+// payload é montado pelo mesmo getPayload e então esvaziado antes do dispatch:
+// o log guarda método, rota, status, company, credencial, duração e IP, nunca
+// os corpos. Escritas fora do módulo seguem o caminho upstream normal.
 
 namespace App\Http\Middleware;
 
 use Fleetbase\Http\Middleware\LogApiRequests as BaseLogApiRequests;
+use Fleetbase\Jobs\LogApiRequest;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -32,6 +45,52 @@ class ExpedicaoLogApiRequests extends BaseLogApiRequests
             $response = new Response('', $response->getStatusCode(), $response->headers->all());
         }
 
-        parent::logApiRequest($request, $response);
+        if (!$this->ehEscritaP4209($request)) {
+            parent::logApiRequest($request, $response);
+
+            return;
+        }
+
+        try {
+            $payload = LogApiRequest::getPayload($request, $response);
+
+            // SEG-01: nada do corpo/query/headers vai para o log, em nenhum
+            // status (200, 400, 415, 422, ...). Também não guarda o corpo da
+            // resposta, que pode refletir nomes de chaves enviados pelo cliente.
+            $payload['request_body']      = [];
+            $payload['request_raw_body']  = '{}';
+            $payload['query_params']      = [];
+            $payload['request_headers']   = [];
+            $payload['response_body']     = [];
+            $payload['response_raw_body'] = '';
+
+            $session = LogApiRequest::getSession();
+            if ($this->asyncLogging) {
+                Bus::dispatch(new LogApiRequest($payload, $session));
+            } else {
+                (new LogApiRequest($payload, $session))->handle();
+            }
+        } catch (\Aws\Sqs\Exception\SqsException $e) {
+            Log::error('SQS dispatch failed: ' . $e->getMessage(), ['exception' => $e]);
+        } catch (\Exception $e) {
+            Log::error('API request logging failed: ' . $e->getMessage(), ['exception' => $e]);
+        }
+    }
+
+    /**
+     * Escrita do módulo P4.2-09/Expedição (/v1/expedicao/* fora de GET/HEAD/OPTIONS).
+     *
+     * @param \Illuminate\Http\Request|\Symfony\Component\HttpFoundation\Request $request
+     */
+    private function ehEscritaP4209($request): bool
+    {
+        $metodo = strtoupper((string) $request->getMethod());
+        if (in_array($metodo, ['GET', 'HEAD', 'OPTIONS'], true)) {
+            return false;
+        }
+
+        $caminho = trim((string) $request->path(), '/');
+
+        return preg_match('#^v1/expedicao(/|$)#i', $caminho) === 1;
     }
 }

@@ -4,6 +4,7 @@
 #    o sufixo -api:sha-... com segredo.
 # 2) catálogo QA G2: nomes de referências sintéticas de token (G2_*_TOKEN_*,
 #    G2_IDEMPOTENCY_KEY) usados só em fixtures/regras; nenhum valor de segredo.
+# 3) api/.env.example: placeholders vazios EXPEDICAO_P4209_*_SECRET= (template).
 title = "nexus-expedicao gitleaks"
 [extend]
 useDefault = true
@@ -16,3 +17,8 @@ paths = [
   '''^qa/expedicao-p1-g2/catalogo/validar_suite_g2\.mjs$''',
   '''^console/tests/integration/components/admin/pages/api-access-test\.js$''',
 ]
+
+[[allowlists]]
+description = "api/.env.example: placeholders vazios EXPEDICAO_P4209_*_SECRET= sao template, sem segredo (generic-api-key encadeia duas linhas vazias)"
+paths = ['''^api/\.env\.example$''']
+regexes = ['''^EXPEDICAO_P4209_[A-Z0-9_]+_SECRET=$''']
