@@ -52,6 +52,10 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   Nenhum nome de rota/atalho/ícone/chave i18n/valor de opção/permissão é alterado; parâmetros `@for`/`@accept`/`@permission`
   preservados. Cobre os 195 literais/80 `.hbs`, o toast do engine, os 210 literais/86 `.js` apontados pelo Design/RQA
   (D-02) e os achados D-01/D-03; gerado por `pnpm patch`/`pnpm patch-commit`.
+  Revisão de fraseado QA (D-03): descrições dos widgets em `extension.js` (gerado no build para
+  `console/app/extensions/fleet-ops.js`) ajustadas — "Classificação de motoristas por pedidos, % de pontualidade ou distância.", "Gastos do provedor,
+  transações não conciliadas e integridade da sincronização." e "Gastos com manutenção: vencida, programada e
+  acumulada no ano."; patch regenerado com `patch_hash dfb9d21f64d67cfc41b30a018f99b6735ea21d8ed4f02109939a8314de9135e9`.
   Gate anti-regressão (V-02, decisão do CTO: zero inglês residual, sem waiver): `console/scripts/check-engine-ptbr.mjs`
   varre o `dist` pós-build (`engine-*.js` de todos os engines, sem `engine-vendor-*`, e `console-*.js`) e falha se
   sobreviver literal inglês conhecido (`Not on a manifest.`, `What happened`, `What went wrong`, `Edit customer`,

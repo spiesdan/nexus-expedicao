@@ -26818,7 +26818,7 @@ index 140f5c5375ed3ba4407fcb596c16e028a4877a06..f1091905ea901d17dcd2d02368d4c6ac
      }
  
 diff --git a/addon/extension.js b/addon/extension.js
-index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..d7ce5229971fe5292e958660fcf8154ccbb01e26 100644
+index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..f0ae54612e73a763ec6b86a0e827cfb1924f5c6f 100644
 --- a/addon/extension.js
 +++ b/addon/extension.js
 @@ -126,7 +126,7 @@ export const FLEET_OPS_PAGE_SECTIONS = [
@@ -27289,7 +27289,7 @@ index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..d7ce5229971fe5292e958660fcf8154c
 -                name: 'Top Drivers',
 -                description: 'Driver leaderboard sortable by orders, on-time %, or distance.',
 +                name: "Principais motoristas",
-+                description: "Tabela de classificação de motoristas classificável por pedidos,% de pontualidade ou distância.",
++                description: "Classificação de motoristas por pedidos, % de pontualidade ou distância.",
                  icon: 'medal',
                  component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/top-drivers'),
                  grid_options: { w: 4, h: 9, minW: 4, minH: 6 },
@@ -27317,7 +27317,7 @@ index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..d7ce5229971fe5292e958660fcf8154c
 -                name: 'Fuel Integrations',
 -                description: 'Provider spend, unmatched transactions, and sync health.',
 +                name: "Integrações de Combustível",
-+                description: "Gastos do provedor, transações incomparáveis ​​e integridade da sincronização.",
++                description: "Gastos do provedor, transações não conciliadas e integridade da sincronização.",
                  icon: 'gas-pump',
                  component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/fuel-providers'),
                  grid_options: { w: 4, h: 5, minW: 4, minH: 5 },
@@ -27343,7 +27343,7 @@ index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..d7ce5229971fe5292e958660fcf8154c
 -                name: 'Maintenance Overview',
 -                description: 'Overdue, scheduled, and YTD maintenance spend.',
 +                name: "Visão geral da manutenção",
-+                description: "Gastos com manutenção vencida, programada e acumulada no ano.",
++                description: "Gastos com manutenção: vencida, programada e acumulada no ano.",
                  icon: 'wrench',
                  component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/maintenance-overview'),
                  grid_options: { w: 4, h: 9, minW: 4, minH: 6 },
