@@ -67,7 +67,7 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   (`motoristas disponíveis`), `settings/navigator-app.hbs` (`aplicativo do motorista ... A Expedição atualiza`),
   `admin/navigator-app.hbs` (`motoristas`, `Link direto copiado.`, `Link da web copiado. Ele funciona por 30 minutos.`).
   `addon/components/modals/orchestrator-import.js` ganha aliases PT-BR para o novo modelo de planilha.
-  Patch final: 587 arquivos, `patch_hash a8294e41c29ec2d5290ef6e97328e4ea0e320c7cbecbda8f175af0e9b2aacb23`.
+  Patch final: 587 arquivos, `patch_hash 8c79901ac7cdb59cc58310952ce18290f4c3b5f1d7820620079afe66ed9bbc02`.
   B-02: `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` substituído por planilha própria
   em PT-BR (abas `Pedidos` e `Instruções`, 46 colunas, comentários e dados de exemplo sintéticos brasileiros),
   sem `Fleetbase`/`FleetOps`/texto em inglês (0 ocorrências).
@@ -137,7 +137,7 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `Folheto`→`Leaflet`, `Estádios`→`Stadia`, `Azulejos`→`Blocos do mapa`, `Luz`→`Claro`, `Fracassado`→`Falhou`,
   `HEC`→`Previsão`, `Habitar`→`Permanência`, `Hospedar`→`Servidor`, `Devido`→`Vencimento`, `Publicado`→`Emitida`
   em notas, `Unid`→`Itens`, `Lenda`→`Legenda`, `Encomendar eventos`→`Ordenar eventos`, `Desanexado`→`Desvinculado`).
-  Patch final: 587 arquivos, `patch_hash a8294e41c29ec2d5290ef6e97328e4ea0e320c7cbecbda8f175af0e9b2aacb23`.
+  Patch final: 587 arquivos, `patch_hash 8c79901ac7cdb59cc58310952ce18290f4c3b5f1d7820620079afe66ed9bbc02`.
   Rodada glossário oficial + B-03 (Design/QA/RQA de 31/12): comentários JS/HBS corrompidos por tradução automática foram
   restaurados ao upstream (18 arquivos que só tinham comentário alterado saíram do patch; total 627). Aplicado o glossário
   PT-BR de 14 termos e literais visíveis (`Bill to`→Faturar para, `Bed Length`→Comprimento da caçamba, `Body Type`→Tipo
@@ -151,7 +151,7 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `resource.chat-*`→conversa, `menu.navigator-app`→Aplicativo do motorista. O engine ganha `humanizeStatus`/chips PT
   (`Criado/Despachado/Concluído/Padrão`, `N ativo(s)`), badge `Detalhes` via `order-status.dispatched` e datas pt-BR via
   `setDefaultOptions({locale: ptBR})` em `console/app/instance-initializers/date-fns-locale.js` + helper `format-date-fns`.
-  Patch novo do chrome `@fleetbase/ember-ui@0.5.0` (256 arquivos; `patch_hash b2b77d39c3c3e88d8c7d7cfd759820a289d0adfaf9789c0c5b4d1ddfe5de59b9`)
+  Patch novo do chrome `@fleetbase/ember-ui@0.5.0` (256 arquivos; `patch_hash cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`)
   traduz o chrome hardcoded (`All records`→Todos os registros, `pinned left/right`, `columns · hidden`, `Advanced · AND/OR`,
   `More actions`, `Click to copy`, `New tab`, `Jump to a … page`, `Comments did not load`/`The rest is fine`/`Try again`,
   `Find a setting`, `Open as tab`, `Split`, `Search`, `Home`, `Workspace Home`, `Edited`, `Clean all`, paginação `1–N de M`,
@@ -165,7 +165,7 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `N active` etc), `KNOWN_CONSOLE_ENGLISH` (`Invoice`/`Invoices`) e `KNOWN_VENDOR_ENGLISH`/`KNOWN_VENDOR_PATTERNS`
   (chrome do vendor principal `assets/vendor-*.js`), 9 testes `node:test`.
 
-  Rodada RQA/QA/Design + O-1 Segurança pós-`907f8216`: `@fleetbase/ember-ui@0.5.0` (256 arquivos; `patch_hash b2b77d39c3c3e88d8c7d7cfd759820a289d0adfaf9789c0c5b4d1ddfe5de59b9`) fecha os resíduos visíveis do vendor em PT-BR (hunks parciais `activity-feed`/`docs-panel-content`/`dock-customizer` — inclusive aria-label `Activity`→Atividade; componentes hardcoded de exclusão, upload de imagem, mapa, notificações, `Select All/None`, `Waiting for you`, `Select one or more teammates`, comentários/conversa, verificação de e-mail, relatório, licença; `New Chat`→Nova conversa, `Search Input`/`Search`→Campo de busca/Buscar, `Canvas Settings`→Configurações da tela, `Organization settings`→Configurações da organização, `Home`→Início, `Refresh`→Atualizar, `Powered by`→Desenvolvido por; atributos `@name`/`@helpText`/`@text`/`@label` e listas/editor de texto/query builder/report builder em PT-BR; mensagens do chat/erro/notificação) e corrige o O-1 (TDZ): `chosenLocale = locale ?? ptBR` movido para depois da desestruturação em `helpers/format-date-fns.js`, com teste `node:test` que invoca o helper e valida `31 de dezembro de 2026`; `components/layout/resource/tabular.js` concorda `1 fixada à esquerda`/`N fixadas`; `fileQueueColumns`/`modals` do `ember-core@0.5.2` (20 arquivos; `patch_hash c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`) em PT-BR (`Importar ... com planilhas`, `Iniciar importação`, ações em massa, exportar/baixar, notificações de sessão/autenticação, criação de campo/relatório, `Expedicao_${templateModelName}_Import_Template.xlsx` sem marca do fornecedor) e `@fleetbase/ledger-engine@0.2.0` (160 arquivos; `patch_hash 9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`) traduz integralmente templates/atributos/menus/controllers/fallbacks JS do ledger (Faturas, carteiras, contas, lançamentos, relatórios, gateways, modais, `The report couldn’t load.`→Não foi possível carregar o relatório, `Try again`→Tentar novamente, `Unable to load...`/`Failed to load...`, `Balanced`→Equilibrado, `As of`→Em, etc.) e o menu de cabeçalho vira `Financeiro` com atalho `Faturas` (decisão do TL, ledger mantido no menu). Engine `@fleetbase/fleetops-engine@0.8.1` (587 arquivos; `patch_hash a8294e41c29ec2d5290ef6e97328e4ea0e320c7cbecbda8f175af0e9b2aacb23`) corrige `0 de 2 paradas feito`→`feitas`; `check-engine-ptbr.mjs` amplia `KNOWN_VENDOR_ENGLISH/PATTERNS` e ganha `KNOWN_LEDGER_ENGLISH/PATTERNS` próprios do bundle do ledger + heurística de nós de texto `[1,"…"]` fora das listas fechadas em vendor/ledger (com catálogo de tradução removido), 12+ testes `node:test` (inclui helper `format-date-fns`); saída local: `OK check-engine-ptbr: 7 bundles sem 246 literais e 35 padrões ingleses conhecidos.`
+  Rodada RQA/QA/Design + O-1 Segurança pós-`907f8216`: `@fleetbase/ember-ui@0.5.0` (256 arquivos; `patch_hash cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`) fecha os resíduos visíveis do vendor em PT-BR (hunks parciais `activity-feed`/`docs-panel-content`/`dock-customizer` — inclusive aria-label `Activity`→Atividade; componentes hardcoded de exclusão, upload de imagem, mapa, notificações, `Select All/None`, `Waiting for you`, `Select one or more teammates`, comentários/conversa, verificação de e-mail, relatório, licença; `New Chat`→Nova conversa, `Search Input`/`Search`→Campo de busca/Buscar, `Canvas Settings`→Configurações da tela, `Organization settings`→Configurações da organização, `Home`→Início, `Refresh`→Atualizar, `Powered by`→Desenvolvido por; atributos `@name`/`@helpText`/`@text`/`@label` e listas/editor de texto/query builder/report builder em PT-BR; mensagens do chat/erro/notificação) e corrige o O-1 (TDZ): `chosenLocale = locale ?? ptBR` movido para depois da desestruturação em `helpers/format-date-fns.js`, com teste `node:test` que invoca o helper e valida `31 de dezembro de 2026`; `components/layout/resource/tabular.js` concorda `1 fixada à esquerda`/`N fixadas`; `fileQueueColumns`/`modals` do `ember-core@0.5.2` (20 arquivos; `patch_hash c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`) em PT-BR (`Importar ... com planilhas`, `Iniciar importação`, ações em massa, exportar/baixar, notificações de sessão/autenticação, criação de campo/relatório, `Expedicao_${templateModelName}_Import_Template.xlsx` sem marca do fornecedor) e `@fleetbase/ledger-engine@0.2.0` (160 arquivos; `patch_hash 9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`) traduz integralmente templates/atributos/menus/controllers/fallbacks JS do ledger (Faturas, carteiras, contas, lançamentos, relatórios, gateways, modais, `The report couldn’t load.`→Não foi possível carregar o relatório, `Try again`→Tentar novamente, `Unable to load...`/`Failed to load...`, `Balanced`→Equilibrado, `As of`→Em, etc.) e o menu de cabeçalho vira `Financeiro` com atalho `Faturas` (decisão do TL, ledger mantido no menu). Engine `@fleetbase/fleetops-engine@0.8.1` (587 arquivos; `patch_hash 8c79901ac7cdb59cc58310952ce18290f4c3b5f1d7820620079afe66ed9bbc02`) corrige `0 de 2 paradas feito`→`feitas`; `check-engine-ptbr.mjs` amplia `KNOWN_VENDOR_ENGLISH/PATTERNS` e ganha `KNOWN_LEDGER_ENGLISH/PATTERNS` próprios do bundle do ledger + heurística de nós de texto `[1,"…"]` fora das listas fechadas em vendor/ledger (com catálogo de tradução removido), 12+ testes `node:test` (inclui helper `format-date-fns`); saída local: `OK check-engine-ptbr: 7 bundles sem 246 literais e 35 padrões ingleses conhecidos.`
 
 - Conta/segurança: `console/app/controllers/console/account/organizations.js` passa a usar chaves
   `console.account-organizations.*` (PT-BR em `translations/pt-br.yaml`; textos en-US preservados em
@@ -243,10 +243,10 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   estrita ao bloco legal, allowlist técnica (fontes, países/moedas, aliases de importação) e 20 testes `node:test` no total;
   fixtures locais corrigidos (respostas de notificações/chat/dashboards, dados de mapa/veículos/motoristas, tabelas do
   Financeiro e painel de notificações) para capturas reais nos 2 temas. Patch final: `ember-ui` 255 arquivos
-  `patch_hash b2b77d39c3c3e88d8c7d7cfd759820a289d0adfaf9789c0c5b4d1ddfe5de59b9`; `ember-core` 20 arquivos
+  `patch_hash cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`; `ember-core` 20 arquivos
   `patch_hash c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`; `ledger-engine` 160 arquivos
   `patch_hash 9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`; `fleetops-engine` 587 arquivos
-  `patch_hash a8294e41c29ec2d5290ef6e97328e4ea0e320c7cbecbda8f175af0e9b2aacb23`.
+  `patch_hash 8c79901ac7cdb59cc58310952ce18290f4c3b5f1d7820620079afe66ed9bbc02`.
 - Rodada final (revisão TL/RQA pós-`75ebcfab`): corrige também `canvas-stop.hbs` ("Coleta … para N entregas. Os itens pertencem à parada em que são deixados.") e `order-changes.js` (labels `janela de tempo` e fallback `Conforme o pedido`), além de validar no patch aplicado em tarball limpo e no artefato real os 13/14 pontos de atributos/headings e a varredura ampliada de literais (`Fracassado`/`folheto`/`Pickup`/`Drop-off`/`None`/`Empty`/`A file`/`km to go`/`Assign` = 0 como literais visíveis); `NATIVE_FORM_TITLES` em PT-BR, `fits` preservado.
 - Rodada final consolidada (reforço do CTO `7974f0bf`): o `fleetbase-legal-notice.hbs` remove o ícone remoto (`fleetbase.io/images/filled-icon.png`);
   o `sanitize-dist-hosts.mjs` mantém a isenção de host estrita aos 4 links oficiais (`OFFICIAL_LEGAL_LINKS`: 2 `fleetbase.io/licensing*`
@@ -258,10 +258,25 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   exceção de literal legal escopada por módulo (`splitLegalSegments` em `fleetbase-legal-notice`/`fleetbase-attribution` via `allowLegal`;
   fora do módulo, `Done`/`Open source...` reprovam), listas novas de vendor/ledger/Leaflet/posicional `"Use"`, e teste CLI prova rc≠0
   com residual e rc=0 limpo (23 testes `node:test`). Patches finais: ember-ui 256 arquivos
-  `patch_hash b2b77d39c3c3e88d8c7d7cfd759820a289d0adfaf9789c0c5b4d1ddfe5de59b9`; ledger 160 arquivos
+  `patch_hash cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`; ledger 160 arquivos
   `patch_hash 9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`; fleetops 587 arquivos
-  `patch_hash a8294e41c29ec2d5290ef6e97328e4ea0e320c7cbecbda8f175af0e9b2aacb23`; ember-core 20 arquivos
+  `patch_hash 8c79901ac7cdb59cc58310952ce18290f4c3b5f1d7820620079afe66ed9bbc02`; ember-core 20 arquivos
   `patch_hash c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`.
+- Rodada final consolidada pós-varredura ampla QA/RQA e marca visível: `fuel-transaction.js` `purchaseGroups` 100% PT (`Compra`,
+  `Indisponível`, `Valor`, `Quantidade`, `Forma de pagamento`, `Odômetro`, `Número da fatura`, `Alíquota/Taxa de IVA`, `Posto`, `Cidade`,
+  `Número interno/da estrutura/da viagem/de série`, `Indicativo`); `order/panel-header` (`Despachado/Agendado/Criado`); fallbacks
+  `Cliente`/`Transportadora` e placeholder `Rua, complemento, CEP, coordenadas`; `tracking` (`Não atribuído`/`Aguardando sinal de GPS`/
+  `Aguardando início`); `assign-facilitator` (`Fornecedor/Pessoa`); `fuel-transaction-action` (`Posto indisponível`); `issue/details`
+  (`Não atribuído`); `onboarding` (`Portal do cliente`); `order-import` (`Processando...`); status de telemetria e filtros
+  (`Criado entre`, `Última atualização entre`, `ID da carga`, `Motorista/Veículo`); `assign-candidates` `off-line`; telas de
+  dispositivo com `connectionLabel` PT (`On-line/Off-line/Off-line recentemente/Nunca conectado/Off-line há muito tempo`), sem
+  `online/offline` visíveis; brand visível neutralizada (`Buscar...`, `Oculto`, `preparam a operação`, `Criando pedido...`, `Bem-vindo`,
+  `Tarifas de serviço definem como a operação precifica...`, `Na operação`, telemática/eventos com `a operação`; literal legal obrigatório
+  de atribuição preservado em `public-inspection`/`tracking-page`). Hashes finais: ember-ui 256 `patch_hash
+  cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`; fleetops 587 `patch_hash
+  8c79901ac7cdb59cc58310952ce18290f4c3b5f1d7820620079afe66ed9bbc02`; ledger 160 `patch_hash
+  9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`; ember-core 20 `patch_hash
+  c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`.
 - `MODIFICATIONS.md` (esta entrada).
 
 **Fora do diff:** boot/SRI (PR #17, `c6d56106`); rota `/sobre-e-licencas`; tokens/ícones/componentes do escopo anterior.

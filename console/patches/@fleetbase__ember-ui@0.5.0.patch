@@ -10761,10 +10761,10 @@ index 7ba1cd18a20fc2230b1209a2cd5109e5182aec22..29c25c42f5577266978d6607e952e3ed
          'vat',
 diff --git a/addon/utils/status-labels.js b/addon/utils/status-labels.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..2d17d52fcce609b34f40d1b9807f38681c6c7b81
+index 0000000000000000000000000000000000000000..72bb641475d56c213b704c0b41d05a94aca51da9
 --- /dev/null
 +++ b/addon/utils/status-labels.js
-@@ -0,0 +1,114 @@
+@@ -0,0 +1,117 @@
 +/**
 + * Rótulos PT-BR para códigos de status/tipo exibidos em selos e células humanizadas.
 + * O console Nexus opera em pt-BR; códigos desconhecidos seguem o comportamento antigo.
@@ -10793,6 +10793,9 @@ index 0000000000000000000000000000000000000000..2d17d52fcce609b34f40d1b9807f3868
 +    synced: 'Sincronizado',
 +    online: 'On-line',
 +    offline: 'Off-line',
++    recently_offline: 'Off-line recentemente',
++    never_connected: 'Nunca conectado',
++    long_offline: 'Off-line há muito tempo',
 +    in_stock: 'Em estoque',
 +    out_of_stock: 'Sem estoque',
 +    operational: 'Operacional',
