@@ -684,6 +684,7 @@ auth:
     no-password-notification: Esqueceu de digitar sua senha?
     unverified-notification: Sua conta precisa ser verificada para continuar.
     password-reset-required: É necessário redefinir a senha para continuar.
+    two-fa-unavailable: A verificação em duas etapas não está disponível neste console.
     failed-attempt:
       message: <strong>Esqueceu sua senha?</strong><br> Clique no botão abaixo para redefinir sua senha.
       button-text: Ok, me ajude a redefinir!

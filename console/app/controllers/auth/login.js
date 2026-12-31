@@ -1,4 +1,4 @@
-import Controller, { inject as controller } from '@ember/controller';
+import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
@@ -9,7 +9,6 @@ import errorText from '../../utils/error-text';
 const PROVIDER_ROWS = 2;
 
 export default class AuthLoginController extends Controller {
-    @controller('auth.forgot-password') forgotPasswordController;
     @service notifications;
     @service urlSearchParams;
     @service session;
@@ -118,15 +117,6 @@ export default class AuthLoginController extends Controller {
         this.stage = 'email';
     }
 
-    @action showWays() {
-        this.error = null;
-        this.stage = 'ways';
-    }
-
-    @action usePassword() {
-        this.stage = 'password';
-    }
-
     @action focus(element) {
         element.focus();
     }
@@ -170,23 +160,14 @@ export default class AuthLoginController extends Controller {
         try {
             response = await this.fetch.post('auth/login', { identity, password, remember: rememberMe });
         } catch (error) {
-            return this.handleLoginError(error, identity);
+            return this.handleLoginError(error);
         }
 
+        // P3.2 (segurança): o console Nexus não expõe a rota `auth.two-fa`; sem a
+        // etapa de código não há como concluir o login, então avisa e fica no formulário.
         if (response?.isEnabled === true && response.twoFaSession) {
-            return this.session.store
-                .persist({ identity })
-                .then(() => {
-                    return this.router.transitionTo('auth.two-fa', { queryParams: { token: response.twoFaSession } }).then(() => {
-                        this.reset('success');
-                    });
-                })
-                .catch((error) => {
-                    this.notifications.serverError(error);
-                    this.reset('error');
-
-                    throw error;
-                });
+            this.notifications.warning(this.intl.t('auth.login.two-fa-unavailable'));
+            return this.reset('error');
         }
 
         // Establish the session with the token just issued, rather than sending the
@@ -194,7 +175,7 @@ export default class AuthLoginController extends Controller {
         try {
             await this.session.authenticate('authenticator:fleetbase', { identity, authToken: response?.token }, rememberMe);
         } catch (error) {
-            return this.handleLoginError(error, identity);
+            return this.handleLoginError(error);
         }
 
         if (this.session.isAuthenticated) {
@@ -206,20 +187,21 @@ export default class AuthLoginController extends Controller {
      * Route a failed login to the right follow-up.
      *
      * @param {Error} error
-     * @param {String} identity
      * @return {void}
      */
-    handleLoginError(error, identity) {
+    handleLoginError(error) {
         this.failedAttempts++;
 
-        // Handle unverified user
+        // Handle unverified user (P3.2: a rota de verificação saiu do router; só mostra o aviso)
         if (error.toString().includes('not verified')) {
-            return this.sendUserForEmailVerification(identity);
+            this.error = this.intl.t('auth.login.unverified-notification');
+            return this.reset('error');
         }
 
-        // Handle password reset required
+        // Handle password reset required (P3.2: a rota de redefinição saiu do router; só mostra o aviso)
         if (error.toString().includes('reset required')) {
-            return this.sendUserForPasswordReset(identity);
+            this.error = this.intl.t('auth.login.password-reset-required');
+            return this.reset('error');
         }
 
         return this.failure(error);
@@ -249,56 +231,6 @@ export default class AuthLoginController extends Controller {
         this.oauth.startAuthorization(provider.id, {
             intent: 'login',
             returnTo: shift && shift.startsWith('/') ? shift : null,
-        });
-    }
-
-    /**
-     * Transition user to onboarding screen
-     */
-    @action transitionToOnboard() {
-        return this.router.transitionTo('onboard');
-    }
-
-    /**
-     * Transition to forgot password screen, if email is set - set it.
-     */
-    @action forgotPassword() {
-        return this.router.transitionTo('auth.forgot-password').then(() => {
-            if (this.identity) {
-                this.forgotPasswordController.email = this.identity;
-            }
-        });
-    }
-
-    /**
-     * Creates an email verification session and transitions user to verification route.
-     *
-     * @param {String} email
-     * @return {Promise<Transition>}
-     * @memberof AuthLoginController
-     */
-    @action sendUserForEmailVerification(email) {
-        return this.fetch.post('auth/create-verification-session', { email, send: true }).then(({ token, session }) => {
-            return this.session.store.persist({ email }).then(() => {
-                this.notifications.warning(this.intl.t('auth.login.unverified-notification'));
-                return this.router.transitionTo('auth.verification', { queryParams: { token, hello: session } }).then(() => {
-                    this.reset('error');
-                });
-            });
-        });
-    }
-
-    /**
-     * Sends user to forgot password flow.
-     *
-     * @param {String} email
-     * @return {Promise<Transition>}
-     * @memberof AuthLoginController
-     */
-    @action sendUserForPasswordReset(email) {
-        this.notifications.warning(this.intl.t('auth.login.password-reset-required'));
-        return this.router.transitionTo('auth.forgot-password', { queryParams: { email } }).then(() => {
-            this.reset('error');
         });
     }
 

@@ -30,10 +30,17 @@ componentes próprios, sem tela "Sobre e licenças" nova.
 - Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
   registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): traduz os
   literais ingleses hardcoded nas telas ativas do engine (257 `.hbs`/1.878 literais visíveis + 185 strings
-  em branches `{{if ...}}`), os nomes/descrições/categorias dos widgets hardcoded em `addon/extension.js`
-  (ex.: "Live Fleet Map" → "Mapa da frota ao vivo") e o toast do controller `settings/notifications.js`
-  ("Configurações de notificação salvas com sucesso."); nenhum nome de rota/atalho/ícone/chave i18n é alterado.
-  Cobre os 195 literais/80 `.hbs` apontados pelo Design UX e o toast do engine; gerado por `pnpm patch`/`pnpm patch-commit`.
+  em branches `{{if ...}}`), o toast do controller `settings/notifications.js`
+  ("Configurações de notificação salvas com sucesso.") e os textos visíveis hardcoded de `addon/extension.js`:
+  nomes/descrições/categorias dos widgets (ex.: "Live Fleet Map" → "Mapa da frota ao vivo"), título do
+  registro inicial ("Pedidos · Mapa"), descrição do menu de cabeçalho, os 10 atalhos (títulos e descrições),
+  título/descrição/rótulos de configurações/palavras-chave do app do motorista, itens de menu
+  "Rastrear pedido"/"Rastrear"/"Rastreamento da empresa"/"Inspeção" e os rótulos de grupo do flyout
+  (Painel/Operações/Motoristas/Aplicativos/Organização/Dados); nenhum nome de rota/atalho/ícone/chave i18n é alterado.
+  Cobre os 195 literais/80 `.hbs` apontados pelo Design UX, o toast do engine e os resíduos V-02 apontados pelo
+  RQA; gerado por `pnpm patch`/`pnpm patch-commit`. Os blocos `{{!-- ... --}}` comentados de
+  `components/customer/order-form.hbs` e `components/modals/order-route-form.hbs` foram restaurados ao original
+  (`@disabled`, `@permission="fleet-ops create order"`), eliminando o achado O4 do parecer de Segurança.
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
@@ -68,6 +75,16 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   do console (em dev/testes continuam como antes).
 - Link legal literal restaurado: "Sobre e licenças" (`/licenses`) em `console/app/index.html` e
   `console/app/components/layout/auth-shell.hbs` (igual ao baseline P3.0.3).
+- Login sem rotas removidas (achado R1 do RQA): `console/app/templates/auth/login.hbs` deixa de oferecer as
+  ações de recuperação de senha/2FA/verificação (links "Esqueceu sua senha?", "Enviar link de redefinição" e
+  a etapa alternativa "Tentar de outra forma", que não existe no console Nexus) e `console/app/controllers/auth/login.js`
+  não redireciona mais para `auth.forgot-password`, `auth.verification`, `auth.two-fa` nem `onboard`:
+  resposta com `twoFaSession` mostra `auth.login.two-fa-unavailable` ("A verificação em duas etapas não está
+  disponível neste console."), conta não verificada/pedido de redefinição mostram os avisos traduzidos
+  `auth.login.unverified-notification`/`auth.login.password-reset-required` no próprio formulário; ações
+  `forgotPassword`, `sendUserForEmailVerification`, `sendUserForPasswordReset`, `transitionToOnboard`,
+  `showWays`/`usePassword` removidas; chave nova `auth.login.two-fa-unavailable` em `en-us.yaml`/`pt-br.yaml`;
+  testes unitários do controller ajustados (`console/tests/unit/controllers/auth/login-test.js`).
 - `MODIFICATIONS.md` (esta entrada).
 
 **Fora do diff:** boot/SRI (PR #17, `c6d56106`); rota `/sobre-e-licencas`; tokens/ícones/componentes do escopo anterior.

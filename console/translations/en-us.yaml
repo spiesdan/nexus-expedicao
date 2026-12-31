@@ -697,6 +697,7 @@ auth:
     no-password-notification: Did you forget to enter your password?
     unverified-notification: Your account needs to be verified to proceed.
     password-reset-required: A password reset is required to continue.
+    two-fa-unavailable: Two-factor authentication is not available in this console.
     failed-attempt:
       title: Three tries did not work
       send-link: Send me a reset link

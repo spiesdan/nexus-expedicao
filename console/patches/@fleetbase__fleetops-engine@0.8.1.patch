@@ -2336,7 +2336,7 @@ index f1765c07658a3c15ae2b1bf87378c32ccfeb591b..00e906855615810bba6b718fa3a5ba82
                  <Button
                      @type="default"
 diff --git a/addon/components/customer/order-form.hbs b/addon/components/customer/order-form.hbs
-index d12811c384e2fbcb8ef629861bd8985a2648b4d3..592f85cbf164dbddb72663a5100843e8819a0a86 100644
+index d12811c384e2fbcb8ef629861bd8985a2648b4d3..3a6ab24d150b147c4a9949eed9866ebdf8118f5e 100644
 --- a/addon/components/customer/order-form.hbs
 +++ b/addon/components/customer/order-form.hbs
 @@ -1,13 +1,12 @@
@@ -2351,7 +2351,7 @@ index d12811c384e2fbcb8ef629861bd8985a2648b4d3..592f85cbf164dbddb72663a5100843e8
              @isLoading={{this.createOrder.isRunning}}
 -            @permission="fleet-ops create order"
 -            @disabled={{this.load.isRunning}}
-+            @permission="fleet-ops cria pedido" @desativado={{this.load.isRunning}}
++            @permission="fleet-ops create order" @disabled={{this.load.isRunning}}
          /> --}}
      </Overlay::Header>
      <Overlay::Body @wrapperClass="new-order-overlay-body">
@@ -6188,19 +6188,6 @@ index 24f60da065f9b1c3683b8709d0fbbaf208ceceb0..83ff1286c368c76552018ddef1d49576
                  </div>
              {{/each}}
          </div>
-diff --git a/addon/components/modals/order-route-form.hbs b/addon/components/modals/order-route-form.hbs
-index f319fe736651617483a0e52d2d0ca58b46f36153..ac8ce217fdc3865af2777c253cdb1e9d2d2fa1ca 100644
---- a/addon/components/modals/order-route-form.hbs
-+++ b/addon/components/modals/order-route-form.hbs
-@@ -6,7 +6,7 @@
-             </div>
-             <div class="flex flex-1 justify-end space-x-2">
-                 {{#if @options.order.payload.isMultiDrop}}
--                    {{!-- <Button @type="magic" @icon="magic" @text={{t "modals.order-route-form.optimize"}} @size="sm" @onClick={{fn @options.optimizeRoute}} @helpText={{t "modals.order-route-form.optimize-text"}} @disabled={{lt @options.order.payload.waypoints.length 3}} @isLoading={{@options.isOptimizingRoute}} /> --}}
-+                    {{!-- <Button @type="magic" @icon="magic" @text={{t "modals.order-route-form.optimize"}} @size="sm" @onClick={{fn @options.optimizeRoute}} @helpText={{t "modals.order-route-form.optimize-text"}} @desativado={{lt @options.order.payload.waypoints.length 3}} @isLoading={{@options.isOptimizingRoute}} /> --}}
-                     <Button
-                         @icon="map-marked-alt"
-                         @text={{t "modals.order-route-form.add"}}
 diff --git a/addon/components/modals/send-work-order.hbs b/addon/components/modals/send-work-order.hbs
 index c6943fdf1ea87e88e09e557c9dc16e574937fe7d..409af33f47d8ffab537e4e11def1e3c5f8ae8625 100644
 --- a/addon/components/modals/send-work-order.hbs
@@ -15515,9 +15502,225 @@ index 84344ac866c70ea039422b565604e8efd734a527..e1e6b6cfff8c745563ad6d27e017a5df
              this.notifications.serverError(error);
          }
 diff --git a/addon/extension.js b/addon/extension.js
-index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..dc538e47e1b51777e648f6820758e1306aeb1441 100644
+index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..c58bef370273fa328ed3cb060a43426f912fe9a2 100644
 --- a/addon/extension.js
 +++ b/addon/extension.js
+@@ -126,7 +126,7 @@ export const FLEET_OPS_PAGE_SECTIONS = [
+         title: 'menu.analytics',
+         icon: 'chart-line',
+         items: [
+-            ['Dashboard', 'chart-line', 'analytics.index', 'fleet-ops view analytics'],
++            ['Painel', 'chart-line', 'analytics.index', 'fleet-ops view analytics'],
+             ['menu.reports', 'file-import', 'analytics.reports', 'iam list report'],
+         ],
+     },
+@@ -135,25 +135,25 @@ export const FLEET_OPS_PAGE_SECTIONS = [
+         title: 'menu.settings',
+         icon: 'gear',
+         items: [
+-            ['menu.dispatch', 'paper-plane', 'settings.dispatch', 'fleet-ops view routing-settings', 'Operations'],
+-            ['menu.orchestrator', 'circle-nodes', 'settings.orchestrator', 'fleet-ops view routing-settings', 'Operations'],
+-            ['menu.routing', 'route', 'settings.routing', 'fleet-ops view routing-settings', 'Operations'],
+-            ['menu.scheduling', 'calendar-days', 'settings.scheduling', 'fleet-ops view scheduling-settings', 'Operations'],
+-            ['menu.map', 'map', 'settings.map', 'fleet-ops view map-settings', 'Operations'],
+-            ['menu.navigator-app', 'location-arrow', 'settings.navigator-app', 'fleet-ops view navigator-settings', 'Drivers'],
+-            ['driver-pay.menu', 'money-bill-wave', 'settings.driver-pay', 'fleet-ops view navigator-settings', 'Drivers'],
+-            ['vehicle-papers.menu-settings', 'file-shield', 'settings.vehicle-papers', 'fleet-ops view vehicle', 'Drivers'],
++            ['menu.dispatch', 'paper-plane', 'settings.dispatch', 'fleet-ops view routing-settings', 'Operações'],
++            ['menu.orchestrator', 'circle-nodes', 'settings.orchestrator', 'fleet-ops view routing-settings', 'Operações'],
++            ['menu.routing', 'route', 'settings.routing', 'fleet-ops view routing-settings', 'Operações'],
++            ['menu.scheduling', 'calendar-days', 'settings.scheduling', 'fleet-ops view scheduling-settings', 'Operações'],
++            ['menu.map', 'map', 'settings.map', 'fleet-ops view map-settings', 'Operações'],
++            ['menu.navigator-app', 'location-arrow', 'settings.navigator-app', 'fleet-ops view navigator-settings', 'Motoristas'],
++            ['driver-pay.menu', 'money-bill-wave', 'settings.driver-pay', 'fleet-ops view navigator-settings', 'Motoristas'],
++            ['vehicle-papers.menu-settings', 'file-shield', 'settings.vehicle-papers', 'fleet-ops view vehicle', 'Motoristas'],
+             // Apps: the mobile apps and the public tracking page, and how they reach devices.
+-            ['menu.customer-apps', 'mobile-screen-button', 'settings.customer-apps', 'fleet-ops view customer-app-settings', 'Apps'],
+-            ['menu.push-apps', 'mobile-screen', 'settings.push-apps', 'fleet-ops view notification-settings', 'Apps'],
+-            ['tracking-page.settings.menu', 'magnifying-glass-location', 'settings.tracking-page', 'fleet-ops view tracking-page-settings', 'Apps'],
++            ['menu.customer-apps', 'mobile-screen-button', 'settings.customer-apps', 'fleet-ops view customer-app-settings', 'Aplicativos'],
++            ['menu.push-apps', 'mobile-screen', 'settings.push-apps', 'fleet-ops view notification-settings', 'Aplicativos'],
++            ['tracking-page.settings.menu', 'magnifying-glass-location', 'settings.tracking-page', 'fleet-ops view tracking-page-settings', 'Aplicativos'],
+             // Organization: who is notified of what (drivers, contacts, users…), and how the organization is paid.
+-            ['menu.notifications', 'bell', 'settings.notifications', 'fleet-ops view notification-settings', 'Organization'],
+-            ['menu.payments', 'cash-register', 'settings.payments', 'fleet-ops view payments', 'Organization'],
+-            ['menu.custom-fields', 'pen-to-square', 'settings.custom-fields', 'fleet-ops list custom-field', 'Data'],
+-            ['menu.avatars', 'icons', 'settings.avatars', 'fleet-ops list avatar', 'Data'],
+-            ['menu.telematics-settings', 'satellite-dish', 'settings.telematics', 'fleet-ops view telematics-settings', 'Data'],
+-            ['sample-data.menu', 'flask', 'settings.sample-data', 'fleet-ops view driver', 'Data'],
++            ['menu.notifications', 'bell', 'settings.notifications', 'fleet-ops view notification-settings', 'Organização'],
++            ['menu.payments', 'cash-register', 'settings.payments', 'fleet-ops view payments', 'Organização'],
++            ['menu.custom-fields', 'pen-to-square', 'settings.custom-fields', 'fleet-ops list custom-field', 'Dados'],
++            ['menu.avatars', 'icons', 'settings.avatars', 'fleet-ops list avatar', 'Dados'],
++            ['menu.telematics-settings', 'satellite-dish', 'settings.telematics', 'fleet-ops view telematics-settings', 'Dados'],
++            ['sample-data.menu', 'flask', 'settings.sample-data', 'fleet-ops view driver', 'Dados'],
+         ],
+     },
+ ];
+@@ -279,7 +279,7 @@ export default {
+         // orders table and board are other pages: they open in tabs of their own.
+         const workspace = app.lookup('service:workspace');
+         if (typeof workspace?.registerHome === 'function') {
+-            workspace.registerHome('console.fleet-ops', { title: 'Orders · Map', within: 'console.fleet-ops.operations.orders', query: { layout: 'map' } });
++            workspace.registerHome('console.fleet-ops', { title: 'Pedidos · Mapa', within: 'console.fleet-ops.operations.orders', query: { layout: 'map' } });
+         }
+ 
+         // The orders map draws on the map behind the windows, which a split pane can't show:
+@@ -318,32 +318,32 @@ export default {
+         menuService.registerHeaderMenuItem('Fleet-Ops', 'console.fleet-ops', {
+             icon: 'route',
+             priority: 0,
+-            description: 'Dispatch, fleet management, driver tracking, and logistics operations.',
++            description: 'Despacho, gestão de frota, rastreamento de motoristas e operações logísticas.',
+             shortcuts: [
+                 {
+-                    title: 'Orders',
+-                    description: 'Create, dispatch, and track delivery orders in real time.',
++                    title: 'Pedidos',
++                    description: 'Crie, despache e acompanhe pedidos de entrega em tempo real.',
+                     icon: 'boxes-stacked',
+                     route: 'console.fleet-ops.operations.orders',
+                     permission: 'fleet-ops list order',
+                 },
+                 {
+-                    title: 'Places',
+-                    description: 'Manage saved locations, addresses, and points of interest.',
++                    title: 'Locais',
++                    description: 'Gerencie locais salvos, endereços e pontos de interesse.',
+                     icon: 'location-dot',
+                     route: 'console.fleet-ops.management.places',
+                     permission: 'fleet-ops list place',
+                 },
+                 {
+-                    title: 'Drivers',
+-                    description: 'Manage driver profiles, assignments, and live locations.',
++                    title: 'Motoristas',
++                    description: 'Gerencie perfis de motoristas, atribuições e localizações ao vivo.',
+                     icon: 'id-card',
+                     route: 'console.fleet-ops.management.drivers',
+                     permission: 'fleet-ops list driver',
+                 },
+                 {
+-                    title: 'Vehicles',
+-                    description: 'View and manage your vehicle fleet and telematics.',
++                    title: 'Veículos',
++                    description: 'Veja e gerencie sua frota de veículos e a telemática.',
+                     icon: 'truck',
+                     route: 'console.fleet-ops.management.vehicles',
+                     permission: 'fleet-ops list vehicle',
+@@ -356,36 +356,36 @@ export default {
+                     permission: 'fleet-ops list trailer',
+                 },
+                 {
+-                    title: 'Fleets',
+-                    description: 'Organise drivers and vehicles into operational fleets.',
++                    title: 'Frotas',
++                    description: 'Organize motoristas e veículos em frotas operacionais.',
+                     icon: 'layer-group',
+                     route: 'console.fleet-ops.management.fleets',
+                     permission: 'fleet-ops list fleet',
+                 },
+                 {
+-                    title: 'Service Rates',
+-                    description: 'Configure pricing rules and service rate cards.',
++                    title: 'Tarifas de serviço',
++                    description: 'Configure regras de preços e tabelas de tarifas de serviço.',
+                     icon: 'tags',
+                     route: 'console.fleet-ops.operations.service-rates',
+                     permission: 'fleet-ops list service-rate',
+                 },
+                 {
+-                    title: 'Devices',
+-                    description: 'Manage connected telematics devices and their sensor data.',
++                    title: 'Dispositivos',
++                    description: 'Gerencie dispositivos telemáticos conectados e os dados de seus sensores.',
+                     icon: 'microchip',
+                     route: 'console.fleet-ops.connectivity.devices',
+                     permission: 'fleet-ops list device',
+                 },
+                 {
+-                    title: 'Reports',
+-                    description: 'Generate and review operational analytics reports.',
++                    title: 'Relatórios',
++                    description: 'Gere e revise relatórios de análises operacionais.',
+                     icon: 'chart-bar',
+                     route: 'console.fleet-ops.analytics.reports',
+                     permission: 'iam list report',
+                 },
+                 {
+-                    title: 'Orchestrator',
+-                    description: 'Intelligently allocate and dispatch orders to available drivers.',
++                    title: 'Orquestrador',
++                    description: 'Aloque e despache pedidos de forma inteligente para os motoristas disponíveis.',
+                     icon: 'diagram-project',
+                     route: 'console.fleet-ops.operations.orchestrator',
+                     permission: 'fleet-ops list order',
+@@ -399,15 +399,15 @@ export default {
+             'Platform',
+             [
+                 new MenuItem({
+-                    title: 'Navigator app',
++                    title: 'App do motorista',
+                     slug: 'navigator-app',
+                     icon: 'mobile-screen-button',
+                     priority: 55,
+-                    description: 'One app for this instance: the link drivers scan, and the update policy',
+-                    keywords: ['navigator', 'driver app', 'mobile app', 'app link', 'qr code', 'app version', 'update policy', 'minimum version'],
++                    description: 'Um único app para esta instância: o link que os motoristas escaneiam e a política de atualização',
++                    keywords: ['navegador', 'app do motorista', 'app móvel', 'link do app', 'código qr', 'versão do app', 'política de atualização', 'versão mínima'],
+                     settings: [
+-                        { label: 'Navigator app link', section: 'Instance link', keywords: ['qr', 'deep link'] },
+-                        { label: 'App update policy', section: 'Update policy', keywords: ['minimum version', 'latest version', 'force update'] },
++                        { label: 'Link do app do motorista', section: 'Link da instância', keywords: ['qr', 'link direto'] },
++                        { label: 'Política de atualização do app', section: 'Política de atualização', keywords: ['versão mínima', 'versão mais recente', 'forçar atualização'] },
+                     ],
+                     component: new ExtensionComponent('@fleetbase/fleetops-engine', 'admin/navigator-app'),
+                 }),
+@@ -430,7 +430,7 @@ export default {
+             menuService.registerMenuItem(
+                 'console',
+                 new MenuItem({
+-                    title: 'Track Order',
++                    title: 'Rastrear pedido',
+                     slug,
+                     section: null,
+                     view: null,
+@@ -443,7 +443,7 @@ export default {
+         menuService.registerMenuItem(
+             'auth:login',
+             new MenuItem({
+-                title: 'Track Order',
++                title: 'Rastrear pedido',
+                 route: 'virtual',
+                 slug: 'track-order',
+                 icon: 'barcode',
+@@ -462,7 +462,7 @@ export default {
+         menuService.registerMenuItem(
+             'auth:login',
+             new MenuItem({
+-                title: 'Track',
++                title: 'Rastrear',
+                 route: 'virtual',
+                 slug: 'track',
+                 type: 'link',
+@@ -478,7 +478,7 @@ export default {
+         menuService.registerMenuItem(
+             'auth:login',
+             new MenuItem({
+-                title: 'Company tracking',
++                title: 'Rastreamento da empresa',
+                 route: 'virtual',
+                 slug: 't',
+                 type: 'link',
+@@ -493,7 +493,7 @@ export default {
+         menuService.registerMenuItem(
+             'auth:login',
+             new MenuItem({
+-                title: 'Inspection',
++                title: 'Inspeção',
+                 route: 'virtual',
+                 slug: 'inspection',
+                 type: 'link',
 @@ -586,24 +586,24 @@ export default {
              // below supersede it. Scheduled for removal in the next major.
              new Widget({
@@ -15554,8 +15757,9 @@ index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..dc538e47e1b51777e648f6820758e130
              new Widget({
                  id: 'fleet-ops-kpi-earnings-widget',
 -                name: 'Earnings',
+-                description: 'Total earnings in the period with trend.',
 +                name: "Ganhos",
-                 description: 'Total earnings in the period with trend.',
++                description: 'Ganhos totais no período, com tendência.',
                  icon: 'sack-dollar',
                  component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/kpi-earnings'),
                  grid_options: { w: 3, h: 4, minW: 3, minH: 4 },
@@ -15579,8 +15783,9 @@ index 0d06f1f5c971fe5b01465d01a9bf5f6caf2fc8fd..dc538e47e1b51777e648f6820758e130
              new Widget({
                  id: 'fleet-ops-kpi-distance-widget',
 -                name: 'Distance Travelled',
+-                description: 'Total distance delivered in the period.',
 +                name: "Distância percorrida",
-                 description: 'Total distance delivered in the period.',
++                description: 'Distância total entregue no período.',
                  icon: 'route',
                  component: new ExtensionComponent('@fleetbase/fleetops-engine', 'widget/kpi-distance'),
                  grid_options: { w: 3, h: 4, minW: 3, minH: 4 },
