@@ -20,7 +20,8 @@ const { Plugin, addMeta } = require('../page-meta');
  * `ember-intl/translations` still lists every language, the others without strings.
  * app/utils/locale-files.js loads the files and app/services/intl.js uses them.
  */
-const BUNDLED_LOCALE = 'en-us';
+// P3.2 — padrão pt-br e fallback interno en-us vão no bundle (vendor.js); demais línguas seguem sob demanda.
+const BUNDLED_LOCALES = ['pt-br', 'en-us'];
 const META = 'fleetbase:locales';
 const PAGES = ['index.html', 'tests/index.html'];
 
@@ -33,7 +34,7 @@ class BundledLocales extends Plugin {
     build() {
         const [input] = this.inputPaths;
         for (const locale of fs.readdirSync(input)) {
-            const source = locale === BUNDLED_LOCALE ? fs.readFileSync(path.join(input, locale), 'utf8') : '{}';
+            const source = BUNDLED_LOCALES.includes(locale) ? fs.readFileSync(path.join(input, locale), 'utf8') : '{}';
             fs.writeFileSync(path.join(this.outputPath, locale), source);
         }
     }
@@ -53,7 +54,7 @@ class LocaleFiles extends Plugin {
 
         fs.mkdirSync(directory, { recursive: true });
         for (const locale of fs.readdirSync(translations).sort()) {
-            if (locale === BUNDLED_LOCALE) {
+            if (BUNDLED_LOCALES.includes(locale)) {
                 continue;
             }
 

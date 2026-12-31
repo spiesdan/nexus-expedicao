@@ -8,6 +8,10 @@ export default class Router extends EmberRouter {
 }
 
 Router.map(function () {
+    // P3.2 (segurança): rotas legadas de admin, auth (2FA/recuperação/etc.),
+    // organizações e settings.two-fa saem do router e do router.map.js — o
+    // console Nexus não expõe admin/2FA/orgs (o BFF é a autoridade). Login
+    // público e console (home/notifications/account/settings virtuais) ficam.
     // A public page can carry more of its own path, e.g. /~/t/{company}/{tracking number}:
     // the `virtual` route still renders it, and the page reads the rest from the URL.
     this.route('virtual', { path: '/~/:slug' }, function () {
@@ -15,12 +19,6 @@ Router.map(function () {
     });
     this.route('auth', function () {
         this.route('login', { path: '/' });
-        this.route('forgot-password');
-        this.route('reset-password', { path: '/reset-password/:id' });
-        this.route('two-fa');
-        this.route('verification');
-        this.route('confirm-email-change', { path: '/confirm-email-change/:id' });
-        this.route('verify-contact', { path: '/verify-contact/:id' });
     });
     this.route('console', { path: '/' }, function () {
         this.route('home', { path: '/' });
@@ -28,50 +26,13 @@ Router.map(function () {
         this.route('account', function () {
             this.route('virtual', { path: '/:slug' });
             this.route('auth');
-            this.route('organizations');
         });
         this.route('settings', function () {
             this.route('virtual', { path: '/:slug' });
-            this.route('two-fa');
             this.route('auth');
             this.route('notifications');
         });
         this.route('virtual', { path: '/:slug' });
-        this.route('admin', function () {
-            this.route('config', function () {
-                this.route('database');
-                this.route('cache');
-                this.route('filesystem');
-                this.route('mail');
-                this.route('notification-channels', { path: '/push-notifications' });
-                this.route('queue');
-                this.route('services');
-                this.route('socket');
-            });
-            this.route('branding');
-            this.route('two-fa-settings');
-            this.route('oauth-settings');
-            this.route('platform-api-token');
-            this.route('api-consumers');
-            this.route('rate-limits');
-            this.route('sms-guard');
-            this.route('database-backups');
-            this.route('virtual', { path: '/:slug' });
-            this.route('organizations', function () {
-                this.route('index', { path: '/' });
-                this.route('details', { path: '/:public_id' }, function () {
-                    this.route('index', { path: '/' });
-                    this.route('users');
-                    this.route('extensions');
-                    this.route('activity');
-                    this.route('settings');
-                    this.route('extensions-tab', { path: '/extensions/:slug' });
-                });
-            });
-            this.route('schedule-monitor', function () {
-                this.route('logs', { path: '/:id/logs' });
-            });
-        });
     });
     this.route('catch', { path: '/*' });
 });

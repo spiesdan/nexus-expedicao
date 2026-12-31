@@ -133,11 +133,13 @@ export default class ApplicationRoute extends Route {
      * Initializes the application's locale settings based on the current user's preferences.
      *
      * This method retrieves the user's preferred locale using the `getOption` method from the `currentUser` service.
-     * If no locale is set by the user, it defaults to `'en-US'`. It then sets the application's locale by calling
-     * the `setLocale` method of the `intl` service with the retrieved locale.
+     * P3.2 — if no locale is set by the user, it defaults to `'pt-BR'` (catálogo empacotado no
+     * build; en-us fica só como fallback interno do intl). It then sets the application's locale
+     * by calling the `setLocale` method of the `intl` service with the retrieved locale.
      */
     initializeLocale() {
-        const locale = this.currentUser.getOption('locale', 'en-US');
-        this.intl.setLocale([locale]);
+        // P3.2 — o console opera em PT-BR: ignora preferência legada (ex.: en-US, que traz
+        // nomes do fornecedor fora da atribuição legal).
+        this.intl.setLocale(['pt-BR']);
     }
 }

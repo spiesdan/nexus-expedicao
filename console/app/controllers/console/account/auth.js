@@ -14,6 +14,7 @@ import getTwoFaMethods from '@fleetbase/console/utils/get-two-fa-methods';
 export default class ConsoleAccountAuthController extends Controller {
     @service currentUser;
     @service fetch;
+    @service intl;
     @service notifications;
     @service router;
     @service modalsManager;
@@ -246,11 +247,11 @@ export default class ConsoleAccountAuthController extends Controller {
                 password: this.currentPassword,
             });
 
-            this.notifications.success('Email change verification sent. Confirm the new address before your login email changes.');
+            this.notifications.success(this.intl.t('console.account-auth.email-verification-sent'));
             this.newEmail = undefined;
             this.currentPassword = undefined;
         } catch (error) {
-            this.notifications.serverError(error, 'Failed to request email change.');
+            this.notifications.serverError(error, this.intl.t('console.account-auth.email-change-failed'));
         }
     }
 
@@ -273,9 +274,9 @@ export default class ConsoleAccountAuthController extends Controller {
                 password_confirmation: this.newConfirmPassword,
             });
 
-            this.notifications.success('Password changed successfully.');
+            this.notifications.success(this.intl.t('console.account-auth.password-changed'));
         } catch (error) {
-            this.notifications.serverError(error, 'Failed to change password.');
+            this.notifications.serverError(error, this.intl.t('console.account-auth.password-change-failed'));
         }
 
         this.changePasswordCurrentPassword = undefined;
@@ -307,7 +308,7 @@ export default class ConsoleAccountAuthController extends Controller {
     @task *saveUserTwoFaSettings(twoFaSettings = {}) {
         try {
             yield this.fetch.post('users/two-fa', { twoFaSettings });
-            this.notifications.success('2FA Settings saved successfully.');
+            this.notifications.success(this.intl.t('console.account-auth.two-fa-saved'));
         } catch (error) {
             this.notifications.serverError(error);
         }

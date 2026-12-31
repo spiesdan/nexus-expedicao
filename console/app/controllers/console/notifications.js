@@ -33,6 +33,7 @@ export default class NotificationsController extends Controller {
      *
      * @memberof NotificationsController
      */
+    @service intl;
     @service notifications;
 
     /**
@@ -124,7 +125,7 @@ export default class NotificationsController extends Controller {
                 notifications: this.selected.map(({ id }) => id),
             })
             .then(() => {
-                this.notifications.success(`${this.selected.length} notifications deleted`);
+                this.notifications.success(this.intl.t('console.toasts.notifications-deleted', { count: this.selected.length }));
                 this.universe.trigger('notifications.deleted', [...this.selected]);
                 this.selected.clear();
 
@@ -148,7 +149,7 @@ export default class NotificationsController extends Controller {
                 notifications: unreadSelectedNotifications.map(({ id }) => id),
             })
             .then(() => {
-                this.notifications.success(`${unreadSelectedNotifications.length} notifications marked as read`);
+                this.notifications.success(this.intl.t('console.toasts.notifications-marked-read', { count: unreadSelectedNotifications.length }));
                 this.universe.trigger('notifications.read', [...unreadSelectedNotifications]);
                 this.selected.clear();
 
@@ -181,7 +182,7 @@ export default class NotificationsController extends Controller {
      */
     @action markNotificationAsRead(notification) {
         return notification.markAsRead().then(() => {
-            this.notifications.info('Notification marked as read.');
+            this.notifications.info(this.intl.t('console.toasts.notification-read'));
             this.universe.trigger('notifications.read', [notification]);
         });
     }

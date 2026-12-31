@@ -270,6 +270,33 @@ def check(root: Path) -> list[str]:
     if "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in compose or "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in env_example:
         errors.append("compose/env de staging sem a imagem interna do console (NEXUS_EXPEDICAO_CONSOLE_IMAGE)")
 
+    # P3.2/O1: o console Nexus não registra rotas legadas de admin, auth/2FA,
+    # onboarding/convite/oauth nem organizações (router.js e router.map.js).
+    rotas_proibidas = (
+        "admin",
+        "install",
+        "onboard",
+        "invite",
+        "oauth",
+        "oauth-callback",
+        "portal-login",
+        "forgot-password",
+        "reset-password",
+        "two-fa",
+        "two-fa-settings",
+        "oauth-settings",
+        "oauth-apps",
+        "verification",
+        "confirm-email-change",
+        "verify-contact",
+        "organizations",
+    )
+    for rel_router in ("console/app/router.js", "console/router.map.js"):
+        router_txt = (root / rel_router).read_text(encoding="utf-8")
+        for rota in rotas_proibidas:
+            if re.search(rf"this\.route\(\s*['\"]{re.escape(rota)}['\"]", router_txt):
+                errors.append(f"{rel_router}: rota proibida registrada no console Nexus: {rota}")
+
     # JSON/manifest do console precisam ser JSON válido (não regredir com aviso
     # em comentário "//" ou vírgula final).
     console_dir = root / "console"
@@ -301,7 +328,7 @@ def self_test() -> int:
     copy_paths = (
         REQUIRED_PATHS
         + REQUIRED_DOCS
-        + ["README.md", ".gitignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile"]
+        + ["README.md", ".gitignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js"]
     )
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
@@ -412,7 +439,13 @@ def self_test() -> int:
 
         must_fail("manifest-com-comentario", manifest_bad)
 
-    print("structure_gate self-test OK: cópia íntegra passa; 12 mutações proibidas reprovam.")
+        def router_admin_bad(r: Path) -> None:
+            p = r / "console/app/router.js"
+            p.write_text(p.read_text(encoding="utf-8") + "\nRouter.map(function () { this.route('admin'); });\n", encoding="utf-8")
+
+        must_fail("router-admin-proibido", router_admin_bad)
+
+    print("structure_gate self-test OK: cópia íntegra passa; 13 mutações proibidas reprovam.")
     return 0
 
 

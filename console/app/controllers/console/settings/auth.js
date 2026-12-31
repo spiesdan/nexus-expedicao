@@ -6,6 +6,7 @@ import { task } from 'ember-concurrency';
 
 export default class ConsoleSettingsAuthController extends Controller {
     @service fetch;
+    @service intl;
     @service notifications;
 
     /**
@@ -55,7 +56,7 @@ export default class ConsoleSettingsAuthController extends Controller {
             yield this.fetch.post('companies/auth-settings', {
                 allow_users_change_password: this.allowUsersChangePassword,
             });
-            this.notifications.success('Authentication settings saved.');
+            this.notifications.success(this.intl.t('console.toasts.auth-settings-saved'));
         } catch (error) {
             this.notifications.serverError(error);
         }

@@ -1,0 +1,635 @@
+diff --git a/addon/adapters/application.js b/addon/adapters/application.js
+index 857a5f8bec0e7b8c179239e2a0c2d09eb732b4ac..bf148003aeaeafa048249adde0fb4c342e09ad77 100644
+--- a/addon/adapters/application.js
++++ b/addon/adapters/application.js
+@@ -17,7 +17,7 @@ import config from 'ember-get-config';
+ if (isBlank(config.API.host)) {
+     config.API.host = `${window.location.protocol}//${window.location.hostname}`;
+ }
+-const DEFAULT_ERROR_MESSAGE = 'Oops! Something went wrong. Please try again or contact support if the issue persists.';
++const DEFAULT_ERROR_MESSAGE = 'Ops! Algo deu errado. Tente novamente ou entre em contato com o suporte se o problema persistir.';
+ export default class ApplicationAdapter extends RESTAdapter {
+     /**
+      * Inject the `session` service
+diff --git a/addon/authenticators/fleetbase.js b/addon/authenticators/fleetbase.js
+index f6469f3d6d626cc850bd18553161e47a9a14ed4f..17f315e54d3748757292d1b799427f1d8a5c5b3d 100644
+--- a/addon/authenticators/fleetbase.js
++++ b/addon/authenticators/fleetbase.js
+@@ -101,7 +101,7 @@ export default class FleetbaseAuthenticator extends Base {
+     authenticate(credentials = {}, remember = false, path = 'auth/login', options = {}) {
+         return this.fetch.post(path, { ...credentials, remember }, options).then((response) => {
+             if (response.errors) {
+-                const errorMessage = getWithDefault(response.errors, '0', 'Authentication failed!');
++                const errorMessage = getWithDefault(response.errors, '0', 'Falha na autenticação!');
+                 const errorCode = getWithDefault(response, 'code');
+ 
+                 return Promise.reject(new AuthenticationError(errorMessage, errorCode));
+diff --git a/addon/library/subject-custom-fields.js b/addon/library/subject-custom-fields.js
+index 5e97705d9477ed6cfcfe999795ede56c05de912e..db0d03d4ebbce5efc6088acb12ec29104e22344b 100644
+--- a/addon/library/subject-custom-fields.js
++++ b/addon/library/subject-custom-fields.js
+@@ -195,7 +195,7 @@ export default class SubjectCustomFields {
+             if (!this.#isPresentForType(value, valueType)) {
+                 missing.push({ field: cf, fieldId, group });
+ 
+-                const msg = customMessage?.(cf, value) ?? `${cf.label ?? cf.name ?? 'This field'} is required.`;
++                const msg = customMessage?.(cf, value) ?? `${cf.label ?? cf.name ?? 'Este campo'} é obrigatório.`;
+ 
+                 errors.set(fieldId, msg);
+ 
+diff --git a/addon/services/context-bar.js b/addon/services/context-bar.js
+index 0e4b32b6897a8b4c03384151a4af546bc9b66fd3..652d0d7216abed61c37d81a41363f58e4c4560d2 100644
+--- a/addon/services/context-bar.js
++++ b/addon/services/context-bar.js
+@@ -31,8 +31,38 @@ const ACRONYMS = { api: 'API', oauth: 'OAuth', sms: 'SMS', id: 'ID', url: 'URL',
+ /**
+  * Turn the last segment of a route name into a label: 'order-configs' → 'Order Configs'.
+  */
++const ROUTE_LABELS = {
++    home: 'Início',
++    settings: 'Configurações',
++    account: 'Conta',
++    management: 'Gestão',
++    drivers: 'Motoristas',
++    vehicles: 'Veículos',
++    fleets: 'Frotas',
++    places: 'Locais',
++    vendors: 'Fornecedores',
++    customers: 'Clientes',
++    orders: 'Pedidos',
++    operations: 'Operações',
++    reports: 'Relatórios',
++    fuel_reports: 'Relatórios de combustível',
++    'fuel-reports': 'Relatórios de combustível',
++    issues: 'Problemas',
++    maintenance: 'Manutenção',
++    connectivity: 'Conectividade',
++    analytics: 'Análises',
++    billing: 'Cobrança',
++    payments: 'Pagamentos',
++    accounting: 'Contabilidade',
++};
++
+ export function humanizeRouteSegment(routeName) {
+     const segment = String(routeName).split('.').pop();
++    const mapped = ROUTE_LABELS[String(segment ?? '').toLowerCase()];
++    if (mapped) {
++        return mapped;
++    }
++
+     return segment
+         .split(/[-_]/)
+         .filter(Boolean)
+@@ -66,12 +96,12 @@ export function recordLabel(model) {
+ /** "New" plus the singular of a list's label: 'Vehicles' → 'New Vehicle', 'Fuel Reports' → 'New Fuel Report'. */
+ function newLabel(listLabel) {
+     if (!listLabel || typeof listLabel !== 'string') {
+-        return 'New';
++        return 'Novo';
+     }
+ 
+     const words = listLabel.trim().split(' ');
+     const last = words.pop();
+-    return ['New', ...words, singularize(last)].join(' ');
++    return ['Novo', ...words, singularize(last)].join(' ');
+ }
+ 
+ function normalizeCrumb(crumb) {
+@@ -215,8 +245,10 @@ export default class ContextBarService extends Service {
+                 continue;
+             }
+ 
+-            const titled = this.#virtualTitle(info) ?? titles.get(name) ?? titles.get(`${name}.index`);
+-            const crumb = { label: titled ?? this.#routeLabel(info, crumbs), route: name };
++            const styled = this.#virtualTitle(info) ?? titles.get(name) ?? titles.get(`${name}.index`);
++            const segment = String(name).split('.').pop();
++            const mapped = ROUTE_LABELS[String(segment ?? '').toLowerCase()];
++            const crumb = { label: mapped ?? styled ?? this.#routeLabel(info, crumbs), route: name };
+             if (models.length) {
+                 crumb.models = [...models];
+             }
+@@ -228,7 +260,7 @@ export default class ContextBarService extends Service {
+             }
+ 
+             crumbs.push(crumb);
+-            if (!titled && RECORD_ROUTE.test(name) && recordLabel(info.attributes)) {
++            if (!styled && RECORD_ROUTE.test(name) && recordLabel(info.attributes)) {
+                 record = crumb;
+             }
+ 
+diff --git a/addon/services/crud.js b/addon/services/crud.js
+index b83a84c0dd82f4dc947e72b000183e29b22232d6..78dbae1880ce864d3fbc82d7cfd87ccd337853ca 100644
+--- a/addon/services/crud.js
++++ b/addon/services/crud.js
+@@ -20,6 +20,22 @@ function displayModelName(model, options) {
+     return getModelName(modelName ? null : model, modelName, { humanize: true, capitalizeWords: true });
+ }
+ 
++function actionVerbLabel(verb) {
++    const labels = {
++        delete: 'Excluir',
++        update: 'Atualizar',
++        archive: 'Arquivar',
++        unarchive: 'Desarquivar',
++        restore: 'Restaurar',
++        export: 'Exportar',
++        approve: 'Aprovar',
++        reject: 'Rejeitar',
++        complete: 'Concluir',
++        cancel: 'Cancelar',
++    };
++    return labels[String(verb).toLowerCase()] ?? smartHumanize(verb);
++}
++
+ export default class CrudService extends Service {
+     @service fetch;
+     @service modalsManager;
+@@ -38,10 +54,10 @@ export default class CrudService extends Service {
+      */
+     @action delete(model, options = {}) {
+         const modelName = displayModelName(model, options);
+-        const successNotification = options?.successNotification || `${model.name ? modelName + " '" + model.name + "'" : "'" + modelName + "'"} has been deleted.`;
++        const successNotification = options?.successNotification || `${model.name ? modelName + " '" + model.name + "'" : "'" + modelName + "'"} foi excluído.`;
+ 
+         this.modalsManager.confirm({
+-            title: `Are you sure to delete this ${modelName}?`,
++            title: `Tem certeza de que deseja excluir este ${modelName}?`,
+             args: ['model'],
+             model,
+             confirm: async (modal) => {
+@@ -124,7 +140,7 @@ export default class CrudService extends Service {
+         const count = selected.length;
+         const actionMethod = (typeof options.actionMethod === 'string' ? options.actionMethod : `POST`).toLowerCase();
+         const modalTemplate = getWithDefault(options, 'template', 'modals/bulk-action-model');
+-        const successMessage = options?.successNotification ?? `${pluralize(count, modelName)} were updated successfully.`;
++        const successMessage = options?.successNotification ?? `${pluralize(count, modelName)} foram atualizados com sucesso.`;
+ 
+         if (typeof options.resolveModelName === 'function') {
+             selected = selected.map((model) => {
+@@ -138,11 +154,12 @@ export default class CrudService extends Service {
+         }
+ 
+         this.modalsManager.show(modalTemplate, {
+-            title: `Bulk ${verb} ${pluralize(smartHumanize(modelName))}`,
+-            acceptButtonText: smartHumanize(verb),
++            title: `Ação em massa: ${actionVerbLabel(verb)} ${pluralize(smartHumanize(modelName))}`,
++            acceptButtonText: actionVerbLabel(verb),
+             args: ['selected'],
+             modelNamePath: 'name',
+             verb,
++            verbLabel: actionVerbLabel(verb),
+             selected,
+             count,
+             modelName,
+@@ -221,8 +238,8 @@ export default class CrudService extends Service {
+         const exportEndpoint = options?.exportEndpoint ?? options?.actionPath ?? `${modelEndpoint}/export`;
+ 
+         this.modalsManager.show('modals/export-form', {
+-            title: `Export ${pluralize(smartHumanize(modelName))}`,
+-            acceptButtonText: 'Download',
++            title: `Exportar ${pluralize(smartHumanize(modelName))}`,
++            acceptButtonText: 'Baixar',
+             modalClass: 'modal-sm',
+             format: 'xlsx',
+             formatOptions: ['csv', 'xlsx', 'xls', 'html', 'pdf'],
+@@ -259,7 +276,7 @@ export default class CrudService extends Service {
+                     })
+                     .catch((error) => {
+                         modal.stopLoading();
+-                        this.notifications.serverError(error, 'Unable to download API credentials export.');
++                        this.notifications.serverError(error, 'Não foi possível baixar a exportação de credenciais da API.');
+                     });
+             },
+             ...options,
+@@ -295,18 +312,18 @@ export default class CrudService extends Service {
+         };
+ 
+         this.modalsManager.show('modals/import-form', {
+-            title: `Import ${pluralize(smartHumanize(modelName))} with spreadsheets`,
+-            acceptButtonText: 'Start Import',
++            title: `Importar ${pluralize(smartHumanize(modelName))} com planilhas`,
++            acceptButtonText: 'Iniciar importação',
+             acceptButtonScheme: 'magic',
+             acceptButtonIcon: 'upload',
+             acceptButtonDisabled: true,
+             isProcessing: false,
+             uploadQueue: A([]),
+             fileQueueColumns: [
+-                { name: 'Type', valuePath: 'extension', key: 'type' },
+-                { name: 'File Name', valuePath: 'name', key: 'fileName' },
+-                { name: 'File Size', valuePath: 'size', key: 'fileSize' },
+-                { name: 'Upload Date', valuePath: 'file.lastModifiedDate', key: 'uploadDate' },
++                { name: 'Tipo', valuePath: 'extension', key: 'type' },
++                { name: 'Nome do arquivo', valuePath: 'name', key: 'fileName' },
++                { name: 'Tamanho do arquivo', valuePath: 'size', key: 'fileSize' },
++                { name: 'Data de envio', valuePath: 'file.lastModifiedDate', key: 'uploadDate' },
+                 { name: '', valuePath: '', key: 'delete' },
+             ],
+             acceptedFileTypes: ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
+@@ -345,18 +362,18 @@ export default class CrudService extends Service {
+                 };
+ 
+                 if (!uploadQueue.length) {
+-                    return this.notifications.warning('No spreadsheets uploaded for import to process.');
++                    return this.notifications.warning('Nenhuma planilha enviada para processar a importação.');
+                 }
+ 
+                 modal.startLoading();
+-                modal.setOption('acceptButtonText', 'Uploading...');
++                modal.setOption('acceptButtonText', 'Enviando...');
+ 
+                 for (let i = 0; i < uploadQueue.length; i++) {
+                     const file = uploadQueue.objectAt(i);
+                     await uploadTask(file);
+                 }
+ 
+-                this.modalsManager.setOption('acceptButtonText', 'Processing...');
++                this.modalsManager.setOption('acceptButtonText', 'Processando...');
+                 this.modalsManager.setOption('isProcessing', true);
+ 
+                 const files = uploadedFiles.map((file) => file.id);
+diff --git a/addon/services/current-user.js b/addon/services/current-user.js
+index 840f2ce69fe2fd5a4331391f0dc05c7d9e5c7ffb..06cb6d87263cee540ee6c54b04e888ed9d957163 100644
+--- a/addon/services/current-user.js
++++ b/addon/services/current-user.js
+@@ -129,7 +129,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
+     }
+ 
+     async promiseUser(options = {}) {
+-        const NoUserAuthenticatedError = new Error('Failed to authenticate user.');
++        const NoUserAuthenticatedError = new Error('Falha ao autenticar usuário.');
+         if (!this.session.isAuthenticated) {
+             throw NoUserAuthenticatedError;
+         }
+@@ -160,7 +160,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
+ 
+             return user;
+         } catch (error) {
+-            debug(`Error loading current user : ${error.message}`);
++            debug(`Erro ao carregar o usuário atual: ${error.message}`);
+             throw error;
+         }
+     }
+@@ -227,7 +227,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
+         // lookupUserIp absorbs its own failures and hands back a fallback rather than
+         // rejecting, so the result, not an exception, says the location is unknown.
+         if (whois._source === 'fallback') {
+-            this.notifications.warning('Unable to detect your location. Some features may use default settings.');
++            this.notifications.warning('Não foi possível detectar sua localização. Alguns recursos podem usar configurações padrão.');
+         }
+ 
+         this.whoisData = whois;
+diff --git a/addon/services/custom-fields-registry.js b/addon/services/custom-fields-registry.js
+index 37b4ac3e635cf718288551b7ce902538ae6dbf21..e088c199c2825ed36693cd65ce4b5e3891ae018e 100644
+--- a/addon/services/custom-fields-registry.js
++++ b/addon/services/custom-fields-registry.js
+@@ -28,7 +28,7 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             const customField = this.createNewInstance(attributes);
+             return this.resourceContextPanel.open({
+                 content: 'custom-field/form',
+-                title: 'Create a new custom field',
++                title: 'Criar um novo campo personalizado',
+                 panelContentClass: 'py-2 px-4',
+                 useDefaultSaveTask: true,
+                 customField,
+@@ -44,7 +44,7 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             saveOptions = { ...(options?.saveOptions ?? {}), ...saveOptions };
+             return this.resourceContextPanel.open({
+                 content: 'custom-field/form',
+-                title: `Edit: ${customField.label}`,
++                title: `Editar: ${customField.label}`,
+                 panelContentClass: 'py-2 px-4',
+                 useDefaultSaveTask: true,
+                 customField,
+@@ -61,8 +61,8 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             const customField = this.createNewInstance(attributes);
+             return this.modalsManager.show('modals/resource', {
+                 resource: customField,
+-                title: 'Create a new custom field',
+-                acceptButtonText: 'Create Custom Field',
++                title: 'Criar um novo campo personalizado',
++                acceptButtonText: 'Criar campo personalizado',
+                 component: 'custom-field/form',
+                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', customField, { refresh: true, ...saveOptions }),
+                 ...options,
+@@ -72,8 +72,8 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             saveOptions = { ...(options?.saveOptions ?? {}), ...saveOptions };
+             return this.modalsManager.show('modals/resource', {
+                 resource: customField,
+-                title: `Edit custom field: ${customField.label}`,
+-                acceptButtonText: 'Save Changes',
++                title: `Editar campo personalizado: ${customField.label}`,
++                acceptButtonText: 'Salvar alterações',
+                 saveButtonIcon: 'save',
+                 component: 'custom-field/form',
+                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', customField, { refresh: true, ...saveOptions }),
+diff --git a/addon/services/dock.js b/addon/services/dock.js
+index b20685d27f2b175315ddb4310fed45fb5e552998..e02e9edb9eb6e42de6dadf3afc01b52606f812f8 100644
+--- a/addon/services/dock.js
++++ b/addon/services/dock.js
+@@ -232,7 +232,7 @@ export default class DockService extends Service {
+      */
+     async setRoleDefaults(roleId, { order = [], locked = [] } = {}) {
+         if (!this.canManageRoles) {
+-            throw new Error('You do not have permission to change role dock defaults.');
++            throw new Error('Você não tem permissão para alterar os padrões de dock por cargo.');
+         }
+ 
+         if (!roleId) {
+diff --git a/addon/services/fetch.js b/addon/services/fetch.js
+index fc5f5a1f9c21ddccc2bc3c06ce4493a04f5e0008..23f1fa2db4ae72b2d5a6176cd0f8c5995abc7105 100644
+--- a/addon/services/fetch.js
++++ b/addon/services/fetch.js
+@@ -700,7 +700,7 @@ export default class FetchService extends Service {
+         return new Promise((resolve, reject) => {
+             corslite(url, (container, xhr) => {
+                 if (!xhr || !xhr.response) {
+-                    reject(new Error('Request failed.'));
++                    reject(new Error('A requisição falhou.'));
+                     return;
+                 }
+ 
+@@ -740,7 +740,7 @@ export default class FetchService extends Service {
+                 })
+                 .then((response) => response.json())
+                 .catch((error) => {
+-                    this.notifications.serverError(error, 'File upload failed.');
++                    this.notifications.serverError(error, 'Falha no envio do arquivo.');
+ 
+                     if (typeof errorCallback === 'function') {
+                         errorCallback(error);
+@@ -761,7 +761,7 @@ export default class FetchService extends Service {
+             return null;
+         } catch (error) {
+             queue.remove(file);
+-            this.notifications.serverError(error, 'File upload failed.');
++            this.notifications.serverError(error, 'Falha no envio do arquivo.');
+ 
+             if (typeof errorCallback === 'function') {
+                 errorCallback(error);
+diff --git a/addon/services/loader.js b/addon/services/loader.js
+index 17d9409826ba00a6dc0437c65dee6dd2c6f2ce40..ddc1fcc1fc2cd08a095f0edaba9536d3cbcdf92c 100644
+--- a/addon/services/loader.js
++++ b/addon/services/loader.js
+@@ -46,7 +46,7 @@ export default class LoaderService extends Service {
+      * @param {String|HTMLElement} target - The loader target.
+      * @param {Object} options - Options for controlling the loader.
+      */
+-    showOnInitialTransition(transition, target, options = { loadingMessage: 'Loading...', opacity: 0.1 }) {
++    showOnInitialTransition(transition, target, options = { loadingMessage: 'Carregando...', opacity: 0.1 }) {
+         const route = transition.to.name;
+ 
+         // On the canvas a window shows its own page loading (the bar's sweep, a pane's
+@@ -87,7 +87,7 @@ export default class LoaderService extends Service {
+             target = document.body;
+         }
+ 
+-        const loadingMessage = typeof options.loadingMessage === 'string' ? options.loadingMessage : 'Loading...';
++        const loadingMessage = typeof options.loadingMessage === 'string' ? options.loadingMessage : 'Carregando...';
+         const opacity = typeof options.opacity === 'number' ? options.opacity : 0;
+         const isDarkMode = document.body.dataset.theme ? document.body.dataset.theme === 'dark' : true;
+         const preserveTargetPosition = options.preserveTargetPosition === true;
+@@ -120,7 +120,7 @@ export default class LoaderService extends Service {
+      * @param {Object} options - Options for controlling the loader.
+      * @returns {HTMLElement} - The loader element.
+      */
+-    show(options = { loadingMessage: 'Loading...', opacity: 0.1 }) {
++    show(options = { loadingMessage: 'Carregando...', opacity: 0.1 }) {
+         return this.showLoader(document.body, options);
+     }
+ 
+diff --git a/addon/services/notifications.js b/addon/services/notifications.js
+index 303e2098fd84968143ba868f14191ea13de4130c..63826b20599ce4434ff58398ba8effbefac606e6 100644
+--- a/addon/services/notifications.js
++++ b/addon/services/notifications.js
+@@ -3,7 +3,7 @@ import { isArray } from '@ember/array';
+ import getWithDefault from '../utils/get-with-default';
+ 
+ export default class NotificationsService extends EmberNotificationsService {
+-    serverError(error, fallbackMessage = 'Oops! Something went wrong with your request.', options = {}) {
++    serverError(error, fallbackMessage = 'Ops! Algo deu errado com sua solicitação.', options = {}) {
+         if (error && isArray(error.errors)) {
+             const errors = getWithDefault(error, 'errors');
+             const errorMessage = getWithDefault(errors, '0', fallbackMessage);
+diff --git a/addon/services/report-actions.js b/addon/services/report-actions.js
+index b5e1de372c49f832295a6ef1c430071c616e7b12..5198a8d759d953137d475ab996b900e5d44cfe6d 100644
+--- a/addon/services/report-actions.js
++++ b/addon/services/report-actions.js
+@@ -13,7 +13,7 @@ export default class ReportActionsService extends ResourceActionService {
+             const report = this.createNewInstance(attributes);
+             return this.resourceContextPanel.open({
+                 content: 'report/form',
+-                title: 'Create a new report',
++                title: 'Criar um novo relatório',
+                 panelContentClass: 'px-4',
+                 saveOptions: {
+                     callback: this.refresh,
+@@ -25,7 +25,7 @@ export default class ReportActionsService extends ResourceActionService {
+         edit: (report, options = {}) => {
+             return this.resourceContextPanel.open({
+                 content: 'report/form',
+-                title: `Edit: ${report.name}`,
++                title: `Editar: ${report.name}`,
+                 panelContentClass: 'px-4',
+                 report,
+                 ...options,
+@@ -36,7 +36,7 @@ export default class ReportActionsService extends ResourceActionService {
+                 report,
+                 tabs: [
+                     {
+-                        label: 'Overview',
++                        label: 'Visão geral',
+                         component: 'report/details',
+                         contentClass: 'p-4',
+                     },
+@@ -51,8 +51,8 @@ export default class ReportActionsService extends ResourceActionService {
+             const report = this.createNewInstance(attributes);
+             return this.modalsManager.show('modals/resource', {
+                 resource: report,
+-                title: 'Create a new report',
+-                acceptButtonText: 'Create report',
++                title: 'Criar um novo relatório',
++                acceptButtonText: 'Criar relatório',
+                 component: 'report/form',
+                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', report, { refresh: true, ...saveOptions }),
+                 ...options,
+@@ -61,8 +61,8 @@ export default class ReportActionsService extends ResourceActionService {
+         edit: (report, options = {}, saveOptions = {}) => {
+             return this.modalsManager.show('modals/resource', {
+                 resource: report,
+-                title: `Edit: ${report.name}`,
+-                acceptButtonText: 'Save Changes',
++                title: `Editar: ${report.name}`,
++                acceptButtonText: 'Salvar alterações',
+                 saveButtonIcon: 'save',
+                 component: 'report/form',
+                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', report, { refresh: true, ...saveOptions }),
+diff --git a/addon/services/resource-action.js b/addon/services/resource-action.js
+index a4ac5b2071b35016b40d58c6e9135193102b9b79..90b29810a064e84cb90193bf5b3b0e5dee786c2c 100644
+--- a/addon/services/resource-action.js
++++ b/addon/services/resource-action.js
+@@ -633,7 +633,7 @@ export default class ResourceActionService extends Service {
+             .join('_');
+         const baseAssetUrl = this.baseAssetUrl ?? 'https://flb-assets.s3.ap-southeast-1.amazonaws.com';
+         const importTemplatePath = this.importTemplatePath ?? 'import-templates';
+-        const importTemplateName = this.importTemplateName ?? `Fleetbase_${templateModelName}_Import_Template.xlsx`;
++        const importTemplateName = this.importTemplateName ?? `Expedicao_${templateModelName}_Import_Template.xlsx`;
+ 
+         return `${baseAssetUrl}/${importTemplatePath}/${importTemplateName}`;
+     }
+diff --git a/addon/services/sandbox.js b/addon/services/sandbox.js
+index 1db5b80017d1b07ab51da41ecfce033f174542f9..1be49fdea5571cbdf19cbd0b679c265b025938e4 100644
+--- a/addon/services/sandbox.js
++++ b/addon/services/sandbox.js
+@@ -94,7 +94,7 @@ export default class SandboxService extends Service {
+         yield this.router?.refresh();
+ 
+         if (next && this.hasNoTestKey) {
+-            this.notifications.info('Test mode is on. This organization has no test API key yet; create one in Developers → API keys to send test data through the API.');
++            this.notifications.info('O modo de teste está ativado. Esta organização ainda não tem uma chave de API de teste; crie uma em Desenvolvedores → Chaves de API para enviar dados de teste pela API.');
+         }
+ 
+         return next;
+diff --git a/addon/services/session.js b/addon/services/session.js
+index c33aaaed1bed4a62281174307fa555a2d01ebc38..3a43faf877b5e066bd00dd8f3e46edbf4f1bba7c 100644
+--- a/addon/services/session.js
++++ b/addon/services/session.js
+@@ -15,7 +15,7 @@ import bootReport, { waitToRetry } from '../utils/boot-report';
+ export const USER_RETRY_DELAYS = [1000, 2000, 4000, 8000, 15000];
+ 
+ /** Shown on the startup loader while the server cannot be reached. */
+-export const RECONNECTING_MESSAGE = 'Can’t reach the server · retrying…';
++export const RECONNECTING_MESSAGE = 'Não é possível alcançar o servidor · tentando novamente…';
+ 
+ /**
+  * Whether a failed request means the server could not answer (network failure, timeout,
+@@ -139,7 +139,7 @@ export default class SessionService extends SimpleAuthSessionService {
+             return;
+         }
+ 
+-        const loaderNode = this.showLoader('Starting session...');
++        const loaderNode = this.showLoader('Iniciando sessão...');
+         const removeLoaderNode = () => {
+             later(
+                 this,
+@@ -203,12 +203,12 @@ export default class SessionService extends SimpleAuthSessionService {
+             const user = await this.currentUser.load();
+ 
+             if (!user) {
+-                return this.invalidateWithLoader('Session authentication failed...');
++                return this.invalidateWithLoader('Falha na autenticação da sessão...');
+             }
+ 
+             return user;
+         } catch (error) {
+-            await this.invalidateWithLoader(getWithDefault(error, 'message', 'Session authentication failed...'));
++            await this.invalidateWithLoader(getWithDefault(error, 'message', 'Falha na autenticação da sessão...'));
+         }
+     }
+ 
+@@ -227,7 +227,7 @@ export default class SessionService extends SimpleAuthSessionService {
+                 transition.abort();
+             }
+ 
+-            await invalidateWithLoader(error.message ?? 'Session authentication failed...');
++            await invalidateWithLoader(error.message ?? 'Falha na autenticação da sessão...');
+             throw error;
+         };
+ 
+@@ -255,7 +255,7 @@ export default class SessionService extends SimpleAuthSessionService {
+         bootReport('workspace');
+ 
+         if (!user) {
+-            return fail(new Error('Session authentication failed...'));
++            return fail(new Error('Falha na autenticação da sessão...'));
+         }
+ 
+         return user;
+@@ -321,7 +321,7 @@ export default class SessionService extends SimpleAuthSessionService {
+      * @param {String} loadingMessage
+      * @return {Promise}
+      */
+-    invalidateWithLoader(loadingMessage = 'Ending session...') {
++    invalidateWithLoader(loadingMessage = 'Encerrando sessão...') {
+         // if loader node is open already just invalidate
+         if (this.isLoaderNodeOpen === true) {
+             return this.session.invalidate();
+diff --git a/addon/services/theme.js b/addon/services/theme.js
+index 82538533ed9e16f286f7447961243fdbc9345dbc..62b08463767885c8cb2d59b35540a62c4d960722 100644
+--- a/addon/services/theme.js
++++ b/addon/services/theme.js
+@@ -58,6 +58,7 @@ export default class ThemeService extends Service.extend(Evented) {
+      */
+     set activeTheme(theme) {
+         document.body.dataset.theme = theme;
++        document.documentElement.dataset.theme = theme;
+         this.currentTheme = theme;
+     }
+ 
+diff --git a/addon/services/workspace.js b/addon/services/workspace.js
+index 36bcab9faf00454d85cd9e4e04f753e4aff89ddc..c1c0ef0b8a82f0d39df0ceffbdf6f539baed6262 100644
+--- a/addon/services/workspace.js
++++ b/addon/services/workspace.js
+@@ -52,7 +52,7 @@ export const SYNC_DELAY = 800;
+  *
+  * @type {String}
+  */
+-export const DEFAULT_WORKSPACE_NAME = 'Workspace';
++export const DEFAULT_WORKSPACE_NAME = 'Área de trabalho';
+ 
+ /**
+  * Tab statuses; anything else becomes null.
+diff --git a/addon/utils/corslite.js b/addon/utils/corslite.js
+index dc44a2368e87d9fd9966de523611b274981d111d..7ca3d3cc7675636e58275614333667e5c32ec82d 100644
+--- a/addon/utils/corslite.js
++++ b/addon/utils/corslite.js
+@@ -4,7 +4,7 @@ function corslite(url, callback, cors) {
+     var sent = false;
+ 
+     if (typeof window.XMLHttpRequest === 'undefined') {
+-        return callback(Error('Browser not supported'));
++        return callback(Error('Navegador não suportado'));
+     }
+ 
+     if (typeof cors === 'undefined') {
+diff --git a/addon/utils/download.js b/addon/utils/download.js
+index 342c7ad13cfecea10fe84a1cae807d49b938fa34..cf3dc91147b37ca1e596435d8386dcfa65a63273 100644
+--- a/addon/utils/download.js
++++ b/addon/utils/download.js
+@@ -127,7 +127,7 @@ export default function download(data, strFileName, strMimeType) {
+             if (!window.open(url)) {
+                 // popup blocked, offer direct download:
+                 /* istanbul ignore if -- covering this would navigate the page away, taking the test run with it */
+-                if (confirm('Displaying New Document\n\nUse Save As... to download, then click back to return to this page.')) {
++                if (confirm('Exibindo novo documento.\n\nUse Salvar como... para baixar e depois volte para esta página.')) {
+                     location.href = url;
+                 }
+             }
+diff --git a/addon/utils/get-current-nested-controller.js b/addon/utils/get-current-nested-controller.js
+index a678c152f6a9830121898a5ed7542064a214fa61..adc3670d723e512f179b6427e77e69b586d77cc0 100644
+--- a/addon/utils/get-current-nested-controller.js
++++ b/addon/utils/get-current-nested-controller.js
+@@ -4,7 +4,7 @@ export default function getCurrentNestedController(owner, fullRouteName) {
+     if (!owner || !fullRouteName) return null;
+ 
+     // strip engine mount prefix once
+-    const mount = owner.mountPoint; // e.g. "console.fleet-ops"
++    const mount = owner.mountPoint; // ex.: "console.fleet-ops"
+     let local = fullRouteName;
+     if (mount && local.startsWith(mount + '.')) {
+         local = local.slice(mount.length + 1);
+diff --git a/addon/utils/get-pod-methods.js b/addon/utils/get-pod-methods.js
+index 69f7cdc0197c1ed73294fd377dd81ab8997ecaeb..a404248a09eb28c6a22e67240029797d1bf8e051 100644
+--- a/addon/utils/get-pod-methods.js
++++ b/addon/utils/get-pod-methods.js
+@@ -1,7 +1,7 @@
+ export default function getPodMethods() {
+     return [
+-        { name: 'None', value: null },
+-        { name: 'QR Code Scan', value: 'scan' },
+-        { name: 'Signature', value: 'signature' },
++        { name: 'Nenhum', value: null },
++        { name: 'Leitura de código QR', value: 'scan' },
++        { name: 'Assinatura', value: 'signature' },
+     ];
+ }

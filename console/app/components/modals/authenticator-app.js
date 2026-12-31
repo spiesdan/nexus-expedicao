@@ -15,6 +15,7 @@ import { task } from 'ember-concurrency';
  */
 export default class ModalsAuthenticatorAppComponent extends Component {
     @service fetch;
+    @service intl;
     @service notifications;
     // The constructor assigns the modal's options straight away, so this initializer
     // never runs.
@@ -43,13 +44,13 @@ export default class ModalsAuthenticatorAppComponent extends Component {
 
     setupOptions() {
         const titles = {
-            setup: 'Set up an authenticator app',
-            'recovery-codes': 'New recovery codes',
-            disable: 'Remove authenticator app',
+            setup: this.intl.t('console.authenticator.title-setup'),
+            'recovery-codes': this.intl.t('console.authenticator.title-recovery'),
+            disable: this.intl.t('console.authenticator.title-disable'),
         };
 
         this.options.title = titles[this.mode];
-        this.options.acceptButtonText = this.mode === 'disable' ? 'Remove authenticator app' : 'Continue';
+        this.options.acceptButtonText = this.mode === 'disable' ? this.intl.t('console.authenticator.remove-button') : this.intl.t('console.authenticator.continue');
         this.options.acceptButtonScheme = this.mode === 'disable' ? 'danger' : 'primary';
         this.options.keepOpen = true;
         this.options.confirm = (modal, done) => this.next.perform(modal, done);
@@ -94,7 +95,7 @@ export default class ModalsAuthenticatorAppComponent extends Component {
         if (this.mode === 'disable') {
             const response = await this.fetch.post('users/two-fa/authenticator/disable', { password });
             this.markChanged(response);
-            this.notifications.success('Authenticator app removed.');
+            this.notifications.success(this.intl.t('console.authenticator.removed'));
             return this.close(done);
         }
 
@@ -106,7 +107,7 @@ export default class ModalsAuthenticatorAppComponent extends Component {
 
         this.setup = await this.fetch.post('users/two-fa/authenticator/setup', { password });
         this.step = 'scan';
-        modal.setOption('acceptButtonText', 'Verify code');
+        modal.setOption('acceptButtonText', this.intl.t('console.authenticator.verify-code'));
     }
 
     markChanged(response) {
@@ -121,21 +122,21 @@ export default class ModalsAuthenticatorAppComponent extends Component {
     showRecoveryCodes(modal, recoveryCodes = []) {
         this.recoveryCodes = recoveryCodes;
         this.step = 'recovery-codes';
-        modal.setOption('acceptButtonText', "I've saved my recovery codes");
+        modal.setOption('acceptButtonText', this.intl.t('console.authenticator.saved-codes'));
         modal.setOption('hideDeclineButton', true);
     }
 
     @action async copyRecoveryCodes() {
         try {
             await navigator.clipboard.writeText(this.recoveryCodes.join('\n'));
-            this.notifications.success('Recovery codes copied.');
+            this.notifications.success(this.intl.t('console.authenticator.copied'));
         } catch {
-            this.notifications.error('Could not copy. Select the codes and copy them instead.');
+            this.notifications.error(this.intl.t('console.authenticator.copy-error'));
         }
     }
 
     @action downloadRecoveryCodes() {
-        const blob = new Blob([`Recovery codes\n\n${this.recoveryCodes.join('\n')}\n\nEach code can be used once.\n`], { type: 'text/plain' });
+        const blob = new Blob([`${this.intl.t('console.authenticator.download-header')}\n\n${this.recoveryCodes.join('\n')}\n\n${this.intl.t('console.authenticator.download-footer')}\n`], { type: 'text/plain' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;

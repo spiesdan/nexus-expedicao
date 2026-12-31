@@ -271,7 +271,7 @@ jobs:
 
       - name: Self-test dos fixes de boot/SRI/atribuição (node:test)
         working-directory: console
-        run: node --test tests/node/sanitize-dist-hosts.test.mjs tests/node/initializers-contract.test.mjs
+        run: node --test tests/node/sanitize-dist-hosts.test.mjs tests/node/initializers-contract.test.mjs tests/node/engine-ptbr-gate.test.mjs
 
       - name: Build de produção do console (sem runtime config hospedado)
         working-directory: console
@@ -291,6 +291,10 @@ jobs:
           ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates/status|ember_simple_auth-session' dist
           test -f dist/assets/nexus-boot-screen-*.css
           ! grep -RInE '<script[^>]*>[^<]|<style[^>]*>' dist/index.html
+
+      - name: Gate PT-BR do engine (sem literais ingleses conhecidos no bundle)
+        working-directory: console
+        run: node scripts/check-engine-ptbr.mjs dist
 
       - name: Instalar playwright-core para o smoke de boot (usa o Chrome do runner)
         run: |

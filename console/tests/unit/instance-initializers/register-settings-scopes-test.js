@@ -1,8 +1,7 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@fleetbase/console/tests/helpers';
-import { initialize, byIndex, adminDocsFor } from '@fleetbase/console/instance-initializers/register-settings-scopes';
+import { initialize, byIndex } from '@fleetbase/console/instance-initializers/register-settings-scopes';
 import { settingsScopeOf, reportsDrafts } from '@fleetbase/ember-ui/utils/settings-page';
-import windowDocsFor from '@fleetbase/ember-ui/utils/window-docs';
 
 /**
  * The scopes are module state in ember-ui, so each test registers them against a stand-in
@@ -15,14 +14,12 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
         const self = this;
         this.menuItems = {};
         this.menuPanels = {};
-        this.navigation = { groups: [], extensions: [] };
         this.services = {
             'service:intl': { t: (key) => `t(${key})` },
             'service:universe/menu-service': {
                 getMenuItems: (registry) => self.menuItems[registry],
                 getMenuPanels: (registry) => self.menuPanels[registry],
             },
-            'service:admin-navigation': this.navigation,
         };
         this.lookups = [];
         this.appInstance = {
@@ -68,7 +65,7 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
         this.menuPanels['console:settings'] = [{ title: 'Portal', items: [{ title: 'Customer portal', slug: 'portal', view: 'general', icon: 'store' }] }, { title: 'Empty' }];
 
         initialize(this.appInstance);
-        const scope = settingsScopeOf('console.settings.two-fa');
+        const scope = settingsScopeOf('console.settings.index');
 
         assert.strictEqual(scope.route, 'console.settings');
         assert.strictEqual(scope.title, 't(common.organization)');
@@ -76,7 +73,6 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
             scope.pages.map((page) => [page.id, page.title, page.route]),
             [
                 ['organization', 't(common.organization)', 'console.settings.index'],
-                ['two-fa', 't(common.two-factor)', 'console.settings.two-fa'],
                 ['auth', 't(common.authentication)', 'console.settings.auth'],
                 ['notifications', 't(common.notifications)', 'console.settings.notifications'],
                 ['console.settings.virtual:licenses:', 'Licenses', 'console.settings.virtual'],
@@ -84,7 +80,7 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
                 ['console.settings.virtual:portal:general', 'Customer portal', 'console.settings.virtual'],
             ]
         );
-        assert.deepEqual(scope.pages[4], {
+        assert.deepEqual(scope.pages[3], {
             id: 'console.settings.virtual:licenses:',
             title: 'Licenses',
             icon: 'id-card',
@@ -93,8 +89,12 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
             view: undefined,
             group: null,
         });
-        assert.strictEqual(scope.pages[6].group, 'Portal', 'a panel’s items carry its title');
+        assert.strictEqual(scope.pages[5].group, 'Portal', 'a panel’s items carry its title');
         assert.false(reportsDrafts('console.settings.index'));
+        assert.notOk(
+            scope.pages.some((page) => page.route === 'console.settings.two-fa'),
+            'the removed 2FA route is not listed'
+        );
     });
 
     test('the account: its pages, and none from extensions when there are none', function (assert) {
@@ -106,74 +106,18 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
             scope.pages.map((page) => [page.id, page.title, page.route]),
             [
                 ['profile', 't(common.profile)', 'console.account.index'],
-                ['auth', 'Sign-in & security', 'console.account.auth'],
-                ['organizations', 'Organizations', 'console.account.organizations'],
+                ['auth', 't(console.account-auth.page-title)', 'console.account.auth'],
             ]
         );
-    });
-
-    test('System admin: every group’s pages and every extension’s, route pages and panel pages', function (assert) {
-        this.navigation.groups = [
-            { slug: 'overview', title: null, pages: [{ id: 'overview', title: 'Overview', icon: 'wave-square', route: 'console.admin.index', badge: { count: 2 } }] },
-            { slug: 'platform', title: 'Platform', pages: [{ id: 'platform:messaging', title: 'Messaging', icon: 'envelope', slug: 'platform', view: 'messaging' }] },
-        ];
-        this.navigation.extensions = [{ slug: 'fleet-ops', title: 'Fleet-Ops', pages: [{ id: 'fleet-ops:routing', title: 'Routing', icon: 'route', slug: 'fleet-ops', view: 'routing' }] }];
-
-        initialize(this.appInstance);
-        const scope = settingsScopeOf('console.admin.virtual');
-
-        assert.strictEqual(scope.title, 'System admin');
-        assert.strictEqual(scope.heading, 'System admin');
-        assert.true(reportsDrafts('console.admin.branding'));
-        assert.deepEqual(scope.pages, [
-            { id: 'admin:overview', title: 'Overview', icon: 'wave-square', group: null, badge: { count: 2 }, route: 'console.admin.index' },
-            {
-                id: 'admin:platform:messaging',
-                title: 'Messaging',
-                icon: 'envelope',
-                group: 'Platform',
-                badge: null,
-                route: 'console.admin.virtual',
-                slug: 'platform',
-                view: 'messaging',
-                query: { tab: null, section: null, query: null },
-            },
-            {
-                id: 'admin:fleet-ops:routing',
-                title: 'Routing',
-                icon: 'route',
-                group: 'Fleet-Ops',
-                badge: null,
-                route: 'console.admin.virtual',
-                slug: 'fleet-ops',
-                view: 'routing',
-                query: { tab: null, section: null, query: null },
-            },
-        ]);
-        assert.ok(this.lookups.includes('service:admin-navigation'), 'the navigation is read when the pages are');
-    });
-
-    test('System admin’s guides follow the page and its tab', function (assert) {
-        initialize(this.appInstance);
-        const virtual = (slug, view, tab) => ({ name: 'console.admin.virtual', params: { slug }, queryParams: { view, tab } });
-
-        assert.strictEqual(adminDocsFor(virtual('platform', 'storage')), 'platform/system-setup/filesystem');
-        assert.strictEqual(adminDocsFor(virtual('platform', 'messaging')), 'platform/system-setup/mail', 'a page’s default guide');
-        assert.strictEqual(adminDocsFor(virtual('platform', 'messaging', 'push')), 'platform/system-setup/push-notifications', 'a tab with its own');
-        assert.strictEqual(adminDocsFor(virtual('platform', 'messaging', 'sms')), 'platform/system-setup/mail', 'a tab without one');
-        assert.strictEqual(
-            adminDocsFor({ name: 'console.admin.virtual.index', params: {}, parent: { params: { slug: 'extensions' } }, queryParams: { view: 'extensions', tab: 'registry' } }),
-            'platform/extensions/instance-registration',
-            'the slug from the parent route'
+        assert.notOk(
+            scope.pages.some((page) => page.route === 'console.account.organizations'),
+            'the removed organizations route is not listed'
         );
-        assert.strictEqual(adminDocsFor({ name: 'console.admin.virtual' }), null, 'no slug or view');
-        assert.strictEqual(adminDocsFor(virtual('platform')), null, 'no view');
-        assert.strictEqual(adminDocsFor(virtual('billing', 'plans')), null, 'a page without a guide');
-        assert.strictEqual(adminDocsFor({ name: 'console.admin.organizations.details' }), 'platform/identity-and-access/organizations');
-        assert.strictEqual(adminDocsFor({ name: 'console.admin.branding' }), 'platform/system-setup/branding');
-        assert.strictEqual(adminDocsFor({ name: 'console.admin.index' }), null);
-        assert.strictEqual(adminDocsFor(null), null);
+    });
 
-        assert.strictEqual(windowDocsFor('console.admin.branding', { name: 'console.admin.branding' }), 'platform/system-setup/branding', 'registered for the admin window');
+    test('the System admin scope is not registered', function (assert) {
+        initialize(this.appInstance);
+        assert.strictEqual(settingsScopeOf('console.admin.virtual'), null);
+        assert.strictEqual(settingsScopeOf('console.admin.organizations'), null);
     });
 });

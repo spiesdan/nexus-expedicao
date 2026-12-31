@@ -5,6 +5,7 @@ import { task } from 'ember-concurrency';
 
 export default class ModalsValidatePasswordComponent extends Component {
     @service fetch;
+    @service intl;
     @service notifications;
     // The constructor assigns the modal's options straight away, so this initializer
     // never runs.
@@ -20,8 +21,8 @@ export default class ModalsValidatePasswordComponent extends Component {
     }
 
     setupOptions() {
-        this.options.title = 'Validate Current Password';
-        this.options.acceptButtonText = 'Validate Password';
+        this.options.title = this.intl.t('console.modals.validate-password-title');
+        this.options.acceptButtonText = this.intl.t('console.modals.validate-password-accept');
         this.options.declineButtonHidden = true;
         this.options.confirm = (modal) => {
             modal.startLoading();
@@ -40,7 +41,7 @@ export default class ModalsValidatePasswordComponent extends Component {
 
             isPasswordValid = true;
         } catch (error) {
-            this.notifications.serverError(error, 'Invalid current password.');
+            this.notifications.serverError(error, this.intl.t('console.modals.invalid-current-password'));
         }
 
         if (typeof this.options.onValidated === 'function') {

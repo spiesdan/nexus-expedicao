@@ -3,6 +3,294 @@
 Todas as modificações são datadas UTC e ficam neste repositório público AGPL
 (Corresponding Source). Copyright e avisos upstream foram preservados.
 
+## 2026-12-31 — P3.2: console Fleet-Ops original + tradução PT-BR + marca/cor Nexus por org + rodapé legal
+
+**Escopo (decisão do dono via CTO, 31/12/2026; `gates/p3-2-reescopo-marca-e-cor-20261231.md`):** UI/UX do
+Fleet-Ops original preservada; só entram tradução PT-BR, paleta de marca por org, marca white-label
+(logo/favicon/título/login), rodapé/atribuição legal literal + oferta de fonte AGPL e o bloqueio de
+segurança já aprovado (admin/2FA/orgs). Sem tokens de layout/fonte/raio/tipografia, sem ícones ou
+componentes próprios, sem tela "Sobre e licenças" nova.
+
+**Arquivos (diff real vs `main` c6d56106):**
+- Tradução PT-BR: `console/translations/pt-br.yaml` (5.575 chaves no catálogo do app; **0 chaves sem
+  pt-BR no bundle efetivo** contra as 7.810 do `en-US` — suplementa as 4.493 chaves ausentes dos engines
+  `@fleetbase/fleetops-engine`, `@fleetbase/iam-engine`, `@fleetbase/ledger-engine`, `valhalla`/`vroom`,
+  preservando as existentes e neutralizando nomes do fornecedor em 15 valores herdados; 0 valores vazios),
+  `console/lib/locale-files/index.js` (pt-br e en-us no bundle; o app só opera em pt-BR), `console/app/routes/application.js`
+  (locale fixo `pt-BR`, ignora preferência legada en-US), `console/app/services/current-user.js` (novo: `setLocale`
+  sempre fixa `pt-BR`, mesmo que usuário/BFF traga `locale` legado), `console/app/services/language.js` (novo: seletor
+  oferece só pt-BR, sem `/lookup/countries` e sem trocar para en-US) e `console/app/components/layout/auth-shell/locale.js`
+  (opção única "Português (Brasil)", sem hint em inglês), textos fixos traduzidos em
+  `console/app/templates/console/{account.hbs,account/index.hbs,account/auth.hbs,settings/auth.hbs,settings/index.hbs,settings/notifications.hbs}`.
+- Textos hardcoded ativos traduzidos (PT-BR, chaves novas em `en-us.yaml`/`pt-br.yaml`): `console/app/components/two-fa-settings.hbs`,
+  `console/app/components/modals/authenticator-app.{hbs,js}`, `console/app/components/modals/leave-organization.hbs`,
+  `console/app/controllers/console/account/auth.js` (notificações/erros), `console/app/utils/get-two-fa-methods.js`
+  (métodos 2FA) e os modais `create-dashboard.hbs`, `edit-organization.hbs`, `validate-password.{hbs,js}`.
+  Também os 5 toasts de controllers ativos (`notifications.js`, `settings/index.js`, `settings/notifications.js`,
+  `account/index.js`, `settings/auth.js`), os toasts de excluir/marcar notificações como lidas
+  (`notifications.js`, chaves `console.toasts.notifications-deleted`/`notifications-marked-read`) e
+  `settings.map.map-section-help` ("widget Mapa da frota ao vivo").
+- Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
+  registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): tradução PT-BR dos
+  textos visíveis hardcoded do engine, sem tocar identificadores de código. Cobre:
+  (a) 276 `.hbs` (literais visíveis e branches `{{if ...}}`) — mantendo intactos `@name` de `FileUpload`/`UploadButton`
+  (fila de upload: `files`, `photos`/`Photos`, `serviceQuote`, `contact-photo`, `order-details-files`, `order-update-proof`,
+  `orchestrator-import`, `orchestrator-import-sheet`, `issue-files`), `name` de inputs radio (`fleetops-late-fit`,
+  `tp-channel`, `vehicle-papers-kind-ends`, `vehicle-papers-kind-needed`) e os comentários `{{!-- ... --}}` originais
+  (`@disabled`/`@permission="fleet-ops create order"` em `customer/order-form.hbs` e `modals/order-route-form.hbs`);
+  (b) 366 `.js` do engine — toasts/notificações (`notifications.*`/`notify.*`), títulos, rótulos, descrições,
+  placeholders, mensagens de estado vazio/erro e ações de modais (`title`, `label`, `description`, `text`, `message`,
+  `hint`, `helpText`, `placeholder`, `acceptButtonText`, `declineButtonText`, `primaryText`, `secondaryText`,
+  `filterLabel`, `filterComponentPlaceholder`, `body`, `error` etc.) e listas/opções visíveis (`fleet-ops-options.js`:
+  `label`/`description` de tipos/status/habilidades, preservando `value`); inclui `addon/extension.js` (widgets, menu de
+  cabeçalho, atalhos, itens de menu, rótulos do flyout) e `addon/controllers/settings/notifications.js`;
+  (c) correções de tradução D-03: "Play" → "Reproduzir", "Fall back to Google" → "Usar Google como alternativa",
+  placeholder de endereço PT-BR ("Av. Paulista, 1000, São Paulo"), "History" → "Histórico", "Spend" → "Gastos",
+  "Assignee" → "Responsável", "Trim" → "Acabamento", "Class" → "Classe", "Earliest/Latest" → "Mais cedo/Mais tarde",
+  "Request timeout" → "Tempo limite da solicitação", "Lookup Order" → "Consultar pedido", "Review" → "Revisar/Revisão",
+  "Order" (coluna) → "Pedido".
+  Nenhum nome de rota/atalho/ícone/chave i18n/valor de opção/permissão é alterado; parâmetros `@for`/`@accept`/`@permission`
+  preservados. Cobre os 195 literais/80 `.hbs`, o toast do engine, os 210 literais/86 `.js` apontados pelo Design/RQA
+  (D-02) e os achados D-01/D-03; gerado por `pnpm patch`/`pnpm patch-commit`.
+  Revisão de fraseado QA (D-03): descrições dos widgets em `extension.js` (gerado no build para
+  `console/app/extensions/fleet-ops.js`) ajustadas — "Classificação de motoristas por pedidos, % de pontualidade ou distância.", "Gastos do provedor,
+  transações não conciliadas e integridade da sincronização." e "Gastos com manutenção: vencida, programada e
+  acumulada no ano.".
+  Rodada RQA pós-`144bd8e1` (B-01): corrige os 14 resíduos ingleses apontados no bundle do engine —
+  `assign-offer.js` (ordinais `1º/2º/3º` e `Oferecer a N motorista(s)`/`Oferecer`), `canvas-route.js`
+  (`economia de N`, `N motorista(s) livre(s)`), `create-order-preview.hbs` (`Editar motorista`),
+  `onboarding/canvas.hbs` (`Adicione seus motoristas`), `device-event/details.js` e
+  `connectivity/events/index/details.js` (`Processado`/`Não processado`), `device-event-actions.js`
+  (`Evento marcado como processado.`), `connectivity/fuel-providers/details/transactions.hbs`
+  (descrição do estado vazio em PT-BR), `order-changes.js` (`chave(s)`), `matching-priority.js`
+  (`Referência de viagem/pedido do provedor`), `order-import.js` (`Iniciar envio`), `fleet-ops-options.js`
+  (`motoristas disponíveis`), `settings/navigator-app.hbs` (`aplicativo do motorista ... A Expedição atualiza`),
+  `admin/navigator-app.hbs` (`motoristas`, `Link direto copiado.`, `Link da web copiado. Ele funciona por 30 minutos.`).
+  `addon/components/modals/orchestrator-import.js` ganha aliases PT-BR para o novo modelo de planilha.
+  Patch final: 588 arquivos, `patch_hash 2e8501610f5ba93516049a828acc7a4bfa8b94c8532dfbf51b1a37585bca0905`.
+  B-02: `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` substituído por planilha própria
+  em PT-BR (abas `Pedidos` e `Instruções`, 46 colunas, comentários e dados de exemplo sintéticos brasileiros),
+  sem `Fleetbase`/`FleetOps`/texto em inglês (0 ocorrências).
+  Gate anti-regressão (V-02, decisão do CTO: zero inglês residual, sem waiver): `console/scripts/check-engine-ptbr.mjs`
+  varre o `dist` pós-build (`engine-*.js` de todos os engines, sem `engine-vendor-*`, e `console-*.js`) e falha se
+  sobreviver literal inglês conhecido (lista dos exemplos do TL/Design + resíduos RQA `Custom field`, `Pick a day`,
+  `File Size`, `Counting…`, `Actions for`, `Changes affect sync`, `of 100`, `an SMS`, `Too late`, `Dirigindo para a esquerda`,
+  `Nenhum driver`, `driver enviado`, `driver está obsoleta`, `Desistência`, `desistência`,
+  `Fleetbase_Order_Import_Template`, `Live Fleet Map` + os 14 resíduos de `144bd8e1`, ex.: `Ofereça para`,
+  `"driver":"drivers"`, `"Offer"`, `"1st","2nd","3rd"`, `saves ${`, ` free ${`, `Editar driver`,
+  `Adicione seus drivers`, `"Processed":"Unprocessed"`, `Event marked processed.`, `Fuel transactions appear here`,
+  `Provider trip/order reference`, `Iniciar upload`, `todos os drivers disponíveis`, `aplicativo de driver`,
+  `Fleet-ops atualiza`, `Deep link copied`, `Web link copied. It works for 30 minutes.`) e padrões regex para
+  plurais/interpolações compilados (`"driver":"drivers"`, `${"key"}${1===t?"":"s"}`, `` `${...}th` ``, `free ... driver(s)`,
+  `saves ${`); CI passo `Gate PT-BR do engine` no job `console` e autoteste em
+  `console/tests/node/engine-ptbr-gate.test.mjs` (5 testes; roda no self-test node:test do CI).
+  (d) glossário oficial PT-BR (Design UX, 14 termos): Bill to→Faturar para, Bed Length→Comprimento da caçamba,
+  Body Type→Tipo de carroceria, Staging→Em preparação (valor `staging` preservado), Breakdown→Quebra,
+  Flatbed→Plataforma, Flatbed / Step-deck→Plataforma / Prancha rebaixada, Unmatched→Não conciliadas/Sem correspondência,
+  Fallback→Alternativa, Chat→Conversa, Heading→Rumo, Neighborhood→Bairro, Play→Reproduzir,
+  Fall Back to Google→Usar o Google como alternativa, Create and dispatch→Criar e despachar;
+  (e) correções finais de literais visíveis restantes em getters/ternários/labels (ex.: "No carrier is connected yet…",
+  "No drivers yet…", "No load limit set for this vehicle", "No stop yet", "No changes yet", "No address was found there…",
+  "The order stays as it was.", "No driver assigned", "Not yet→Ainda não", "Queued→Na fila", "Completed→Concluído",
+  "No proof→Sem comprovante", "no ETA→Baixa confiança no ETA" etc.), preservando marcas: Leaflet, Google Maps, Valhalla.
+  Inclui também mensagens de erro/estado em "Failed to load"/"Unable to load"/"Could not load"/"Search failed" (traduzidas em PT-BR),
+  "No vehicle linked"→"Nenhum veículo vinculado" e o exemplo de tarifas "Cidade central: 2,50 por km…".
+  Corrige a regressão do filtro `fits` (chave/filtro preservados `fits`, só o rótulo traduzido), fecha literais visíveis
+  restantes de RQA/D-02 (None, Pickup/Drop-off, Draft, Empty, datas Hoje/Amanhã/Ontem, Assign, View activity, etc.),
+  erros internos em inglês dos serviços de rota/movimento e mantém os aliases de importação do orquestrador intactos.
+  Rodada final (revisão QA/RQA de 31/12): restaura a atribuição legal literal AGPL/upstream nos 3 templates
+  (`public-inspection.hbs`, `tracking-page.hbs`) e o comentário de licença de `operations/scheduler/index.hbs`;
+  traduz os empty states/botões restantes (`filteredTitle`/`filteredDescription`/`primaryText`/`Refresh`/criação),
+  resíduos JS visíveis (paradas, tempos relativos, capacidades, contagens, datas, revisão de combustível),
+  corrige "Desistência"→"Entrega" e "Retornar"→"Retorno" nas paradas de entrega/retorno (glossário/yaml) e
+  neutraliza "Fleet-Ops" visível residual (toasts, fallback, menu de topo e mensagem de carregamento);
+  `pt-br.yaml` normaliza também os valores visíveis `driver(s)`→`motorista(s)` e `Desistência/desistência`→
+  `Entrega/entrega` (preservando placeholders `{driver}`/`{driverName}` e a chave técnica `driver_pay`).
+  Rodada RQA/Design (D-02/D-03): pluralizações/interpolações visíveis em PT (`parada(s)`, `item(ns)`,
+  `arquivo(s)`, `chave(s)`, `campo(s)`, `alteração(ões)`, `dia(s)`, `restante(s)`, `dia da semana`/meses),
+  `Left`→`Restante`, `about`→`cerca de`, `an SMS`→`SMS`, `Pick a day`→`Escolha um dia`,
+  `File Size`→`Tamanho do arquivo`, `Edit:`→`Editar:`, `Attach`→`Anexar`, `Counting…`→`Contando…`,
+  `Actions for`→`Ações para`, `of 100`→`de 100`; `driver` em texto PT→`motorista`; `desistência`→`entrega`;
+  `denyAccess({module:'Fleet-Ops'})`→`'Expedição'`; template de importação servido local em
+  `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` (planilha PT-BR sem marca, ver B-02 acima);
+  `app/components/device/panel-tabs/{events,sensors,vehicle}` do pacote engine alinhados ao addon em PT-BR.
+  Rodada Design/QA/RQA pós-`8f3ac458` (B-02): o bundle real do engine ainda exibia inglês visível e mistraduções —
+  preview IA (`Cancelled`/`Ready`/`Needs info`→`Cancelado`/`Pronto`/`Faltam informações`), status e diagnóstico de
+  provedor (`Syncing`/`Needs attention`/`Configured`→`Sincronizando`/`Precisa de atenção`/`Configurado`,
+  `Run Test`→`Executar teste`, `Testing provider credentials...`→`Testando credenciais do provedor...`,
+  `Sandbox / test account`→`Ambiente de teste / conta de teste`, `Production`→`Produção`, `Sync job`→`Tarefa de
+  sincronização`, `Environment`/`Host`/`Authentication`→`Ambiente`/`Servidor`/`Autenticação`), abas do drawer do mapa
+  (`Routes`/`Places`/`Positions`/`Geofences`→`Rotas`/`Locais`/`Posições`/`Cercas`, com `TAB_PAGES`, contagens e
+  `setCount` alinhados aos títulos PT-BR), rótulos de geofence (`Entered`/`Exited`/`Dwelled`→`Entrada`/`Saída`/
+  `Permanência`, chaves `geofence.*` preservadas), dimensões (`Length`/`Width`/`Height`→`Comprimento`/`Largura`/`Altura`),
+  HUD/status (`Late`→`Atrasadas`, `None`→`Nenhuma`/`Nenhum`, `Published`→`Publicado`, `Synced`→`Sincronizado`),
+  fallbacks/rótulos (`Book`→`Reservar`, `Unattached`→`Não vinculado`, `Requested dates `→`Datas solicitadas `,
+  ` Border Color`→` Cor da borda`, `Latitude, longitude`→`Ex.: -23.5505, -46.6333`, `Unnamed resource`→`Recurso sem nome`,
+  `Someone`→`Alguém`, `Resource`→`Recurso`, `Maintenance`→`Manutenção`, `Attached asset`→`Ativo vinculado`),
+  fraseado `operadora`→`transportadora` (47 ocorrências no engine), `Livro`/`Livros`→`Reservar`/`Reserva automática`,
+  `HEC`→`Previsão`, `Claro`→`Limpar`, `Devido`→`Vencimento`, `Desanexado`→`Não vinculado(s)` e ajustes de texto do
+  onboarding/combustível/telemática; `Unknown Engine` é nome de classe interna e permanece. O gate
+  `check-engine-ptbr.mjs` ganha `KNOWN_FLEETOPS_ENGLISH` (37 literais B-02) e `KNOWN_FLEETOPS_PATTERNS`
+  (`operadora`, `Livro(s)`, `HEC`), cobrados no bundle do `fleetops-engine` (sem afetar outros engines), com
+  autoteste ampliado para 7 testes; `console/translations/pt-br.yaml` também corrige os termos D-03 herdados do
+  lote automático (`projeto de lei para`→`Faturar para`, `Cair pra trás`→`Alternativa`, `Bater papo`→`Conversa`,
+  `Folheto`→`Leaflet`, `Estádios`→`Stadia`, `Azulejos`→`Blocos do mapa`, `Luz`→`Claro`, `Fracassado`→`Falhou`,
+  `HEC`→`Previsão`, `Habitar`→`Permanência`, `Hospedar`→`Servidor`, `Devido`→`Vencimento`, `Publicado`→`Emitida`
+  em notas, `Unid`→`Itens`, `Lenda`→`Legenda`, `Encomendar eventos`→`Ordenar eventos`, `Desanexado`→`Desvinculado`).
+  Patch final: 588 arquivos, `patch_hash 2e8501610f5ba93516049a828acc7a4bfa8b94c8532dfbf51b1a37585bca0905`.
+  Rodada glossário oficial + B-03 (Design/QA/RQA de 31/12): comentários JS/HBS corrompidos por tradução automática foram
+  restaurados ao upstream (18 arquivos que só tinham comentário alterado saíram do patch; total 627). Aplicado o glossário
+  PT-BR de 14 termos e literais visíveis (`Bill to`→Faturar para, `Bed Length`→Comprimento da caçamba, `Body Type`→Tipo
+  de carroceria, `Staging`→Em preparação, `Breakdown`→Quebra/detalhamento, `Flatbed`/`Step-deck`→Plataforma/Prancha
+  rebaixada, `Unmatched`→Não conciliadas/Sem correspondência, `Fallback`→Alternativa, `Chat`→Conversa/Conversar,
+  `Heading`→Rumo/Título, `Neighborhood`→Bairro, `Play`→Reproduzir, `Fall Back to Google`→Usar o Google como alternativa,
+  `Create and dispatch`→Criar e despachar), com literais das listas QA/Design em `.hbs`/`.js` e `ordem`/`Motoristas` etc.;
+  `Navigator` visível→Aplicativo do motorista (0 `Navigator`; `App do motorista` também alinhado), `Orchestrator`→Orquestrador
+  (incl. logs `[Orquestrador]`), `Avaliação incomparável`→Revisar não conciliadas, `order-status` PT em `pt-br.yaml`
+  (Criado/Pronto/Despachado/Iniciado/Concluído/Cancelado), `live-map.card.heading`/`resource-summary.facts.heading`→Rumo,
+  `resource.chat-*`→conversa, `menu.navigator-app`→Aplicativo do motorista. O engine ganha `humanizeStatus`/chips PT
+  (`Criado/Despachado/Concluído/Padrão`, `N ativo(s)`), badge `Detalhes` via `order-status.dispatched` e datas pt-BR via
+  `setDefaultOptions({locale: ptBR})` em `console/app/instance-initializers/date-fns-locale.js` + helper `format-date-fns`.
+  Patch novo do chrome `@fleetbase/ember-ui@0.5.0` (256 arquivos; `patch_hash cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`)
+  traduz o chrome hardcoded (`All records`→Todos os registros, `pinned left/right`, `columns · hidden`, `Advanced · AND/OR`,
+  `More actions`, `Click to copy`, `New tab`, `Jump to a … page`, `Comments did not load`/`The rest is fine`/`Try again`,
+  `Find a setting`, `Open as tab`, `Split`, `Search`, `Home`, `Workspace Home`, `Edited`, `Clean all`, paginação `1–N de M`,
+  menus do topo/workspace/dock, folha de atalhos, paleta de comandos, comentários/atividade, chat e humanização de status
+  PT em `safe-humanize`/`smart-humanize`). Patch `@fleetbase/ember-core@0.5.2` (20 arquivos;
+  `patch_hash c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`): workspace padrão `Área de trabalho` e
+  `humanizeRouteSegment` com rótulos PT (Início/Configurações/Conta/Gestão/Motoristas/etc para crumbs/tabs). Patch
+  `@fleetbase/ledger-engine@0.2.0` (160 arquivos; `patch_hash 9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`):
+  shim da extensão em PT (`Fatura/Faturas`, carteiras, transações, relatórios e widgets). Gate V-02 ampliado:
+  `KNOWN_FLEETOPS_ENGLISH`/`KNOWN_FLEETOPS_PATTERNS` (B-02+B-03/glossário: `Dispatched`, `Navigator`, `Orchestrator`,
+  `N active` etc), `KNOWN_CONSOLE_ENGLISH` (`Invoice`/`Invoices`) e `KNOWN_VENDOR_ENGLISH`/`KNOWN_VENDOR_PATTERNS`
+  (chrome do vendor principal `assets/vendor-*.js`), 9 testes `node:test`.
+
+  Rodada RQA/QA/Design + O-1 Segurança pós-`907f8216`: `@fleetbase/ember-ui@0.5.0` (256 arquivos; `patch_hash cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`) fecha os resíduos visíveis do vendor em PT-BR (hunks parciais `activity-feed`/`docs-panel-content`/`dock-customizer` — inclusive aria-label `Activity`→Atividade; componentes hardcoded de exclusão, upload de imagem, mapa, notificações, `Select All/None`, `Waiting for you`, `Select one or more teammates`, comentários/conversa, verificação de e-mail, relatório, licença; `New Chat`→Nova conversa, `Search Input`/`Search`→Campo de busca/Buscar, `Canvas Settings`→Configurações da tela, `Organization settings`→Configurações da organização, `Home`→Início, `Refresh`→Atualizar, `Powered by`→Desenvolvido por; atributos `@name`/`@helpText`/`@text`/`@label` e listas/editor de texto/query builder/report builder em PT-BR; mensagens do chat/erro/notificação) e corrige o O-1 (TDZ): `chosenLocale = locale ?? ptBR` movido para depois da desestruturação em `helpers/format-date-fns.js`, com teste `node:test` que invoca o helper e valida `31 de dezembro de 2026`; `components/layout/resource/tabular.js` concorda `1 fixada à esquerda`/`N fixadas`; `fileQueueColumns`/`modals` do `ember-core@0.5.2` (20 arquivos; `patch_hash c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`) em PT-BR (`Importar ... com planilhas`, `Iniciar importação`, ações em massa, exportar/baixar, notificações de sessão/autenticação, criação de campo/relatório, `Expedicao_${templateModelName}_Import_Template.xlsx` sem marca do fornecedor) e `@fleetbase/ledger-engine@0.2.0` (160 arquivos; `patch_hash 9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`) traduz integralmente templates/atributos/menus/controllers/fallbacks JS do ledger (Faturas, carteiras, contas, lançamentos, relatórios, gateways, modais, `The report couldn’t load.`→Não foi possível carregar o relatório, `Try again`→Tentar novamente, `Unable to load...`/`Failed to load...`, `Balanced`→Equilibrado, `As of`→Em, etc.) e o menu de cabeçalho vira `Financeiro` com atalho `Faturas` (decisão do TL, ledger mantido no menu). Engine `@fleetbase/fleetops-engine@0.8.1` (588 arquivos; `patch_hash 2e8501610f5ba93516049a828acc7a4bfa8b94c8532dfbf51b1a37585bca0905`) corrige `0 de 2 paradas feito`→`feitas`; `check-engine-ptbr.mjs` amplia `KNOWN_VENDOR_ENGLISH/PATTERNS` e ganha `KNOWN_LEDGER_ENGLISH/PATTERNS` próprios do bundle do ledger + heurística de nós de texto `[1,"…"]` fora das listas fechadas em vendor/ledger (com catálogo de tradução removido), 12+ testes `node:test` (inclui helper `format-date-fns`); saída local: `OK check-engine-ptbr: 7 bundles sem 246 literais e 35 padrões ingleses conhecidos.`
+
+- Conta/segurança: `console/app/controllers/console/account/organizations.js` passa a usar chaves
+  `console.account-organizations.*` (PT-BR em `translations/pt-br.yaml`; textos en-US preservados em
+  `translations/en-us.yaml` como fallback dos testes); `console/app/controllers/auth/verification.js`
+  usa `auth.verification.*` (PT-BR/en-US); valores EN restantes no `pt-br.yaml`
+  (`auth.confirm-email-change.message-text`, `install.not-configured-{title,message}`,
+  `vehicle-papers.form.renew-note{,-no-end}`) traduzidos; seletor de idioma restrito a pt-BR (`locale.js`,
+  `language.js`) para não expor o catálogo en-US com nomes do fornecedor.
+- Guarda A-1: `scripts/ci/license_gate.py` exige a atribuição legal literal AGPL/upstream nos 3 pontos do
+  patch do engine (`public-inspection.hbs` ×2, `tracking-page.hbs` ×1) e em `app/index.html`/`auth-shell.hbs`,
+  e reprova `Expedição Pte`/`Expedição/Expedição`/`Expedição's dual AGPL` (self-test com 13 mutações).
+- Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
+  claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
+  (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
+  `--fb-accent*`, `--fb-auth-link*`, `--fb-focus`, só hex; favicon e título do contexto), `console/app/initializers/marca.js`,
+  `console/app/adapters/brand.js` (marca do contexto P3.1 `GET /api/v1/expedicao/console/context` em vez de
+  `/settings/branding`), `console/app/serializers/brand.js` (normaliza o sub-objeto `marca` do contexto para o
+  model Brand e aplica paleta/favicon/título), `console/app/models/brand.js`.
+- Marca/legal: `console/app/components/logo-icon.{hbs,js}` (sem `alt="Fleetbase"` nem fallback do fornecedor;
+  logo/nome do contexto, fallback "Expedição"), `console/app/components/layout/auth-shell.{hbs,js}` (mesma
+  estrutura/classes do upstream; rodapé com a atribuição nominativa literal e links legais same-origin; rótulos
+  PT-BR; marca em `<header>` para o landmark), `console/app/components/layout/auth-shell/locale.{hbs,js}` (rótulos
+  PT-BR do menu de idioma e nome acessível = texto visível),
+  `console/app/components/layout/auth-shell/steps.{hbs,js}` (mesmos pontos do upstream com o texto para leitor de
+  tela em PT-BR, "Etapa X de Y") e o rodapé estático `#nexus-legal-links` de `console/app/index.html` com a mesma
+  atribuição. `index.html` também remove `maximum-scale=1` do viewport (axe `meta-viewport`; sem mudança visual).
+- `pt-br.yaml`: `auth.login.heading-app` = "Acessar {appName}"; o logo do contexto só aceita URL same-origin
+  (`/...`) ou `data:image/...` (parecer AppSec O3), senão cai no nome textual.
+- Bloqueio de segurança (sem redesenho): `console/app/templates/console/admin.hbs`,
+  `console/app/templates/console/account/organizations.hbs`, `console/app/templates/console/settings/two-fa.hbs`
+  (recurso indisponível) e remoção de `UpdateNotice`/`TwoFaEnforcementAlert` de `console/app/templates/console/home.hbs`.
+- Rotas removidas do router (O1, segurança): `console/app/router.js` e `console/router.map.js` não registram mais
+  `console.admin*` (admin/config/branding/oauth/orgs/schedule/etc.), `auth` legado (`forgot-password`,
+  `reset-password`, `two-fa`, `verification`, `confirm-email-change`, `verify-contact`), `account.organizations`
+  nem `settings.two-fa`; `router.map.js` também remove `install`, `onboard`, `invite`, `oauth`/`oauth-callback` e
+  `portal-login`. Ficam só `auth.login`, `console.home/notifications`, `account`/`settings` virtuais e a página
+  pública `/~/...`; `/source`, `/licenses` e `/legal/*` são páginas do Nexus fora do console.
+- Escopos de Configurações (`console/app/instance-initializers/register-settings-scopes.js`): removidos
+  `console.settings.two-fa`, `console.account.organizations`, o escopo/`registerWindowDocs` de `console.admin`
+  e os helpers mortos `adminPage`/`ADMIN_DOCS`/`adminDocsFor` (nada no trilho de conta/configurações aponta
+  para rota removida — achado R2 do RQA); o item de conta usa `console.account-auth.page-title` (PT-BR).
+  Testes ajustados ao mapa Nexus (`console/tests/unit/router-test.js` e
+  `console/tests/unit/instance-initializers/register-settings-scopes-test.js`).
+- Bundle/chunk admin (O1): `console/lib/admin-file/index.js` deixa de gerar `assets/@fleetbase/console-admin-*.js`
+  e `<meta name="fleetbase:admin">`; em produção os componentes de `console/app/components/admin` saem do bundle
+  do console (em dev/testes continuam como antes).
+- Link legal literal restaurado: "Sobre e licenças" (`/licenses`) em `console/app/index.html` e
+  `console/app/components/layout/auth-shell.hbs` (igual ao baseline P3.0.3).
+- Login sem rotas removidas (achado R1 do RQA): `console/app/templates/auth/login.hbs` deixa de oferecer as
+  ações de recuperação de senha/2FA/verificação (links "Esqueceu sua senha?", "Enviar link de redefinição" e
+  a etapa alternativa "Tentar de outra forma", que não existe no console Nexus) e `console/app/controllers/auth/login.js`
+  não redireciona mais para `auth.forgot-password`, `auth.verification`, `auth.two-fa` nem `onboard`:
+  resposta com `twoFaSession` mostra `auth.login.two-fa-unavailable` ("A verificação em duas etapas não está
+  disponível neste console."), conta não verificada/pedido de redefinição mostram os avisos traduzidos
+  `auth.login.unverified-notification`/`auth.login.password-reset-required` no próprio formulário; ações
+  `forgotPassword`, `sendUserForEmailVerification`, `sendUserForPasswordReset`, `transitionToOnboard`,
+  `showWays`/`usePassword` removidas; chave nova `auth.login.two-fa-unavailable` em `en-us.yaml`/`pt-br.yaml`;
+  testes unitários do controller ajustados (`console/tests/unit/controllers/auth/login-test.js`).
+- Rodada final QA/RQA/Design pós-`32ffc3f5` + decisão legal do CTO: os 3 arquivos legais do `@fleetbase/ember-ui`
+  (`modals/fleetbase-legal-notice.hbs` e `fleetbase-attribution.{hbs,js}`) voltam ao literal upstream em inglês
+  (`Fleetbase Pte. Ltd.`, AGPL/comercial, 4 links oficiais), protegidos do brand swap e do sanitize; a isenção de
+  host `fleetbase.io` vale só dentro do bloco legal (3 ocorrências: ícone + links licensing/commercial; os 4 links
+  oficiais incluem os 2 `github.com/fleetbase`) e qualquer `fleetbase.io` fora dele continua reprovando
+  (`sanitize-dist-hosts.mjs` + teste dedicado). O crédito de atribuição preserva `Fleetbase` e sanitiza hosts.
+  Tradução completada no vendor/ledger/engine (`notification-panel`, `report-builder`, `org-invitation`,
+  `custom-fields-manager`, `activity-log`, `comment-list`, `chat-tray`, `resource-context-panel`, badges/copy do
+  ledger, `humanize` de status/tipos/português no `status-labels`, booleanos Sim/Não nas tabelas, títulos de páginas
+  do ledger em PT literal no `extension.js`, labels de ambiente/gateway, `activity/logic-builder`, `sheet-pills`,
+  `tracking`, `assign-candidates`, `order-details`, `carrier/hub`, `fuel-transaction-action`, SQL/aliases de importação
+  restaurados aos identificadores funcionais) e identifica correções funcionais (comparações/`sort`/`queryParams`/
+  `resource.set`/classes CSS/`endsWith('not found')`/`not null`/enum de rastreamento) revertidas para não quebrar
+  filtros, ordenação, classes e payloads. Gate V-02 ganhou `englishJsUiCandidates` (heurística de literais JS de UI:
+  `label`/`title`/`name`/`text`/`message`/`body`/`description`/`placeholder`/`helpText`/`acceptButtonText`/
+  `confirmTitle`/`confirmBody`/`aria-label`/`@tip`/`notifications.*`) para vendor/ledger/engine, `LEGAL_LITERAL_EXCEPTION`
+  estrita ao bloco legal, allowlist técnica (fontes, países/moedas, aliases de importação) e 20 testes `node:test` no total;
+  fixtures locais corrigidos (respostas de notificações/chat/dashboards, dados de mapa/veículos/motoristas, tabelas do
+  Financeiro e painel de notificações) para capturas reais nos 2 temas. Patch final: `ember-ui` 255 arquivos
+  `patch_hash cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`; `ember-core` 20 arquivos
+  `patch_hash c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`; `ledger-engine` 160 arquivos
+  `patch_hash 9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`; `fleetops-engine` 588 arquivos
+  `patch_hash 2e8501610f5ba93516049a828acc7a4bfa8b94c8532dfbf51b1a37585bca0905`.
+- Rodada final (revisão TL/RQA pós-`75ebcfab`): corrige também `canvas-stop.hbs` ("Coleta … para N entregas. Os itens pertencem à parada em que são deixados.") e `order-changes.js` (labels `janela de tempo` e fallback `Conforme o pedido`), além de validar no patch aplicado em tarball limpo e no artefato real os 13/14 pontos de atributos/headings e a varredura ampliada de literais (`Fracassado`/`folheto`/`Pickup`/`Drop-off`/`None`/`Empty`/`A file`/`km to go`/`Assign` = 0 como literais visíveis); `NATIVE_FORM_TITLES` em PT-BR, `fits` preservado.
+- Rodada final consolidada (reforço do CTO `7974f0bf`): o `fleetbase-legal-notice.hbs` remove o ícone remoto (`fleetbase.io/images/filled-icon.png`);
+  o `sanitize-dist-hosts.mjs` mantém a isenção de host estrita aos 4 links oficiais (`OFFICIAL_LEGAL_LINKS`: 2 `fleetbase.io/licensing*`
+  + 2 `github.com/fleetbase/*`) com teste que prova que host extra dentro do bloco legal também é sanitizado e que só 2 ocorrências
+  `fleetbase.io` sobrevivem (links oficiais; crédito de atribuição sanitiza `licensingUrl`). Traduzidos os literais novos da QA:
+  vendor `label:"Configuration"`→Configuração, `Calculate Days Between Dates`→Calcular dias entre datas, `Safe Division`→Divisão segura,
+  botão `Use`→Usar, `acceptButtonText:"Done"` do metadata-editor→Concluído (permanece `Done` no modal jurídico/atribuição protegido),
+  Leaflet `Zoom in`/`Zoom out`/`Marker`→Ampliar/Reduzir/Marcador (sanitize) e ledger `label:"Configuration"`→Configuração. Gate V-02:
+  exceção de literal legal escopada por módulo (`splitLegalSegments` em `fleetbase-legal-notice`/`fleetbase-attribution` via `allowLegal`;
+  fora do módulo, `Done`/`Open source...` reprovam), listas novas de vendor/ledger/Leaflet/posicional `"Use"`, e teste CLI prova rc≠0
+  com residual e rc=0 limpo (23 testes `node:test`). Patches finais: ember-ui 256 arquivos
+  `patch_hash cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`; ledger 160 arquivos
+  `patch_hash 9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`; fleetops 588 arquivos
+  `patch_hash 2e8501610f5ba93516049a828acc7a4bfa8b94c8532dfbf51b1a37585bca0905`; ember-core 20 arquivos
+  `patch_hash c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`.
+- Rodada final consolidada pós-varredura ampla QA/RQA e marca visível: `fuel-transaction.js` `purchaseGroups` 100% PT (`Compra`,
+  `Indisponível`, `Valor`, `Quantidade`, `Forma de pagamento`, `Odômetro`, `Número da fatura`, `Alíquota/Taxa de IVA`, `Posto`, `Cidade`,
+  `Número interno/da estrutura/da viagem/de série`, `Indicativo`); `order/panel-header` (`Despachado/Agendado/Criado`); fallbacks
+  `Cliente`/`Transportadora` e placeholder `Rua, complemento, CEP, coordenadas`; `tracking` (`Não atribuído`/`Aguardando sinal de GPS`/
+  `Aguardando início`); `assign-facilitator` (`Fornecedor/Pessoa`); `fuel-transaction-action` (`Posto indisponível`); `issue/details`
+  (`Não atribuído`); `onboarding` (`Portal do cliente`); `order-import` (`Processando...`); status de telemetria e filtros
+  (`Criado entre`, `Última atualização entre`, `ID da carga`, `Motorista/Veículo`); `assign-candidates` `off-line`; telas de
+  dispositivo com `connectionLabel` PT (`On-line/Off-line/Off-line recentemente/Nunca conectado/Off-line há muito tempo`), sem
+  `online/offline` visíveis; brand visível neutralizada (`Buscar...`, `Oculto`, `preparam a operação`, `Criando pedido...`, `Bem-vindo`,
+  `Tarifas de serviço definem como a operação precifica...`, `Na operação`, telemática/eventos com `a operação`; literal legal obrigatório
+  de atribuição preservado em `public-inspection`/`tracking-page`). Hashes finais: ember-ui 256 `patch_hash
+  cbc2c5e78c925795d6e9b4651ae22a5048eaffd0553fb303149a61fbc883ab47`; fleetops 588 `patch_hash
+  2e8501610f5ba93516049a828acc7a4bfa8b94c8532dfbf51b1a37585bca0905`; ledger 160 `patch_hash
+  9ea73668b21e2e05910b31a4e5eee4ad33e6abb6010c68552dd4f4f937559695`; ember-core 20 `patch_hash
+  c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0`.
+- Ajuste final da varredura: `live-operations.js` (`On-line/Off-line` e `fleetSize` em PT `motorista(s)/veículo(s)`) e `order-details.js` (`driverCaption` `On-line/Off-line`), fechando `online/offline` visíveis; `fleetops` patch_hash final `2e8501610f5ba93516049a828acc7a4bfa8b94c8532dfbf51b1a37585bca0905`.
+- Rodada final consolidada (decisão CTO `324c7fde`, pareceres QA/Design/RQA): fecha os resíduos finais de inglês e o layout/contraste AA do selo legal.
+  - Vendor `@fleetbase/ember-ui@0.5.0`: `coordinates-input` `Lookup`/`Done` → `Buscar`/`Concluído`; `signature-pad` `undoLabel`/`doneLabel` → `Desfazer`/`Concluído`; `report-builder` `JOIN_TYPES` (Interna/Esquerda/Direita/Completa) e `OPERATORS` (Contém/Não contém/Em lista/Fora da lista/Vazio/Preenchido, valores SQL preservados); `resource-descriptors/core` `Owner`/`Members`/`Timezone` → `Responsável`/`Membros`/`Fuso horário`; `tip-tap-editor` (Itálico/Sublinhado/Tachado/Sobrescrito/Subscrito/Título 1–3/Padrão/Título/Fonte/Alinhar/Parágrafo/Citação/Bloco de código/Inserir linha horizontal/Negrito/Inserir vídeo do YouTube) e `template-builder` `Insert Formula` → `Inserir fórmula`.
+  - Ledger `@fleetbase/ledger-engine@0.2.0`: modal de reembolso/histórico `Customer Email` (2×) → `E-mail do cliente`, `Customer Refund Link` → `Link de reembolso do cliente`, título `Refunds ${invoice.number}` → `Reembolsos ${invoice.number}`; formulários `Code` → `Código`, `Customer` → `Cliente`, `Owner UUID` → `UUID do proprietário`, `Currency` → `Moeda`.
+  - Novo patch `@fleetbase/fleetops-data@0.2.6` (`console/patches/@fleetbase__fleetops-data@0.2.6.patch`, 1 arquivo): `addon/models/service-rate.js` traduz `Distance rule` → `Regra de distância` e `Fallback distance` → `Distância alternativa` (valores de unidade/tipo preservados).
+  - `@fleetbase/ember-core@0.5.2` (21 arquivos): `services/theme.js` sincroniza `document.documentElement.dataset.theme` com `document.body.dataset.theme`, impedindo que variantes `dark:` do Tailwind vazem no tema claro (corrige contraste das células/links/traços das tabelas do engine no claro).
+  - CSS `console/app/styles/marca.css` + observador em `console/app/utils/marca.js`: o canvas (`body:has(#nexus-legal-links) .console-canvas`) termina acima do rodapé legal pela altura medida em runtime (`--nexus-legal-height`), eliminando a sobreposição do rodapé fixo sobre taskbar/mapa (B-05); no telefone (≤640px) a `.fb-phone-tabbar`, a `.fb-phone-sheet` e os popovers fixos sobem a mesma altura (`bottom: var(--nexus-legal-height)` / `calc(var(--fb-phone-tabbar) + var(--nexus-legal-height))`); contraste AA (B-06): `.fb-view-switch-count { opacity: 1 }` (remove o 4,43:1), `.resource-summary .resource-summary-button.is-primary { color: var(--fb-primary-fg) }` (corrige o botão `Abrir` escuro), atribuição do Leaflet no tema escuro com pastilha escura e links claros (`#171717`/`#a1a1a1`/`#e5e5e5`).
+  - Gate V-02 `console/scripts/check-engine-ptbr.mjs`: novas famílias vendor/ledger (`Lookup`/`Undo`/`Done`/`Distance rule`/`Fallback distance`/`Owner`/`Timezone`/`Members`/`JOIN`/`OPERATORS`/tip-tap, `Customer Email`/`Customer Refund Link`/`Refunds ${…}`), heurística de **atributos posicionais compilados** (`["@name","@helpText"],["Customer Email",…]`, `["@text",…],["Lookup",…]`), varredura de CSS do selo legal (reserva do canvas/`--nexus-legal-height`, contraste dos pares de tokens AA ≥4,5:1 nos 2 temas, contador, botão primário e Leaflet escuro) e exigência de sincronização de `<html data-theme>` no vendor; exceção legal estrita ao módulo `fleetbase-legal-notice`/`fleetbase-attribution` (segmento legal ignorado nas heurísticas; fora dele reprova). Testes `node:test` ampliados (25 no total, inclui casos dos novos literais/atributos posicionais, CSS e CLI rc≠0 antes de rc=0).
+  - Hashes finais: `@fleetbase/ember-ui@0.5.0` 256 arquivos `40fb2491ed520deb7524cc4f344a0cdd69e7eb5803c0b59f92a61ef3d1ba0536`; `@fleetbase/ember-core@0.5.2` 21 arquivos `18a6f83f0ba9df3fefe92b89fca5d11c2ca54975002482d52a89108bffd897a1`; `@fleetbase/fleetops-data@0.2.6` 1 arquivo `610819a247be2950a47a954c0d21790556e95d79ff3866c1bf9d01307bac2c97`; `@fleetbase/fleetops-engine@0.8.1` 588 arquivos `2e8501610f5ba93516049a828acc7a4bfa8b94c8532dfbf51b1a37585bca0905`; `@fleetbase/ledger-engine@0.2.0` 160 arquivos `5dd4295383e1209218cc334cef85a27759321f14219c1044970e8405907b713a`.
+- Rodada B-08 (decisão CTO `490c028e`, um push pequeno e estritamente limitado): removido o link de "Ajuda e suporte" para `github.com/fleetbase/fleetbase/issues` (`ember-ui/addon/components/layout/header.js`); removidos o changelog remoto e as chamadas `api.github.com/repos/fleetbase/fleetbase/releases` (`whats-new.js`/`whats-new.hbs`/`modals/changelog.js`, com aviso local neutro); gate V-02 exige zero `github.com/fleetbase`/`api.github.com` fora do bloco legal e exatamente as 2 URLs oficiais `github.com/fleetbase/fleetbase` e `.../blob/main/LICENSE.md` dentro do bloco legal (termos + verificação estrutural do vendor; testes `node:test` 26). `@fleetbase/ember-ui@0.5.0` 256 arquivos, `patch_hash b0e98d649dd2d0b4855219dec27de5881c9d81cee1d448eec7d5383773dd3dad`.
+- `MODIFICATIONS.md` (esta entrada).
+
+**Fora do diff:** boot/SRI (PR #17, `c6d56106`); rota `/sobre-e-licencas`; tokens/ícones/componentes do escopo anterior.
+
 ## 2026-12-30 — P3.0: base AGPL do console Ember Fleet-Ops (staging sintético)
 
 **Origem e pinos**

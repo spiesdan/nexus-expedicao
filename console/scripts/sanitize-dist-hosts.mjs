@@ -48,6 +48,17 @@ const REPLACEMENTS = [
     [/updates\/check/gi, 'nexus/atualizacoes-desativado'],
     [/ember_simple_auth-session/gi, 'nexus_sessao_efemera'],
     [/\bFleetbase\b/g, 'Expedicao'],
+    // P3.2/B-03 (RQA/QA 32ffc3f5): mensagens de UI em inglês embutidas em libs upstream
+    // (Ember Data / Leaflet) que aparecem no vendor do console.
+    [/"Adapter Error"/g, '"Erro do adaptador"'],
+    [/"The backend responded with an error"/g, '"O servidor respondeu com um erro"'],
+    [/"Invalid Error"/g, '"Erro inválido"'],
+    [/"Geolocation not supported\."/g, '"Geolocalização não suportada."'],
+    [/"Geolocation error: "/g, '"Erro de geolocalização: "'],
+    // QA pós-6403c4c9: títulos/alt padrão do Leaflet embutido no vendor.
+    [/"Zoom in"/g, '"Ampliar"'],
+    [/"Zoom out"/g, '"Reduzir"'],
+    [/"Marker"/g, '"Marcador"'],
 ];
 
 // Frases legais aprovadas (AC-08) que citam o fornecedor por nome. A troca geral
@@ -60,7 +71,112 @@ export const LEGAL_PROTECTED = [
     'pela Fleetbase.',
 ];
 
+/** Os únicos 4 links oficiais cuja URL (host fleetbase.io ou github.com/fleetbase) é preservada. */
+export const OFFICIAL_LEGAL_LINKS = [
+    'https://www.fleetbase.io/licensing',
+    'https://www.fleetbase.io/licensing/commercial',
+    'https://github.com/fleetbase/fleetbase',
+    'https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md',
+];
+
 const LEGAL_PLACEHOLDER = (index) => `__NEXUS_LEGAL_KEEP_${index}__`;
+const LEGAL_BLOCK_TOKEN = (index) => `__NEXUS_LEGAL_BLOCK_${index}__`;
+
+// CTO 31/12 + reforço 31/12: o bloco legal do ember-ui e o crédito de atribuição ficam no
+// literal upstream em inglês, protegidos do brand swap. A isenção de host é estrita aos 4
+// links oficiais (OFFICIAL_LEGAL_LINKS): qualquer outro fleetbase.io — inclusive dentro do
+// bloco legal (ex.: ícone remoto) — é sanitizado e qualquer sobra reprova o scan final.
+function sanitizeLegalNotice(raw) {
+    let chunk = raw;
+    const kept = [];
+    for (const [index, url] of OFFICIAL_LEGAL_LINKS.entries()) {
+        if (!chunk.includes(url)) {
+            continue;
+        }
+        const token = `__NEXUS_OFFICIAL_LINK_${index}__`;
+        kept.push([token, url]);
+        chunk = chunk.split(url).join(token);
+    }
+    for (const [pattern, hostReplacement] of REPLACEMENTS) {
+        if (pattern.source === '\\bFleetbase\\b') {
+            continue;
+        }
+        chunk = chunk.replace(pattern, () => hostReplacement);
+    }
+    for (const [token, url] of kept) {
+        chunk = chunk.split(token).join(url);
+    }
+    return chunk;
+}
+
+function sanitizeAttribution(raw) {
+    let chunk = maskLegalText(raw);
+    for (const [pattern, hostReplacement] of REPLACEMENTS) {
+        if (pattern.source === '\\bFleetbase\\b') {
+            continue;
+        }
+        chunk = chunk.replace(pattern, () => hostReplacement);
+    }
+    return unmaskLegalText(chunk);
+}
+
+function protectLegalModules(text) {
+    if (!text.includes('fleetbase-legal-notice') && !text.includes('fleetbase-attribution')) {
+        return { text, restore: (value) => value, maskForScan: (value) => value };
+    }
+    const starts = [];
+    const re = /\bdefine\("/g;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+        starts.push(match.index);
+    }
+    const tokens = [];
+    let out = '';
+    let cursor = 0;
+    starts.forEach((start, index) => {
+        const end = index + 1 < starts.length ? starts[index + 1] : text.length;
+        const head = text.slice(start, Math.min(start + 240, end));
+        if (!/fleetbase-(?:legal-notice|attribution)/.test(head)) {
+            return;
+        }
+        const raw = text.slice(start, end);
+        const isLegalNotice = head.includes('fleetbase-legal-notice');
+        const sanitized = isLegalNotice ? sanitizeLegalNotice(raw) : sanitizeAttribution(raw);
+        const token = LEGAL_BLOCK_TOKEN(tokens.length);
+        out += text.slice(cursor, start) + token;
+        tokens.push({ token, raw, sanitized, isLegalNotice });
+        cursor = end;
+    });
+    if (tokens.length === 0) {
+        return { text, restore: (value) => value, maskForScan: (value) => value };
+    }
+    out += text.slice(cursor);
+    const restore = (value) => {
+        let next = value;
+        for (const entry of tokens) {
+            next = next.split(entry.token).join(entry.sanitized);
+        }
+        return next;
+    };
+    const maskForScan = (value) => {
+        let next = value;
+        for (const entry of tokens) {
+            if (entry.isLegalNotice) {
+                // Mantém o texto legal no scan (qualquer host fora dos 4 links reprova);
+                // remove apenas as URLs oficiais permitidas.
+                let scanChunk = entry.sanitized;
+                for (const url of OFFICIAL_LEGAL_LINKS) {
+                    scanChunk = scanChunk.split(url).join('');
+                }
+                next = next.split(entry.sanitized).join(scanChunk);
+            } else {
+                next = next.split(entry.sanitized).join('');
+            }
+        }
+        return next;
+    };
+    return { text: out, restore, maskForScan };
+}
 
 function maskLegalText(text) {
     let next = text;
@@ -179,7 +295,8 @@ export function sanitizeDistHosts(dist) {
 
     for (const file of walk(dist)) {
         const original = readFileSync(file, 'utf8');
-        let next = maskLegalText(original);
+        const protectedModules = protectLegalModules(original);
+        let next = maskLegalText(protectedModules.text);
         for (const [pattern, replacement] of REPLACEMENTS) {
             next = next.replace(pattern, () => {
                 replacements += 1;
@@ -187,14 +304,16 @@ export function sanitizeDistHosts(dist) {
             });
         }
         next = unmaskLegalText(next);
+        next = protectedModules.restore(next);
         if (next !== original) {
             writeFileSync(file, next);
             filesChanged += 1;
         }
-        const match = next.match(FORBIDDEN);
+        const scanText = protectedModules.maskForScan(next);
+        const match = scanText.match(FORBIDDEN);
         if (match) {
             const idx = match.index;
-            const excerpt = next.slice(Math.max(0, idx - 60), idx + 120).replace(/\s+/g, ' ');
+            const excerpt = scanText.slice(Math.max(0, idx - 60), idx + 120).replace(/\s+/g, ' ');
             remaining.push(`${relative(dist, file)} :: ...${excerpt}...`);
         }
     }

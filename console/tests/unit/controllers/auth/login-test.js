@@ -136,18 +136,6 @@ module('Unit | Controller | auth/login', function (hooks) {
         assert.strictEqual(controller.error, null);
     });
 
-    test('the other ways to sign in open and close again', function (assert) {
-        const controller = this.controller;
-        Object.assign(controller, { stage: 'password', error: 'bad credentials' });
-
-        controller.showWays();
-        assert.strictEqual(controller.stage, 'ways');
-        assert.strictEqual(controller.error, null);
-
-        controller.usePassword();
-        assert.strictEqual(controller.stage, 'password');
-    });
-
     test('the next try takes the last error away', async function (assert) {
         Object.assign(this.controller, { identity: 'ron@fleetbase.io', password: 'hunter2', error: 'bad credentials' });
 
@@ -222,7 +210,7 @@ module('Unit | Controller | auth/login', function (hooks) {
         assert.strictEqual(this.controller.identity, 'ron@fleetbase.io', 'no success reset');
     });
 
-    test('login diverts to two-factor only after the password is accepted', async function (assert) {
+    test('a two-factor response warns that 2FA is unavailable and does not sign in', async function (assert) {
         this.loginResult = () => Promise.resolve({ isEnabled: true, twoFaSession: 'two-fa-token' });
         this.controller.identity = 'ron@fleetbase.io';
         this.controller.password = 'hunter2';
@@ -230,9 +218,12 @@ module('Unit | Controller | auth/login', function (hooks) {
         await this.submit();
 
         assert.deepEqual(this.posted.at(0), { path: 'auth/login', payload: { identity: 'ron@fleetbase.io', password: 'hunter2', remember: false } }, 'the password is checked first');
-        assert.deepEqual(this.persisted.at(-1), { identity: 'ron@fleetbase.io' }, 'the identity is persisted for the 2FA step');
-        assert.deepEqual(this.transitions.at(-1), ['auth.two-fa', { queryParams: { token: 'two-fa-token' } }]);
-        assert.deepEqual(this.authenticateCalls, [], 'no session is established until the code is verified');
+        assert.strictEqual(this.notifications.warnings.at(-1), this.controller.intl.t('auth.login.two-fa-unavailable'));
+        assert.deepEqual(this.persisted, [], 'no identity is persisted for a 2FA step that does not exist');
+        assert.deepEqual(this.transitions, [], 'the removed auth.two-fa route is never entered');
+        assert.deepEqual(this.authenticateCalls, [], 'no session is established without the code');
+        assert.strictEqual(this.controller.password, null, 'the form is ready for another try');
+        assert.false(this.controller.isLoading);
         assert.strictEqual(this.twoFactorChecks, undefined, 'the identity-only two-factor check is never called');
     });
 
@@ -251,21 +242,7 @@ module('Unit | Controller | auth/login', function (hooks) {
         assert.deepEqual(this.authenticateCalls, []);
     });
 
-    test('a failure during the two-factor handoff is reported', async function (assert) {
-        this.loginResult = () => Promise.resolve({ isEnabled: true, twoFaSession: 'two-fa-token' });
-        Object.defineProperty(this.controller.router, 'transitionTo', {
-            configurable: true,
-            value: () => Promise.reject(new Error('cannot route')),
-        });
-        this.controller.identity = 'ron@fleetbase.io';
-        this.controller.password = 'hunter2';
-
-        await assert.rejects(this.submit(), /cannot route/, 'the error propagates after being reported');
-        assert.strictEqual(this.notifications.errors.length, 1);
-        assert.strictEqual(this.controller.password, null, 'the password is cleared on error');
-    });
-
-    test('an unverified account is sent to email verification', async function (assert) {
+    test('an unverified account shows the notice in place, without the removed verification route', async function (assert) {
         this.loginResult = () => Promise.reject(new Error('account not verified'));
         this.controller.identity = 'ron@fleetbase.io';
         this.controller.password = 'hunter2';
@@ -273,19 +250,23 @@ module('Unit | Controller | auth/login', function (hooks) {
         await this.submit();
 
         assert.strictEqual(this.controller.failedAttempts, 1, 'the attempt is counted');
-        assert.deepEqual(this.posted.at(-1), { path: 'auth/create-verification-session', payload: { email: 'ron@fleetbase.io', send: true } });
-        assert.deepEqual(this.transitions.at(-1), ['auth.verification', { queryParams: { token: 'verify-token', hello: 'sess_1' } }]);
+        assert.strictEqual(this.controller.error, this.controller.intl.t('auth.login.unverified-notification'));
+        assert.deepEqual(this.posted.filter((call) => call.path === 'auth/create-verification-session'), [], 'no verification session is requested');
+        assert.deepEqual(this.transitions, [], 'the removed auth.verification route is never entered');
+        assert.strictEqual(this.controller.password, null);
     });
 
-    test('an account needing a reset is sent to forgot-password', async function (assert) {
+    test('an account needing a reset shows the notice in place, without the removed forgot-password route', async function (assert) {
         this.loginResult = () => Promise.reject(new Error('password reset required'));
         this.controller.identity = 'ron@fleetbase.io';
         this.controller.password = 'hunter2';
 
         await this.submit();
 
-        assert.deepEqual(this.transitions.at(-1), ['auth.forgot-password', { queryParams: { email: 'ron@fleetbase.io' } }]);
-        assert.strictEqual(this.notifications.warnings.at(-1), this.controller.intl.t('auth.login.password-reset-required'));
+        assert.deepEqual(this.transitions, [], 'the removed auth.forgot-password route is never entered');
+        assert.strictEqual(this.controller.error, this.controller.intl.t('auth.login.password-reset-required'));
+        assert.strictEqual(this.controller.password, null);
+        assert.strictEqual(this.controller.identity, 'ron@fleetbase.io', 'the identity is kept so the user can retry');
     });
 
     test('any other authentication error shows and clears the password', async function (assert) {
@@ -319,22 +300,6 @@ module('Unit | Controller | auth/login', function (hooks) {
         this.urlParams.params = { shift: '/console/orders' };
         this.controller.setRedirect();
         assert.strictEqual(this.redirects.length, 1, 'the shift path is converted to a route');
-    });
-
-    test('transitionToOnboard and forgotPassword route away', async function (assert) {
-        await this.controller.transitionToOnboard();
-        assert.deepEqual(this.transitions.at(-1), ['onboard']);
-
-        await this.controller.forgotPassword();
-        assert.deepEqual(this.transitions.at(-1), ['auth.forgot-password']);
-    });
-
-    test('forgotPassword carries the typed email across to that controller', async function (assert) {
-        this.controller.identity = 'ron@fleetbase.io';
-
-        await this.controller.forgotPassword();
-
-        assert.strictEqual(this.controller.forgotPasswordController.email, 'ron@fleetbase.io');
     });
 
     test('slowConnection reports the slow connection message', function (assert) {
