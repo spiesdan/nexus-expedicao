@@ -6099,7 +6099,7 @@ index 484078a5939dc1787150dd279817188bd5cf72c6..2dcd1a64c6c81dcd4880ba7b6d9f303f
          }
      }
 diff --git a/addon/components/issue/details.hbs b/addon/components/issue/details.hbs
-index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..8cc9ea30dc1d024ff5f94f24588b81fc1bd7b44a 100644
+index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..5a4e423d35bdc80efdc65d73e5930de5c1b66737 100644
 --- a/addon/components/issue/details.hbs
 +++ b/addon/components/issue/details.hbs
 @@ -2,29 +2,29 @@
@@ -6211,7 +6211,7 @@ index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..8cc9ea30dc1d024ff5f94f24588b81fc
                              <dd>{{this.timeToResolve}}</dd>
                          </div>
                      {{/if}}
-@@ -110,29 +110,29 @@
+@@ -110,30 +110,30 @@
                          <dd><Badge @status={{@resource.status}} /></dd>
                      </div>
                      <div>
@@ -6244,10 +6244,12 @@ index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..8cc9ea30dc1d024ff5f94f24588b81fc
                      </div>
                      <div class="issue-detail-resource-row">
 -                        <div class="issue-detail-resource-label">Driver</div>
+-                        <Driver::Pill @driver={{@resource.driver}} @titleFallback={{n-a @resource.driver_name "No driver linked"}} @onClick={{this.viewDriver}} />
 +                        <div class="issue-detail-resource-label">Motorista</div>
-                         <Driver::Pill @driver={{@resource.driver}} @titleFallback={{n-a @resource.driver_name "No driver linked"}} @onClick={{this.viewDriver}} />
++                        <Driver::Pill @driver={{@resource.driver}} @titleFallback={{n-a @resource.driver_name "Nenhum motorista vinculado"}} @onClick={{this.viewDriver}} />
                      </div>
                  </div>
+             </section>
 @@ -164,7 +164,7 @@
  
              {{#if this.tags.length}}
@@ -8184,18 +8186,21 @@ index e2fe80c6fb5fd256e09a1ea5090bd48cb99a26ee..acfb4dd908e4f5c1f01ea30281720254
                  resizable: true,
                  sortable: true,
 diff --git a/addon/components/map/drawer/driver-listing.hbs b/addon/components/map/drawer/driver-listing.hbs
-index c753162e5a9bf309047de56e765f109ef9f5bc55..9be407948cf55cbe7d95803e70327948a9d853b4 100644
+index c753162e5a9bf309047de56e765f109ef9f5bc55..13ae4ff1f38f051056d699839b34773bc2af5136 100644
 --- a/addon/components/map/drawer/driver-listing.hbs
 +++ b/addon/components/map/drawer/driver-listing.hbs
-@@ -19,7 +19,7 @@
+@@ -19,9 +19,9 @@
              "table/empty-state"
              variant="compact"
              icon="id-card"
 -            title="No drivers visible"
 +            title="Nenhum driver visível"
              description="Drivers appear here when they are available in the live map context."
-             filteredTitle="No drivers match this search"
+-            filteredTitle="No drivers match this search"
++            filteredTitle="Nenhum motorista corresponde à sua busca"
              filteredDescription="Adjust the search to find another driver."
+         }}
+     />
 diff --git a/addon/components/map/drawer/geofence-event-listing.hbs b/addon/components/map/drawer/geofence-event-listing.hbs
 index f4f11f9c8fe92782472b94c88b4758baff24b6bb..c187e31159ba9b34ab296d47f5fc963842103ca0 100644
 --- a/addon/components/map/drawer/geofence-event-listing.hbs
@@ -8487,18 +8492,21 @@ index 8fd76b7db23612c8295b957edd4ae988bd0daa52..d3faabc3eb44d975a1fe8fa2f617db80
          }
          this.#drawn = [];
 diff --git a/addon/components/map/drawer/vehicle-listing.hbs b/addon/components/map/drawer/vehicle-listing.hbs
-index e78d7e76444e17d282a6b7d3ad1023d72bd88fa4..952ffff0629f6157b123d4349dedd9578832d934 100644
+index e78d7e76444e17d282a6b7d3ad1023d72bd88fa4..6d3c790aa0cd9da5a1fb43194d2f3f2fe24e62c6 100644
 --- a/addon/components/map/drawer/vehicle-listing.hbs
 +++ b/addon/components/map/drawer/vehicle-listing.hbs
-@@ -19,7 +19,7 @@
+@@ -19,9 +19,9 @@
              "table/empty-state"
              variant="compact"
              icon="truck"
 -            title="No vehicles visible"
 +            title="Nenhum veículo visível"
              description="Vehicles appear here when they are available in the live map context."
-             filteredTitle="No vehicles match this search"
+-            filteredTitle="No vehicles match this search"
++            filteredTitle="Nenhum veículo corresponde à sua busca"
              filteredDescription="Adjust the search to find another vehicle."
+         }}
+     />
 diff --git a/addon/components/map/google-live-map.js b/addon/components/map/google-live-map.js
 index 0f27a57fb99c23453a5aa3b27fa62cd3d0ecd240..aee8d3da4b50237a9178f12fd286d33c0dc707a1 100644
 --- a/addon/components/map/google-live-map.js
@@ -11139,7 +11147,7 @@ index 1aa2719d787a0ac3737413d8580be02692392c72..b39a1c1c504274a3aec8609655588354
              this.args.controller?.refresh?.perform();
          } catch (error) {
 diff --git a/addon/components/order/details/carrier.hbs b/addon/components/order/details/carrier.hbs
-index 058377ceb3d9ebb8491f72d2cfce8ede7643fde5..9e787cb69c5da4bd69207d969ad7aa8a876b7d28 100644
+index 058377ceb3d9ebb8491f72d2cfce8ede7643fde5..7445680993a8f6bae68a3fafba0da5939387f1cb 100644
 --- a/addon/components/order/details/carrier.hbs
 +++ b/addon/components/order/details/carrier.hbs
 @@ -6,35 +6,35 @@
@@ -11224,7 +11232,7 @@ index 058377ceb3d9ebb8491f72d2cfce8ede7643fde5..9e787cb69c5da4bd69207d969ad7aa8a
 -                                "Show the latest only"
 -                                (concat "See all, " this.moreEvents " more")
 -                            }}</button>{{/if}}
-+                    {{#if this.moreEvents}}<button type="button" class="fleetops-od-edit" {{on "click" this.toggleEvents}}>{{if this.isShowingAll "Mostrar apenas o mais recente" (concat "See all, " this.moreEvents " more")}}</button>{{/if}}
++                    {{#if this.moreEvents}}<button type="button" class="fleetops-od-edit" {{on "click" this.toggleEvents}}>{{if this.isShowingAll "Mostrar apenas o mais recente" (concat "Ver tudo, " this.moreEvents " mais")}}</button>{{/if}}
                  {{/if}}
                  {{#if this.booking.is_open}}
                      <div class="fleetops-od-carrier-actions">
@@ -11359,7 +11367,7 @@ index ffcc775346ae3dcd9ccbbaad4b045d5b5fe275e1..72105f1c1eb598cd0161db7c7e4fb5d4
  </SheetFlyout>
 \ No newline at end of file
 diff --git a/addon/components/order/details/detail.hbs b/addon/components/order/details/detail.hbs
-index 1e3abfc569e60148552f93945a218fbdf28b89da..45c8ec6fb32ce32c3b6755acc1333fd3ea31ec14 100644
+index 1e3abfc569e60148552f93945a218fbdf28b89da..85be3044b2954b1a3253eebd82621cf91b1470dd 100644
 --- a/addon/components/order/details/detail.hbs
 +++ b/addon/components/order/details/detail.hbs
 @@ -1,4 +1,4 @@
@@ -11377,6 +11385,24 @@ index 1e3abfc569e60148552f93945a218fbdf28b89da..45c8ec6fb32ce32c3b6755acc1333fd3
                          @titleClass={{unless @resource.driver_assigned "text-muted"}}
                      />
                  </div>
+@@ -29,7 +29,7 @@
+                     <span>{{t "order.fields.vehicle-assigned"}}</span>
+                 </div>
+                 <div class="field-value">
+-                    <Vehicle::Pill @vehicle={{@resource.vehicle_assigned}} @titleFallback="No vehicle assigned" @titleClass={{unless @resource.vehicle_assigned "text-muted"}} />
++                    <Vehicle::Pill @vehicle={{@resource.vehicle_assigned}} @titleFallback="Nenhum veículo atribuído" @titleClass={{unless @resource.vehicle_assigned "text-muted"}} />
+                 </div>
+             </div>
+             <div class="field-info-container">
+@@ -41,7 +41,7 @@
+                 {{else}}
+                     <div class="field-name">{{t "order.fields.customer"}}</div>
+                     <div class="field-value">
+-                        <Customer::Pill @customer={{@resource.customer}} @titleFallback={{n-a @resource.customer_name "No customer"}} @titleClass={{unless @resource.customer "text-muted"}} />
++                        <Customer::Pill @customer={{@resource.customer}} @titleFallback={{n-a @resource.customer_name "Nenhum cliente"}} @titleClass={{unless @resource.customer "text-muted"}} />
+                     </div>
+                 {{/if}}
+             </div>
 @@ -93,27 +93,27 @@
  
  {{! ORCHESTRATOR CONSTRAINTS (read-only view) }}
@@ -12325,7 +12351,7 @@ index f4b46f5dc133ec07a13c38be77898955c4ea0da0..db8a6ee64a66c5ba0cffad0f7abb203f
      }
  }
 diff --git a/addon/components/order/details/stop-flyout.hbs b/addon/components/order/details/stop-flyout.hbs
-index 5d02000ce65dfe589a96937a37b1912048c74433..86566880aac7f3ea3f50666d53b11b14cdf047c2 100644
+index 5d02000ce65dfe589a96937a37b1912048c74433..cc4c2315ba4636d6ab1b64e51aef03664257644e 100644
 --- a/addon/components/order/details/stop-flyout.hbs
 +++ b/addon/components/order/details/stop-flyout.hbs
 @@ -4,7 +4,7 @@
@@ -12394,7 +12420,7 @@ index 5d02000ce65dfe589a96937a37b1912048c74433..86566880aac7f3ea3f50666d53b11b14
          {{#if this.items.length}}
              <section class="fleetops-od-section">
 -                <h3>Items <span>{{this.itemsLine}}</span></h3>
-+                <h3>Unid <span>{{this.itemsLine}}</span></h3>
++                <h3>Itens <span>{{this.itemsLine}}</span></h3>
                  <div class="fleetops-od-table">
                      <table>
                          <tbody>
@@ -13193,7 +13219,7 @@ index 1f46d28505cfe804740261a6b927d0c4bed12be5..14439f93c500ad59b2143ad3a559838d
              this.args.onClose();
          } catch (error) {
 diff --git a/addon/components/order/details-view.hbs b/addon/components/order/details-view.hbs
-index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2df7eeeacb3ef08a0894b2edc4b84637be677a48 100644
+index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2c18a76efeca90b93353c5eabbd3d4871eceb7e8 100644
 --- a/addon/components/order/details-view.hbs
 +++ b/addon/components/order/details-view.hbs
 @@ -26,7 +26,7 @@
@@ -13311,7 +13337,13 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2df7eeeacb3ef08a0894b2edc4b84637
                                  @type={{unless this.driver "primary"}}
                                  @permission="fleet-ops assign-driver-for order"
                                  @onClick={{fn this.open "assign:driver"}}
-@@ -236,7 +232,7 @@
+@@ -231,12 +227,12 @@
+                             {{#if this.vehicle.record}}
+                                 <button type="button" class="fleetops-od-name" {{on "click" (fn this.vehicleActions.panel.view this.vehicle.record)}}>{{this.vehicle.name}}</button>
+                             {{else}}
+-                                <strong>{{or this.vehicle.name "No vehicle yet"}}</strong>
++                                <strong>{{or this.vehicle.name "Nenhum veículo ainda"}}</strong>
+                             {{/if}}
                              <span>{{this.vehicleLine}}</span>
                          </span>
                          {{#unless @isClosed}}
@@ -13469,7 +13501,7 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2df7eeeacb3ef08a0894b2edc4b84637
 -                                "Proof and files"
 -                            }}</button></h3>
 +                    <h3>Comprovante de entrega
-+                        <button type="button" class="fleetops-od-edit" {{on "click" (fn this.open "proof")}}>{{if this.proof.more (concat "See all, " this.proof.more " more") "Comprovantes e arquivos"}}</button></h3>
++                        <button type="button" class="fleetops-od-edit" {{on "click" (fn this.open "proof")}}>{{if this.proof.more (concat "Ver tudo, " this.proof.more " mais") "Comprovantes e arquivos"}}</button></h3>
                      {{#if this.proof.missing}}
                          <div class="fleetops-od-misfit is-first" data-test-proof-missing>
                              <FaIcon @icon="triangle-exclamation" @size="sm" aria-hidden="true" />
@@ -14993,7 +15025,7 @@ index 5b0d507544b87d973cb29788b0fbfcf74bdd31f6..bc97501b81c2a5bacf269bd5dea18948
      >{{@row.label}}</span>
      <button type="button" class="fleetops-nof-row-open" aria-expanded={{if @row.isOpen "true" "false"}} {{on "click" (fn @onOpen @row.key)}}>
 diff --git a/addon/components/order/form/canvas-stop.hbs b/addon/components/order/form/canvas-stop.hbs
-index 7c645af59c4aeebdc246886a8757156ed1f033f2..f79697aaffc689181c78be36d0bb718956fb0309 100644
+index 7c645af59c4aeebdc246886a8757156ed1f033f2..97b227b6993a999e6d3bbb45a0bd0143b57979c0 100644
 --- a/addon/components/order/form/canvas-stop.hbs
 +++ b/addon/components/order/form/canvas-stop.hbs
 @@ -2,12 +2,12 @@
@@ -15097,7 +15129,7 @@ index 7c645af59c4aeebdc246886a8757156ed1f033f2..f79697aaffc689181c78be36d0bb7189
          {{#unless this.hides.items}}
              <div class="fleetops-nof-part">
 -                <h4>Items <span>{{if this.isCollecting this.orderItems.kgLine this.items.kgLine}}</span></h4>
-+                <h4>Unid <span>{{if this.isCollecting this.orderItems.kgLine this.items.kgLine}}</span></h4>
++                <h4>Itens <span>{{if this.isCollecting this.orderItems.kgLine this.items.kgLine}}</span></h4>
                  {{#if this.isCollecting}}
                      <p class="fleetops-nof-note">
 -                        {{#if this.orderItems.count}}Collects {{this.orderItems.countLine}} for {{this.dropCount}} {{if (eq this.dropCount 1) "drop" "drops"}}. {{/if}}Items belong to the
@@ -16100,7 +16132,7 @@ index 2e3db9ae01d1a95006ed9a8be0b10dc86c5e39c1..673c6ded55ad5e2a8b183c90da055005
          }
          while (this.isFollowing && !this.isDestroying) {
 diff --git a/addon/components/order/new-form.hbs b/addon/components/order/new-form.hbs
-index 1bb57f11bef67318cb8c1f2be56d7f03fe7eea9e..1cae164060be6e3c6161a8dc60eeb94697361cd9 100644
+index 1bb57f11bef67318cb8c1f2be56d7f03fe7eea9e..25ef39732b33be7ed57ca56e7ed47ab5ca347d97 100644
 --- a/addon/components/order/new-form.hbs
 +++ b/addon/components/order/new-form.hbs
 @@ -41,7 +41,7 @@
@@ -16128,7 +16160,7 @@ index 1bb57f11bef67318cb8c1f2be56d7f03fe7eea9e..1cae164060be6e3c6161a8dc60eeb946
                  @type="primary"
                  @icon={{if this.carrier "truck-fast" (if this.isDispatched "paper-plane" "check")}}
 -                @text={{if this.carrier "Create and book" (if this.isDispatched "Create and dispatch" "Create order")}}
-+                @text={{if this.carrier "Criar e reservar" (if this.isDispatched "Criar e despachar" "Create order")}}
++                @text={{if this.carrier "Criar e reservar" (if this.isDispatched "Criar e despachar" "Criar pedido")}}
                  @disabled={{not this.canCreate}}
                  @isLoading={{@isCreating}}
                  @onClick={{this.create}}
@@ -28590,18 +28622,21 @@ index 9e7aafbbb6353b55c64bc0ee8a6a82619bc8c4a4..b5c2d9b71878ca7bfab17cb38722ceff
                  } catch (error) {
                      this.notifications.serverError(error);
 diff --git a/addon/templates/analytics/reports/index.hbs b/addon/templates/analytics/reports/index.hbs
-index 789bc2d50acf22b24621fb6498efa966ff2f74a5..f75600521e872de494248c3f74f80bb3d4d245e4 100644
+index 789bc2d50acf22b24621fb6498efa966ff2f74a5..f35680736d95ad51edf6172051463e2e4237dfa9 100644
 --- a/addon/templates/analytics/reports/index.hbs
 +++ b/addon/templates/analytics/reports/index.hbs
-@@ -15,7 +15,7 @@
+@@ -15,9 +15,9 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="chart-line"
 -        title="No reports yet"
 +        title="Ainda não há relatórios"
          description="Create a Fleet-Ops report to start tracking operational trends, utilization, and performance over time."
-         filteredTitle="No reports match your search"
+-        filteredTitle="No reports match your search"
++        filteredTitle="Nenhum relatório corresponde à sua busca"
          filteredDescription="Adjust the search or filters to find an existing report."
+         primaryText="New report"
+         primaryIcon="plus"
 diff --git a/addon/templates/connectivity/devices/index/details/events.hbs b/addon/templates/connectivity/devices/index/details/events.hbs
 index 3b9d009a2b881062c4d01e2832f23550db5190c5..2b86496982a0074801e7cdc7c36f6b4855dd71bf 100644
 --- a/addon/templates/connectivity/devices/index/details/events.hbs
@@ -29559,18 +29594,21 @@ index 1b649a9e6ea13706e4b2b2597bf72819c3f2bca8..de6f855cb09e1fbf666a52baac2ea4d8
              filteredTitle="No contacts match your filters"
              filteredDescription="Adjust the search or filters to find another contact."
 diff --git a/addon/templates/management/customers/index.hbs b/addon/templates/management/customers/index.hbs
-index 1c51c693b13348b96970669c8a89f9c62eecb0d8..f66309eb81eb7e120c66bd33f95b5ceee6d71050 100644
+index 1c51c693b13348b96970669c8a89f9c62eecb0d8..98bc48481575ab7f36302486640156c10a5dac58 100644
 --- a/addon/templates/management/customers/index.hbs
 +++ b/addon/templates/management/customers/index.hbs
-@@ -16,7 +16,7 @@
+@@ -16,9 +16,9 @@
          @emptyStateComponent={{component
              "table/empty-state"
              icon="user-tie"
 -            title="Add your first customer"
 +            title="Adicione seu primeiro cliente"
              description="Customers give orders an owner, contact details, and account context for service history."
-             filteredTitle="No customers match your filters"
+-            filteredTitle="No customers match your filters"
++            filteredTitle="Nenhum cliente corresponde aos seus filtros"
              filteredDescription="Adjust the search or filters to find another customer."
+             primaryText="New customer"
+             primaryIcon="plus"
 diff --git a/addon/templates/management/drivers/index.hbs b/addon/templates/management/drivers/index.hbs
 index cdc1aa33e6093f352fa679c2a3c31181f36267a2..958643a12ca6a84f4545cb471b17a8b184e9b01c 100644
 --- a/addon/templates/management/drivers/index.hbs
@@ -29707,18 +29745,21 @@ index 488912542095e29614eae09716db21a822cb0637..e3cee1e299e71703a9a4da911ac48b4a
          filteredTitle="No places match your filters"
          filteredDescription="Adjust the search or filters to find another saved location."
 diff --git a/addon/templates/management/vehicles/index.hbs b/addon/templates/management/vehicles/index.hbs
-index 0c9f4c063af7f5d44452568230d0667f1fd35fd8..ccb22e02ee09665afe06be02f19c7ae74ba90084 100644
+index 0c9f4c063af7f5d44452568230d0667f1fd35fd8..db3aa3a0d6d1a0244039d97e4aa711d074d3ba45 100644
 --- a/addon/templates/management/vehicles/index.hbs
 +++ b/addon/templates/management/vehicles/index.hbs
-@@ -16,7 +16,7 @@
+@@ -16,9 +16,9 @@
          @emptyStateComponent={{component
              "table/empty-state"
              icon="truck"
 -            title="Add your first vehicle"
 +            title="Adicione seu primeiro veículo"
              description="Vehicles connect assignments, live tracking, fleet capacity, maintenance, and compliance history."
-             filteredTitle="No vehicles match your filters"
+-            filteredTitle="No vehicles match your filters"
++            filteredTitle="Nenhum veículo corresponde aos seus filtros"
              filteredDescription="Adjust the search or filters to find another vehicle."
+             primaryText="New vehicle"
+             primaryIcon="plus"
 diff --git a/addon/templates/management/vendors/index.hbs b/addon/templates/management/vendors/index.hbs
 index b9f8ff008168cb305a771b999b7ea6b75aeb2b59..237876f1ab845f7a83d03958cce31f0fc09fde53 100644
 --- a/addon/templates/management/vendors/index.hbs
@@ -29795,18 +29836,21 @@ index e79c72b2628533cd4fff910f750aacbe6cf19420..b346ba16ab7dc425556706d5fdbc773f
 -<ActivityFeed @subject={{@model}} @subjectType="fleet-ops:order" @changes={{this.changes}} @label="Order activity" class="fleetops-order-activity" />
 +<ActivityFeed @subject={{@model}} @subjectType="fleet-ops:order" @changes={{this.changes}} @label="Atividade de pedido" class="fleetops-order-activity" />
 diff --git a/addon/templates/operations/orders/index.hbs b/addon/templates/operations/orders/index.hbs
-index 2aac3289889ae42c25b02f3368c64e6b8727bcc5..8366b70e3f5273a285ab3c74bacd2eaa115d0900 100644
+index 2aac3289889ae42c25b02f3368c64e6b8727bcc5..659d5cc70a29b51ca5d4f8a647c107767f232e40 100644
 --- a/addon/templates/operations/orders/index.hbs
 +++ b/addon/templates/operations/orders/index.hbs
-@@ -89,7 +89,7 @@
+@@ -89,9 +89,9 @@
              @emptyStateComponent={{component
                  "table/empty-state"
                  icon="paper-plane"
 -                title="Create your first order"
 +                title="Crie seu primeiro pedido"
                  description="Orders are the center of Fleet-Ops: plan routes, assign drivers and vehicles, track progress, and collect proof."
-                 filteredTitle="No orders match your filters"
+-                filteredTitle="No orders match your filters"
++                filteredTitle="Nenhum pedido corresponde aos seus filtros"
                  filteredDescription="Adjust the search, bulk search, or filters to find another order."
+                 primaryText="New order"
+                 primaryIcon="plus"
 diff --git a/addon/templates/operations/service-rates/index.hbs b/addon/templates/operations/service-rates/index.hbs
 index c782333218d4016fdd8bfd7a69a767cb22540e89..aa80e9e00ef3f4fead6f40d7b0ad3e030e3f30ec 100644
 --- a/addon/templates/operations/service-rates/index.hbs
@@ -30223,6 +30267,23 @@ index d6e592b441fe278efa9bf8a7310850008f6623f6..3beca943dd9b23cc106367a9ba7392e6
 -    return String(record?.name ?? '').trim() ? null : 'Needs a name';
 +    return String(record?.name ?? '').trim() ? null : 'Precisa de um nome';
  }
+diff --git a/addon/utils/create-full-calendar-event-from-order.js b/addon/utils/create-full-calendar-event-from-order.js
+index ebec545e1a77c88e2ba670e78fbf687df61095dc..5a39ebe3ae0fc785999711e3155f45750c9a7cae 100644
+--- a/addon/utils/create-full-calendar-event-from-order.js
++++ b/addon/utils/create-full-calendar-event-from-order.js
+@@ -24,10 +24,10 @@ export function createOrderEventDescription(order) {
+     if (driverAssignedName) {
+         parts.push(driverAssignedName + ' @ ' + scheduledAtTime);
+         if (vehicleAssignedName) parts.push(vehicleAssignedName);
+-        if (destination) parts.push('to ' + destination);
++        if (destination) parts.push('para ' + destination);
+     } else {
+         if (scheduledAtTime) parts.push(scheduledAtTime);
+-        if (destination) parts.push('to ' + destination);
++        if (destination) parts.push('para ' + destination);
+         if (vehicleAssignedName) parts.push(vehicleAssignedName);
+     }
+     return parts.filter(Boolean).join('\n');
 diff --git a/addon/utils/create-full-calendar-event-from-schedule-item.js b/addon/utils/create-full-calendar-event-from-schedule-item.js
 index 6f86a2065049c40ce0c28ddc03d8fe6a821c31f6..d4f5e59610dcf69ec22ae9a42d8e62d05211d1bb 100644
 --- a/addon/utils/create-full-calendar-event-from-schedule-item.js
@@ -32987,6 +33048,19 @@ index 531520f0966ac06ae1958f37afd4fa222cede49d..559a61de77f99568dfa4ea032057efc1
      }
  
      return { key: 'online', label: detail ? `● Online · ${detail}` : '● Online', tone: 'ok' };
+diff --git a/addon/utils/spreadsheet-library.js b/addon/utils/spreadsheet-library.js
+index 41d27a32052fb1b8cfb42099abcbee6af6bd1ad9..d134dd6839f5db7dd2523b847a80ea1b7a250499 100644
+--- a/addon/utils/spreadsheet-library.js
++++ b/addon/utils/spreadsheet-library.js
+@@ -1,7 +1,7 @@
+ import LazyLibrary, { importModules } from '@fleetbase/ember-ui/utils/lazy-library';
+ 
+ /** SheetJS (xlsx), downloaded when the first Excel file is read. */
+-export default new LazyLibrary('The spreadsheet reader', async () => {
++export default new LazyLibrary('Leitor de planilhas', async () => {
+     const [xlsx] = await importModules({ xlsx: () => import('xlsx') });
+     return xlsx;
+ });
 diff --git a/addon/utils/stop-items.js b/addon/utils/stop-items.js
 index c5c9b01b8f5dd3088fe1785bfcf18ccf3b29e4ee..976c6d2550f5b6ab1cc45cb815d7d932bd1d87d1 100644
 --- a/addon/utils/stop-items.js
