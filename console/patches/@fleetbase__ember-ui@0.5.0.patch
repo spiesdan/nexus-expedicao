@@ -5083,18 +5083,21 @@ index 2525871e2573d6da183f25483a1330b061075c3e..fcca5485ae09cca92efeffdd0885fd9e
  </div>
 \ No newline at end of file
 diff --git a/addon/components/metadata-editor.js b/addon/components/metadata-editor.js
-index 5ce2bda6e4e4b529659798e9abc1f44dc8553a0b..8d9442c6d407bdf72e3ddf284ea2daba0a392e98 100644
+index 5ce2bda6e4e4b529659798e9abc1f44dc8553a0b..c4f7a31f109b8a5db3f0dacb8a2e8c4120acc065 100644
 --- a/addon/components/metadata-editor.js
 +++ b/addon/components/metadata-editor.js
-@@ -228,7 +228,7 @@ export default class MetadataEditorComponent extends Component {
+@@ -228,9 +228,9 @@ export default class MetadataEditorComponent extends Component {
  
      @action preview() {
          this.modalsManager.show('modals/view-raw-metadata', {
 -            title: 'Preview metadata',
 +            title: 'Prévia dos metadados',
              metadata: this.getOutput(),
-             acceptButtonText: 'Done',
+-            acceptButtonText: 'Done',
++            acceptButtonText: 'Concluído',
              hideDeclineButton: true,
+         });
+     }
 @@ -256,17 +256,17 @@ export default class MetadataEditorComponent extends Component {
  
      #validateKey(key, allKeys, currentId) {
@@ -5691,6 +5694,24 @@ index f43fc2af8618a768d4bdf85c1ec3f31eef81ebc1..78b1e97e58363e017c7e2cde298dfa13
              </div>
          </InputGroup>
      </div>
+diff --git a/addon/components/modals/fleetbase-legal-notice.hbs b/addon/components/modals/fleetbase-legal-notice.hbs
+index 624048125f0cfd296e114fdbcbc6450a4ec0bb59..61c451347b9f4db4cebbc63a8bef0a7ed9ee1d1a 100644
+--- a/addon/components/modals/fleetbase-legal-notice.hbs
++++ b/addon/components/modals/fleetbase-legal-notice.hbs
+@@ -2,13 +2,6 @@
+     <div class="modal-body-container fleetbase-legal-notice-content">
+         <div class="fleetbase-legal-notice-hero">
+             <div class="fleetbase-legal-notice-hero-main">
+-                <img
+-                    src="https://fleetbase.io/images/filled-icon.png"
+-                    alt="Fleetbase"
+-                    width="40"
+-                    height="40"
+-                    class="fleetbase-legal-notice-logo rounded-lg shadow-md"
+-                />
+                 <div>
+                     <h3>Fleetbase</h3>
+                     <p>Open source and commercial licensing</p>
 diff --git a/addon/components/modals/import-form.hbs b/addon/components/modals/import-form.hbs
 index 49afd9349df06c60a7dfdaefdbb435d17dd7dd77..8eed153574b2c6d06086fcf45ff18a119ab20742 100644
 --- a/addon/components/modals/import-form.hbs
@@ -5729,7 +5750,7 @@ index 90de5e0de38f5f1648d444ad6ee41286b937f1bb..f21acccc370171e941ea624a455bad33
          </div>
          {{#if @options.isInstalling}}
 diff --git a/addon/components/modals/query-builder-computed-column-editor.hbs b/addon/components/modals/query-builder-computed-column-editor.hbs
-index cf4e8d28433ce8b7db5a9beb75ab8a8295c2892f..34b01b7171db3655ad0c70b2a1a18385ce1bd581 100644
+index cf4e8d28433ce8b7db5a9beb75ab8a8295c2892f..65f00d144e0fe75e74e12ffbce54e13be2da2302 100644
 --- a/addon/components/modals/query-builder-computed-column-editor.hbs
 +++ b/addon/components/modals/query-builder-computed-column-editor.hbs
 @@ -1,13 +1,13 @@
@@ -5810,8 +5831,17 @@ index cf4e8d28433ce8b7db5a9beb75ab8a8295c2892f..34b01b7171db3655ad0c70b2a1a18385
                  <div class="space-y-3">
                      {{#each this.exampleExpressions as |example|}}
                          <div class="border-l-2 border-blue-400 pl-3">
+@@ -81,7 +81,7 @@
+                                         {{example.description}}
+                                     </p>
+                                 </div>
+-                                <Button @text="Use" @type="default" @size="xs" @onClick={{fn this.useExample example}} class="ml-2" />
++                                <Button @text="Usar" @type="default" @size="xs" @onClick={{fn this.useExample example}} class="ml-2" />
+                             </div>
+                         </div>
+                     {{/each}}
 diff --git a/addon/components/modals/query-builder-computed-column-editor.js b/addon/components/modals/query-builder-computed-column-editor.js
-index 6b16bb8787daaf20f63ecda245ae1855cd18e4c2..7cab3ca7e1f880e218ec3c323e8c1fa075686adb 100644
+index 6b16bb8787daaf20f63ecda245ae1855cd18e4c2..80ab4c53544d8ab18e7a087919553271b8fd4644 100644
 --- a/addon/components/modals/query-builder-computed-column-editor.js
 +++ b/addon/components/modals/query-builder-computed-column-editor.js
 @@ -45,12 +45,12 @@ export default class ModalsQueryBuilderComputedColumnEditorComponent extends Com
@@ -5832,9 +5862,12 @@ index 6b16bb8787daaf20f63ecda245ae1855cd18e4c2..7cab3ca7e1f880e218ec3c323e8c1fa0
          ];
      }
  
-@@ -184,37 +184,37 @@ export default class ModalsQueryBuilderComputedColumnEditorComponent extends Com
+@@ -182,39 +182,39 @@ export default class ModalsQueryBuilderComputedColumnEditorComponent extends Com
+     get exampleExpressions() {
+         return [
              {
-                 name: 'Calculate Days Between Dates',
+-                name: 'Calculate Days Between Dates',
++                name: 'Calcular dias entre datas',
                  expression: 'DATEDIFF(end_date, start_date) + 1',
 -                description: 'Calculate the number of days between two dates',
 +                description: 'Calcular o número de dias entre duas datas',
@@ -5875,7 +5908,8 @@ index 6b16bb8787daaf20f63ecda245ae1855cd18e4c2..7cab3ca7e1f880e218ec3c323e8c1fa0
 +                description: 'Referenciar colunas relacionadas pelo caminho, como listado no seletor de colunas, por exemplo uma quantidade guardada nos metadados do item do pedido',
              },
              {
-                 name: 'Safe Division',
+-                name: 'Safe Division',
++                name: 'Divisão segura',
                  expression: 'ROUND(amount / NULLIF(quantity, 0), 2)',
 -                description: 'Divide with protection against division by zero',
 +                description: 'Dividir com proteção contra divisão por zero',
@@ -7258,10 +7292,16 @@ index 805e699df9d874b3248215b5e866ab3de72d9d4e..6e753143e050103a44633ab51e31ecc3
                              </div>
                          </div>
 diff --git a/addon/components/report-builder.js b/addon/components/report-builder.js
-index f24753dcec0637def56d0797f52f903884079186..194b1ab4f4c475b4e1575be275caf55f8f55c2ff 100644
+index f24753dcec0637def56d0797f52f903884079186..b42dbcb7cad17db5e9a512c5821d1e9dc8183266 100644
 --- a/addon/components/report-builder.js
 +++ b/addon/components/report-builder.js
-@@ -29,7 +29,7 @@ export default class ReportBuilderComponent extends Component {
+@@ -24,12 +24,12 @@ export default class ReportBuilderComponent extends Component {
+     @tracked tabs = [
+         {
+             id: 'configuration',
+-            label: 'Configuration',
++            label: 'Configuração',
+             icon: 'filter',
          },
          {
              id: 'preview',

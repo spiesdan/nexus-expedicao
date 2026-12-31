@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
     KNOWN_CONSOLE_ENGLISH,
     KNOWN_ENGLISH,
@@ -17,6 +19,7 @@ import {
     englishJsUiCandidates,
     englishTextNodeCandidates,
     scanDist,
+    splitLegalSegments,
     stripTranslationCatalogs,
 } from '../../scripts/check-engine-ptbr.mjs';
 
@@ -380,7 +383,8 @@ test('heurística fora da lista fecha B-04 e ignora catálogo de tradução, pt-
         const catalog = 'e.default=[["ar-ae",{}],["en-us",{"x":"The page could not be loaded"}]];';
         const nodes = 'const t=[1,"The widget could not load"]; const u=[1,"Não foi possível carregar o widget."]; const v=[1,"Tudo certo aqui"];';
         assert.deepEqual(englishTextNodeCandidates(stripTranslationCatalogs(catalog + nodes)), ['The widget could not load']);
-        assert.deepEqual(englishTextNodeCandidates(stripTranslationCatalogs('e.default=[["ar-ae",{}]]; const l=[1,"Open source and commercial licensing"];')), []);
+        assert.deepEqual(englishTextNodeCandidates(stripTranslationCatalogs('e.default=[["ar-ae",{}]]; const l=[1,"Open source and commercial licensing"];')), ['Open source and commercial licensing']);
+        assert.deepEqual(englishTextNodeCandidates(stripTranslationCatalogs('e.default=[["ar-ae",{}]]; const l=[1,"Open source and commercial licensing"];'), { allowLegal: true }), []);
         writeFileSync(dist.mainVendor, catalog + nodes);
         writeFileSync(dist.engine, '[1,"The engine widget could not load"]');
         const hits = scanDist(dist.root).hits;
@@ -432,9 +436,13 @@ test('englishJsUiCandidates cobre literais JS de UI (vendor/ledger) fora de [1,"
     ]) {
         assert.ok(found.some((phrase) => phrase.includes(term)), `heurística JS deve detectar ${JSON.stringify(term)} (achou ${JSON.stringify(found)})`);
     }
-    for (const ignored of ['Hoje', 'Visão geral', 'Open source and commercial licensing']) {
+    for (const ignored of ['Hoje', 'Visão geral']) {
         assert.ok(!found.some((phrase) => phrase.includes(ignored)), `não deve apontar ${JSON.stringify(ignored)}`);
     }
+    // A exceção de literal legal só vale quando escopada ao módulo legal (allowLegal).
+    assert.ok(found.some((phrase) => phrase.includes('Open source and commercial licensing')), 'fora do módulo legal o literal legal não é isento');
+    const scoped = englishJsUiCandidates(text, { allowLegal: true });
+    assert.ok(!scoped.some((phrase) => phrase.includes('Open source and commercial licensing')), 'allowLegal ignora o literal legal dentro do módulo legal');
 });
 
 test('o gate falha para literais JS de UI em vendor, ledger e engine com heurística JS', () => {
@@ -461,6 +469,80 @@ test('o gate falha para literais JS de UI em vendor, ledger e engine com heurís
         assert.ok(hits.some((hit) => hit.file.includes('vendor-')));
         assert.ok(hits.some((hit) => hit.file.includes('ledger-engine')));
         assert.ok(hits.some((hit) => hit.file.includes('fleetops-engine')));
+    } finally {
+        dist.cleanup();
+    }
+});
+
+test('exceção legal do gate é escopada por módulo (legal-notice/attribution) e não vale fora dele', () => {
+    const dist = fixtureDist();
+    try {
+        const legalBlock = [
+            'define("@fleetbase/ember-ui/components/modals/fleetbase-legal-notice",function(){return {',
+            'title:"Fleetbase Legal Notices",acceptButtonText:"Done",',
+            'licensing:"https://www.fleetbase.io/licensing",text:"Open source and commercial licensing"}});',
+        ].join('');
+        const outside = 'define("other",function(){const x={label:"Open source and commercial licensing"}; const y={acceptButtonText:"Done"};});';
+        writeFileSync(dist.mainVendor, legalBlock + outside);
+        const hits = scanDist(dist.root).hits;
+        const found = hits.map((hit) => hit.term).join('\n');
+        assert.ok(hits.some((hit) => hit.file.includes('vendor-') && hit.term === 'acceptButtonText:"Done"'), 'Done fora do módulo legal deve reprovar');
+        assert.ok(hits.some((hit) => hit.term.includes('heurística JS UI: "Open source and commercial licensing"')), 'literal legal fora do módulo deve ser cobrado');
+        assert.ok(!hits.some((hit) => hit.file.includes('engine-vendor-')), 'cópia engine-vendor continua ignorada');
+        // O mesmo conteúdo dentro do módulo legal não gera acusação.
+        const d2 = fixtureDist();
+        try {
+            writeFileSync(d2.mainVendor, legalBlock);
+            assert.deepEqual(scanDist(d2.root).hits, []);
+        } finally {
+            d2.cleanup();
+        }
+        const segs = splitLegalSegments(legalBlock + outside);
+        assert.equal(segs.filter((seg) => seg.legal).length, 1);
+        assert.equal(segs.filter((seg) => !seg.legal).length, 1);
+    } finally {
+        dist.cleanup();
+    }
+});
+
+test('o gate falha para os literais novos da QA no vendor e no ledger', () => {
+    const dist = fixtureDist();
+    try {
+        const ledgerDir = join(dist.root, 'engines-dist', '@fleetbase', 'ledger-engine', 'assets');
+        mkdirSync(ledgerDir, { recursive: true });
+        writeFileSync(
+            dist.mainVendor,
+            [
+                'const tabs=[{id:"configuration",label:"Configuration"}];',
+                'const exp=[{name:"Calculate Days Between Dates"},{name:"Safe Division"}];',
+                'const btn=["Use","default"]; const md={acceptButtonText:"Done"};',
+                'const leaflet={zoomInTitle:"Zoom in",zoomOutTitle:"Zoom out",alt:"Marker"};',
+            ].join('\n')
+        );
+        writeFileSync(join(ledgerDir, 'engine-ledger.js'), 'const t={label:"Configuration"};');
+        const hits = scanDist(dist.root).hits;
+        const found = hits.map((hit) => hit.term).join('\n');
+        for (const expected of ['label:"Configuration"', 'Calculate Days Between Dates', 'Safe Division', '"Use"', 'acceptButtonText:"Done"', '"Zoom in"', '"Zoom out"', '"Marker"']) {
+            assert.ok(found.includes(expected), `gate vendor deve detectar ${expected}:\n${found}`);
+        }
+        assert.ok(hits.some((hit) => hit.file.includes('ledger-engine') && hit.term === 'label:"Configuration"'), 'gate ledger deve detectar label Configuration');
+    } finally {
+        dist.cleanup();
+    }
+});
+
+test('CLI do gate sai rc=0 no bundle limpo e rc≠0 com literal residual', () => {
+    const dist = fixtureDist();
+    const script = fileURLToPath(new URL('../../scripts/check-engine-ptbr.mjs', import.meta.url));
+    try {
+        writeFileSync(dist.engine, 'const ok="Tudo em português";');
+        writeFileSync(dist.mainVendor, 'const ok={label:"Hoje"};');
+        const clean = spawnSync(process.execPath, [script, dist.root], { encoding: 'utf8' });
+        assert.equal(clean.status, 0, clean.stderr);
+        writeFileSync(dist.mainVendor, 'const bad="All records";');
+        const dirty = spawnSync(process.execPath, [script, dist.root], { encoding: 'utf8' });
+        assert.notEqual(dirty.status, 0, 'gate precisa retornar rc≠0 com literal residual');
+        assert.match(dirty.stderr, /All records/);
     } finally {
         dist.cleanup();
     }

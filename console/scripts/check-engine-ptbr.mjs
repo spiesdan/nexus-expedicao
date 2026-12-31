@@ -292,6 +292,16 @@ export const KNOWN_VENDOR_ENGLISH = [
     '"Invalid Error"',
     '"Geolocation not supported."',
     'Failed to load data sources',
+    // QA pós-6403c4c9 (vendor): aba Configuration, expressões do editor de coluna calculada,
+    // botão posicional Use, Done do metadata-editor e strings default do Leaflet.
+    'label:"Configuration"',
+    'Calculate Days Between Dates',
+    'Safe Division',
+    '"Use"',
+    'acceptButtonText:"Done"',
+    '"Zoom in"',
+    '"Zoom out"',
+    '"Marker"',
 ];
 
 export const KNOWN_VENDOR_PATTERNS = [
@@ -357,6 +367,7 @@ export const KNOWN_LEDGER_ENGLISH = [
     'A new tab',
     '"Balanced"',
     '"Unbalanced"',
+    'label:"Configuration"',
 ];
 
 export const KNOWN_LEDGER_PATTERNS = [
@@ -391,7 +402,7 @@ const PORTUGUESE_WORDS = new Set(
     'não você seu sua seus suas para com uma um pelo pela que quando onde está estão foi será serão são mais menos todos todas nenhum nenhuma este esta estes estas isso isto já também sem sobre entre até depois antes criar adicionar salvar cancelar excluir editar buscar selecionar selecione abrir fechar enviar mostrar ocultar carregando erro falha sucesso fatura faturas conta contas cliente pedido pedidos motorista motoristas veículo valor valores relatório arquivo campo campos senha chave chaves copiar baixar importar exportar atualizar configurações conversa mensagens usuário usuários contato contatos histórico anexo anexos modelo modelos camada camadas função função função fórmulas consulta consultas coluna colunas linha linhas ordenação condição condições título títulos descrição descrições ação ações aplicar limpar padrão personalizar personalizado prévia próximos próximo anterior conteúdo primeiro últimos última direção crescente decrescente ordem classificação agrupamento agrupar junções junção licenciamento aberto aberta ativos passivos despesas receita provedor provedores no'.split(' ')
 );
 
-export function englishTextNodeCandidates(text) {
+export function englishTextNodeCandidates(text, { allowLegal = false } = {}) {
     const found = [];
     const seen = new Set();
     const re = /\[1,"((?:[^"\\]|\\.)*)"\]/g;
@@ -407,9 +418,9 @@ export function englishTextNodeCandidates(text) {
         if (!/[A-Za-z]{2,}/.test(phrase)) continue;
         if (/[{}]/.test(phrase)) continue;
         if (/^__.*__$/.test(phrase)) continue;
-        if (/open source/i.test(phrase)) continue;
+        if (allowLegal && /open source/i.test(phrase)) continue;
         if (/\bback[- ]end\b/i.test(phrase)) continue;
-        if (LEGAL_LITERAL_EXCEPTION.test(phrase)) continue;
+        if (allowLegal && LEGAL_LITERAL_EXCEPTION.test(phrase)) continue;
         if (PORTUGUESE_DIACRITICS.test(phrase)) continue;
         const words = (phrase.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? []);
         if (words.length === 0) continue;
@@ -448,12 +459,12 @@ const JS_UI_KEY_RE = new RegExp(
 const JS_UI_NOTIFY_RE = /(?:notifications|notify)\.(?:error|warning|success|info|alert|serverError)\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`)/g;
 const JS_UI_CLASS_RE = /\b(fb-|ledger-|flex|inline|grid|block|hidden|relative|absolute|w-|h-|px-|py-|pt-|pb-|mt-|mb-|ml-|mr-|gap-|text-|bg-|border-|rounded|shadow|items-|justify-|space-|overflow|font-|leading-|uppercase|truncate|whitespace|cursor-|transition|opacity|z-|md:|lg:|xl:|hover:|dark:|focus:|group|min-w|max-w|object-|tracking-|select-|pointer-|modal-|btn-)/;
 
-function isEnglishUiPhrase(raw) {
+function isEnglishUiPhrase(raw, { allowLegal = false } = {}) {
     let value = raw.replace(/\\n/g, ' ').replace(/\\t/g, ' ').replace(/\s+/g, ' ').trim();
     if (value.length < 2 || value.length > 220) return null;
     if (/[{}]/.test(value)) return null;
-    if (/open source/i.test(value)) return null;
-    if (LEGAL_LITERAL_EXCEPTION.test(value)) return null;
+    if (allowLegal && /open source/i.test(value)) return null;
+    if (allowLegal && LEGAL_LITERAL_EXCEPTION.test(value)) return null;
     if (PORTUGUESE_DIACRITICS.test(value)) return null;
     if (JS_UI_CLASS_RE.test(value)) return null;
     if (/https?:\/\//.test(value) || value.includes('::') || value.includes('{{')) return null;
@@ -485,12 +496,12 @@ function isEnglishUiPhrase(raw) {
  * `message:...`, `description:...`, `placeholder:...` e chamadas
  * `notifications.error("...")`. Cobre vendor, ledger e engine.
  */
-export function englishJsUiCandidates(text) {
+export function englishJsUiCandidates(text, { allowLegal = false } = {}) {
     const found = [];
     const seen = new Set();
     const push = (raw) => {
         if (typeof raw !== 'string') return;
-        const phrase = isEnglishUiPhrase(raw);
+        const phrase = isEnglishUiPhrase(raw, { allowLegal });
         if (!phrase || seen.has(phrase)) return;
         seen.add(phrase);
         found.push(phrase);
@@ -596,6 +607,38 @@ export function bundleFiles(distDir) {
 }
 
 /**
+ * Separa o texto do vendor em segmentos legais (módulos `fleetbase-legal-notice` /
+ * `fleetbase-attribution`) e não-legais. A exceção de literal legal do gate vale
+ * somente dentro desses módulos — fora deles, o mesmo texto é cobrado normalmente.
+ */
+export function splitLegalSegments(text) {
+    const starts = [];
+    const re = /\bdefine\("/g;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+        starts.push(match.index);
+    }
+    const segments = [];
+    let cursor = 0;
+    starts.forEach((start, index) => {
+        const end = index + 1 < starts.length ? starts[index + 1] : text.length;
+        const head = text.slice(start, Math.min(start + 240, end));
+        if (!/fleetbase-(?:legal-notice|attribution)/.test(head)) {
+            return;
+        }
+        if (start > cursor) {
+            segments.push({ text: text.slice(cursor, start), legal: false });
+        }
+        segments.push({ text: text.slice(start, end), legal: true });
+        cursor = end;
+    });
+    if (cursor < text.length) {
+        segments.push({ text: text.slice(cursor), legal: false });
+    }
+    return segments.length ? segments : [{ text, legal: false }];
+}
+
+/**
  * Procura literais e padrões conhecidos em todos os bundles de aplicação do dist.
  * @returns {{files: string[], hits: Array<{file: string, term: string}>}}
  */
@@ -610,7 +653,11 @@ export function scanDist(distDir) {
         const isConsole = norm.startsWith('assets/@fleetbase/console-') && norm.endsWith('.js');
         const isVendor = norm.startsWith('assets/vendor-') && norm.endsWith('.js');
         const rawText = readFileSync(file, 'utf8');
-        const text = isVendor || isLedgerEngine ? stripTranslationCatalogs(rawText) : rawText;
+        const strippedText = isVendor || isLedgerEngine ? stripTranslationCatalogs(rawText) : rawText;
+        const segments = isVendor ? splitLegalSegments(strippedText) : [{ text: strippedText, legal: false }];
+        // Para o vendor, termos/padrões fechados são cobrados só fora dos módulos legais
+        // (o Done do modal jurídico e os textos oficiais permanecem no literal upstream).
+        const termText = isVendor ? segments.filter((segment) => !segment.legal).map((segment) => segment.text).join('\n') : strippedText;
         const terms = isVendor
             ? KNOWN_VENDOR_ENGLISH
             : [
@@ -627,26 +674,28 @@ export function scanDist(distDir) {
                   ...(isLedgerEngine ? KNOWN_LEDGER_PATTERNS : []),
               ];
         for (const term of terms) {
-            if (text.includes(term)) {
+            if (termText.includes(term)) {
                 hits.push({ file: rel, term });
             }
         }
         for (const pattern of patterns) {
-            const match = text.match(pattern);
+            const match = termText.match(pattern);
             if (match) {
                 hits.push({ file: rel, term: `padrão ${String(pattern)} → ${match[0]}` });
             }
         }
         // B-04: heurística de nós de texto e literais JS de UI fora das listas
-        // fechadas, restrita a vendor/ledger/engine (as telas admin/oauth/org do
-        // console são superfícies bloqueadas por escopo — ver parecer RQA 907f8216;
-        // o console segue coberto por KNOWN_CONSOLE_ENGLISH e pelo teste de boot).
+        // fechadas, restrita a vendor/ledger/engine. A exceção de literal legal
+        // é escopada por módulo (apenas segmentos legais do vendor).
         if (isVendor || isLedgerEngine || isFleetopsEngine) {
-            for (const phrase of englishTextNodeCandidates(text)) {
-                hits.push({ file: rel, term: `heurística inglês: ${JSON.stringify(phrase)}` });
-            }
-            for (const phrase of englishJsUiCandidates(text)) {
-                hits.push({ file: rel, term: `heurística JS UI: ${JSON.stringify(phrase)}` });
+            for (const segment of segments) {
+                const allowLegal = isVendor && segment.legal;
+                for (const phrase of englishTextNodeCandidates(segment.text, { allowLegal })) {
+                    hits.push({ file: rel, term: `heurística inglês: ${JSON.stringify(phrase)}` });
+                }
+                for (const phrase of englishJsUiCandidates(segment.text, { allowLegal })) {
+                    hits.push({ file: rel, term: `heurística JS UI: ${JSON.stringify(phrase)}` });
+                }
             }
         }
     }

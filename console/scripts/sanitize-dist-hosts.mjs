@@ -55,6 +55,10 @@ const REPLACEMENTS = [
     [/"Invalid Error"/g, '"Erro inválido"'],
     [/"Geolocation not supported\."/g, '"Geolocalização não suportada."'],
     [/"Geolocation error: "/g, '"Erro de geolocalização: "'],
+    // QA pós-6403c4c9: títulos/alt padrão do Leaflet embutido no vendor.
+    [/"Zoom in"/g, '"Ampliar"'],
+    [/"Zoom out"/g, '"Reduzir"'],
+    [/"Marker"/g, '"Marcador"'],
 ];
 
 // Frases legais aprovadas (AC-08) que citam o fornecedor por nome. A troca geral
@@ -67,12 +71,55 @@ export const LEGAL_PROTECTED = [
     'pela Fleetbase.',
 ];
 
+/** Os únicos 4 links oficiais cuja URL (host fleetbase.io ou github.com/fleetbase) é preservada. */
+export const OFFICIAL_LEGAL_LINKS = [
+    'https://www.fleetbase.io/licensing',
+    'https://www.fleetbase.io/licensing/commercial',
+    'https://github.com/fleetbase/fleetbase',
+    'https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md',
+];
+
 const LEGAL_PLACEHOLDER = (index) => `__NEXUS_LEGAL_KEEP_${index}__`;
 const LEGAL_BLOCK_TOKEN = (index) => `__NEXUS_LEGAL_BLOCK_${index}__`;
 
-// CTO 31/12: o bloco legal do ember-ui e o crédito de atribuição ficam no literal
-// upstream em inglês, protegidos do brand swap. A isenção de host vale só para o
-// bloco legal; qualquer outro fleetbase.io fora dele continua sendo sanitizado.
+// CTO 31/12 + reforço 31/12: o bloco legal do ember-ui e o crédito de atribuição ficam no
+// literal upstream em inglês, protegidos do brand swap. A isenção de host é estrita aos 4
+// links oficiais (OFFICIAL_LEGAL_LINKS): qualquer outro fleetbase.io — inclusive dentro do
+// bloco legal (ex.: ícone remoto) — é sanitizado e qualquer sobra reprova o scan final.
+function sanitizeLegalNotice(raw) {
+    let chunk = raw;
+    const kept = [];
+    for (const [index, url] of OFFICIAL_LEGAL_LINKS.entries()) {
+        if (!chunk.includes(url)) {
+            continue;
+        }
+        const token = `__NEXUS_OFFICIAL_LINK_${index}__`;
+        kept.push([token, url]);
+        chunk = chunk.split(url).join(token);
+    }
+    for (const [pattern, hostReplacement] of REPLACEMENTS) {
+        if (pattern.source === '\\bFleetbase\\b') {
+            continue;
+        }
+        chunk = chunk.replace(pattern, () => hostReplacement);
+    }
+    for (const [token, url] of kept) {
+        chunk = chunk.split(token).join(url);
+    }
+    return chunk;
+}
+
+function sanitizeAttribution(raw) {
+    let chunk = maskLegalText(raw);
+    for (const [pattern, hostReplacement] of REPLACEMENTS) {
+        if (pattern.source === '\\bFleetbase\\b') {
+            continue;
+        }
+        chunk = chunk.replace(pattern, () => hostReplacement);
+    }
+    return unmaskLegalText(chunk);
+}
+
 function protectLegalModules(text) {
     if (!text.includes('fleetbase-legal-notice') && !text.includes('fleetbase-attribution')) {
         return { text, restore: (value) => value, maskForScan: (value) => value };
@@ -83,19 +130,21 @@ function protectLegalModules(text) {
     while ((match = re.exec(text)) !== null) {
         starts.push(match.index);
     }
-    const blocks = [];
     const tokens = [];
     let out = '';
     let cursor = 0;
     starts.forEach((start, index) => {
         const end = index + 1 < starts.length ? starts[index + 1] : text.length;
         const head = text.slice(start, Math.min(start + 240, end));
-        if (!/fleetbase-(?:legal-notice|attribution)/.test(head)) return;
+        if (!/fleetbase-(?:legal-notice|attribution)/.test(head)) {
+            return;
+        }
         const raw = text.slice(start, end);
         const isLegalNotice = head.includes('fleetbase-legal-notice');
-        out += text.slice(cursor, start) + LEGAL_BLOCK_TOKEN(tokens.length);
-        tokens.push({ token: LEGAL_BLOCK_TOKEN(tokens.length), raw, isLegalNotice });
-        blocks.push({ raw, isLegalNotice });
+        const sanitized = isLegalNotice ? sanitizeLegalNotice(raw) : sanitizeAttribution(raw);
+        const token = LEGAL_BLOCK_TOKEN(tokens.length);
+        out += text.slice(cursor, start) + token;
+        tokens.push({ token, raw, sanitized, isLegalNotice });
         cursor = end;
     });
     if (tokens.length === 0) {
@@ -105,25 +154,24 @@ function protectLegalModules(text) {
     const restore = (value) => {
         let next = value;
         for (const entry of tokens) {
-            let replacement = entry.raw;
-            if (!entry.isLegalNotice) {
-                // Crédito de atribuição: preserva o nome Fleetbase, mas sanitiza hosts.
-                let chunk = maskLegalText(replacement);
-                for (const [pattern, hostReplacement] of REPLACEMENTS) {
-                    if (pattern.source === '\\bFleetbase\\b') continue;
-                    chunk = chunk.replace(pattern, () => hostReplacement);
-                }
-                replacement = unmaskLegalText(chunk);
-            }
-            next = next.split(entry.token).join(replacement);
+            next = next.split(entry.token).join(entry.sanitized);
         }
         return next;
     };
     const maskForScan = (value) => {
         let next = value;
         for (const entry of tokens) {
-            const replacement = entry.isLegalNotice ? entry.raw : '';
-            next = next.split(replacement).join('');
+            if (entry.isLegalNotice) {
+                // Mantém o texto legal no scan (qualquer host fora dos 4 links reprova);
+                // remove apenas as URLs oficiais permitidas.
+                let scanChunk = entry.sanitized;
+                for (const url of OFFICIAL_LEGAL_LINKS) {
+                    scanChunk = scanChunk.split(url).join('');
+                }
+                next = next.split(entry.sanitized).join(scanChunk);
+            } else {
+                next = next.split(entry.sanitized).join('');
+            }
         }
         return next;
     };

@@ -5937,14 +5937,16 @@ index b7a0baf929c630cb114a65fe7c2d12dc2aa1642e..ec37afbbd9664e116b7231ec637f8b90
                      modal.done();
                  } catch (error) {
 diff --git a/addon/controllers/settings/gateways/index/details.js b/addon/controllers/settings/gateways/index/details.js
-index 9c7b41649e4bdf41d0458a33673944fc2c3a2b50..385c17c924ee46df219e5d982a727161b278d847 100644
+index 9c7b41649e4bdf41d0458a33673944fc2c3a2b50..1f00049f0d1ff21d6ac2248a977c559a871015fe 100644
 --- a/addon/controllers/settings/gateways/index/details.js
 +++ b/addon/controllers/settings/gateways/index/details.js
-@@ -11,14 +11,14 @@ export default class SettingsGatewaysIndexDetailsController extends Controller {
+@@ -10,15 +10,15 @@ export default class SettingsGatewaysIndexDetailsController extends Controller {
+ 
      get tabs() {
          return [
-             { label: 'Configuration', route: 'console.ledger.settings.gateways.index.details.index' },
+-            { label: 'Configuration', route: 'console.ledger.settings.gateways.index.details.index' },
 -            { label: 'Webhook Events', route: 'console.ledger.settings.gateways.index.details.webhooks' },
++            { label: 'Configuração', route: 'console.ledger.settings.gateways.index.details.index' },
 +            { label: 'Eventos de webhook', route: 'console.ledger.settings.gateways.index.details.webhooks' },
          ];
      }

@@ -104,6 +104,7 @@ test('sanitize traduz mensagens de UI de bibliotecas embutidas no vendor', () =>
             'const b = { title: "The backend responded with an error" };',
             'const c = { title: "Invalid Error" };',
             'const d = "Geolocation not supported.";',
+            'const e = { zoomInTitle: "Zoom in", zoomOutTitle: "Zoom out", alt: "Marker" };',
         ].join('\n');
         writeFileSync(join(dist, 'assets/vendor-lib.js'), vendor);
         writeFileSync(join(dist, 'index.html'), '<!DOCTYPE html><html><body></body></html>');
@@ -115,7 +116,10 @@ test('sanitize traduz mensagens de UI de bibliotecas embutidas no vendor', () =>
         assert.match(after, /"O servidor respondeu com um erro"/);
         assert.match(after, /"Erro inválido"/);
         assert.match(after, /"Geolocalização não suportada\."/);
-        for (const banned of ['Adapter Error', 'The backend responded with an error', 'Invalid Error', 'Geolocation not supported.']) {
+        assert.match(after, /zoomInTitle: "Ampliar"/);
+        assert.match(after, /zoomOutTitle: "Reduzir"/);
+        assert.match(after, /alt: "Marcador"/);
+        for (const banned of ['Adapter Error', 'The backend responded with an error', 'Invalid Error', 'Geolocation not supported.', 'Zoom in', 'Zoom out', 'Marker']) {
             assert.ok(!after.includes(banned), `não pode sobrar ${banned}`);
         }
     } finally {
@@ -139,17 +143,33 @@ test('sanitize protege bloco legal oficial e atribuição sem vazar isenção de
         ].join('');
         const attributionChunk = 'define("@fleetbase/ember-ui/components/fleetbase-attribution",function(){return {text:"Powered by Fleetbase",url:"https://www.fleetbase.io"}});';
         const outside = 'define("other",function(){return "https://leak.fleetbase.io/outside";});';
-        writeFileSync(join(dist, 'assets/vendor-old.js'), legalChunk + attributionChunk + outside);
+        const outsideOfficial = 'define("copy",function(){return "https://www.fleetbase.io/licensing";});';
+        writeFileSync(join(dist, 'assets/vendor-old.js'), legalChunk + attributionChunk + outside + outsideOfficial);
         writeFileSync(join(dist, 'index.html'), '<!DOCTYPE html><html><body></body></html>');
 
         const result = sanitizeDistHosts(dist);
         const after = readFileSync(join(dist, 'assets/vendor-old.js'), 'utf8');
         assert.deepEqual(result.remaining, []);
-        assert.ok(after.includes(legalChunk), 'bloco legal deve ficar literal (Fleetbase/links oficiais preservados)');
+        // O bloco legal preserva o texto e os 4 links oficiais, mas NÃO isenta host fora deles.
+        for (const url of [
+            'https://www.fleetbase.io/licensing',
+            'https://www.fleetbase.io/licensing/commercial',
+            'https://github.com/fleetbase/fleetbase',
+            'https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md',
+            'Fleetbase Pte. Ltd. — GNU Affero General Public License v3.0',
+        ]) {
+            assert.ok(after.includes(url), `deve preservar literal legal oficial: ${url}`);
+        }
+        assert.ok(after.includes('logo:"https://expedicao.invalid/images/filled-icon.png"'), 'ícone remoto dentro do bloco legal NÃO pode ser isento: deve ser sanitizado');
+        assert.ok(!after.includes('fleetbase.io/images/filled-icon.png'), 'ícone remoto não pode sobreviver no bloco legal');
         assert.ok(after.includes('Powered by Fleetbase'), 'crédito de atribuição deve preservar Fleetbase');
         assert.ok(!after.includes('https://www.fleetbase.io"'), 'host fora do bloco legal não pode ser isento');
         assert.ok(after.includes('https://expedicao.invalid/outside'), 'fleetbase.io fora do bloco legal deve ser sanitizado');
+        assert.ok(after.includes('https://expedicao.invalid/licensing'), 'link oficial fora do bloco legal também deve ser sanitizado');
         assert.ok(after.includes('url:"https://expedicao.invalid"'), 'link de atribuição fora do bloco legal deve ser sanitizado');
+        // Só os 2 links oficiais com host fleetbase.io permanecem; os 2 links oficiais github não usam esse host.
+        assert.equal((after.match(/fleetbase\.io/g) || []).length, 2, 'isenção de host estrita aos links oficiais dentro do bloco legal');
+        assert.ok(!after.includes('https://fleetbase.io/images/filled-icon.png'));
     } finally {
         rmSync(dist, { recursive: true, force: true });
     }
