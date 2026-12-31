@@ -1,0 +1,8 @@
+{{! P3.2 — override mínimo de layout/auth-shell/steps (origem @fleetbase/ember-ui@0.5.0,
+    AGPL na zona): mesmos pontos e classes do upstream, só o texto para leitor de tela em PT-BR. }}
+<div class="fb-auth-steps" data-test-auth-steps ...attributes>
+    <span class="fb-sr-only">Etapa {{@current}} de {{@total}}</span>
+    {{#each this.dots as |isDone|}}
+        <i class={{if isDone "is-done"}} aria-hidden="true"></i>
+    {{/each}}
+</div>

@@ -708,7 +708,7 @@ auth:
       or: ou
       not-signed-in: Você não está conectado
     slow-connection-message: Problemas de conexão detectados.
-    heading-app: Entrar no {appName}
+    heading-app: Acessar {appName}
     password-heading: Digite sua senha
     another-way: Entrar de outra forma
     change: Alterar
