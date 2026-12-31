@@ -17,7 +17,8 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `@fleetbase/fleetops-engine`, `@fleetbase/iam-engine`, `@fleetbase/ledger-engine`, `valhalla`/`vroom`,
   preservando as existentes e neutralizando nomes do fornecedor em 15 valores herdados; 0 valores vazios),
   `console/lib/locale-files/index.js` (pt-br e en-us no bundle; o app só opera em pt-BR), `console/app/routes/application.js`
-  (locale fixo `pt-BR`, ignora preferência legada en-US), `console/app/services/language.js` (novo: seletor
+  (locale fixo `pt-BR`, ignora preferência legada en-US), `console/app/services/current-user.js` (novo: `setLocale`
+  sempre fixa `pt-BR`, mesmo que usuário/BFF traga `locale` legado), `console/app/services/language.js` (novo: seletor
   oferece só pt-BR, sem `/lookup/countries` e sem trocar para en-US) e `console/app/components/layout/auth-shell/locale.js`
   (opção única "Português (Brasil)", sem hint em inglês), textos fixos traduzidos em
   `console/app/templates/console/{account.hbs,account/index.hbs,account/auth.hbs,settings/auth.hbs,settings/index.hbs,settings/notifications.hbs}`.
