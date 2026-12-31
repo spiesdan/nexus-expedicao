@@ -7,6 +7,10 @@ import { loadLocaleFile, localeMessages, normalizeLocale } from '../utils/locale
 /**
  * The locale every lookup falls back to. Translations are not padded with English at
  * build time (config/ember-intl.js), so a locale holds only its own strings.
+ *
+ * P3.2 — o padrão do console é `pt-BR` (routes/application.js) e o catálogo pt-br é
+ * empacotado junto com o fallback en-us (lib/locale-files); o primeiro paint já sai em
+ * português, sem baixar en-us nem esperar arquivo de locale.
  */
 export const FALLBACK_LOCALE = 'en-us';
 

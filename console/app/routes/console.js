@@ -36,8 +36,8 @@ export default class ConsoleRoute extends Route {
         if (this.session.isAuthenticated) {
             bootReport('account');
 
-            // Branding does not depend on the user, so it loads alongside it; `model()`
-            // picks the request up.
+            // P3.2: `brand` 1 é resolvido pelo adaptador em GET /api/v1/expedicao/console/context
+            // (sub-objeto `marca` do contrato P3.1); não depende do usuário e carrega junto.
             this.#brandRequest = this.store.findRecord('brand', 1);
             this.#brandRequest.catch(() => {
                 // Reported by model(), if it is still wanted then.
@@ -96,7 +96,7 @@ export default class ConsoleRoute extends Route {
         try {
             return await request;
         } catch (error) {
-            // The logo is not worth the console: the shell falls back to Fleetbase's own.
+            // P3.2: sem marca do contexto (401/erro/rede), o shell cai em "Expedição" (nunca no fornecedor).
             if (this.installation.isNotConfiguredError(error)) {
                 throw error;
             }

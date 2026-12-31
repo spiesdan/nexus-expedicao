@@ -1,20 +1,38 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import { inject as service } from '@ember/service';
 
 /*
  * P3.2 — "Sobre e licenças" (AC-08): diálogo global acessível aberto por links
- * `/#sobre` ou `[data-nexus-about]`. Consome o contexto do BFF quando presente
- * (`window.__NEXUS_CONTEXT__`, contrato P3.1) e cai em "Não configurado" quando
- * não há configuração; nunca inventa controlador, versão ou licença.
+ * `/#sobre` ou `[data-nexus-about]` e, com `@inline={{true}}`, conteúdo da rota
+ * `console.sobre-e-licencas` (`/sobre-e-licencas`). Consome o contexto do BFF quando
+ * presente (`window.__NEXUS_CONTEXT__`, contrato P3.1) e cai em "Não configurado"
+ * quando não há configuração; nunca inventa controlador, versão ou licença nem
+ * chama o endpoint legado de branding.
  */
 export default class NexusSobreELicencasComponent extends Component {
-    @service store;
-    @service currentUser;
-
     @tracked isOpen = false;
     @tracked brandName = 'Expedição';
+
+    get inline() {
+        return Boolean(this.args.inline);
+    }
+
+    get visivel() {
+        return this.isOpen || this.inline;
+    }
+
+    get wrapperClass() {
+        return this.inline ? 'nexus-about-page-wrap' : 'nexus-about-backdrop';
+    }
+
+    get panelRole() {
+        return this.inline ? 'region' : 'dialog';
+    }
+
+    get ariaModal() {
+        return this.inline ? null : 'true';
+    }
 
     closeButton = null;
     panelElement = null;
@@ -130,17 +148,7 @@ export default class NexusSobreELicencasComponent extends Component {
     }
 
     @action
-    async setup() {
-        try {
-            const brand = await this.store.findRecord('brand', 1);
-            const name = brand?.nome || brand?.display_name || brand?.name;
-            if (typeof name === 'string' && name.trim()) {
-                this.brandName = name.trim();
-            }
-        } catch (error) {
-            this.brandName = 'Expedição';
-        }
-
+    setup() {
         this.onHashChange = () => this.syncFromHash();
         this.onDocumentClick = (event) => {
             const anchor = event.target?.closest?.('[data-nexus-about]');
@@ -174,6 +182,9 @@ export default class NexusSobreELicencasComponent extends Component {
     }
 
     syncFromHash() {
+        if (this.inline) {
+            return;
+        }
         if (window.location.hash === '#sobre') {
             this.open();
         } else {
@@ -193,6 +204,9 @@ export default class NexusSobreELicencasComponent extends Component {
 
     @action
     onBackdrop(event) {
+        if (this.inline) {
+            return;
+        }
         if (event.target === event.currentTarget) {
             this.close(event);
         }

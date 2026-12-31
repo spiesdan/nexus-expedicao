@@ -1,7 +1,5 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import { inject as service } from '@ember/service';
-import { task } from 'ember-concurrency';
 
 /*
  * P3.2 — override de `LogoIcon` (origem: @fleetbase/ember-ui@0.5.0, AGPL na zona).
@@ -11,10 +9,9 @@ import { task } from 'ember-concurrency';
 const DEFAULT_SIZE = 8;
 
 export default class LogoIconComponent extends Component {
-    @service store;
     @tracked size = DEFAULT_SIZE;
     @tracked brand;
-    @tracked ready = false;
+    @tracked ready = true;
 
     sizeMap = { 4: 16, 5: 20, 7: 28, 8: 32, 10: 40, 12: 48, 16: 64, 20: 80 };
 
@@ -24,9 +21,6 @@ export default class LogoIconComponent extends Component {
         this.size = Number.isNaN(requested) ? DEFAULT_SIZE : requested;
         if (this.args.brand) {
             this.brand = this.args.brand;
-            this.ready = true;
-        } else {
-            this.loadBrand.perform();
         }
     }
 
@@ -60,13 +54,4 @@ export default class LogoIconComponent extends Component {
         );
     }
 
-    @task *loadBrand() {
-        try {
-            this.brand = yield this.store.findRecord('brand', 1);
-        } catch (error) {
-            this.brand = null;
-        } finally {
-            this.ready = true;
-        }
-    }
 }
