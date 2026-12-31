@@ -9,9 +9,11 @@
     </div>
 
     <div class="fb-auth-column {{if @wide 'is-wide'}}">
-        <div class="fb-auth-brand" data-test-auth-brand>
-            <LogoIcon @brand={{@brand}} @size="12" class="fb-auth-brand-logo" />
-        </div>
+        <header class="nexus-auth-header">
+            <div class="fb-auth-brand" data-test-auth-brand>
+                <LogoIcon @brand={{@brand}} @size="12" class="fb-auth-brand-logo" />
+            </div>
+        </header>
         <main class="fb-auth-card" aria-label={{@label}} data-test-auth-card>
             {{yield}}
         </main>

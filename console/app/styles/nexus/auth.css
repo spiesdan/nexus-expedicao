@@ -134,3 +134,53 @@
         text-align: left;
     }
 }
+
+/* ===== P3.2 — tela de acesso: sobreposições sobre o CSS do @fleetbase/ember-ui ===== */
+
+/* O vendor fixa `color: #ffffff` no botão primário; no tema escuro o primário é
+   claro (#e5e5e5) e o texto branco daria 1.25:1. Segue o par --fb-auth-primary*. */
+.fb-auth-submit {
+    color: var(--fb-auth-primary-fg);
+}
+
+/* Cabeçalho/landmark da marca textual (o LogoIcon do tema não é imagem 44×44). */
+.nexus-auth-header {
+    display: flex;
+    justify-content: center;
+}
+.fb-auth-shell .fb-auth-brand .nexus-logo-text.fb-auth-brand-logo {
+    display: inline-block;
+    width: auto;
+    height: auto;
+    max-width: 280px;
+    border-radius: 0;
+    object-fit: initial;
+    font-size: 24px;
+    line-height: 32px;
+    text-align: center;
+}
+
+/* Rodapé do acesso: atribuição e links em duas linhas, sem `nowrap` herdado do vendor. */
+.fb-auth-shell .fb-auth-footer {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 2px;
+    width: 100%;
+    max-width: 780px;
+    padding: 0 12px;
+    white-space: normal;
+    text-align: center;
+}
+.fb-auth-shell .fb-auth-footer .nexus-attribution {
+    max-width: 100%;
+    margin: 0;
+}
+
+/* Atribuição dentro do diálogo/rota: alinhada ao texto do corpo, não centralizada. */
+.nexus-about .nexus-attribution {
+    max-width: none;
+    margin: 0 0 8px;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: left;
+}
