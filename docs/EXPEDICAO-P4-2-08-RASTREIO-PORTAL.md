@@ -1,0 +1,240 @@
+# Expedição P4.2-08 — Rastreio / portal (Live Operations + tracking público)
+
+**Data UTC:** 31/12/2026 · **Repo:** `spiesdan/nexus-expedicao` · **Branch:** `feat/p4-2-08-rastreio` (base `45b827c8`, pós #18 P4.2-09 e #19 P4.1 UI/F2) · **Status:** **CONTRATO PROPOSTO — aguarda pareceres (Segurança/CTO/Jurídico/DPO/Frontend) antes do código**.
+**Escopo:** backend do P4.2-08 (checklist "Expedição 100% Fleetbase" §4, linha P4.2-08): console **Live Operations** e **tracking público** (`public/track`, B-10), com token/URL assinada, prazo/expiração, anti-enumeração, rate limit, auditoria, retenção e LGPD. UI (console e página pública) é do Frontend; BFF de tracker/positions em `spiesdan/nexus` é do Backend, alinhado a este contrato.
+**Nasce desligado:** tudo depende da flag de organização **`p4_2_08_rastreio`** (já existente no catálogo P4.2-09, **default `false`**). Com a flag `false`, todas as rotas novas respondem **404 uniforme `modulo_desativado`**. Nenhuma flag é ativada em produção por este PR; ativação exige **L10** (decisão de negócio escrita + adendo LGPD) e, para rastreio público, **L4** (LIA/RIPD), **L6** (aviso destinatário/público) e **L7** (rate limit/URL assinada) — ver §9.
+
+## 1. Princípios não negociáveis
+
+1. **Tenant único por sessão:** `company_uuid` vem **sempre** de `session('company')` (API key da organização no grupo `fleetbase.api`; token pessoal → 403) nas rotas de console. Nunca de body/query/header. Cross-tenant, inexistente, fora de rota e (no público) token inválido/expirado/revogado → **mesmo 404 uniforme** (status, headers e corpo idênticos).
+2. **Posição só em rota:** Live Operations e timeline de posições só expõem pedidos em status de rota ativo (allowlist `EXPEDICAO_P4208_STATUS_EM_ROTA`, default `dispatched,started`) e **posições capturadas enquanto o pedido estava em rota**. Pedido `created`, `completed`, `canceled`/`cancelled` ou sem motorista/posição não aparece no `live`; `/posicoes` responde o mesmo 404 uniforme.
+3. **Tracking público sem vazamento:** o payload público é uma **allowlist fechada** (§4.2): status, instruções públicas controladas, janela/expiração, eventos e marca white-label. **Nunca** PII (nome/telefone/e-mail/documento/endereço completo do destinatário, motorista, cliente ou remetente), GPS cru, ids internos (`uuid`/`company_uuid`/`order_uuid`), notas, meta, payload, storage/bucket ou marca Fleetbase. Um link só enxerga **o próprio pedido** (`links.order_uuid`), nunca lista outros pedidos.
+4. **Token forte, hash em repouso:** token aleatório de 256 bits (base64url, 43 chars), armazenado só como SHA-256; PIN (quando exigido) só como hash com salt por link e comparação em tempo constante. Token/PIN/token-hash nunca aparecem em log, auditoria, resposta posterior à criação ou tabela de auditoria.
+5. **Fail-closed:** cache compartilhado (rate limit/anti-replay) indisponível → 503; config inválida/ausente → 503/404 sem fallback inseguro; DB fora → 503; nenhum erro devolve stack/PII.
+6. **Reaproveitar sem quebrar:** `GET /v1/expedicao/orders/{id}/tracker` (SSO A-03b, PAT de Contact customer, `{numero,status,atualizado_em,eventos:[]}`, rate 240/600/2000 por 60 s, 401/404) **não muda** de contrato, rota, auth nem resposta. O P4.2-08 adiciona superfícies novas; código comum de sanitização/rate limit/cache pode ser extraído, sem alterar o comportamento do tracker existente.
+7. **Sem dado real, sem produção:** backend + testes em staging sintético; sem tag/release/deploy; sem chamadas a serviços externos de mapa/notificação.
+
+## 2. Superfícies e fluxo (contrato `p4208-v1`)
+
+```
+Frontend console ──► BFF (spiesdan/nexus) ──► zona (spiesdan/nexus-expedicao)
+                     sessão+CSRF+org           /v1/expedicao/rastreio/**  (API key da org)
+Frontend público ──► BFF /public/tracking/:numero(/verify)
+                     rate limit público          └─► zona /int/v1/expedicao/rastreio/publico/consultar
+```
+
+- **Rotas de console (zona):** grupo `fleetbase.api` (API key da organização), 8 rotas abaixo; o BFF chama a zona server-side com a credencial da org (nunca no browser). Se o console usar SSO/PAT em vez de API key, a allowlist `EscopoTokenSso::REGRAS` precisaria de entrada explícita — **não está incluída neste contrato** (decisão do Backend/TL; por ora, API key da org como no P4.2-09).
+- **Rota interna pública (zona):** `POST /int/v1/expedicao/rastreio/publico/consultar` (rede interna, fora de `/v1`, sem CORS; chamada só pelo BFF; não aparece no browser). O BFF mantém as páginas/rotas públicas já existentes (`/public/tracking/:numero` e `/public/tracking/:numero/verify`) e o rate limit de primeira camada; a zona aplica a segunda camada e a decisão de negócio.
+- **Envelopes:** sucesso `{"data": ..., "meta": {...}}` (201 na criação, 200 nas leituras, 204 na revogação); erro `{"error": "<mensagem PT-BR>", "codigo": "<slug>", "erros"?: {"<campo>": "<motivo>"}}`. Todas as respostas com `Cache-Control: no-store, private`, `Pragma: no-cache`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`.
+
+## 3. Rotas de console — Live Operations (`fleetbase.api`, API key da org)
+
+Todas exigem a flag `p4_2_08_rastreio=true` na org; caso contrário **404 `modulo_desativado`** (uniforme para GET/POST/DELETE e para categoria/flag inexistente, sem criar nada). Escritas exigem `Content-Type: application/json` (415), corpo ≤ 16 KiB (413), JSON objeto válido (400/422). `company_uuid` de `session('company')`.
+
+### 3.1 `GET /v1/expedicao/rastreio/live`
+
+Lista os pedidos **em rota** da organização com a posição mais recente do motorista.
+
+| Query | Tipo | Default / regra |
+|---|---|---|
+| `status` | csv ⊆ `{dispatched,started}` | ambos; outro valor → 422 `filtro_invalido` |
+| `motorista` | uuid do driver/usuário | opcional; formato inválido → 422 `filtro_invalido` |
+| `desde` / `ate` | ISO-8601 (UTC ou com offset) | janela da última posição; default últimos 15 min; máximo 24 h; `desde > ate` ou janela > 24 h → 422 `janela_invalida` |
+| `limite` | inteiro 1..200 | 50 |
+| `cursor` | opaco base64url | paginação por `(capturada_em desc, order_uuid)`; cursor inválido → 422 `cursor_invalido` |
+
+Resposta 200:
+
+```json
+{"data":[
+  {"pedido":{"numero":"PED-0001","status":"dispatched","atualizado_em":"2026-12-31T12:00:00+00:00"},
+   "motorista":{"uuid":"…","nome":"Motorista Exemplo"},
+   "posicao":{"latitude":-23.55,"longitude":-46.63,"direcao_graus":135,"velocidade_kmh":42,
+              "capturada_em":"2026-12-31T12:00:05+00:00","idade_s":12,"desatualizada":false},
+   "sem_posicao":false}
+],
+ "meta":{"proximo_cursor":"…","gerado_em":"2026-12-31T12:00:17+00:00","janela_s":900,"limite":50}}
+```
+
+- `posicao` é a última posição do pedido na janela (`positions.coordinates` via `ST_Latitude`/`ST_Longitude`, arredondada a 5 casas ≈ 1 m; `speed`/`heading` normalizados para `velocidade_kmh`/`direcao_graus`, ausentes quando nulos); `desatualizada=true` quando `capturada_em` > 5 min; `sem_posicao=true` com `posicao=null` quando não há posição na janela (pedido continua listado porque está em rota).
+- **Sem PII de cliente/destinatário**: sem endereço, nome, telefone, e-mail ou notas. Motorista aparece só com `uuid` e nome de exibição (equipe autorizada da própria org); sem telefone/e-mail/CNH/documento. `numero` é `internal_id ?? public_id` sanitizado (sem `uuid`/`company_uuid`).
+- Ordenação: `posicao.capturada_em desc`, empate por `order_uuid` asc; itens sem posição vão ao fim.
+- `ETag` fraco opcional (hash do corpo) com `If-None-Match` → 304 sem corpo (ajuda polling); `Cache-Control: no-store` sempre.
+
+### 3.2 `GET /v1/expedicao/rastreio/live/{pedido}/posicoes`
+
+Timeline de posições de **um** pedido em rota. `{pedido}` aceita `public_id`, `internal_id` ou `uuid` do pedido, **sempre** filtrado por `company_uuid` da sessão; outro tenant, inexistente ou fora de rota → 404 uniforme `{"error":"Pedido não encontrado.","codigo":"nao_encontrado"}`.
+
+| Query | Tipo | Default / regra |
+|---|---|---|
+| `desde` / `ate` | ISO-8601 | opcionais; janela máxima 24 h; inválido → 422 `janela_invalida` |
+| `limite` | 1..500 | 200 |
+| `cursor` | opaco | paginação por `(capturada_em desc, position_uuid)` |
+
+Resposta 200: `{"data":{"pedido":{"numero":"PED-0001","status":"dispatched"},"posicoes":[{"latitude":…,"longitude":…,"direcao_graus":…,"velocidade_kmh":…,"capturada_em":"…"}]},"meta":{"proximo_cursor":"…","limite":200}}`. Sem `uuid` de posição/driver/company, sem endereço. Posições só são retornadas enquanto o pedido está em rota e apenas do período em que esteve em rota (interseção com a janela de rota); após concluir/cancelar, a rota deixa de responder 200 (mesmo 404 uniforme) e o histórico segue a retenção L5.
+
+### 3.3 `POST /v1/expedicao/rastreio/pedidos/{pedido}/links`
+
+Cria um link público de rastreio para um pedido **em rota** da organização. Corpo JSON estrito (sem chaves extras):
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| `validade_minutos` | inteiro | 15..10080 (máx. 7 dias); default 1440 (24 h) |
+| `exigir_pin` | booleano | default `false` |
+| `pin` | string 4..8 dígitos | obrigatório se `exigir_pin=true`; proibido se `false`; nunca retornado depois |
+| `expor_provas` | booleano | default `false`; quando `true`, o payload público inclui a seção `provas` conforme §4.2 (sujeito a **L6/L4 — lacuna D-3**) |
+
+- Pedido de outra org/inexistente → 404 uniforme; pedido da org fora de rota → **409 `pedido_fora_de_rota`** (só depois de provar que o pedido é da org; não vaza existência cross-tenant).
+- Resposta 201 (com `no-store`, **única vez** em que o token aparece):
+
+```json
+{"data":{"id":"…","numero":"PED-0001","url":"https://<origem-publica>/public/tracking/PED-0001?t=<token>",
+         "token":"<token>","expira_em":"2027-01-01T12:00:00+00:00","exigir_pin":false,"expor_provas":false},
+ "meta":{"versao":"p4208-v1"}}
+```
+
+- `token`: 256 bits aleatórios (`random_bytes(32)` base64url sem padding); só o SHA-256 é gravado. `pin` só como hash com salt. A `url` é montada com `EXPEDICAO_P4208_ORIGEM_PUBLICA` (https validada, sem userinfo/query — mesma regra SEG-02 do P4.2-09); sem a env válida → 503 `indisponivel` (fail-closed, não inventa domínio).
+- Limite de links ativos por pedido: 3 (os mais antigos precisam ser revogados) → 409 `limite_de_links`; por org: 500 ativos.
+- Rate limit de criação: por API key 10/min e por org 30/h; revogação/criação auditadas.
+- `POST` repetido com o mesmo corpo cria novo link (não idempotente); a idempotência de rede do BFF é do BFF.
+
+### 3.4 `GET /v1/expedicao/rastreio/links`
+
+Lista metadados de links da organização (nunca token, PIN ou hashes). Filtros: `pedido` (`public_id`/`internal_id`/`uuid` da org), `status` ∈ `{ativo,expirado,revogado}` (default todos), `limite` 1..200 (50), `cursor` por `(criado_em desc, id)`. Resposta: `{"data":[{"id","numero","status","exigir_pin","expor_provas","expira_em","criado_em","revogado_em","consultas","ultima_consulta_em"}],"meta":{"proximo_cursor","gerado_em"}}`. `consultas` é contador agregado (sem IP); `ultima_consulta_em` só data/hora.
+
+### 3.5 `DELETE /v1/expedicao/rastreio/links/{id}`
+
+Revoga o link da organização (204 sem corpo; revogar de novo é 204 idempotente; link de outra org/inexistente → 404 uniforme). Revogação tem efeito imediato: a próxima consulta pública → 404 uniforme. Audita `link.revogado`.
+
+### 3.6 `GET /v1/expedicao/rastreio/auditoria`
+
+Trilha **append-only** da organização (`company_uuid` da sessão; ator `api_key`/`usuario` resolvido no servidor, nunca do corpo). Query `limite` 1..200 (50), `cursor`; resposta `{"data":[{"id","acao","recurso","recurso_id","ator_tipo","ator_uuid","criado_em","detalhes_redigidos"}],"meta":{"proximo_cursor","total"}}`. Ações: `link.criado`, `link.revogado`, `live.consultado` (agregado por requisição de `live`/`posicoes/live`), `publico.consultado` (sem token/PIN/IP em claro; no máximo hash curto de IP descartável? — **lacuna D-6**). `detalhes_redigidos` contém só metadados (ex.: `expira_em`, `exigir_pin`), nunca token/PIN. Model bloqueia update/delete (`LogicException`), como no P4.2-09.
+
+## 4. Tracking público (rota interna BFF → zona)
+
+### 4.1 `POST /int/v1/expedicao/rastreio/publico/consultar`
+
+- **Rede interna apenas** (sem CORS; como `/int/v1/expedicao/sso/exchange`); não é rota do browser. O BFF só chama esta rota depois de validar a primeira camada (origem, número, token, PIN, rate limit público). Contrato estrito: `Content-Type: application/json` (415), corpo ≤ 4 KiB (413), JSON objeto (400/422), chaves exatas:
+  `{"numero":"<numero exibido no link>","token":"<token da URL>","pin":"<4..8 dígitos, se exigido>"}` — `pin` opcional; chave extra/inválida → 422 `payload_invalido`.
+- **Decisão (uniforme):**
+  - flag `p4_2_08_rastreio=false` na org, link inexistente, token errado, `numero` que não casa com o link, link expirado (`agora >= expira_em`), link revogado, pedido fora de rota (concluído/cancelado), PIN ausente/errado → **o mesmo 404 uniforme** `{"error":"Rastreamento não encontrado.","codigo":"nao_encontrado"}`, mesmos headers e (na medida do possível) mesmo custo (hash SHA-256 sempre calculado e comparação em tempo constante; lookup por `token_hash` único não revela existência).
+  - Sem `token`/formato inválido → 422 `payload_invalido` (validação de forma, não de existência). Cache/DB indisponível → 503 `indisponivel`.
+  - Rate limit na zona (segunda camada, cache compartilhado fail-closed → 503): por `hash(token)` 60/60 s, por `hash(numero)` 30/60 s, por `hash(IP do BFF? encaminhado pelo BFF como hash — nunca IP cru no corpo)` 120/60 s e global 3000/60 s; estouro → **429** `{"error":"Muitas requisições.","codigo":"muitas_requisicoes"}` + `Retry-After`. A mesma janela/headers valem para existente e inexistente (anti-enumeração). O limite por link/PIN (10 tentativas/15 min) também → 429; PIN errado antes do limite → 404 uniforme.
+  - Requisição bem-sucedida atualiza contador `consultas`/`ultima_consulta_em` do link e grava auditoria resumida (sem token/PIN/IP em claro).
+
+### 4.2 Resposta 200 (allowlist fechada, `no-store`)
+
+```json
+{"data":{
+  "numero":"PED-0001",
+  "status":"dispatched",
+  "status_rotulo":"Em rota",
+  "atualizado_em":"2026-12-31T12:00:00+00:00",
+  "em_rota":true,
+  "expira_em":"2027-01-01T12:00:00+00:00",
+  "janela":{"inicio":"2026-12-31T09:00:00+00:00","fim":"2026-12-31T15:00:00+00:00"},
+  "instrucoes":[{"codigo":"entrega_em_rota","texto":"Seu pedido está em rota de entrega."}],
+  "eventos":[{"em":"2026-12-31T11:45:00+00:00","tipo":"em_rota","rotulo":"Saiu para entrega"}],
+  "provas":[],
+  "marca":{"nome":"<nome de exibição da org>","logo_url":"https://…","cor_primaria":"#RRGGBB","rodape_legal":"<texto legal literal L1>"}
+}}
+```
+
+- **Campos permitidos (allowlist):** `numero`, `status` (valores controlados `preparando|em_rota|entregue|cancelado|indisponivel` — mapeamento de status FleetOps para rótulo público), `status_rotulo` (PT-BR controlado), `atualizado_em`, `em_rota`, `expira_em`, `janela` (prevista/início/fim, só se existir no pedido; nunca endereço), `instrucoes[]` (códigos controlados + texto público; sem nome/endereço/telefone), `eventos[]` (até 50 últimos; `em`, `tipo`, `rotulo` controlados; sem coordenadas), `provas[]` (vazio por padrão — ver abaixo) e `marca` (white-label).
+- **Provas:** só quando `expor_provas=true` no link e houver comprovante de entrega (POD) vinculado ao pedido; itens `{tipo:"foto_entrega"|"assinatura", criado_em, url_assinada, expira_em}` com URL assinada curta (TTL ≤ 300 s, via BFF/storage privado; nunca bucket público), **sem** nome do recebedor, documento, assinatura em claro, coordenadas ou `file_uuid`. `expor_provas=true` fica condicionado ao parecer L6/L4 (**lacuna D-3**); até o parecer, o campo existe no contrato mas a criação com `true` responde 422 `provas_desabilitadas` (config `EXPEDICAO_P4208_PROVAS_PUBLICAS=false` default).
+- **White-label:** `marca` vem da configuração da organização (P4.2-09/P3.2: nome de exibição, `logo_url` https limpa sem userinfo/segredo — regra SEG-02 —, `cor_primaria` `#RRGGBB`, `rodape_legal` literal aprovado L1). Fallback sem configuração: nome Nexus, sem logo, cor padrão, rodapé legal L1 do ambiente; **nunca** "Fleetbase" nem marca de terceiros. `rodape_legal`/`logo_url`/`cor_primaria` são strings/cores validadas (sem HTML).
+- **Nunca expõe:** GPS/posições, nome/telefone/e-mail/documento/endereço de destinatário, remetente, motorista ou cliente; `uuid`/`company_uuid`/`order_uuid`/`waypoint_uuid`/`place_uuid`; notas/meta/payload/instrução interna; nome de arquivo/bucket; IP do titular; token/PIN; marca Fleetbase.
+- `eventos` derivam de marcos controlados do pedido (criação, despacho/em rota, tentativa de entrega sem PII, entrega concluída, cancelamento), sem copiar texto livre de notas. `status` mapeia o status interno para o vocabulário público; status desconhecido → `indisponivel` (nunca ecoa o valor interno cru).
+- **Polling/realtime:** v1 usa **polling** (sem WebSocket): página pública recomenda intervalo ≥ 30 s (BFF/pages), console Live Operations 10 s (mínimo 5 s), ambos com `no-store`; `ETag` fraco opcional no console para 304. Realtime push (SSE/WebSocket) fica para onda posterior (depende de infraestrutura/socket e L4/L7) e não faz parte deste contrato.
+
+## 5. Erros, paginação e limites
+
+| HTTP | `codigo` | Quando |
+|---|---|---|
+| 400 | `json_invalido` | corpo não é JSON |
+| 401 | `credencial_invalida` | console sem API key / credencial inválida (mensagem genérica) |
+| 403 | `credencial_nao_permitida` | token pessoal/PAT no grupo de console |
+| 404 | `modulo_desativado` | flag `p4_2_08_rastreio=false` (console) — no público vira 404 `nao_encontrado` uniforme |
+| 404 | `nao_encontrado` | cross-tenant/inexistente/fora de rota/público inválido (uniforme) |
+| 409 | `pedido_fora_de_rota` / `limite_de_links` | pedido da própria org sem estar em rota / teto de links |
+| 413 | `payload_muito_grande` | corpo > 16 KiB (console) / 4 KiB (público) |
+| 415 | `content_type_invalido` | `Content-Type` ≠ `application/json` |
+| 422 | `payload_invalido` / `filtro_invalido` / `janela_invalida` / `cursor_invalido` / `provas_desabilitadas` | validação estrita, sem eco de valores sensíveis |
+| 429 | `muitas_requisicoes` | rate limit + `Retry-After` (segundos) |
+| 503 | `indisponivel` | cache/DB/config indisponível (fail-closed) |
+
+Paginação por cursor opaco (base64url de `capturada_em|uuid` ou `criado_em|id`), sem offset; `limite` fora da faixa → 422; respostas sempre `no-store`; erros nunca incluem stack, SQL, token, PIN, corpo de terceiros.
+
+## 6. Rate limit e anti-enumeração (L7)
+
+- **Console (por API key + org):** janela 60 s: leituras `live`/`posicoes`/`links`/`auditoria` 240/min por API key e 600/min por org; criação de link 10/min por API key e 30/h por org; revogação 60/min. Cache compartilhado obrigatório; indisponível → 503.
+- **Público (zona, segunda camada):** §4.1 — por hash de token 60/60 s, por hash de número 30/60 s, por hash de IP encaminhado 120/60 s, global 3000/60 s; PIN: 10 tentativas/15 min por link (hash do link), depois 429 mesmo com PIN correto até a janela. Tudo com `RateLimiter` sobre cache compartilhado (`redis`/`memcached`/`database`; `array` só em teste; `file`/`null` → 503).
+- **Anti-enumeração:** 404 uniforme (corpo/headers/tamanho iguais) para todas as causas públicas; `token_hash` único indexado; comparação de hash de token/PIN em tempo constante (`hash_equals`); mensagens e códigos jamais distinguem "existe mas expirou" de "nunca existiu"; número público não é sequencial previsível? — `numero` é o id de exibição do pedido (já público ao cliente); o segredo é o token. Limites de taxa não dependem de o token ser válido.
+- **Cabeçalhos:** 429 sempre com `Retry-After` inteiro ≥ 1; `Cache-Control: no-store` também nos erros.
+
+## 7. Dados, auditoria e migration (a implementar após aprovação do contrato)
+
+Migration nova `2027_01_01_000001_create_expedicao_p4208_tables.php` (a confirmar nome/data com a main do PR):
+
+- `expedicao_p4208_links`: `id` (uuid, PK), `company_uuid` (uuid, index), `order_uuid` (uuid, index), `numero` (string 64), `token_hash` (char 64, **unique**), `pin_hash` (string nullable, formato `salt$hash`), `exigir_pin` (bool default 0), `expor_provas` (bool default 0), `expira_em` (datetime), `revogado_em` (datetime nullable), `criado_por_tipo`/`criado_por_uuid` (resolvidos no servidor), `consultas` (unsigned int default 0), `ultima_consulta_em` (datetime nullable), `criado_em`/`atualizado_em`. Índices `(company_uuid, order_uuid)`, `(company_uuid, criado_em)`, `(company_uuid, expira_em)`, `(order_uuid)`; `token_hash` não aparece em nenhuma resposta/log.
+- `expedicao_p4208_auditoria`: `id` (uuid), `company_uuid`, `acao` (`link.criado|link.revogado|live.consultado|publico.consultado`), `recurso`, `recurso_id`, `ator_tipo` (`api_key|usuario|bff|publico`), `ator_uuid` nullable, `detalhes` JSON redigido, `criado_em`; **append-only** (model lança `LogicException` em update/delete, como `AuditoriaConfiguracao` do P4.2-09).
+- **Sem cópia de posições/PII:** Live Operations lê `positions` e `orders` existentes por `company_uuid` (nenhuma tabela nova guarda GPS); nenhum dado novo de contato/cliente é persistido. `actions` de leitura de `live` gravam auditoria resumida (sem IP/PII).
+- Toda query filtra `company_uuid`; `order_uuid` é sempre resolvido dentro da company da sessão; `public` resolve por `token_hash` e confirma `numero` e `company_uuid` do próprio link.
+- `project`/baseline/MANIFEST: se o repo usar baseline/MANIFEST para MySQL (ver migration P4.2-09/`MODIFICATIONS.md`), atualizar no mesmo PR; seed sintético G2 (links/posições sintéticas A/B/SUSPENSA) entra no `expedicao:seed-g2` sem valores sensíveis.
+
+## 8. Retenção (L5) — proposta a ratificar pelo controlador/DPO
+
+Valores default propostos, configuráveis por organização (categoria `retencao` do P4.2-09, teto do controlador; L5 ainda não implementa job de expurgo):
+
+| Dado | Default proposto | Observação |
+|---|---|---|
+| Posições (`positions`) | 90 dias após conclusão (N1 / `retencao.posicao_dias`) | já previsto no P4.2-09; expurgo é L5 (pendente) |
+| Links públicos (`expedicao_p4208_links`) | metadados + token_hash até `expira_em` + 30 dias; depois eliminar (ou anonimizar) | revogado também conta prazo; links ativos nunca passam de `expira_em` |
+| Auditoria (`expedicao_p4208_auditoria`) | 180 dias | sem token/PIN/IP em claro |
+| Contadores por link (`consultas`, `ultima_consulta_em`) | junto com o link | sem série histórica |
+| URLs assinadas de prova | ≤ 300 s (TTL) | stateless; nenhum arquivo copiado |
+
+Fail-closed sem prazo: se o controlador não tiver configurado retenção no ambiente real, a flag não pode ser ativada (L5/L10 gate). Nenhum dado vencido migra (L11).
+
+## 9. LGPD — base legal, aviso e lacunas para CTO/DPO/Jurídico (**não inventar**)
+
+Bloqueiam ativação em produção (L10) e, para dado real, L4/L6/L7:
+
+- **D-1 (L4 — LIA/RIPD):** LIA do rastreio do motorista e RIPD do tracking público (risco alto) — **não medido**; o PR não ativa a flag.
+- **D-2 (L6 — aviso/transparência):** texto do aviso ao destinatário no comprovante/assinatura e avisos nas páginas públicas (controlador/DPO/política, "Entendi e continuar" como ciência local com versão/data/hora, sem "Fleetbase") — **pendente de redação/aprovação**; o contrato prevê `rodape_legal` e `instrucoes[].texto` controlados, mas o conteúdo literal é do controlador/DPO.
+- **D-3 (L4/L6 — provas):** expor foto de entrega/assinatura na página pública (mesmo via URL assinada curta) é PII de terceiro (recebedor) — **default desligado** (`EXPEDICAO_P4208_PROVAS_PUBLICAS=false` → 422 `provas_desabilitadas`); precisa de decisão explícita do DPO/Jurídico.
+- **D-4 (L5 — retenção):** ratificar os prazos da §8 (links, auditoria, posições) e o job de expurgo; até lá, sem ativação.
+- **D-5 (L7 — URLs assinadas):** decidir o TTL máximo de link (proposto 7 dias) e se PIN é obrigatório por política da org (proposto: opcional por link, default `false`; pode ser exigido por configuração da org).
+- **D-6 (auditoria pública):** definir se o acesso público registra apenas contador agregado por link (proposto) ou também hash descartável de IP com prazo; não armazenar IP em claro.
+- **D-7 (white-label/L1):** confirmar a fonte dos campos `marca` (nome/logo/cor/rodapé legal) e o texto legal literal por org; fallback Nexus + L1 do ambiente.
+- **D-8 (L8):** provedores externos de mapa/notificação não são chamados por este backend; qualquer uso pelo Frontend/BFF segue a regra de subprocessadores (L8) e a chave Google server-side já decidida (P4.1).
+- **D-9 (status público):** mapeamento status interno → vocabulário público (`preparando|em_rota|entregue|cancelado|indisponivel`) e rótulos PT-BR a validar com Design/Frontend.
+
+## 10. Flag, config e fail-closed
+
+- Flag: `p4_2_08_rastreio` (tabela `expedicao_p4209_flags`, default `false`; `GET/PUT /v1/expedicao/flags/{flag}` já existente). Sem flag `true` na org: console → 404 `modulo_desativado`; público → 404 `nao_encontrado` uniforme (não revela que o módulo existe).
+- Config `api/config/expedicao_p4208.php` (nomes a confirmar): `EXPEDICAO_P4208_ORIGEM_PUBLICA` (https, sem userinfo/query), `EXPEDICAO_P4208_TOKEN_TTL_MAX_MIN` (10080), `EXPEDICAO_P4208_PIN_TTL...` (se aplicável), `EXPEDICAO_P4208_PROVAS_PUBLICAS` (default `false`), `EXPEDICAO_P4208_STATUS_EM_ROTA` (default `dispatched,started`), limites de rate e `cache_ttl_s`. Segredos nunca em resposta/log; nenhum segredo novo em `api/.env.example` além de nomes vazios/comentados (regra gitleaks/SEG-01/02).
+- Log de API (`ExpedicaoLogApiRequests`): escritas `/v1/expedicao/*` já têm corpo/query/headers/response zerados (SEG-01 do P4.2-09); a rota `/int/v1/expedicao/rastreio/publico/consultar` está em `/int/v1` (fora do log de API upstream, `isInternalRequest`) e o controller não loga token/PIN; auditoria só com metadados redigidos.
+- CORS: rotas `/v1/expedicao/rastreio/**` herdam o grupo `fleetbase.api`; `/int/v1/**` sem CORS (rede interna); páginas públicas e CORS continuam no BFF/Frontend.
+
+## 11. Plano de implementação e gate (após aprovação)
+
+1. Migration + models (`LinkRastreio`, `AuditoriaRastreio` append-only) + config + rotas (`api/routes/expedicao-p4208.php` carregada no `RouteServiceProvider`, allowlist estreita `ROTAS_APP_P4208` no `scripts/ci/g2-rota-caso.mjs` com self-test de vizinhos).
+2. Serviços: emissão/validação de token/PIN (hash, tempo constante), resolução pública com 404 uniforme e rate limit, consulta Live Operations (posição só em rota, cursor, allowlist), auditoria.
+3. Middleware/controller fail-closed (415/413/400/422/404/409/429/503, `no-store`), `ExpedicaoLogApiRequests` já cobre escritas; rota interna sem log de corpo.
+4. Testes: unit (catálogo/config/token/PIN/sanitização/allowlist pública), feature no-DB (rotas, envelopes, 401/403, erros, cabeçalhos) e MySQL limpo no job `seed-mysql` (isolamento A↔B, cross-tenant 404 uniforme, expiração/revogação, rate limit com cache array, auditoria append-only, link só do próprio pedido, payload público sem PII/GPS, posição só em rota, prova desligada por default). Reuso do tracker A-03b com regressão garantida.
+5. Docs (`docs/EXPEDICAO-P4-2-08-RASTREIO-PORTAL.md` atualizado com o aprovado, `MODIFICATIONS.md`, `api/.env.example` só nomes vazios) + `g2-rota-caso` + gates locais (`structure_gate`, `license_gate`, `notices --check`, `validar_suite_g2 --self-test`).
+6. PR draft contra `spiesdan/nexus-expedicao` main; CI 6/6 + CLEAN; **gate G5 + QA + Segurança + RQA + parecer Jurídico no SHA exato**; sem ativar flag em produção; sem tag/release/deploy; sem dado real; P5 HOLD.
+7. Alinhamento com Backend (`spiesdan/nexus`): rotas BFF `/api/v1/expedicao/rastreio/**` (console) e `/public/tracking/:numero(/verify)` + `/api/v1/expedicao/public/tracking/...` (público) chamando as rotas acima; contrato de resposta do BFF = §3/§4 (o BFF é dono da sessão/cookie/CSRF e da primeira camada de rate limit; a zona é dona do token/prazo/posição/ordem/auditoria).
+
+## 12. Perguntas abertas (para destravar Segurança/CTO/Jurídico/Frontend)
+
+1. Segurança/CTO: OK rotas de console em `fleetbase.api` com API key da org (como P4.2-09), deixando SSO/PAT fora deste PR? OK rota interna `POST /int/v1/.../publico/consultar` como fronteira BFF→zona?
+2. Segurança/CTO: OK allowlist pública da §4.2 e os códigos de erro/limites? Ajustar limites de rate (valores propostos) ao probe de uniformidade do BFF (10/60 IP, 15/60 número, 5000/min global já existentes)?
+3. Jurídico/DPO: D-1..D-9 (§9) — em especial D-3 (provas default off), D-4 (prazos L5) e D-2 (textos L6).
+4. Frontend/Design: campos de `marca` (white-label) e `status_rotulo`/rótulos de eventos; polling 30 s público / 10 s console; página pública continua em `/public/tracking/:numero` com `?t=<token>` e PIN via `/verify`?
+5. Backend (`spiesdan/nexus`): confirmação das rotas BFF e do encaminhamento do PIN/hash de IP (sem IP cru no corpo) para a consulta pública.
+
+---
+
+**Natureza deste arquivo:** contrato técnico proposto (sem código de implementação ainda). Onde há decisão de negócio/LGPD pendente, o contrato marca a lacuna e não a resolve. Nada aqui ativa a flag `p4_2_08_rastreio` nem toca produção.
