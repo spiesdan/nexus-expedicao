@@ -97,6 +97,10 @@ class RouteServiceProvider extends ServiceProvider
                 // (POST /int/v1/expedicao/sso/exchange) e tracker de cliente
                 // (GET /v1/expedicao/orders/{id}/tracker). Ver MODIFICATIONS.md.
                 require base_path('routes/expedicao-sso.php');
+
+                // Modificado pela Expedição Nexus em 2026-12-31 (P4.2-09):
+                // settings/flags por organização e relatórios sob demanda.
+                require base_path('routes/expedicao-p4209.php');
             }
         );
     }
