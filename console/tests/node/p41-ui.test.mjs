@@ -34,6 +34,13 @@ test('valores em reais são formatados/interpretados sem regra de negócio', () 
     assert.equal(helper.paraCentavos(''), 0);
     assert.ok(Number.isNaN(helper.paraCentavos('abc')));
     assert.ok(Number.isNaN(helper.paraCentavos('-5')));
+    assert.equal(helper.paraCentavosConfirmacao('1.234,56'), 123456);
+    assert.equal(helper.paraCentavosConfirmacao('12,34'), 1234);
+    assert.equal(helper.paraCentavosConfirmacao('1234'), 123400);
+    assert.equal(helper.paraCentavosConfirmacao('0,00'), NaN);
+    assert.ok(Number.isNaN(helper.paraCentavosConfirmacao('12.34')));
+    assert.ok(Number.isNaN(helper.paraCentavosConfirmacao('1,234')));
+    assert.ok(Number.isNaN(helper.paraCentavosConfirmacao('1,2,3')));
 });
 
 test('normalizadores preservam o envelope do servidor (zero regra no cliente)', () => {
@@ -149,11 +156,63 @@ test('fechamento usa servidor para totais/diferença e aviso não promete envio 
     assert.match(panelSource, /Republicar não envia novo aviso por WhatsApp/);
 });
 
-test('conciliar não envia lista vazia e não marca pagamento por omissão', () => {
-    assert.match(panelSource, /const confirmacoes = \(this\.fechamentoPedidos \?\? \[\]\)\.map\(\(pedido\) => \(\{ order_id: pedido\.order_id, pago: false \}\)\);/);
-    assert.match(panelSource, /if \(!confirmacoes\.length\)/);
-    assert.match(panelSource, /Conciliação sem baixa: nenhum pedido marcado como pago\./);
+test('conciliar coleta confirmações por pedido, bloqueia vazio/inválido e só conclui com pago true', () => {
+    assert.match(panelSource, /validarConfirmacoes\(\)/);
+    assert.match(panelSource, /valor_recebido_cents: cents/);
+    assert.match(panelSource, /pago_em: form\.pagoEm \|\| null/);
+    assert.match(panelSource, /meio_pagamento: form\.meioPagamento\?\.trim\(\) \|\| null/);
+    assert.match(panelSource, /observacao: form\.observacao\?\.trim\(\) \|\| null/);
+    assert.match(panelSource, /if \(!confirmacoes\.some\(\(c\) => c\.pago\)\)/);
+    assert.match(panelSource, /get explicacaoConciliacao\(\)/);
+    assert.match(hbs, /data-test-p41-conciliar-pago=/);
+    assert.match(hbs, /data-test-p41-conciliar-valor=/);
+    assert.match(hbs, /data-test-p41-conciliar-data=/);
+    assert.match(hbs, /data-test-p41-conciliar-meio=/);
+    assert.match(hbs, /data-test-p41-conciliar-obs=/);
+    assert.match(hbs, /data-test-p41-conciliar-explicacao/);
+    assert.match(hbs, /disabled=\{\{or \(not this\.podeConfirmarConciliacao\)/);
     assert.match(panelSource, /conciliacao\.baixados > 0 \? 'Fechamento conciliado\.' :/);
+    assert.match(panelSource, /if \(e\.status === 409\) this\.erroConciliacao = 'A carga mudou antes de conciliar\. Recarregue antes de tentar novamente\.';/);
+    assert.match(panelSource, /else if \(e\.status === 422\) this\.erroConciliacao = textoDetalhes\(e\.details\) \|\| e\.message;/);
+});
+
+test('idCarga no contexto manifest prefere ids Nexus antes do id da zona', () => {
+    assert.match(panelSource, /if \(this\.contexto === 'manifest'\) \{\s+return manifest\?\.shipment_id \?\? manifest\?\.carga_id \?\? manifest\?\.nexus_id \?\? manifest\?\.id \?\? this\.args\.manifestId \?\? null;/);
+});
+
+test('RQA-02: id da carga da zona (manifest m0000000-...) vai literal em todas as rotas /cargas/:id/** e /orders/:id', async () => {
+    const zona = 'm0000000-0000-4000-8000-0000000000a1';
+    const orderZona = 'order_p41_0001';
+    const calls = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, opts = {}) => {
+        calls.push({ url, method: opts.method || 'GET', body: opts.body || null });
+        return { ok: true, status: 200, async json() { return { data: { ok: true } }; } };
+    };
+    try {
+        const ctx = { csrf_token: 'tok' };
+        await helper.buscarCargaComplementos({ id: zona, ctx });
+        await helper.buscarPedidoComplementos({ orderId: orderZona, cargaId: zona, ctx });
+        await helper.acaoSeparacao({ id: zona, body: { order_ids: [orderZona], conferidos: [] }, ctx });
+        await helper.publicarCarga({ id: zona, versao: 3, ctx });
+        await helper.salvarFechamentoApi({ id: zona, body: { linhas: {}, conferidos: [], conferente_nome: null, observacao: null }, ctx });
+        await helper.conciliarCargaApi({ id: zona, confirmacoes: [{ order_id: '11111111-1111-4111-8111-111111111111', pago: true, valor_recebido_cents: 4590 }], ctx });
+        const rotasCarga = calls.filter((c) => /\/cargas\//.test(c.url)).map((c) => `${c.method} ${c.url}`);
+        for (const rota of ['selecao', 'separacao', 'publicacao', 'enderecos', 'fechamento', 'timeline']) {
+            assert.ok(rotasCarga.includes(`GET /api/v1/expedicao-bff/cargas/${zona}/${rota}`), `GET ${rota}`);
+        }
+        assert.ok(rotasCarga.includes(`POST /api/v1/expedicao-bff/cargas/${zona}/separacao`));
+        assert.ok(rotasCarga.includes(`POST /api/v1/expedicao-bff/cargas/${zona}/publicar`));
+        assert.ok(rotasCarga.includes(`PUT /api/v1/expedicao-bff/cargas/${zona}/fechamento`));
+        assert.ok(rotasCarga.includes(`POST /api/v1/expedicao-bff/cargas/${zona}/conciliar`));
+        for (const chamada of rotasCarga) assert.ok(chamada.includes(`/cargas/${zona}/`), chamada);
+        assert.ok(calls.some((c) => c.url === `/api/v1/expedicao-bff/orders/${orderZona}/comercial-fiscal`));
+        const conc = calls.find((c) => c.url.endsWith('/conciliar'));
+        assert.equal(conc.body, JSON.stringify({ confirmacoes: [{ order_id: '11111111-1111-4111-8111-111111111111', pago: true, valor_recebido_cents: 4590 }] }));
+        assert.doesNotMatch(helperSource, /expedicao_correspondencia|resolverCarga|fleetbase_id/i);
+    } finally {
+        globalThis.fetch = originalFetch;
+    }
 });
 
 test('correções de Design: busca sem contradição, fallback em erro de imagem, erro sem código cru, foco/teclado', () => {

@@ -10836,10 +10836,10 @@ index 5b9b73f096edf70e69359d3a09c3dd5b5a4bcfef..c4133e15e2cbe5d91dd5872e1c871cc9
          <ModelSelect
 diff --git a/addon/components/nexus-p41/panel.hbs b/addon/components/nexus-p41/panel.hbs
 new file mode 100644
-index 0000000000000000000000000000000000000000..48199f9e958c390b3a8f3dda8ce25fd1306b6f1a
+index 0000000000000000000000000000000000000000..2cdd1e607be09fabbc054d775479318d1d624e7c
 --- /dev/null
 +++ b/addon/components/nexus-p41/panel.hbs
-@@ -0,0 +1,678 @@
+@@ -0,0 +1,767 @@
 +{{! P4.1 UI/F2 — 7 complementos da Expedição enxertados no fluxo do console (AD-P4.1-02..08). }}
 +<section
 +    class="nexus-p41"
@@ -11490,14 +11490,103 @@ index 0000000000000000000000000000000000000000..48199f9e958c390b3a8f3dda8ce25fd1
 +            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-conciliar-title" tabindex="-1" data-test-p41-dialogo-conciliar {{did-insert this.focarModal}} {{on "keydown" this.tratarTecladoModal}}>
 +                <h3 id="nexus-p41-conciliar-title">Conciliar fechamento?</h3>
 +                <p>Conciliar é um ato separado de fechar a carga e registra a conferência financeira. Fechar não dá baixa nos pedidos.</p>
-+                {{#if this.erroAcao}}
-+                    <p class="nexus-p41-error" role="alert">{{this.erroAcaoDetalhe}}</p>
-+                    {{#if (eq this.erroAcao.status 409)}}
-+                        <div class="nexus-p41-row"><button type="button" class="nexus-p41-btn" {{on "click" this.recarregarPagina}}>Recarregar</button></div>
-+                    {{/if}}
++                {{#if this.erroConciliacao}}
++                    <div class="nexus-p41-alert is-critical" role="alert" data-test-p41-conciliar-erro>
++                        <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++                        <div>
++                            <strong>{{this.erroConciliacao}}</strong>
++                            {{#if (eq this.erroConciliacaoStatus 409)}}
++                                <div class="nexus-p41-row"><button type="button" class="nexus-p41-btn" {{on "click" this.recarregarPagina}}>Recarregar</button></div>
++                            {{/if}}
++                        </div>
++                    </div>
++                {{/if}}
++                <p class="nexus-p41-help">Confirme abaixo, por pedido, o que foi recebido. Pedidos sem confirmação ficam em aberto no financeiro.</p>
++                <div class="nexus-p41-confirm-list">
++                    {{#each this.fechamentoPedidos as |pedido|}}
++                        <fieldset class="nexus-p41-confirm-item" data-test-p41-conciliar-pedido={{pedido.order_id}}>
++                            <legend><span class="nexus-p41-mono">{{pedido.numero}}</span> <span class="is-money">{{this.formatarCentavos pedido.total_cents}}</span></legend>
++                            <label class="nexus-p41-check" for="nexus-p41-conc-pago-{{pedido.order_id}}">
++                                <input
++                                    id="nexus-p41-conc-pago-{{pedido.order_id}}"
++                                    type="checkbox"
++                                    checked={{get (get this.confirmacoesForm pedido.order_id) "pago"}}
++                                    data-test-p41-conciliar-pago={{pedido.order_id}}
++                                    {{on "change" (fn this.alternarPagoConciliacao pedido.order_id)}}
++                                />
++                                <span>Recebido (confirmar pagamento)</span>
++                            </label>
++                            {{#if (get (get this.confirmacoesForm pedido.order_id) "pago")}}
++                                <div class="nexus-p41-confirm-fields">
++                                    <label class="nexus-p41-field" for="nexus-p41-conc-valor-{{pedido.order_id}}">
++                                        <span>Valor recebido (R$)</span>
++                                        <input
++                                            id="nexus-p41-conc-valor-{{pedido.order_id}}"
++                                            type="text"
++                                            inputmode="decimal"
++                                            class="nexus-p41-input is-money {{if (get this.errosConfirmacao pedido.order_id) "is-invalid"}}"
++                                            value={{get (get this.confirmacoesForm pedido.order_id) "valorTexto"}}
++                                            aria-invalid={{if (get this.errosConfirmacao pedido.order_id) "true" "false"}}
++                                            aria-describedby="nexus-p41-conc-erro-{{pedido.order_id}}"
++                                            data-test-p41-conciliar-valor={{pedido.order_id}}
++                                            {{on "input" (fn this.atualizarCampoConciliacao pedido.order_id "valorTexto")}}
++                                        />
++                                        {{#if (get this.errosConfirmacao pedido.order_id)}}
++                                            <small id="nexus-p41-conc-erro-{{pedido.order_id}}" class="nexus-p41-error" role="alert">{{get this.errosConfirmacao pedido.order_id}}</small>
++                                        {{/if}}
++                                    </label>
++                                    <label class="nexus-p41-field" for="nexus-p41-conc-data-{{pedido.order_id}}">
++                                        <span>Data do pagamento</span>
++                                        <input
++                                            id="nexus-p41-conc-data-{{pedido.order_id}}"
++                                            type="date"
++                                            class="nexus-p41-input"
++                                            value={{get (get this.confirmacoesForm pedido.order_id) "pagoEm"}}
++                                            data-test-p41-conciliar-data={{pedido.order_id}}
++                                            {{on "input" (fn this.atualizarCampoConciliacao pedido.order_id "pagoEm")}}
++                                        />
++                                    </label>
++                                    <label class="nexus-p41-field" for="nexus-p41-conc-meio-{{pedido.order_id}}">
++                                        <span>Meio de pagamento</span>
++                                        <input
++                                            id="nexus-p41-conc-meio-{{pedido.order_id}}"
++                                            type="text"
++                                            maxlength="60"
++                                            class="nexus-p41-input"
++                                            placeholder="Dinheiro / PIX / cartão"
++                                            value={{get (get this.confirmacoesForm pedido.order_id) "meioPagamento"}}
++                                            data-test-p41-conciliar-meio={{pedido.order_id}}
++                                            {{on "input" (fn this.atualizarCampoConciliacao pedido.order_id "meioPagamento")}}
++                                        />
++                                    </label>
++                                    <label class="nexus-p41-field" for="nexus-p41-conc-obs-{{pedido.order_id}}">
++                                        <span>Observação</span>
++                                        <input
++                                            id="nexus-p41-conc-obs-{{pedido.order_id}}"
++                                            type="text"
++                                            maxlength="500"
++                                            class="nexus-p41-input"
++                                            value={{get (get this.confirmacoesForm pedido.order_id) "observacao"}}
++                                            data-test-p41-conciliar-obs={{pedido.order_id}}
++                                            {{on "input" (fn this.atualizarCampoConciliacao pedido.order_id "observacao")}}
++                                        />
++                                    </label>
++                                </div>
++                            {{/if}}
++                        </fieldset>
++                    {{/each}}
++                </div>
++                {{#if this.explicacaoConciliacao}}
++                    <p class="nexus-p41-muted" data-test-p41-conciliar-explicacao>{{this.explicacaoConciliacao}}</p>
 +                {{/if}}
 +                <div class="nexus-p41-row">
-+                    <button type="button" class="nexus-p41-btn is-primary" disabled={{eq this.busyKey "conciliar"}} {{on "click" this.confirmarConciliar}}>{{if (eq this.busyKey "conciliar") "Conciliando..." "Conciliar"}}</button>
++                    <button
++                        type="button"
++                        class="nexus-p41-btn is-primary"
++                        disabled={{or (not this.podeConfirmarConciliacao) (eq this.busyKey "conciliar")}}
++                        data-test-p41-confirmar-conciliar
++                        {{on "click" this.confirmarConciliar}}
++                    >{{if (eq this.busyKey "conciliar") "Conciliando..." "Conciliar"}}</button>
 +                    <button type="button" class="nexus-p41-btn" disabled={{eq this.busyKey "conciliar"}} {{on "click" this.cancelarConciliar}}>Cancelar</button>
 +                </div>
 +            </div>
@@ -11520,10 +11609,10 @@ index 0000000000000000000000000000000000000000..48199f9e958c390b3a8f3dda8ce25fd1
 +</section>
 diff --git a/addon/components/nexus-p41/panel.js b/addon/components/nexus-p41/panel.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a23c486d40
+index 0000000000000000000000000000000000000000..3da881df7290cf250f973d6365cfb1313248cf73
 --- /dev/null
 +++ b/addon/components/nexus-p41/panel.js
-@@ -0,0 +1,1016 @@
+@@ -0,0 +1,1154 @@
 +/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.1 UI/F2). */
 +import Component from '@glimmer/component';
 +import { tracked } from '@glimmer/tracking';
@@ -11550,6 +11639,7 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +    normalizarPublicacao,
 +    normalizarSeparacao,
 +    paraCentavos,
++    paraCentavosConfirmacao,
 +    publicarCarga,
 +    salvarFechamentoApi,
 +} from '../../utils/nexus-p41';
@@ -11630,6 +11720,10 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +    @tracked conciliacao = null;
 +    @tracked mapasFalhos = {};
 +    @tracked gatilhoFoco = null;
++    @tracked confirmacoesForm = {};
++    @tracked errosConfirmacao = {};
++    @tracked erroConciliacao = null;
++    @tracked erroConciliacaoStatus = null;
 +
 +    constructor() {
 +        super(...arguments);
@@ -11650,14 +11744,19 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +
 +    get idCarga() {
 +        if (this.args.cargaId) return this.args.cargaId;
-+        if (this.contexto === 'manifest') return this.args.manifest?.id ?? this.args.manifestId ?? null;
++        const manifest = this.args.manifest;
++        if (this.contexto === 'manifest') {
++            return manifest?.shipment_id ?? manifest?.carga_id ?? manifest?.nexus_id ?? manifest?.id ?? this.args.manifestId ?? null;
++        }
 +        return (
-+            this.args.manifest?.shipment_id ??
-+            this.args.manifest?.carga_id ??
-+            this.args.manifest?.id ??
++            manifest?.shipment_id ??
++            manifest?.carga_id ??
++            manifest?.nexus_id ??
++            manifest?.id ??
 +            this.args.manifestId ??
 +            this.args.order?.shipment_id ??
 +            this.args.order?.carga_id ??
++            this.args.order?.nexus_id ??
 +            this.args.order?.shipment?.id ??
 +            null
 +        );
@@ -11968,6 +12067,20 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +        if (!c) return null;
 +        const total = formatarCentavos(c.total_baixado_cents);
 +        return `${c.baixados} baixado(s) · ${c.em_aberto} em aberto · ${total}`;
++    }
++
++    get confirmacoesValidas() {
++        return this.fechamentoPedidos.filter((pedido) => this.confirmacaoPedidoValida(pedido)).length;
++    }
++
++    get podeConfirmarConciliacao() {
++        return this.confirmacoesValidas > 0;
++    }
++
++    get explicacaoConciliacao() {
++        if (!this.fechamentoPedidos.length) return 'Sem pedidos para conciliar.';
++        if (this.confirmacoesValidas === 0) return 'Marque ao menos um pedido como recebido e informe o valor para conciliar.';
++        return null;
 +    }
 +
 +    get linhasConciliacao() {
@@ -12407,6 +12520,106 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +        });
 +    }
 +
++    formConciliacao(orderId) {
++        return this.confirmacoesForm?.[orderId] ?? { pago: false, valorTexto: '', pagoEm: '', meioPagamento: '', observacao: '' };
++    }
++
++    confirmacaoPedidoValida(pedido) {
++        const form = this.formConciliacao(pedido.order_id);
++        if (!form.pago) return false;
++        const cents = paraCentavosConfirmacao(form.valorTexto);
++        if (Number.isNaN(cents) || cents <= 0) return false;
++        if (form.pagoEm && !/^\d{4}-\d{2}-\d{2}$/.test(form.pagoEm)) return false;
++        return true;
++    }
++
++    inicializarConfirmacoes() {
++        const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
++        const forms = {};
++        for (const pedido of this.fechamentoPedidos ?? []) {
++            forms[pedido.order_id] = {
++                pago: false,
++                valorTexto: centavosParaTexto(pedido.total_cents),
++                pagoEm: hoje,
++                meioPagamento: '',
++                observacao: '',
++            };
++        }
++        this.confirmacoesForm = forms;
++        this.errosConfirmacao = {};
++        this.erroConciliacao = null;
++        this.erroConciliacaoStatus = null;
++    }
++
++    @action
++    alternarPagoConciliacao(orderId, event) {
++        const pago = Boolean(event?.target?.checked);
++        const atual = this.formConciliacao(orderId);
++        this.confirmacoesForm = { ...this.confirmacoesForm, [orderId]: { ...atual, pago } };
++        if (this.errosConfirmacao?.[orderId]) {
++            const proximo = { ...this.errosConfirmacao };
++            delete proximo[orderId];
++            this.errosConfirmacao = proximo;
++        }
++        this.erroConciliacao = null;
++        this.erroConciliacaoStatus = null;
++    }
++
++    @action
++    atualizarCampoConciliacao(orderId, campo, event) {
++        const valor = event?.target?.value ?? '';
++        const atual = this.formConciliacao(orderId);
++        this.confirmacoesForm = { ...this.confirmacoesForm, [orderId]: { ...atual, [campo]: valor } };
++        if (this.errosConfirmacao?.[orderId]) {
++            const proximo = { ...this.errosConfirmacao };
++            delete proximo[orderId];
++            this.errosConfirmacao = proximo;
++        }
++        this.erroConciliacao = null;
++        this.erroConciliacaoStatus = null;
++    }
++
++    validarConfirmacoes() {
++        const erros = {};
++        const confirmacoes = [];
++        for (const pedido of this.fechamentoPedidos ?? []) {
++            const form = this.formConciliacao(pedido.order_id);
++            if (!form.pago) {
++                confirmacoes.push({ order_id: pedido.order_id, pago: false });
++                continue;
++            }
++            const cents = paraCentavosConfirmacao(form.valorTexto);
++            if (Number.isNaN(cents) || cents <= 0) {
++                erros[pedido.order_id] = 'Informe um valor recebido válido em reais.';
++                continue;
++            }
++            if (form.pagoEm && !/^\d{4}-\d{2}-\d{2}$/.test(form.pagoEm)) {
++                erros[pedido.order_id] = 'Informe uma data de pagamento válida.';
++                continue;
++            }
++            confirmacoes.push({
++                order_id: pedido.order_id,
++                pago: true,
++                valor_recebido_cents: cents,
++                pago_em: form.pagoEm || null,
++                meio_pagamento: form.meioPagamento?.trim() || null,
++                observacao: form.observacao?.trim() || null,
++            });
++        }
++        return { erros, confirmacoes };
++    }
++
++    focarPrimeiraConfirmacaoInvalida() {
++        next(() => {
++            if (this.isDestroyed || this.isDestroying) return;
++            const primeiro = typeof document !== 'undefined' ? document.querySelector('.nexus-p41-modal [aria-invalid="true"]') : null;
++            if (primeiro && typeof primeiro.focus === 'function') {
++                if (typeof primeiro.scrollIntoView === 'function') primeiro.scrollIntoView({ block: 'center', inline: 'nearest' });
++                primeiro.focus();
++            }
++        });
++    }
++
 +    @action
 +    abrirDialogoConciliar(event) {
 +        if (!this.podeGerir) {
@@ -12418,6 +12631,7 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +            return;
 +        }
 +        this.erroAcao = null;
++        this.inicializarConfirmacoes();
 +        this.gatilhoFoco = event?.currentTarget ?? null;
 +        this.dialogoConciliarAberto = true;
 +    }
@@ -12426,6 +12640,8 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +    cancelarConciliar() {
 +        if (this.busyKey === 'conciliar') return;
 +        this.erroAcao = null;
++        this.erroConciliacao = null;
++        this.erroConciliacaoStatus = null;
 +        this.dialogoConciliarAberto = false;
 +        this.devolverFoco();
 +    }
@@ -12437,28 +12653,39 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Conciliar exige papel de gestor.', details: null };
 +            return;
 +        }
-+        // O BFF p4.1.2 exige ao menos uma confirmação e só dá baixa do que vier com pago:true.
-+        // A UI não marca pagamento por omissão: envia todos os pedidos do fechamento com pago:false.
-+        const confirmacoes = (this.fechamentoPedidos ?? []).map((pedido) => ({ order_id: pedido.order_id, pago: false }));
-+        if (!confirmacoes.length) {
-+            this.dialogoConciliarAberto = false;
-+            this.erroAcao = { status: 422, code: 'validation_failed', message: 'Sem pedidos para conciliar.', details: null };
-+            this.devolverFoco();
++        const { erros, confirmacoes } = this.validarConfirmacoes();
++        if (Object.keys(erros).length > 0) {
++            this.errosConfirmacao = erros;
++            this.erroConciliacao = 'Confira as confirmações de recebimento.';
++            this.erroConciliacaoStatus = 422;
++            this.focarPrimeiraConfirmacaoInvalida();
++            return;
++        }
++        if (!confirmacoes.some((c) => c.pago)) {
++            this.erroConciliacao = 'Marque ao menos um pedido como recebido e informe o valor para conciliar.';
++            this.erroConciliacaoStatus = 422;
 +            return;
 +        }
 +        this.busyKey = 'conciliar';
 +        this.erroAcao = null;
 +        this.sucessoAcao = null;
++        this.erroConciliacao = null;
++        this.erroConciliacaoStatus = null;
 +        try {
 +            const resposta = await conciliarCargaApi({ id: this.idCarga, confirmacoes, ctx: this.ctx });
 +            const conciliacao = normalizarConciliacao(resposta);
 +            this.conciliacao = conciliacao;
 +            this.dialogoConciliarAberto = false;
-+            this.sucessoAcao = conciliacao && conciliacao.baixados > 0 ? 'Fechamento conciliado.' : 'Conciliação sem baixa: nenhum pedido marcado como pago.';
++            this.sucessoAcao = conciliacao && conciliacao.baixados > 0 ? 'Fechamento conciliado.' : 'Conciliação sem baixa: nenhum pedido baixado.';
 +            this.devolverFoco();
 +            await this.recarregarSilencioso();
 +        } catch (erro) {
-+            this.erroAcao = mensagemDeErro(erro);
++            const e = mensagemDeErro(erro);
++            this.erroConciliacaoStatus = e.status;
++            if (e.status === 409) this.erroConciliacao = 'A carga mudou antes de conciliar. Recarregue antes de tentar novamente.';
++            else if (e.status === 403) this.erroConciliacao = `${e.message} Seu papel atual (${this.papelLabel}) não permite conciliar.`;
++            else if (e.status === 422) this.erroConciliacao = textoDetalhes(e.details) || e.message;
++            else this.erroConciliacao = e.message;
 +        } finally {
 +            this.busyKey = null;
 +        }
@@ -12467,7 +12694,7 @@ index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a2
 +    @action
 +    focarModal(element) {
 +        if (!element || typeof element.querySelector !== 'function') return;
-+        const primeiro = element.querySelector('button.is-primary');
++        const primeiro = element.querySelector('button.is-primary:not([disabled]), input:not([disabled]), button:not([disabled])');
 +        if (primeiro && typeof primeiro.focus === 'function') primeiro.focus();
 +    }
 +
@@ -35202,10 +35429,10 @@ index 41af2076f20a26463a619cec436e617300dcc719..5573deff30a1bf452de680f0f6c10145
      }
 diff --git a/addon/utils/nexus-p41.js b/addon/utils/nexus-p41.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..893f2b3ef4bb13452fdc14ebd550ed44572a406a
+index 0000000000000000000000000000000000000000..97a6003de1d37aa7bd1a632875aeb72ef1d132b8
 --- /dev/null
 +++ b/addon/utils/nexus-p41.js
-@@ -0,0 +1,431 @@
+@@ -0,0 +1,443 @@
 +/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.1 UI/F2). */
 +/**
 + * Cliente e normalizadores dos 7 complementos P4.1 no console.
@@ -35286,6 +35513,18 @@ index 0000000000000000000000000000000000000000..893f2b3ef4bb13452fdc14ebd550ed44
 +    if (!limpo || limpo === '-' || limpo === '.') return NaN;
 +    const n = Number(limpo);
 +    return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
++}
++
++/** Parser estrito de valor BRL para confirmação de recebimento (sem vírgula/ponto ambíguos). */
++export function paraCentavosConfirmacao(texto) {
++    const bruto = String(texto ?? '')
++        .trim()
++        .replace(/^R\$\s*/i, '');
++    if (!bruto) return NaN;
++    if (!/^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?$/.test(bruto)) return NaN;
++    const [reais, centavos = ''] = bruto.replace(/\./g, '').split(',');
++    const cents = Number(reais) * 100 + Number((centavos + '00').slice(0, 2));
++    return Number.isSafeInteger(cents) && cents > 0 ? cents : NaN;
 +}
 +
 +export function centavosParaTexto(cents) {
