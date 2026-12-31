@@ -262,7 +262,7 @@ index 3e27ed729a023e7affcf0fce296c862d2b2901f1..2159fce4cc7ff1b4e31405b92e4282b7
                  inputCount: 1,
                  leftOperand: false,
 diff --git a/addon/components/admin/geocoder-settings.hbs b/addon/components/admin/geocoder-settings.hbs
-index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..e579e6f7385acc0e7fe0af1bd82ead116f0cfddb 100644
+index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..86b7ec26131bc0ba2023d880629c6e3a329cb280 100644
 --- a/addon/components/admin/geocoder-settings.hbs
 +++ b/addon/components/admin/geocoder-settings.hbs
 @@ -3,11 +3,11 @@
@@ -292,8 +292,8 @@ index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..e579e6f7385acc0e7fe0af1bd82ead11
                      </Settings::Row>
 -                    <Settings::Row @label="Fall back to Google" @sub={{this.fallbackSub}} data-test-geocoder-fallback>
 -                        <Toggle @isToggled={{this.googleFallback}} @onToggle={{fn (mut this.googleFallback)}} aria-label="Fall back to Google" />
-+                    <Settings::Row @label="Usar Google como alternativa" @sub={{this.fallbackSub}} data-test-geocoder-fallback>
-+                        <Toggle @isToggled={{this.googleFallback}} @onToggle={{fn (mut this.googleFallback)}} aria-label="Usar Google como alternativa" />
++                    <Settings::Row @label="Usar o Google como alternativa" @sub={{this.fallbackSub}} data-test-geocoder-fallback>
++                        <Toggle @isToggled={{this.googleFallback}} @onToggle={{fn (mut this.googleFallback)}} aria-label="Usar o Google como alternativa" />
                      </Settings::Row>
                  {{/unless}}
              </Settings::Section>
@@ -372,7 +372,7 @@ index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..e579e6f7385acc0e7fe0af1bd82ead11
                  </InputGroup>
                  <div data-test-geocoder-fallback>
 -                    <InputGroup @name="Fall Back to Google" @helpText={{this.fallbackSub}}>
-+                    <InputGroup @name="Usar Google como alternativa" @helpText={{this.fallbackSub}}>
++                    <InputGroup @name="Usar o Google como alternativa" @helpText={{this.fallbackSub}}>
                          <Toggle @isToggled={{this.googleFallback}} @onToggle={{fn (mut this.googleFallback)}} />
                      </InputGroup>
                  </div>
@@ -1091,18 +1091,9 @@ index c71580d4cb37966ff4458413222eb9e215ff80ab..73221d0eafaf63421a199c992baf00f7
              @isLoading={{or this.saveSettings.isRunning this.loadSettings.isRunning}}
              @disabled={{this.saveSettings.isRunning}}
 diff --git a/addon/components/admin/routing-settings.js b/addon/components/admin/routing-settings.js
-index 7ac2b2e4feb9c0550eff03d0fc68cd630417e35e..7731c34049ef0c6f4bc5d38dd9aea0ccd7135bab 100644
+index 7ac2b2e4feb9c0550eff03d0fc68cd630417e35e..64d345b1e9c90b14c5ceb2169a6e52f046a2a02e 100644
 --- a/addon/components/admin/routing-settings.js
 +++ b/addon/components/admin/routing-settings.js
-@@ -12,7 +12,7 @@ export default class AdminRoutingSettingsComponent extends Component {
-     @tracked providerAccess = { google: false, valhalla: true, osrm: true, vroom: true };
-     @tracked availableProviders = [
-         { key: 'google', label: 'Google' },
--        { key: 'valhalla', label: 'Valhalla' },
-+        { key: 'valhalla', label: 'Valhala' },
-         { key: 'osrm', label: 'OSRM' },
-         { key: 'vroom', label: 'VROOM' },
-     ];
 @@ -21,8 +21,8 @@ export default class AdminRoutingSettingsComponent extends Component {
      @tracked providerExceptions = [];
      @tracked serverRouting = 'road';
@@ -5681,6 +5672,24 @@ index 2fef47e46150033bc908a2792472c92d8c4c0b68..4fc84f1aa420105e0a11fe41266b0258
      }
  
      @action
+diff --git a/addon/components/inspection-submission/details.hbs b/addon/components/inspection-submission/details.hbs
+index f45cd97277ee19fdc6e5cb9322e42ee0e7e93bc4..64be8469b2cae720cbc965e192fedeca44b57016 100644
+--- a/addon/components/inspection-submission/details.hbs
++++ b/addon/components/inspection-submission/details.hbs
+@@ -21,11 +21,11 @@
+             </div>
+             <div class="field-info-container">
+                 <div class="field-name">{{t "inspection.record.vehicle"}}</div>
+-                <div class="field-value"><Vehicle::Pill @vehicle={{@resource.vehicle}} @titleFallback={{n-a @resource.vehicle_name "No vehicle"}} @onClick={{this.viewVehicle}} /></div>
++                <div class="field-value"><Vehicle::Pill @vehicle={{@resource.vehicle}} @titleFallback={{n-a @resource.vehicle_name "Sem veículo"}} @onClick={{this.viewVehicle}} /></div>
+             </div>
+             <div class="field-info-container">
+                 <div class="field-name">{{t "inspection.record.driver"}}</div>
+-                <div class="field-value"><Driver::Pill @driver={{@resource.driver}} @titleFallback={{n-a @resource.driver_name "No driver"}} @onClick={{this.viewDriver}} /></div>
++                <div class="field-value"><Driver::Pill @driver={{@resource.driver}} @titleFallback={{n-a @resource.driver_name "Sem motorista"}} @onClick={{this.viewDriver}} /></div>
+             </div>
+             <div class="field-info-container">
+                 <div class="field-name">{{t "inspection.record.submitted-by"}}</div>
 diff --git a/addon/components/issue/details/comments.hbs b/addon/components/issue/details/comments.hbs
 index 7db0706a0db2ec116824fac3c2a18cee1ec1f8ed..4cf5acb0c338b769076df04c82937fe58830211f 100644
 --- a/addon/components/issue/details/comments.hbs
@@ -5751,7 +5760,7 @@ index f760642d5075b984de342dff3641f9fcc806a8b0..04bc33f6010cc88a246ae3c5b5e4c034
                      </div>
                  {{/if}}
 diff --git a/addon/components/issue/details.hbs b/addon/components/issue/details.hbs
-index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..7b905a29a7aa9dabbca59b95a6c678494afe7dc5 100644
+index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..07fde3a4362a90719a73f86b78c781c111322b2f 100644
 --- a/addon/components/issue/details.hbs
 +++ b/addon/components/issue/details.hbs
 @@ -2,29 +2,29 @@
@@ -5791,7 +5800,7 @@ index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..7b905a29a7aa9dabbca59b95a6c67849
                  <dd>{{n-a @resource.createdAt}}</dd>
              </div>
          </dl>
-@@ -38,7 +38,7 @@
+@@ -38,11 +38,11 @@
                      <div class="issue-detail-message-meta">
                          <div>
                              <div class="issue-detail-message-author">{{this.reporterName}}</div>
@@ -5800,6 +5809,11 @@ index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..7b905a29a7aa9dabbca59b95a6c67849
                          </div>
                          <time>{{n-a @resource.createdAt}}</time>
                      </div>
+-                    <div class="issue-detail-report">{{n-a @resource.report "No report was provided."}}</div>
++                    <div class="issue-detail-report">{{n-a @resource.report "Nenhum relato foi informado."}}</div>
+ 
+                     <Issue::Details::Documents @resource={{@resource}} />
+                 </div>
 @@ -51,15 +51,15 @@
              <section class="issue-detail-correspondence">
                  <div class="issue-detail-section-header">
@@ -6206,7 +6220,7 @@ index 83794fd138bf0009d16bbc1ae26f281bbe46630e..501f8d53ed6cbb1973c0470ba48d2e3b
                      </button>
                  {{/if}}
 diff --git a/addon/components/layout/fleet-ops-sidebar/operations-monitor.js b/addon/components/layout/fleet-ops-sidebar/operations-monitor.js
-index 3f4e7623eee3aed7c9e00e61e1ceb57fc75a82ae..b5f13341322e995f88e195e566bdd9df489f363a 100644
+index 3f4e7623eee3aed7c9e00e61e1ceb57fc75a82ae..90359c69f1f883babc8893d0f4e521dadebb1465 100644
 --- a/addon/components/layout/fleet-ops-sidebar/operations-monitor.js
 +++ b/addon/components/layout/fleet-ops-sidebar/operations-monitor.js
 @@ -109,11 +109,11 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
@@ -6223,6 +6237,15 @@ index 3f4e7623eee3aed7c9e00e61e1ceb57fc75a82ae..b5f13341322e995f88e195e566bdd9df
      }
  
      get activeResources() {
+@@ -122,7 +122,7 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
+ 
+     get emptyMessage() {
+         if (this.query) {
+-            return 'No resources match this search.';
++            return 'Nenhum recurso corresponde a esta busca.';
+         }
+ 
+         return `No ${this.activeTab} available.`;
 @@ -132,8 +132,8 @@ export default class LayoutFleetOpsSidebarOperationsMonitorComponent extends Com
          if (this.hasQuery) {
              return {
@@ -7868,7 +7891,7 @@ index b84c38cc2992dec50fca4d698e8569101cab5d37..273743708c57e908635fd71dfeff7113
          }}
      />
 diff --git a/addon/components/map/drawer/position-listing.js b/addon/components/map/drawer/position-listing.js
-index 2aacd26749c9cdf239e42fe15e9bc76859790eb8..fe7200325b943bb803df95a6e478e1f3bc00c9c1 100644
+index 2aacd26749c9cdf239e42fe15e9bc76859790eb8..f8a6c7caef94fde65d6bfe5d91ee3620558fcc65 100644
 --- a/addon/components/map/drawer/position-listing.js
 +++ b/addon/components/map/drawer/position-listing.js
 @@ -144,7 +144,7 @@ export default class MapDrawerPositionListingComponent extends Component {
@@ -7890,7 +7913,7 @@ index 2aacd26749c9cdf239e42fe15e9bc76859790eb8..fe7200325b943bb803df95a6e478e1f3
              },
              {
 -                label: 'Heading',
-+                label: 'Cabeçalho',
++                label: 'Rumo',
                  valuePath: 'heading',
              },
              {
@@ -8193,7 +8216,7 @@ index 4e437323d8da02e5bfe91365df1e01cee4efc0ff..e00f4d4a67b7b5b23c48a0e4c7b4643a
                  if (typeof this.options.onConverted === 'function') {
                      this.options.onConverted(response.vendor);
 diff --git a/addon/components/modals/copy-order.hbs b/addon/components/modals/copy-order.hbs
-index e374ceb7fd5a14da646f5e01872bb235e6a45155..5eb81560d6e7f5d9343beb0f6d5cd9ae419a1281 100644
+index e374ceb7fd5a14da646f5e01872bb235e6a45155..946a0c8ad4f5a09673f801e95c022ddf1d810052 100644
 --- a/addon/components/modals/copy-order.hbs
 +++ b/addon/components/modals/copy-order.hbs
 @@ -5,8 +5,8 @@
@@ -8233,7 +8256,7 @@ index e374ceb7fd5a14da646f5e01872bb235e6a45155..5eb81560d6e7f5d9343beb0f6d5cd9ae
 -                                    "Looking for orders…"
 -                                    (if this.hasFailed "The orders could not be loaded." "No order matches.")
 -                                }}</td></tr>
-+                        <tr class="is-empty"><td colspan="5">{{if this.load.isRunning "Procurando pedidos…" (if this.hasFailed "The orders could not be loaded." "No order matches.")}}</td></tr>
++                        <tr class="is-empty"><td colspan="5">{{if this.load.isRunning "Procurando pedidos…" (if this.hasFailed "Não foi possível carregar os pedidos." "Nenhum pedido encontrado.")}}</td></tr>
                      {{/each}}
                  </tbody>
              </table>
@@ -8491,7 +8514,7 @@ index dd545411a7ee2618985be56607ac2e74bdeb22c8..0a9123a7e26079e660f31a1e5e7b5196
                  if (typeof this.options.onSaved === 'function') {
                      await this.options.onSaved(this.issue);
 diff --git a/addon/components/modals/issue-close.hbs b/addon/components/modals/issue-close.hbs
-index 07760d6a25d69cffaf049fb827adf4a6121a3cbc..f36438d0f6946b570d09c6ef0ea470c7ad84df42 100644
+index 07760d6a25d69cffaf049fb827adf4a6121a3cbc..bf9fb0f3c256bb8c3038613aa6cbd33da56e7dac 100644
 --- a/addon/components/modals/issue-close.hbs
 +++ b/addon/components/modals/issue-close.hbs
 @@ -3,28 +3,28 @@
@@ -8517,8 +8540,9 @@ index 07760d6a25d69cffaf049fb827adf4a6121a3cbc..f36438d0f6946b570d09c6ef0ea470c7
              </div>
              <div>
 -                <span>Description</span>
+-                <strong>{{n-a this.issue.report "No report was provided."}}</strong>
 +                <span>Descrição</span>
-                 <strong>{{n-a this.issue.report "No report was provided."}}</strong>
++                <strong>{{n-a this.issue.report "Nenhum relato foi informado."}}</strong>
              </div>
          </div>
  
@@ -9590,7 +9614,7 @@ index 00af47a327fe69f29a43607b36400a3ca528d985..f3c90dc5dbf5de8040258f5b9c36df41
          </Settings::Row>
          <div class="fb-settings-row fb-settings-actions">
 diff --git a/addon/components/navigator-app-review-settings.js b/addon/components/navigator-app-review-settings.js
-index a78fde4e9fa4bd6d90351b96fb6205b1b4b50d5d..52676aaedadd2dec88b5b2dda53a9025201243ef 100644
+index a78fde4e9fa4bd6d90351b96fb6205b1b4b50d5d..375738c1ced717e4677be452eb3a7589aee6d171 100644
 --- a/addon/components/navigator-app-review-settings.js
 +++ b/addon/components/navigator-app-review-settings.js
 @@ -35,11 +35,11 @@ export default class NavigatorAppReviewSettingsComponent extends Component {
@@ -9601,8 +9625,9 @@ index a78fde4e9fa4bd6d90351b96fb6205b1b4b50d5d..52676aaedadd2dec88b5b2dda53a9025
 +    /** "+1 202 555 0144 · código definido em 27 de outubro · nunca enviou mensagem de texto". */
      get signInSub() {
          const at = this.status?.code_generated_at ? new Date(this.status.code_generated_at) : null;
-         const code = at && !Number.isNaN(at.getTime()) ? `code set ${at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'no code yet';
+-        const code = at && !Number.isNaN(at.getTime()) ? `code set ${at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'no code yet';
 -        return [this.status?.phone_display, code, 'never texted'].filter(Boolean).join(' · ');
++        const code = at && !Number.isNaN(at.getTime()) ? `code set ${at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'sem código ainda';
 +        return [this.status?.phone_display, code, 'nunca mandei mensagem'].filter(Boolean).join(' · ');
      }
  
@@ -10361,7 +10386,7 @@ index a3a437987420e5609fe9aa93b601191807c0eae7..896a54fdab4eca4924b08232bcbbdfcc
              </button>
          {{/if}}
 diff --git a/addon/components/order/details/assign-flyout.js b/addon/components/order/details/assign-flyout.js
-index 8100c8db509397516e20c07079429586f6edb904..e22e587e874ced7de669257c1fa16c7bbbdf866e 100644
+index 8100c8db509397516e20c07079429586f6edb904..923ea024425319e66cf17fd62a791328c1f4a0f3 100644
 --- a/addon/components/order/details/assign-flyout.js
 +++ b/addon/components/order/details/assign-flyout.js
 @@ -12,31 +12,31 @@ const TYPING_MS = 250;
@@ -10374,8 +10399,10 @@ index 8100c8db509397516e20c07079429586f6edb904..e22e587e874ced7de669257c1fa16c7b
 -        placeholder: 'Name, phone or plate',
 +        placeholder: 'Nome, telefone ou placa',
          permission: 'fleet-ops assign-driver-for order',
-         none: 'No driver yet',
-         noneFound: 'No drivers yet. Add them under Resources, Drivers.',
+-        none: 'No driver yet',
+-        noneFound: 'No drivers yet. Add them under Resources, Drivers.',
++        none: 'Nenhum motorista ainda',
++        noneFound: 'Nenhum motorista ainda. Adicione em Recursos, Motoristas.',
          row: driverRow,
          filters: [
 -            { key: 'all', label: 'Closest first' },
@@ -10383,7 +10410,7 @@ index 8100c8db509397516e20c07079429586f6edb904..e22e587e874ced7de669257c1fa16c7b
 -            { key: 'fits', label: 'Can do it' },
 +            { key: 'all', label: 'Mais próximo primeiro' },
 +            { key: 'free', label: 'Grátis agora' },
-+            { key: 'fits', label: 'Posso fazer isso' },
++            { key: 'cabe', label: 'Posso fazer isso' },
          ],
      },
      vehicle: {
@@ -10394,15 +10421,16 @@ index 8100c8db509397516e20c07079429586f6edb904..e22e587e874ced7de669257c1fa16c7b
 +        placeholder: 'Placa, marca ou tipo',
          permission: 'fleet-ops update order',
 -        none: 'Uses the driver’s vehicle',
+-        noneFound: 'No vehicles yet. Add them under Resources, Vehicles.',
 +        none: 'Usa o veículo do motorista',
-         noneFound: 'No vehicles yet. Add them under Resources, Vehicles.',
++        noneFound: 'Nenhum veículo ainda. Adicione em Recursos, Veículos.',
          row: vehicleRow,
          filters: [
 -            { key: 'all', label: 'Closest first' },
 -            { key: 'fits', label: 'Fits this order' },
 -            { key: 'free', label: 'Free now' },
 +            { key: 'all', label: 'Mais próximo primeiro' },
-+            { key: 'fits', label: 'Se encaixa neste pedido' },
++            { key: 'cabe', label: 'Se encaixa neste pedido' },
 +            { key: 'free', label: 'Grátis agora' },
          ],
      },
@@ -10444,7 +10472,7 @@ index 8100c8db509397516e20c07079429586f6edb904..e22e587e874ced7de669257c1fa16c7b
              this.args.controller?.refresh?.perform();
          } catch (error) {
 diff --git a/addon/components/order/details/assign-offer.hbs b/addon/components/order/details/assign-offer.hbs
-index a8d3f69a4209468eaee6899aa60f7d8af1d6857d..b83bb4cda9d1f6304eb2209d5497bd9e1a86e792 100644
+index a8d3f69a4209468eaee6899aa60f7d8af1d6857d..b069648e0c377a11194e5761d055417953895041 100644
 --- a/addon/components/order/details/assign-offer.hbs
 +++ b/addon/components/order/details/assign-offer.hbs
 @@ -1,8 +1,8 @@
@@ -10488,8 +10516,9 @@ index a8d3f69a4209468eaee6899aa60f7d8af1d6857d..b83bb4cda9d1f6304eb2209d5497bd9e
              {{/each}}
              <p class="fleetops-od-remark">
 -                {{#if this.needs.vehicle_types.length}}Only drivers with a vehicle type the order asks for are asked. {{/if}}A driver who accepts has the order.
+-                {{unless @order.dispatched "Offering it dispatches the order."}}
 +                {{#if this.needs.vehicle_types.length}}Somente são solicitados motoristas com tipo de veículo solicitado pelo pedido. {{/if}}Um motorista que aceita fica com o pedido.
-                 {{unless @order.dispatched "Offering it dispatches the order."}}
++                {{unless @order.dispatched "Ao ofertar, o pedido é despachado."}}
              </p>
          </section>
      </:body>
@@ -10718,12 +10747,12 @@ index 43f7456543aa2330c2d7d7f978d9c0586ae83717..ec013b79b040f10b20b848429cd3a808
              } else {
                  this.notifications.error(this.carrierDispatch.reason(error));
 diff --git a/addon/components/order/details/chat-flyout.hbs b/addon/components/order/details/chat-flyout.hbs
-index deb0b9b04d38e94cfc2b2235e1666cc0c36f2795..f27f0f25237d78b448a566836dcd05c98cbb3777 100644
+index deb0b9b04d38e94cfc2b2235e1666cc0c36f2795..d443a4fc29330faf89c2a80d83a77eaa7cbef0fc 100644
 --- a/addon/components/order/details/chat-flyout.hbs
 +++ b/addon/components/order/details/chat-flyout.hbs
 @@ -1,4 +1,4 @@
 -<SheetFlyout @title="Chat" @onClose={{@onClose}} @bodyClass="fleetops-od-fill" class="fleetops-od-flyout" data-test-order-chat-flyout>
-+<SheetFlyout @title="Bater papo" @onClose={{@onClose}} @bodyClass="fleetops-od-fill" class="fleetops-od-flyout" data-test-order-chat-flyout>
++<SheetFlyout @title="Conversa" @onClose={{@onClose}} @bodyClass="fleetops-od-fill" class="fleetops-od-flyout" data-test-order-chat-flyout>
      <:badge>
          {{#if this.phone}}
              <a href="tel:{{this.phone}}" class="fleetops-od-icon" aria-label="Call {{this.phone}}" title="Call {{this.phone}}"><FaIcon @icon="phone" @size="sm" /></a>
@@ -10739,7 +10768,7 @@ index ffcc775346ae3dcd9ccbbaad4b045d5b5fe275e1..72105f1c1eb598cd0161db7c7e4fb5d4
  </SheetFlyout>
 \ No newline at end of file
 diff --git a/addon/components/order/details/detail.hbs b/addon/components/order/details/detail.hbs
-index 1e3abfc569e60148552f93945a218fbdf28b89da..a9e7ddccef5eba079c5fe3fd180e9de47d8ae9d0 100644
+index 1e3abfc569e60148552f93945a218fbdf28b89da..45c8ec6fb32ce32c3b6755acc1333fd3ea31ec14 100644
 --- a/addon/components/order/details/detail.hbs
 +++ b/addon/components/order/details/detail.hbs
 @@ -1,4 +1,4 @@
@@ -10748,6 +10777,15 @@ index 1e3abfc569e60148552f93945a218fbdf28b89da..a9e7ddccef5eba079c5fe3fd180e9de4
      <:title>
          <div class="ml-2 flex flex-row space-x-1">
              {{#if @resource.dispatched}}
+@@ -19,7 +19,7 @@
+                     <Driver::Pill
+                         @driver={{@resource.driver_assigned}}
+                         @onClick={{this.focusOrderAssignedDriver}}
+-                        @titleFallback="No driver assigned"
++                        @titleFallback="Sem motorista atribuído"
+                         @titleClass={{unless @resource.driver_assigned "text-muted"}}
+                     />
+                 </div>
 @@ -93,27 +93,27 @@
  
  {{! ORCHESTRATOR CONSTRAINTS (read-only view) }}
@@ -10859,7 +10897,7 @@ index aa90266622b1d8ca61cda77bd7a2f396fe0ddb11..0b1b84d96d3db6dfaff49264953eafd4
              </section>
          {{/if}}
 diff --git a/addon/components/order/details/manifest-flyout.hbs b/addon/components/order/details/manifest-flyout.hbs
-index 3b3d9939d15ddc5eb20ac6fcb04be4c396672408..ccf718a105001d81bcede4b59b56260b83d3dc52 100644
+index 3b3d9939d15ddc5eb20ac6fcb04be4c396672408..8a77481d61fa6fa122e2bded73546a4d2b47b42d 100644
 --- a/addon/components/order/details/manifest-flyout.hbs
 +++ b/addon/components/order/details/manifest-flyout.hbs
 @@ -1,5 +1,5 @@
@@ -10939,10 +10977,11 @@ index 3b3d9939d15ddc5eb20ac6fcb04be4c396672408..ccf718a105001d81bcede4b59b56260b
                                              {{on "click" (fn this.moveTo this.fit.position)}}
 -                                        >Back to the best place</button>{{/if}}
 -                                    {{if this.canMove "Drag the blue row to another one."}}
+-                                    {{unless this.view.isTimed "No times yet: nobody has said when this round starts."}}
+-                                    {{if (eq this.fit.measured "straight_line") "Measured in a straight line, as no road routing answered."}}
 +                                        >De volta ao melhor lugar</button>{{/if}}
 +                                    {{if this.canMove "Arraste a linha azul para outra."}}
-                                     {{unless this.view.isTimed "No times yet: nobody has said when this round starts."}}
--                                    {{if (eq this.fit.measured "straight_line") "Measured in a straight line, as no road routing answered."}}
++                                    {{unless this.view.isTimed "Ainda sem horários: ninguém informou quando esta rodada começa."}}
 +                                    {{if (eq this.fit.measured "straight_line") "Medido em linha reta, pois nenhuma rota rodoviária respondeu."}}
                                  </p>
                              {{else}}
@@ -11350,15 +11389,33 @@ index 41db3034948293d874e703acda2a85076261fa6d..6ebf1c04503cd2a30cd916289f6512bb
              @disabled={{not this.changes.length}}
              @isLoading={{this.save.isRunning}}
 diff --git a/addon/components/order/details/route-edit.js b/addon/components/order/details/route-edit.js
-index b68c8b0a3d5fddd2ec676c22030ef9cf50ba4df1..d5c9bccff7fac0fb9d2a95bdec6a6191dbecf6af 100644
+index b68c8b0a3d5fddd2ec676c22030ef9cf50ba4df1..be324593ab48acfc43c08e92c8ad2c06fa3a63d8 100644
 --- a/addon/components/order/details/route-edit.js
 +++ b/addon/components/order/details/route-edit.js
+@@ -149,7 +149,7 @@ export default class OrderDetailsRouteEditComponent extends OrderFormCanvasRoute
+             return {
+                 ...stop,
+                 mark: reached?.state === 'late' ? 'late' : index === 0 && this.order.started ? 'next' : 'ahead',
+-                window: opens || closes ? `${clock(opens) ?? '…'}–${clock(closes) ?? '…'}` : stop.slot === 'pickup' || stop.isPickup ? 'Pickup' : 'No time window',
++                window: opens || closes ? `${clock(opens) ?? '…'}–${clock(closes) ?? '…'}` : stop.slot === 'pickup' || stop.isPickup ? 'Pickup' : 'Sem janela de tempo',
+                 time: reached ? clock(reached.arrives) : null,
+                 note: this.noteFor({ ...stop, isPickup: false }, reached),
+                 canDrag: Boolean(stop.record) && ownStops > 1,
+@@ -272,7 +272,7 @@ export default class OrderDetailsRouteEditComponent extends OrderFormCanvasRoute
+     }
+ 
+     get changeLine() {
+-        return this.changes.length ? this.changes.join(', ') : 'No changes yet';
++        return this.changes.length ? this.changes.join(', ') : 'Nenhuma alteração ainda';
+     }
+ 
+     // -------------------------------------------------------------------------
 @@ -344,7 +344,7 @@ export default class OrderDetailsRouteEditComponent extends OrderFormCanvasRoute
              return;
          }
          const { stops } = this;
 -        const fits = index === 0 ? 'Fits best as the next stop' : `Fits best after stop ${stops[index - 1].label}`;
-+        const fits = index === 0 ? 'Fits best as the next stop' : `Adapta-se melhor após a parada ${stops[index - 1].label}`;
++        const fits = index === 0 ? 'Encaixa melhor como próxima parada' : `Adapta-se melhor após a parada ${stops[index - 1].label}`;
          this.pick = { ...this.pick, fits };
          const place = { hasValidCoordinates: true, latitude: point.lat, longitude: point.lng, ...address };
          const added = [...stops.slice(0, index), { record: { place }, place }, ...stops.slice(index)];
@@ -11784,7 +11841,7 @@ index 0b9f77a2340da37482b4d73f1978b937f8e1b887..251aff35e06d065838b618f6a30fee3d
  
      get trackingNumber() {
 diff --git a/addon/components/order/details/tracking.hbs b/addon/components/order/details/tracking.hbs
-index 75540f10cf523b7c2ab80b7e92a86a62d40c359e..d5f92fa79784aa3a72f0abacea9c72d9439405ed 100644
+index 75540f10cf523b7c2ab80b7e92a86a62d40c359e..5c70809ca54233ecf1e53cfbd16a4ee9ed6511df 100644
 --- a/addon/components/order/details/tracking.hbs
 +++ b/addon/components/order/details/tracking.hbs
 @@ -5,7 +5,7 @@
@@ -11801,7 +11858,7 @@ index 75540f10cf523b7c2ab80b7e92a86a62d40c359e..d5f92fa79784aa3a72f0abacea9c72d9
                  </span>
                  {{#if @resource.tracker_data.fallback_provider}}
 -                    <span class="tracking-intelligence-pill tracking-intelligence-pill--muted">Fallback:
-+                    <span class="tracking-intelligence-pill tracking-intelligence-pill--muted">Cair pra trás:
++                    <span class="tracking-intelligence-pill tracking-intelligence-pill--muted">Alternativa:
                          {{this.fallbackProviderLabel}}</span>
                  {{/if}}
              </div>
@@ -11942,7 +11999,7 @@ index 75540f10cf523b7c2ab80b7e92a86a62d40c359e..d5f92fa79784aa3a72f0abacea9c72d9
  </ContentPanel>
 \ No newline at end of file
 diff --git a/addon/components/order/details/tracking.js b/addon/components/order/details/tracking.js
-index 6dcfc72f3e5951975475dab4cb791de5e12880f5..491db7a45d45ff84417c5cae2649938f10c7a7d3 100644
+index 6dcfc72f3e5951975475dab4cb791de5e12880f5..a9dca36ca5c316f9bbb445f7832dfa4a12ce1002 100644
 --- a/addon/components/order/details/tracking.js
 +++ b/addon/components/order/details/tracking.js
 @@ -110,19 +110,19 @@ export default class OrderDetailsTrackingComponent extends Component {
@@ -12006,7 +12063,8 @@ index 6dcfc72f3e5951975475dab4cb791de5e12880f5..491db7a45d45ff84417c5cae2649938f
 -                return 'Driver missing GPS';
 +                return 'Motorista sem GPS';
              case 'Unassigned':
-                 return 'No driver assigned';
+-                return 'No driver assigned';
++                return 'Sem motorista atribuído';
              default:
 -                return 'Driver offline';
 +                return 'Motorista off-line';
@@ -12054,7 +12112,12 @@ index 6dcfc72f3e5951975475dab4cb791de5e12880f5..491db7a45d45ff84417c5cae2649938f
          }
  
          if (this.driverSignal === 'Missing' || this.driverSignal === 'Stale') {
-@@ -442,7 +442,7 @@ export default class OrderDetailsTrackingComponent extends Component {
+@@ -438,11 +438,11 @@ export default class OrderDetailsTrackingComponent extends Component {
+     get operatorWarningTitle() {
+         switch (this.driverSignal) {
+             case 'Unassigned':
+-                return 'No driver assigned';
++                return 'Sem motorista atribuído';
              case 'Missing':
                  return 'Pending GPS fix';
              case 'Stale':
@@ -12074,7 +12137,7 @@ index 6dcfc72f3e5951975475dab4cb791de5e12880f5..491db7a45d45ff84417c5cae2649938f
 -            { label: 'Driver signal', value: this.driverSignal },
 -            { label: 'Warnings', value: String((trackerData.warnings ?? []).length) },
 +            { label: 'Provedor', value: this.humanize(trackerData.provider) },
-+            { label: 'Cair pra trás', value: trackerData.fallback_provider ? this.humanize(trackerData.fallback_provider) : 'No' },
++            { label: 'Alternativa', value: trackerData.fallback_provider ? this.humanize(trackerData.fallback_provider) : 'No' },
 +            { label: 'Consciente do trânsito', value: trackerData.options?.traffic_enabled ? 'Yes' : 'No' },
 +            { label: 'Confiança', value: this.confidenceLabel },
 +            { label: 'Sinal do motorista', value: this.driverSignal },
@@ -12791,7 +12854,7 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..639dc6a4bde177d005f2d10cd17fedda
                  </section>
              {{/if}}
 diff --git a/addon/components/order/details-view.js b/addon/components/order/details-view.js
-index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..6daf2aa2ab383c38437b60578c21d847840bdefb 100644
+index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..daa2a683d809fd4b0b3672d4fa84702c625d763d 100644
 --- a/addon/components/order/details-view.js
 +++ b/addon/components/order/details-view.js
 @@ -157,11 +157,11 @@ export default class OrderDetailsViewComponent extends Component {
@@ -12803,9 +12866,9 @@ index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..6daf2aa2ab383c38437b60578c21d847
 -            { key: 'items', label: 'Items', icon: 'box', count: items || null },
 -            { key: 'proof', label: 'Proof', icon: 'camera', count: proofs || null },
 -            { key: 'quote', label: 'Quote', icon: 'coins' },
-+            { key: 'chat', label: 'Bater papo', icon: 'message', count: this.chat.unread > 99 ? '99+' : this.chat.unread || null, isLoud: true },
++            { key: 'chat', label: 'Conversa', icon: 'message', count: this.chat.unread > 99 ? '99+' : this.chat.unread || null, isLoud: true },
 +            { key: 'activity', label: 'Atividade', icon: 'wave-square' },
-+            { key: 'items', label: 'Unid', icon: 'box', count: items || null },
++            { key: 'items', label: 'Itens', icon: 'box', count: items || null },
 +            { key: 'proof', label: 'Prova', icon: 'camera', count: proofs || null },
 +            { key: 'quote', label: 'Citar', icon: 'coins' },
          ].map((button) => ({
@@ -12873,7 +12936,12 @@ index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..6daf2aa2ab383c38437b60578c21d847
          }
      }
  
-@@ -391,7 +391,7 @@ export default class OrderDetailsViewComponent extends Component {
+@@ -387,11 +387,11 @@ export default class OrderDetailsViewComponent extends Component {
+         const { sections } = proofSections(this.order, this.stops, this.proofs, this.isClosed);
+         const missing = sections.filter(({ isMissing }) => isMissing).map(({ stop }) => stop.label);
+         return {
+-            missing: missing.length ? (this.stops.length > 2 ? `${stopsLine(missing)} ${missing.length > 1 ? 'have' : 'has'} no proof.` : 'There is no proof.') : null,
++            missing: missing.length ? (this.stops.length > 2 ? `${stopsLine(missing)} ${missing.length > 1 ? 'have' : 'has'} no proof.` : 'Não há comprovante.') : null,
              tiles: tiles.slice(0, PROOF_TILES),
              more: Math.max(0, tiles.length - PROOF_TILES),
              toCome,
@@ -12882,18 +12950,19 @@ index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..6daf2aa2ab383c38437b60578c21d847
          };
      }
  
-@@ -445,8 +445,8 @@ export default class OrderDetailsViewComponent extends Component {
+@@ -445,18 +445,18 @@ export default class OrderDetailsViewComponent extends Component {
          const late = this.stops.filter(({ mark }) => mark === 'late');
          const warnings = [
              late.length ? `${stopsLine(late.map(({ label }) => label))} ${late.length === 1 ? 'is' : 'are'} late` : null,
 -            tracker.insights?.is_location_stale ? 'The driver’s location is old' : null,
 -            tracker.insights?.is_off_route ? 'The driver is off the route' : null,
+-            tracker.warnings?.includes('missing_driver_location') && this.driver ? 'No location from the driver yet' : null,
 +            tracker.insights?.is_location_stale ? 'A localização do motorista é antiga' : null,
 +            tracker.insights?.is_off_route ? 'O motorista está fora da rota' : null,
-             tracker.warnings?.includes('missing_driver_location') && this.driver ? 'No location from the driver yet' : null,
++            tracker.warnings?.includes('missing_driver_location') && this.driver ? 'Ainda sem localização do motorista' : null,
          ].filter(Boolean);
          const generated = tracker.generated_at ? (this.now.getTime() - new Date(tracker.generated_at).getTime()) / 1000 : null;
-@@ -454,9 +454,9 @@ export default class OrderDetailsViewComponent extends Component {
+         return {
              confidence: confidenceWord ? { label: `${humanize(confidenceWord)} confidence`, tone: { high: 'ok', medium: 'warn', low: 'critical' }[confidenceWord] } : null,
              age: ageLine(Math.max(0, generated ?? NaN)),
              facts: [
@@ -13008,7 +13077,7 @@ index c7d5685696e771c6df9b94cd1083667e6a14cbbe..1c09edc1a54f869c5e1a4f79cd44a0d6
                  @disabled={{not this.canSave}}
                  @isLoading={{this.save.isRunning}}
 diff --git a/addon/components/order/edit-form.js b/addon/components/order/edit-form.js
-index caf57e38f810b86ccfa776986cd6c58d11fbbc9b..7fc04cd5134bca700ce4f29bbc231a133f798229 100644
+index caf57e38f810b86ccfa776986cd6c58d11fbbc9b..0013606c6083e9e8ed7398f7b849ae5a003fd5a9 100644
 --- a/addon/components/order/edit-form.js
 +++ b/addon/components/order/edit-form.js
 @@ -124,16 +124,16 @@ export default class OrderEditFormComponent extends OrderNewFormComponent {
@@ -13061,9 +13130,10 @@ index caf57e38f810b86ccfa776986cd6c58d11fbbc9b..7fc04cd5134bca700ce4f29bbc231a13
          }
          this.modalsManager.confirm({
 -            title: `Discard ${this.changesLine}?`,
-+            title: `Descartar ${this.changesLine}?`,
-             body: 'The order stays as it was.',
+-            body: 'The order stays as it was.',
 -            acceptButtonText: 'Discard',
++            title: `Descartar ${this.changesLine}?`,
++            body: 'O pedido permanece como estava.',
 +            acceptButtonText: 'Descartar',
              acceptButtonType: 'danger',
              confirm: (modal) => {
@@ -13113,12 +13183,15 @@ index 451d0be02314db57b4c77a6746151d75613d3d26..b3836c3a444ace4b3fa8587e01e89492
          @isOn={{false}}
          @onToggle={{this.noop}}
 diff --git a/addon/components/order/form/canvas-carriers.js b/addon/components/order/form/canvas-carriers.js
-index 403a92cb722ca3960267555dac1fcc41c27e0a17..019de3b3815296ba06745757a43f81bf0adb7019 100644
+index 403a92cb722ca3960267555dac1fcc41c27e0a17..2c56e945c538e25ed78e4a4cc574b6d610f2d1f1 100644
 --- a/addon/components/order/form/canvas-carriers.js
 +++ b/addon/components/order/form/canvas-carriers.js
-@@ -72,7 +72,7 @@ export default class OrderFormCanvasCarriersComponent extends Component {
+@@ -70,9 +70,9 @@ export default class OrderFormCanvasCarriersComponent extends Component {
+             return `${chosen.carrierName} · ${chosen.serviceName} · ${this.chosenCost}`;
+         }
          if (!this.hasAccounts) {
-             return 'No carrier is connected yet. Connect one from here.';
+-            return 'No carrier is connected yet. Connect one from here.';
++            return 'Nenhuma transportadora conectada ainda. Conecte uma por aqui.';
          }
 -        return this.hasPlaces ? 'Compare what the carriers would charge.' : 'Set where it goes from and to first.';
 +        return this.hasPlaces ? 'Compare o que as operadoras cobrariam.' : 'Defina para onde vai e para onde vai primeiro.';
@@ -13362,6 +13435,19 @@ index 2f6465e19659b09ea48bbac743cd808ac9e527c2..d6cc2abb87f8bcb0d11ae5eccf2be1cf
                      />
                  </InputGroup>
                  <InputGroup @name="SKU" @wrapperClass="fleetops-nof-field"><Input @value={{entity.sku}} placeholder="SKU-001" class="form-input" aria-label="SKU" /></InputGroup>
+diff --git a/addon/components/order/form/canvas-items.js b/addon/components/order/form/canvas-items.js
+index 24d94be798744591a399d27721740c08b7bb9533..4fba2a43b7ed0886df1a837a28ce80707ecf17bf 100644
+--- a/addon/components/order/form/canvas-items.js
++++ b/addon/components/order/form/canvas-items.js
+@@ -40,7 +40,7 @@ export default class OrderFormCanvasItemsComponent extends OrderFormPayloadCompo
+             .map((stop) => ({ key: `stop-${stop.index}`, title: `${stop.label} · ${stop.name}`, rows: this.rowsOf(itemsOf(stop, this.entities)) }))
+             .filter(({ rows }) => rows.length);
+         const rest = this.rowsOf(itemsWithoutStop(this.args.stops, this.entities));
+-        return rest.length ? [...groups, { key: 'rest', title: groups.length ? 'No stop yet' : null, rows: rest }] : groups;
++        return rest.length ? [...groups, { key: 'rest', title: groups.length ? 'Nenhuma parada ainda' : null, rows: rest }] : groups;
+     }
+ 
+     rowsOf(items) {
 diff --git a/addon/components/order/form/canvas-map.hbs b/addon/components/order/form/canvas-map.hbs
 index c3d49963e9e84d7f4a58f7cdb1c8e6daed6eadfa..697ec29bd39d8e7844be40603935d07f61071090 100644
 --- a/addon/components/order/form/canvas-map.hbs
@@ -13438,7 +13524,7 @@ index 50aed3b2e1711ceba5339bbe6f832be0a4c7d3f8..4e8c45a6bd6499867c61e1f3f52514ae
      }
  }
 diff --git a/addon/components/order/form/canvas-order.hbs b/addon/components/order/form/canvas-order.hbs
-index a2a96263573802fce75bf20ac131397ff6e09dad..3f95184382e4bda6d6141a07f801dd96be0a6cd2 100644
+index a2a96263573802fce75bf20ac131397ff6e09dad..6cfa8be5608c47858c0cfaab9b4df62ac6b93ab1 100644
 --- a/addon/components/order/form/canvas-order.hbs
 +++ b/addon/components/order/form/canvas-order.hbs
 @@ -30,7 +30,7 @@
@@ -13513,7 +13599,7 @@ index a2a96263573802fce75bf20ac131397ff6e09dad..3f95184382e4bda6d6141a07f801dd96
 -                @title="Offer to drivers nearby"
 -                @hint={{if this.carrier "Off while a carrier takes it." (if @resource.adhoc "The first driver to accept gets it." "You choose the driver.")}}
 +                @title="Oferta para motoristas próximos"
-+                @hint={{if this.carrier "Desligado enquanto uma operadora o leva." (if @resource.adhoc "The first driver to accept gets it." "You choose the driver.")}}
++                @hint={{if this.carrier "Desligado enquanto uma operadora o leva." (if @resource.adhoc "O primeiro motorista a aceitar fica com o pedido." "Você escolhe o motorista.")}}
                  @icon="tower-broadcast"
                  @isOn={{@resource.adhoc}}
                  @onToggle={{this.toggleAdhoc}}
@@ -13581,7 +13667,7 @@ index a2a96263573802fce75bf20ac131397ff6e09dad..3f95184382e4bda6d6141a07f801dd96
          {{/if}}
      </div>
 diff --git a/addon/components/order/form/canvas-order.js b/addon/components/order/form/canvas-order.js
-index e7ff1ab63b1afdb3831e81a3eed1f8e31c580604..8bedf59ccea6ff6c953cf03c0d962948e39c8cdf 100644
+index e7ff1ab63b1afdb3831e81a3eed1f8e31c580604..51d4db744d7089021c74e8fe7d2402b55f738475 100644
 --- a/addon/components/order/form/canvas-order.js
 +++ b/addon/components/order/form/canvas-order.js
 @@ -55,9 +55,9 @@ export default class OrderFormCanvasOrderComponent extends OrderFormDetailsCompo
@@ -13596,8 +13682,17 @@ index e7ff1ab63b1afdb3831e81a3eed1f8e31c580604..8bedf59ccea6ff6c953cf03c0d962948
              acceptButtonIcon: 'copy',
              acceptButtonDisabled: true,
              customer: this.args.resource.customer,
+@@ -139,7 +139,7 @@ export default class OrderFormCanvasOrderComponent extends OrderFormDetailsCompo
+     get adhocChoices() {
+         return this.adhocStrategyOptions.map((option) => ({
+             ...option,
+-            description: option.name ? option.description : 'As set for this order type, or in Settings, Dispatch.',
++            description: option.name ? option.description : 'Conforme definido para este tipo de pedido, ou em Configurações, Despacho.',
+             isOn: option.name === this.adhocStrategy,
+         }));
+     }
 diff --git a/addon/components/order/form/canvas-quote.hbs b/addon/components/order/form/canvas-quote.hbs
-index 067a87921eb06e4e59b9df1679bbdbdaf7bf91d8..37010d35280e4f3591ce28fa318f5f6ddb1ac74f 100644
+index 067a87921eb06e4e59b9df1679bbdbdaf7bf91d8..e666098665056b1e1b50d21ae7f7a513cd223c65 100644
 --- a/addon/components/order/form/canvas-quote.hbs
 +++ b/addon/components/order/form/canvas-quote.hbs
 @@ -1,15 +1,11 @@
@@ -13645,8 +13740,8 @@ index 067a87921eb06e4e59b9df1679bbdbdaf7bf91d8..37010d35280e4f3591ce28fa318f5f6d
      {{#if this.hasCustomerPerStop}}
 -        <InputGroup @name="Bill to" @required={{true}} @wrapperClass="fleetops-nof-field">
 -            <select class="form-select form-input" aria-label="Bill to" {{on "change" this.billTo}} data-test-bill-to>
-+        <InputGroup @name="projeto de lei para" @required={{true}} @wrapperClass="fleetops-nof-field">
-+            <select class="form-select form-input" aria-label="projeto de lei para" {{on "change" this.billTo}} data-test-bill-to>
++        <InputGroup @name="Faturar para" @required={{true}} @wrapperClass="fleetops-nof-field">
++            <select class="form-select form-input" aria-label="Faturar para" {{on "change" this.billTo}} data-test-bill-to>
                  {{#each this.customers key="id" as |entry|}}
                      <option value={{entry.id}} selected={{eq entry.id this.billToId}}>{{entry.customer.name}}</option>
                  {{/each}}
@@ -13851,7 +13946,7 @@ index 79cc88b34c42dc85c3cc244b544040b0def39224..229aac9f5ba4fc6a7570879edbe795a8
              MOVED_LINE,
              [
 diff --git a/addon/components/order/form/canvas-schedule.hbs b/addon/components/order/form/canvas-schedule.hbs
-index 383f8de8fc914423bf8b79fc2b6e1e538f1e91ac..a7f443cc52060bd10d97728683fb10cffc715a9d 100644
+index 383f8de8fc914423bf8b79fc2b6e1e538f1e91ac..1c69ccccaf4156c8ca53c0bd3c9ab0a088b80d6a 100644
 --- a/addon/components/order/form/canvas-schedule.hbs
 +++ b/addon/components/order/form/canvas-schedule.hbs
 @@ -2,22 +2,22 @@
@@ -13901,7 +13996,7 @@ index 383f8de8fc914423bf8b79fc2b6e1e538f1e91ac..a7f443cc52060bd10d97728683fb10cf
 -                            "Working out who is close…"
 -                            (if @startsAt "No drivers yet. Add them under Resources, Drivers." "Set the first stop to see who is close.")
 -                        }}</p>
-+                    <p class="fleetops-nof-note">{{if this.findDrivers.isRunning "Descobrir quem está perto…" (if @startsAt "No drivers yet. Add them under Resources, Drivers." "Set the first stop to see who is close.")}}</p>
++                    <p class="fleetops-nof-note">{{if this.findDrivers.isRunning "Descobrir quem está perto…" (if @startsAt "Nenhum motorista ainda. Adicione em Recursos, Motoristas." "Defina a primeira parada para ver quem está por perto.")}}</p>
                  {{/each}}
              </div>
 -            {{#if (and this.candidates.length (not @startsAt))}}<p class="fleetops-nof-note">Set the first stop to see how far away each one is.</p>{{/if}}
@@ -13996,11 +14091,24 @@ index 383f8de8fc914423bf8b79fc2b6e1e538f1e91ac..a7f443cc52060bd10d97728683fb10cf
                  @disabled={{cannot-write @resource}}
                  as |option|
 diff --git a/addon/components/order/form/canvas-schedule.js b/addon/components/order/form/canvas-schedule.js
-index d9714fa4edd1a1f47d523c0546adbe45a6bb81b3..2bb14b3e65aac0a1dfe11816148246d30a9fd6c0 100644
+index d9714fa4edd1a1f47d523c0546adbe45a6bb81b3..331db14b67113039188832a2ff09fd3d71bd7f59 100644
 --- a/addon/components/order/form/canvas-schedule.js
 +++ b/addon/components/order/form/canvas-schedule.js
-@@ -193,7 +193,7 @@ export default class OrderFormCanvasScheduleComponent extends OrderFormDetailsCo
-             return { hasLimit: false, line: `${said} kg`, verdict: this.findCapacity.isRunning ? '' : 'No load limit set for this vehicle' };
+@@ -70,7 +70,7 @@ export default class OrderFormCanvasScheduleComponent extends OrderFormDetailsCo
+         if (this.carrier) {
+             return `${this.carrier.carrierName} · ${this.carrier.serviceName}`;
+         }
+-        return [this.driver?.name, this.vehicleName(this.vehicle)].filter(Boolean).join(' · ') || 'No driver yet';
++        return [this.driver?.name, this.vehicleName(this.vehicle)].filter(Boolean).join(' · ') || 'Nenhum motorista ainda';
+     }
+ 
+     /** The nearest who are free and fit come first; the one chosen is always among them. */
+@@ -190,16 +190,16 @@ export default class OrderFormCanvasScheduleComponent extends OrderFormDetailsCo
+         const limit = Number(row?.vehicle?.capacity_kg) || Number(vehicle?.payload_capacity) || this.capacity || 0;
+         const said = `${Number(kg.toFixed(1)).toLocaleString()}`;
+         if (!limit) {
+-            return { hasLimit: false, line: `${said} kg`, verdict: this.findCapacity.isRunning ? '' : 'No load limit set for this vehicle' };
++            return { hasLimit: false, line: `${said} kg`, verdict: this.findCapacity.isRunning ? '' : 'Nenhum limite de carga definido para este veículo' };
          }
          const isOver = kg > limit;
 -        const more = onBoard ? `, ${Number(onBoard.toFixed(1)).toLocaleString()} kg on board already` : '';
@@ -14008,6 +14116,13 @@ index d9714fa4edd1a1f47d523c0546adbe45a6bb81b3..2bb14b3e65aac0a1dfe11816148246d3
          return {
              hasLimit: true,
              line: `${said} of ${limit.toLocaleString()} kg${more}`,
+             percent: Math.min(100, Math.round((kg / limit) * 100)),
+             isOver,
+-            verdict: isOver ? 'too heavy' : own ? 'fits' : 'no weights yet',
++            verdict: isOver ? 'pesado demais' : own ? 'cabe' : 'sem pesos ainda',
+         };
+     }
+ 
 @@ -223,7 +223,7 @@ export default class OrderFormCanvasScheduleComponent extends OrderFormDetailsCo
          const when = date && isValid(date) ? format(date, isToday(date) ? "'Today' HH:mm" : 'd MMM HH:mm') : this.args.isDispatched ? 'Now' : null;
          const window = this.earliest || this.latest ? `${this.earliest || '…'}–${this.latest || '…'}` : null;
@@ -14044,7 +14159,7 @@ index 5b0d507544b87d973cb29788b0fbfcf74bdd31f6..bc97501b81c2a5bacf269bd5dea18948
      >{{@row.label}}</span>
      <button type="button" class="fleetops-nof-row-open" aria-expanded={{if @row.isOpen "true" "false"}} {{on "click" (fn @onOpen @row.key)}}>
 diff --git a/addon/components/order/form/canvas-stop.hbs b/addon/components/order/form/canvas-stop.hbs
-index 7c645af59c4aeebdc246886a8757156ed1f033f2..6eb9f24b7ff8120d99dd6b66647c67175512f618 100644
+index 7c645af59c4aeebdc246886a8757156ed1f033f2..f79697aaffc689181c78be36d0bb718956fb0309 100644
 --- a/addon/components/order/form/canvas-stop.hbs
 +++ b/addon/components/order/form/canvas-stop.hbs
 @@ -2,12 +2,12 @@
@@ -14097,8 +14212,9 @@ index 7c645af59c4aeebdc246886a8757156ed1f033f2..6eb9f24b7ff8120d99dd6b66647c6717
                      <Order::Form::Was @of={{@was}} @key={{this.wasKey "customer"}} />
                  {{else}}
 -                    <InputGroup @name="Customer" @wrapperClass="fleetops-nof-field">
+-                        <div class="fleetops-nof-off"><span>{{or @resource.customer.name "No customer yet"}}</span></div>
 +                    <InputGroup @name="Cliente" @wrapperClass="fleetops-nof-field">
-                         <div class="fleetops-nof-off"><span>{{or @resource.customer.name "No customer yet"}}</span></div>
++                        <div class="fleetops-nof-off"><span>{{or @resource.customer.name "Nenhum cliente ainda"}}</span></div>
                      </InputGroup>
 -                    <p class="fleetops-nof-note">The order’s customer.{{#if @resource.isNew}} Switch to Multiple stops for a customer per stop.{{/if}}</p>
 +                    <p class="fleetops-nof-note">O cliente do pedido.{{#if @resource.isNew}} Mude para Várias paradas para um cliente por parada.{{/if}}</p>
@@ -14491,7 +14607,7 @@ index a0dce669641ce58c4a0b374fdaa16532962096e8..10d98a3e2386b2af5e6412b3f7e6d17f
          }
      }
 diff --git a/addon/components/order/form/create-place.hbs b/addon/components/order/form/create-place.hbs
-index 1dfc60ca3305addb3d070e12ccd54a2ca24b8613..93a3c845ecd7a6b9adfae54bf40bd9f397cf823c 100644
+index 1dfc60ca3305addb3d070e12ccd54a2ca24b8613..73784b55085cc7e6ef5dcf58d78ff7bceea262ba 100644
 --- a/addon/components/order/form/create-place.hbs
 +++ b/addon/components/order/form/create-place.hbs
 @@ -1,12 +1,12 @@
@@ -14546,8 +14662,8 @@ index 1dfc60ca3305addb3d070e12ccd54a2ca24b8613..93a3c845ecd7a6b9adfae54bf40bd9f3
          </InputGroup>
 -        <InputGroup @name="Neighborhood" @wrapperClass="fleetops-nof-field">
 -            <Input @value={{@place.neighborhood}} placeholder="Neighborhood" class="form-input" aria-label="Neighborhood" />
-+        <InputGroup @name="Vizinhança" @wrapperClass="fleetops-nof-field">
-+            <Input @value={{@place.neighborhood}} placeholder="Vizinhança" class="form-input" aria-label="Vizinhança" />
++        <InputGroup @name="Bairro" @wrapperClass="fleetops-nof-field">
++            <Input @value={{@place.neighborhood}} placeholder="Bairro" class="form-input" aria-label="Bairro" />
          </InputGroup>
 -        <InputGroup @name="City" @wrapperClass="fleetops-nof-field">
 -            <Input @value={{@place.city}} placeholder="City" class="form-input" aria-label="City" />
@@ -14577,7 +14693,7 @@ index 1dfc60ca3305addb3d070e12ccd54a2ca24b8613..93a3c845ecd7a6b9adfae54bf40bd9f3
      </div>
      <CustomField::Yield @subject={{@place}} />
 diff --git a/addon/components/order/form/create-place.js b/addon/components/order/form/create-place.js
-index 3225708632c0d3ca23864fe56a70c22b24390440..343ad1fc516a381b890f6c432bfdc9ea710140a8 100644
+index 3225708632c0d3ca23864fe56a70c22b24390440..2494206cd34e94078596e15aa3227e0f36231ad1 100644
 --- a/addon/components/order/form/create-place.js
 +++ b/addon/components/order/form/create-place.js
 @@ -45,9 +45,9 @@ export default class OrderFormCreatePlaceComponent extends Component {
@@ -14606,7 +14722,7 @@ index 3225708632c0d3ca23864fe56a70c22b24390440..343ad1fc516a381b890f6c432bfdc9ea
          this.address = place.street1 ?? '';
          const metres = from ? Math.round(kmBetween([from.lat, from.lng], [to.lat, to.lng]) * 1000) : null;
 -        const looked = found.street1 || found.address ? 'The address was looked up again.' : 'No address was found there, so the one here is kept.';
-+        const looked = found.street1 || found.address ? 'O endereço foi procurado novamente.' : 'No address was found there, so the one here is kept.';
++        const looked = found.street1 || found.address ? 'O endereço foi procurado novamente.' : 'Nenhum endereço foi encontrado ali, então o atual foi mantido.';
          this.movedLine = metres === null ? null : `Pin moved ${metres.toLocaleString()} m. ${looked}`;
      }
  
@@ -14873,7 +14989,7 @@ index c4848fcbaa805f740a96df6c7052f9785a6283ef..2c23ae38d49042fa88318c1422c92ca4
  {{/let}}
 \ No newline at end of file
 diff --git a/addon/components/order/kanban-card.hbs b/addon/components/order/kanban-card.hbs
-index 3f3c036ae4d3d38b4430da2ee869e74694458b6a..e4737a334de2a5b78ff112c35bcda5b87d13cd6d 100644
+index 3f3c036ae4d3d38b4430da2ee869e74694458b6a..446ba47f9e14519da8002e11985ec78c9ecd02c8 100644
 --- a/addon/components/order/kanban-card.hbs
 +++ b/addon/components/order/kanban-card.hbs
 @@ -3,9 +3,9 @@
@@ -14881,7 +14997,7 @@ index 3f3c036ae4d3d38b4430da2ee869e74694458b6a..e4737a334de2a5b78ff112c35bcda5b8
              <strong class="fleetops-kanban-tile-id">{{@card.tracking}}</strong>
              {{#if this.isFailed}}
 -                <span class="fleetops-kanban-tile-tag is-critical" data-test-kanban-tile-tag>{{if (eq @card.status "canceled") "Canceled" "Failed"}}</span>
-+                <span class="fleetops-kanban-tile-tag is-critical" data-test-kanban-tile-tag>{{if (eq @card.status "canceled") "Cancelado" "Fracassado"}}</span>
++                <span class="fleetops-kanban-tile-tag is-critical" data-test-kanban-tile-tag>{{if (eq @card.status "canceled") "Cancelado" "Falhou"}}</span>
              {{else if @card.tracker_data.insights.is_location_stale}}
 -                <span class="fleetops-kanban-tile-tag is-warn" data-test-kanban-tile-tag>Stale GPS</span>
 +                <span class="fleetops-kanban-tile-tag is-warn" data-test-kanban-tile-tag>GPS obsoleto</span>
@@ -14952,6 +15068,18 @@ index 3f3c036ae4d3d38b4430da2ee869e74694458b6a..e4737a334de2a5b78ff112c35bcda5b8
                              <div class="text-xs">{{n-a @card.driver_assigned.name "No Driver"}}</div>
                              <div class="text-xs">{{n-a @card.driver_assigned.phone "No Phone"}}</div>
                          </div>
+diff --git a/addon/components/order/kanban-card.js b/addon/components/order/kanban-card.js
+index ed39b9def42d8cf92c5a2b8b5793340eb4c6fe01..8391f18a3c5ec0eddf93121f94df71648b3e4e5f 100644
+--- a/addon/components/order/kanban-card.js
++++ b/addon/components/order/kanban-card.js
+@@ -55,6 +55,6 @@ export default class OrderKanbanCardComponent extends Component {
+         }
+ 
+         const eta = clock(card?.tracker_data?.eta?.completion_at);
+-        return eta ? `ETA ${eta}` : 'no ETA';
++        return eta ? `ETA ${eta}` : 'sem previsão de chegada';
+     }
+ }
 diff --git a/addon/components/order/live-bar.hbs b/addon/components/order/live-bar.hbs
 index 33b7e42629fb5caa92cacdcbeb106b4accc49fd2..698b1a5760fca887e82546d7c6684f59f4a4f245 100644
 --- a/addon/components/order/live-bar.hbs
@@ -15042,7 +15170,7 @@ index 2e3db9ae01d1a95006ed9a8be0b10dc86c5e39c1..673c6ded55ad5e2a8b183c90da055005
          }
          while (this.isFollowing && !this.isDestroying) {
 diff --git a/addon/components/order/new-form.hbs b/addon/components/order/new-form.hbs
-index 1bb57f11bef67318cb8c1f2be56d7f03fe7eea9e..be578629ccc93af9a5cd5b48955e973957de7f4b 100644
+index 1bb57f11bef67318cb8c1f2be56d7f03fe7eea9e..1cae164060be6e3c6161a8dc60eeb94697361cd9 100644
 --- a/addon/components/order/new-form.hbs
 +++ b/addon/components/order/new-form.hbs
 @@ -41,7 +41,7 @@
@@ -15070,7 +15198,7 @@ index 1bb57f11bef67318cb8c1f2be56d7f03fe7eea9e..be578629ccc93af9a5cd5b48955e9739
                  @type="primary"
                  @icon={{if this.carrier "truck-fast" (if this.isDispatched "paper-plane" "check")}}
 -                @text={{if this.carrier "Create and book" (if this.isDispatched "Create and dispatch" "Create order")}}
-+                @text={{if this.carrier "Criar e reservar" (if this.isDispatched "Create and dispatch" "Create order")}}
++                @text={{if this.carrier "Criar e reservar" (if this.isDispatched "Criar e despachar" "Create order")}}
                  @disabled={{not this.canCreate}}
                  @isLoading={{@isCreating}}
                  @onClick={{this.create}}
@@ -15187,7 +15315,7 @@ index e5689357bfe4fc36338e8333cd553930d5eb36b4..ef2b8dcb1d6225579c7769e6ef54a96a
                  @type="primary"
                  @icon="check"
 diff --git a/addon/components/order/profile-form.js b/addon/components/order/profile-form.js
-index 5ae6ce7ff235c0faa1aa154175e330f2c0a8c8f6..164ebd161e658154210c01c10ed4fce5811435d6 100644
+index 5ae6ce7ff235c0faa1aa154175e330f2c0a8c8f6..59768456df80d7ece73ee11b0840b47e12c48b83 100644
 --- a/addon/components/order/profile-form.js
 +++ b/addon/components/order/profile-form.js
 @@ -33,7 +33,7 @@ import { draftAttributes, kindsFor } from '../../utils/create-draft';
@@ -15229,9 +15357,10 @@ index 5ae6ce7ff235c0faa1aa154175e330f2c0a8c8f6..164ebd161e658154210c01c10ed4fce5
  
          this.modalsManager.confirm({
 -            title: 'Discard your changes?',
-+            title: 'Descartar suas alterações?',
-             body: 'The order stays as it was.',
+-            body: 'The order stays as it was.',
 -            acceptButtonText: 'Discard',
++            title: 'Descartar suas alterações?',
++            body: 'O pedido permanece como estava.',
 +            acceptButtonText: 'Descartar',
              acceptButtonType: 'danger',
              confirm: (modal) => {
@@ -15358,7 +15487,7 @@ index d5e737f33683fa29dec8a5774b5036406a1ce3ff..ea3cf56f231b37723ec292b4dbcee777
                  <button
                      type="button"
 diff --git a/addon/components/order/story.js b/addon/components/order/story.js
-index d4ad97b40ce7d1f8fdaaddbd131c58c6abf9c778..e1f296332f7df13202dc75cdc68dfe8cc60dafa0 100644
+index d4ad97b40ce7d1f8fdaaddbd131c58c6abf9c778..5f96979679bfc1bea98bbf91c816773ee2d89e3d 100644
 --- a/addon/components/order/story.js
 +++ b/addon/components/order/story.js
 @@ -57,7 +57,7 @@ export default class OrderStoryComponent extends Component {
@@ -15375,7 +15504,7 @@ index d4ad97b40ce7d1f8fdaaddbd131c58c6abf9c778..e1f296332f7df13202dc75cdc68dfe8c
  
      get emptyText() {
 -        return { all: 'Nothing has happened yet', changes: 'No changes yet', comments: 'No comments yet' }[this.filter];
-+        return { all: 'Nada aconteceu ainda', changes: 'No changes yet', comments: 'No comments yet' }[this.filter];
++        return { all: 'Nada aconteceu ainda', changes: 'Nenhuma alteração ainda', comments: 'Nenhum comentário ainda' }[this.filter];
      }
  
      @action setFilter(id) {
@@ -16293,7 +16422,7 @@ index 7fab27d5ea84c171f98884ef78f8de1b7bac291b..59862e40e0eb96dc11eb718477d7a935
              <LeafletMap class="w-full h-48 rounded-md shadow-md border border-border" @lat={{@resource.latitude}} @lng={{@resource.longitude}} @zoom={{17}} @zoomControl={{false}} as |layers|>
                  <layers.themed-tile @source={{(map-tile-source)}} />
 diff --git a/addon/components/positions-replay.hbs b/addon/components/positions-replay.hbs
-index f104edc3938f3ac814139775f4c933ab9400d11e..ad9c331819c4786f2943a215c36acb013585b0ef 100644
+index f104edc3938f3ac814139775f4c933ab9400d11e..a879fad3e45ab14856e9d9403a283b7ae39dc31a 100644
 --- a/addon/components/positions-replay.hbs
 +++ b/addon/components/positions-replay.hbs
 @@ -41,28 +41,28 @@
@@ -16459,7 +16588,7 @@ index f104edc3938f3ac814139775f4c933ab9400d11e..ad9c331819c4786f2943a215c36acb01
                              </th>
                              <th class="px-2 py-2 text-left text-xs font-medium text-muted uppercase tracking-wider">
 -                                Heading
-+                                Cabeçalho
++                                Rumo
                              </th>
                              <th class="px-2 py-2 text-left text-xs font-medium text-muted uppercase tracking-wider">
                                  Altitude (m)
@@ -17460,7 +17589,7 @@ index 33a61f664154361f3e8f7f3ed020c27d9966fe0b..77341947055ada05f9c29ecd3047b2ae
                  </div>
              </InfoBlock>
 diff --git a/addon/components/service-rate/form.js b/addon/components/service-rate/form.js
-index 1473710df77202666eef2873c1a2a053a8250737..00f228d569361b8378b928e70a9d0f74952920b1 100644
+index 1473710df77202666eef2873c1a2a053a8250737..f3a70e9e7ffb0df42384488a8da0125aefe1eec2 100644
 --- a/addon/components/service-rate/form.js
 +++ b/addon/components/service-rate/form.js
 @@ -23,9 +23,9 @@ export default class ServiceRateFormComponent extends Component {
@@ -17472,7 +17601,7 @@ index 1473710df77202666eef2873c1a2a053a8250737..00f228d569361b8378b928e70a9d0f74
 -            { label: 'Fallback', value: 'fallback' },
 +            { label: 'Área de serviço', value: 'service_area' },
 +            { label: 'Zona', value: 'zone' },
-+            { label: 'Cair pra trás', value: 'fallback' },
++            { label: 'Alternativa', value: 'fallback' },
          ];
      }
  
@@ -17524,7 +17653,7 @@ index 278ef05d8fe98b5747d3eccd5d35981a6a05e564..76917cd6c4683bd02f0297a81137b362
      </Settings::Section>
  {{/if}}
 diff --git a/addon/components/settings/sample-data.js b/addon/components/settings/sample-data.js
-index 46da0f166e1fb9963f99d1de3ed70d4e6e998137..f847cfdff6802c0b4011a25a4e1da661a700f166 100644
+index 46da0f166e1fb9963f99d1de3ed70d4e6e998137..e65b1b5e40255bdf74bba5c58bf2acf05c7b926b 100644
 --- a/addon/components/settings/sample-data.js
 +++ b/addon/components/settings/sample-data.js
 @@ -26,40 +26,40 @@ export default class SettingsSampleDataComponent extends Component {
@@ -17535,7 +17664,7 @@ index 46da0f166e1fb9963f99d1de3ed70d4e6e998137..f847cfdff6802c0b4011a25a4e1da661
 -            { label: 'Vehicles', value: counts.vehicles, sub: 'One for each driver' },
 -            { label: 'Orders', value: counts.orders, sub: 'Done, on the way, waiting and not yet assigned' },
 -            { label: 'Customers', value: counts.customers, sub: 'Nobody gets texts or emails' },
-+            { label: 'Motoristas', value: counts.drivers, sub: 'They drive on the map, with no phones and no sign-in' },
++            { label: 'Motoristas', value: counts.drivers, sub: 'Eles rodam no mapa, sem celular e sem login' },
 +            { label: 'Veículos', value: counts.vehicles, sub: 'Um para cada motorista' },
 +            { label: 'Pedidos', value: counts.orders, sub: 'Concluídos, a caminho, aguardando e ainda não atribuídos' },
 +            { label: 'Clientes', value: counts.customers, sub: 'Nobody gets texts or emails' },
@@ -17688,7 +17817,7 @@ index 00d3d409ee1cd41b2cb2c7749200d1d1eb1a2fad..8561c64036308e515a66a4a37bc42191
                  </dd>
              </div>
 diff --git a/addon/components/telematic/details.js b/addon/components/telematic/details.js
-index 280de75ce4115d4c2163487a629a987fa6017c9a..1771ea32cfb926dd04dc7387b088564cdb22fa3a 100644
+index 280de75ce4115d4c2163487a629a987fa6017c9a..0820bfc7c5ca1cc0880f669ce59ee9011088e396 100644
 --- a/addon/components/telematic/details.js
 +++ b/addon/components/telematic/details.js
 @@ -24,14 +24,14 @@ export default class TelematicDetailsComponent extends Component {
@@ -17704,7 +17833,7 @@ index 280de75ce4115d4c2163487a629a987fa6017c9a..1771ea32cfb926dd04dc7387b088564c
              return {
                  status: 'danger',
 -                label: 'Failed',
-+                label: 'Fracassado',
++                label: 'Falhou',
              };
          }
  
@@ -17730,7 +17859,7 @@ index 280de75ce4115d4c2163487a629a987fa6017c9a..1771ea32cfb926dd04dc7387b088564c
              return {
                  status: 'danger',
 -                label: 'Failed',
-+                label: 'Fracassado',
++                label: 'Falhou',
              };
          }
  
@@ -18375,7 +18504,7 @@ index 07bc30e96b8334d61733459bb1b0e2a012a2f8f1..1de9eb95dece6c816240bdcc92cc90ef
                  icon: 'plus',
                  permission: 'fleet-ops create telematic',
 diff --git a/addon/components/telematic/settings.hbs b/addon/components/telematic/settings.hbs
-index 9aa9fe87fda9f898b6f776589c4f1eedfbcbe189..79e5b916deb76ba859e71259ed65d0d04622ae63 100644
+index 9aa9fe87fda9f898b6f776589c4f1eedfbcbe189..a50af3384debb96769220df284bac8d412665193 100644
 --- a/addon/components/telematic/settings.hbs
 +++ b/addon/components/telematic/settings.hbs
 @@ -7,30 +7,30 @@
@@ -18392,7 +18521,7 @@ index 9aa9fe87fda9f898b6f776589c4f1eedfbcbe189..79e5b916deb76ba859e71259ed65d0d0
 -    <Settings::Section @title="Connection" @tip={{or @footerHelp "Provider identity is locked after the connection is created."}}>
 -        <Settings::Row @label="Connection name" @stacked={{true}}>
 -            <Input @value={{@resource.name}} placeholder="Name this connection" class="form-input" aria-label="Connection name" data-test-telematic-name />
-+    <Settings::Section @title="Conexão" @tip={{or @footerHelp "Provider identity is locked after the connection is created."}}>
++    <Settings::Section @title="Conexão" @tip={{or @footerHelp "A identidade do provedor fica bloqueada depois que a conexão é criada."}}>
 +        <Settings::Row @label="Nome da conexão" @stacked={{true}}>
 +            <Input @value={{@resource.name}} placeholder="Nomeie esta conexão" class="form-input" aria-label="Nome da conexão" data-test-telematic-name />
          </Settings::Row>
@@ -18446,7 +18575,7 @@ index 9aa9fe87fda9f898b6f776589c4f1eedfbcbe189..79e5b916deb76ba859e71259ed65d0d0
          <Settings::Row @label="IMSI"><Input @value={{@resource.imsi}} placeholder="310000000000000" class="form-input" aria-label="IMSI" /></Settings::Row>
          <Settings::Row @label="ICCID"><Input @value={{@resource.iccid}} placeholder="8901000000000000000" class="form-input" aria-label="ICCID" /></Settings::Row>
 diff --git a/addon/components/telematic/telemetry-status.hbs b/addon/components/telematic/telemetry-status.hbs
-index ea8b963500f6a10d3b1cd4b89a707da9f63947d5..c670f6477a67cf06e756400b42ae4edd8bb38413 100644
+index ea8b963500f6a10d3b1cd4b89a707da9f63947d5..0e530c7a4b220331727aedaba5fd25f432add495 100644
 --- a/addon/components/telematic/telemetry-status.hbs
 +++ b/addon/components/telematic/telemetry-status.hbs
 @@ -1,88 +1,88 @@
@@ -18499,7 +18628,7 @@ index ea8b963500f6a10d3b1cd4b89a707da9f63947d5..c670f6477a67cf06e756400b42ae4edd
                      </div>
                      <div class="fleetops-tm-kv-item">
 -                        <dt>Failed</dt>
-+                        <dt>Fracassado</dt>
++                        <dt>Falhou</dt>
                          <dd class={{if this.diagnostics.last_poll.failed "fleetops-tm-danger"}}>{{n-a this.diagnostics.last_poll.failed}}</dd>
                      </div>
                      <div class="fleetops-tm-kv-item">
@@ -18652,7 +18781,7 @@ index 787dce4cfc2daa0f2db049ab0db35faddc3d4846..e969a71c8b79f31bddadd51d865880d0
      </div>
  
 diff --git a/addon/components/trailer/panel-header.js b/addon/components/trailer/panel-header.js
-index 406933e9d07d3a5a42dd7b3c2e449279868d356a..66b238532e65a8adbefce62c51849ce671b341a1 100644
+index 406933e9d07d3a5a42dd7b3c2e449279868d356a..3c3d35c3d9cf89b75ea28618e25ad7951e8cbc58 100644
 --- a/addon/components/trailer/panel-header.js
 +++ b/addon/components/trailer/panel-header.js
 @@ -10,6 +10,6 @@ export default class TrailerPanelHeaderComponent extends SheetPanelHeaderCompone
@@ -18660,7 +18789,7 @@ index 406933e9d07d3a5a42dd7b3c2e449279868d356a..66b238532e65a8adbefce62c51849ce6
      get sheetPills() {
          const r = this.args.resource;
 -        return pills(statusPill(r?.status), r?.isAttached ? { key: 'attached', label: 'Attached', tone: 'info' } : null);
-+        return pills(statusPill(r?.status), r?.isAttached ? { key: 'attached', label: 'Apegado', tone: 'info' } : null);
++        return pills(statusPill(r?.status), r?.isAttached ? { key: 'attached', label: 'Vinculado', tone: 'info' } : null);
      }
  }
 diff --git a/addon/components/vehicle/details/documents.js b/addon/components/vehicle/details/documents.js
@@ -18768,7 +18897,7 @@ index bddbb453aa819a3298051c6bbfd36254f27c1680..528dd7c1fffe147495e83704755e4a15
          {{/if}}
      {{/if}}
 diff --git a/addon/components/vehicle/details.hbs b/addon/components/vehicle/details.hbs
-index 9284ae04db9c927a6cf21c3693706b50cc30bc12..d2fe926bfe1bd5513a43caf2452f113e15cc13de 100644
+index 9284ae04db9c927a6cf21c3693706b50cc30bc12..bc8947e3bce64ac5ef4c48e64134067cfe97e6fe 100644
 --- a/addon/components/vehicle/details.hbs
 +++ b/addon/components/vehicle/details.hbs
 @@ -4,7 +4,7 @@
@@ -18900,7 +19029,7 @@ index 9284ae04db9c927a6cf21c3693706b50cc30bc12..d2fe926bfe1bd5513a43caf2452f113e
  
              <div class="field-info-container">
 -                <div class="field-name">Body Type</div>
-+                <div class="field-name">Tipo de corpo</div>
++                <div class="field-name">Tipo de carroceria</div>
                  <div class="field-value">
                      {{n-a (get-fleet-ops-option-label "vehicleBodyTypes" @resource.body_type)}}
                  </div>
@@ -19186,7 +19315,7 @@ index 9284ae04db9c927a6cf21c3693706b50cc30bc12..d2fe926bfe1bd5513a43caf2452f113e
  
              <div class="field-info-container">
 -                <div class="field-name">Bed Length</div>
-+                <div class="field-name">Comprimento da cama</div>
++                <div class="field-name">Comprimento da caçamba</div>
                  <div class="field-value">
                      {{#if @resource.bed_length}}
                          {{@resource.bed_length}}
@@ -19374,7 +19503,7 @@ index 10d07ee1b4c7a6ee82a277ffc2c48d9bc20284d4..e3c9a9319a00cff1cc200b0eff500b49
                  iconPrefix: 'fas',
                  permission: 'fleet-ops update vehicle',
 diff --git a/addon/components/vehicle/form.hbs b/addon/components/vehicle/form.hbs
-index 6cea67df85736b692c70c1e9cfdc6acd8ab645f4..95b44ba4489d5f984cd4d64e85a6de8a93316e9b 100644
+index 6cea67df85736b692c70c1e9cfdc6acd8ab645f4..43864cff4bfe5a383d38ed7fec672b0f6b467f1d 100644
 --- a/addon/components/vehicle/form.hbs
 +++ b/addon/components/vehicle/form.hbs
 @@ -38,7 +38,7 @@
@@ -19504,7 +19633,7 @@ index 6cea67df85736b692c70c1e9cfdc6acd8ab645f4..95b44ba4489d5f984cd4d64e85a6de8a
              </div>
  
 -            <InputGroup @name="Body Type">
-+            <InputGroup @name="Tipo de corpo">
++            <InputGroup @name="Tipo de carroceria">
                  <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
                      <PowerSelect
                          @options={{get-fleet-ops-options "vehicleBodyTypes"}}
@@ -19748,8 +19877,8 @@ index 6cea67df85736b692c70c1e9cfdc6acd8ab645f4..95b44ba4489d5f984cd4d64e85a6de8a
  
 -                <InputGroup @name="Bed Length">
 -                    <UnitInput class="w-full" @value={{@resource.bed_length}} @unit="cm" @placeholder="Bed Length" />
-+                <InputGroup @name="Comprimento da cama">
-+                    <UnitInput class="w-full" @value={{@resource.bed_length}} @unit="cm" @placeholder="Comprimento da cama" />
++                <InputGroup @name="Comprimento da caçamba">
++                    <UnitInput class="w-full" @value={{@resource.bed_length}} @unit="cm" @placeholder="Comprimento da caçamba" />
                  </InputGroup>
              </div>
  
@@ -20449,7 +20578,7 @@ index 2afedc24b3df6865fe825180ee950fb42e20969d..24ad7d15c298ddf345c663b9e2c99e78
      }
  }
 diff --git a/addon/components/widget/fuel-providers.hbs b/addon/components/widget/fuel-providers.hbs
-index bcf6aa5517095d99438d6b0c1445da220ba466af..6817040b50bc428c558713b730ad45a20d46b356 100644
+index bcf6aa5517095d99438d6b0c1445da220ba466af..6e20e0b7b57a568e8d0641264cbf5c3a0e493c4f 100644
 --- a/addon/components/widget/fuel-providers.hbs
 +++ b/addon/components/widget/fuel-providers.hbs
 @@ -1,6 +1,6 @@
@@ -20479,7 +20608,7 @@ index bcf6aa5517095d99438d6b0c1445da220ba466af..6817040b50bc428c558713b730ad45a2
                  </div>
                  <div>
 -                    <div class="text-[10px] uppercase text-muted">Unmatched</div>
-+                    <div class="text-[10px] uppercase text-muted">Incomparável</div>
++                    <div class="text-[10px] uppercase text-muted">Não conciliadas</div>
                      <div class="text-sm font-bold {{if this.data.summary.unmatched 'text-critical' 'text-ok'}}">{{this.data.summary.unmatched}}</div>
                  </div>
              </div>
@@ -21954,7 +22083,7 @@ index ead40dd265629b932130b25c730243bfca76db2e..48e623c6685b8f853e66a2d06e3cb80d
          } catch (error) {
              this.notifications.serverError(error);
 diff --git a/addon/controllers/connectivity/fuel-providers/index.js b/addon/controllers/connectivity/fuel-providers/index.js
-index 5b4ffe9fbaddfcf81728d45271eb639c9e7282d2..cc863b35a152b6b19ba1a6229d7ad912d41ea49e 100644
+index 5b4ffe9fbaddfcf81728d45271eb639c9e7282d2..de66f7711bad9e872afa686aa6a98b8a08c7ea0b 100644
 --- a/addon/controllers/connectivity/fuel-providers/index.js
 +++ b/addon/controllers/connectivity/fuel-providers/index.js
 @@ -37,7 +37,7 @@ export default class ConnectivityFuelProvidersIndexController extends Controller
@@ -22013,7 +22142,7 @@ index 5b4ffe9fbaddfcf81728d45271eb639c9e7282d2..cc863b35a152b6b19ba1a6229d7ad912
              },
              {
 -                label: 'Unmatched in last sync',
-+                label: 'Incomparável na última sincronização',
++                label: 'Não conciliadas na última sincronização',
                  valuePath: 'lastUnmatched',
                  resizable: true,
                  sortable: false,
@@ -22873,7 +23002,7 @@ index e882aa05fa89225627fb0363c3eb9777013dd304..ca089f0b1aa32e7d2b0e85e886d4c28b
  
      get columns() {
 diff --git a/addon/controllers/maintenance/inspection-forms/index.js b/addon/controllers/maintenance/inspection-forms/index.js
-index 8a235754cd8bf057e82dafc89ceccf5a09412896..9417258242586aefd2a699f72fcaf60e34dd6db7 100644
+index 8a235754cd8bf057e82dafc89ceccf5a09412896..cd947eec244e1e88c0e74be1997b6eca9cf16cf0 100644
 --- a/addon/controllers/maintenance/inspection-forms/index.js
 +++ b/addon/controllers/maintenance/inspection-forms/index.js
 @@ -29,14 +29,14 @@ export default class MaintenanceInspectionFormsIndexController extends Controlle
@@ -22907,7 +23036,7 @@ index 8a235754cd8bf057e82dafc89ceccf5a09412896..9417258242586aefd2a699f72fcaf60e
                  filterComponent: 'filter/string',
              },
 -            { id: 'item-count', label: 'Items', valuePath: 'item_count', resizable: true, sortable: false },
-+            { id: 'item-count', label: 'Unid', valuePath: 'item_count', resizable: true, sortable: false },
++            { id: 'item-count', label: 'Itens', valuePath: 'item_count', resizable: true, sortable: false },
              {
                  id: 'created-at',
                  label: this.intl.t('column.created-at'),
@@ -22933,7 +23062,7 @@ index 8a235754cd8bf057e82dafc89ceccf5a09412896..9417258242586aefd2a699f72fcaf60e
                  sortable: false,
                  filterable: false,
 diff --git a/addon/controllers/maintenance/inspection-submissions/index.js b/addon/controllers/maintenance/inspection-submissions/index.js
-index 0286952ebff08fd2267cfee190b5abe748c0e1d1..4ea421435187a4b39e78e570c7f5c4b981546a0c 100644
+index 0286952ebff08fd2267cfee190b5abe748c0e1d1..850edad2d8f643b6645d7321bb47ae614de39f07 100644
 --- a/addon/controllers/maintenance/inspection-submissions/index.js
 +++ b/addon/controllers/maintenance/inspection-submissions/index.js
 @@ -49,7 +49,7 @@ export default class MaintenanceInspectionSubmissionsIndexController extends Con
@@ -22995,7 +23124,7 @@ index 0286952ebff08fd2267cfee190b5abe748c0e1d1..4ea421435187a4b39e78e570c7f5c4b9
                  filterComponent: 'filter/string',
              },
 -            { id: 'failed-items', label: 'Failed', valuePath: 'failed_items', resizable: true, sortable: true },
-+            { id: 'failed-items', label: 'Fracassado', valuePath: 'failed_items', resizable: true, sortable: true },
++            { id: 'failed-items', label: 'Falhou', valuePath: 'failed_items', resizable: true, sortable: true },
              {
                  id: 'submitted-at',
 -                label: 'Submitted',
@@ -23359,7 +23488,7 @@ index 3adb2da70ac11ddcfde73e116f093bcf52006bf2..a5df1bf2c093a72d1a02cb2f893c66c0
              })
          );
 diff --git a/addon/controllers/management/fuel-transactions/index.js b/addon/controllers/management/fuel-transactions/index.js
-index aba4330b6493c91d062548dcec6c3d755f2584e4..1116137351b97d7621c04e120a1b66c2ad4755bd 100644
+index aba4330b6493c91d062548dcec6c3d755f2584e4..4cc01dc70bcd4d3685bfe6b42eedb0ff067619b0 100644
 --- a/addon/controllers/management/fuel-transactions/index.js
 +++ b/addon/controllers/management/fuel-transactions/index.js
 @@ -58,14 +58,14 @@ export default class ManagementFuelTransactionsIndexController extends Controlle
@@ -23517,7 +23646,7 @@ index aba4330b6493c91d062548dcec6c3d755f2584e4..1116137351b97d7621c04e120a1b66c2
                      {
                          id: 'reprocess',
 -                        label: 'Reprocess / Rematch',
-+                        label: 'Reprocessar/Revanche',
++                        label: 'Reprocessar',
                          fn: (transaction) => this.confirmAction('reprocess', transaction),
                          permission: 'fleet-ops update fuel-provider-transaction',
                      },
@@ -24174,7 +24303,7 @@ index bf1e61d2000e032e89ea32f2f2e1c84e14f85fe0..72e9513e5110156da8bd9b5f4472248d
                                      status: 'draft',
                                  })
 diff --git a/addon/controllers/operations/scheduler/index.js b/addon/controllers/operations/scheduler/index.js
-index af92d941e6b92e967f0ac259e4dae1ff35bafa3b..07d0dbc1b791747126fbabb77c7725b7f70427a2 100644
+index af92d941e6b92e967f0ac259e4dae1ff35bafa3b..0bb14a1df5d7e205c7cf16e7e19afa78fae25b96 100644
 --- a/addon/controllers/operations/scheduler/index.js
 +++ b/addon/controllers/operations/scheduler/index.js
 @@ -102,7 +102,7 @@ export function orderTitleOf(order) {
@@ -24191,7 +24320,7 @@ index af92d941e6b92e967f0ac259e4dae1ff35bafa3b..07d0dbc1b791747126fbabb77c7725b7
       * Shows driver name and a full-width capacity bar.
       */
 -    /** The calendar moved: the window bar's date follows, after the calendar's render. */
-+    /** The calendar moved: the window bar'A data segue, após o calendário's render. */
++    /** The calendar moved: the window bar's date follows the calendar's own render. */
      @action onDatesSet({ start, end }) {
          next(() => {
              if (!this.isDestroying && !this.isDestroyed) {
@@ -26564,7 +26693,7 @@ index 96e373780c6d45e5f13d9d85eeeea0a598c24d0f..21962b455884e3d0753249ec57d5c03c
                  filteredTitle="No sensors match your filters"
                  filteredDescription="Adjust the search or filters to find another sensor."
 diff --git a/addon/templates/connectivity/devices/index/details/vehicle.hbs b/addon/templates/connectivity/devices/index/details/vehicle.hbs
-index 4d27574fec9b2ac26fcd9ac8d603897f626d5e1d..baa65ff69bca8163764d337494f721f50185baaa 100644
+index 4d27574fec9b2ac26fcd9ac8d603897f626d5e1d..88033abe8618d51f27be0610be4d86bfa8078a0e 100644
 --- a/addon/templates/connectivity/devices/index/details/vehicle.hbs
 +++ b/addon/templates/connectivity/devices/index/details/vehicle.hbs
 @@ -30,7 +30,7 @@
@@ -26597,7 +26726,7 @@ index 4d27574fec9b2ac26fcd9ac8d603897f626d5e1d..baa65ff69bca8163764d337494f721f5
 -                                    <span><span class="fleetops-tm-muted">Speed</span> {{n-a position.speed}}</span>
 -                                    <span><span class="fleetops-tm-muted">Heading</span> {{n-a position.heading position.bearing}}</span>
 +                                    <span><span class="fleetops-tm-muted">Velocidade</span> {{n-a position.speed}}</span>
-+                                    <span><span class="fleetops-tm-muted">Cabeçalho</span> {{n-a position.heading position.bearing}}</span>
++                                    <span><span class="fleetops-tm-muted">Rumo</span> {{n-a position.heading position.bearing}}</span>
                                      <span><span class="fleetops-tm-muted">Altitude</span> {{n-a position.altitude}}</span>
                                  </span>
                              </li>
@@ -27452,18 +27581,21 @@ index 1c51c693b13348b96970669c8a89f9c62eecb0d8..f66309eb81eb7e120c66bd33f95b5cee
              filteredTitle="No customers match your filters"
              filteredDescription="Adjust the search or filters to find another customer."
 diff --git a/addon/templates/management/drivers/index.hbs b/addon/templates/management/drivers/index.hbs
-index cdc1aa33e6093f352fa679c2a3c31181f36267a2..d0eeb93dcfdeb7494f21edf8029e3947bbdb805e 100644
+index cdc1aa33e6093f352fa679c2a3c31181f36267a2..958643a12ca6a84f4545cb471b17a8b184e9b01c 100644
 --- a/addon/templates/management/drivers/index.hbs
 +++ b/addon/templates/management/drivers/index.hbs
-@@ -16,7 +16,7 @@
+@@ -16,9 +16,9 @@
          @emptyStateComponent={{component
              "table/empty-state"
              icon="id-card"
 -            title="Add your first driver"
 +            title="Adicione seu primeiro driver"
              description="Drivers power dispatching, live fleet visibility, assignments, and delivery activity."
-             filteredTitle="No drivers match your search"
+-            filteredTitle="No drivers match your search"
++            filteredTitle="Nenhum motorista corresponde à sua busca"
              filteredDescription="Adjust the search or filters to find another driver."
+             primaryText="New driver"
+             primaryIcon="plus"
 diff --git a/addon/templates/management/fleets/index.hbs b/addon/templates/management/fleets/index.hbs
 index a8a5f7b5c8fa6e7f1f242e519b91b70dfa71f76b..8fced1fd8b159253e89a3a0789dfc621ac523a4e 100644
 --- a/addon/templates/management/fleets/index.hbs
@@ -27761,7 +27893,7 @@ index 336f90b144fe683a0f21eacceb1a143a82056e79..7ba0b6475014545a13ca1ca4f1fa3d52
      <Settings::SampleData />
  </Settings::Page>
 diff --git a/addon/utils/activity-steps.js b/addon/utils/activity-steps.js
-index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..3ce77e4afe41bc285da4a6d238c2af90c50b920f 100644
+index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..96b7bd36a670637071911cefbc6f359d30750347 100644
 --- a/addon/utils/activity-steps.js
 +++ b/addon/utils/activity-steps.js
 @@ -50,8 +50,8 @@ export function stepCards(answer) {
@@ -27812,7 +27944,8 @@ index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..3ce77e4afe41bc285da4a6d238c2af90
 +        return 'Uma inspeção é necessária primeiro';
      }
      if (card.kind === 'attempt' && !draft.reason) {
-         return 'Say what went wrong';
+-        return 'Say what went wrong';
++        return 'Diga o que deu errado';
      }
      if (card.kind === 'own' && !codeFrom(draft.status)) {
 -        return 'Give it a status';
@@ -27823,7 +27956,7 @@ index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..3ce77e4afe41bc285da4a6d238c2af90
  }
  
  /** What the button says. */
-@@ -112,7 +112,7 @@ export function saveLabel(card, draft) {
+@@ -112,10 +112,10 @@ export function saveLabel(card, draft) {
          return 'Save';
      }
      if (card.kind === 'attempt') {
@@ -27831,7 +27964,11 @@ index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..3ce77e4afe41bc285da4a6d238c2af90
 +        return 'Grave a tentativa';
      }
      if (card.kind === 'own') {
-         return 'Add activity';
+-        return 'Add activity';
++        return 'Adicionar atividade';
+     }
+     return `Mark as ${String(card.title)
+         .replace(/^order\s+/i, '')
 @@ -129,10 +129,10 @@ export function correctionCards(answer, stops = []) {
          ...step,
          line:
@@ -27847,7 +27984,7 @@ index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..3ce77e4afe41bc285da4a6d238c2af90
  }
  
 diff --git a/addon/utils/assign-candidates.js b/addon/utils/assign-candidates.js
-index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..8223008019890ff325d06aa5d5a8bb0a6298779e 100644
+index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..1d20c601c1f62ffa34b68f75d2fbd3d60edbf3e2 100644
 --- a/addon/utils/assign-candidates.js
 +++ b/addon/utils/assign-candidates.js
 @@ -14,9 +14,9 @@ const typeName = named(vehicleTypes);
@@ -27889,7 +28026,7 @@ index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..8223008019890ff325d06aa5d5a8bb0a
  
  export function driverRow(driver, needs = {}, now = new Date()) {
      const { vehicle, job, drive } = driver;
-@@ -84,12 +84,12 @@ export function driverRow(driver, needs = {}, now = new Date()) {
+@@ -84,15 +84,15 @@ export function driverRow(driver, needs = {}, now = new Date()) {
          missing.length ? `They do not have ${listed(missing.map(skillName))}.` : null,
          typeProblem(vehicle, needs),
          load.over ? overLine(load.over) : null,
@@ -27905,7 +28042,23 @@ index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..8223008019890ff325d06aa5d5a8bb0a
 +    const when = !driver.online ? 'offline' : driver.on_break ? 'em uma pausa' : freeAt ? `grátis por volta de ${clock(freeAt)}` : job ? `on ${job.tracking}` : 'free';
  
      // No distance: they have not shared where they are, or there is no first stop to measure to yet.
-     const away = driver.location ? null : 'No location';
+-    const away = driver.location ? null : 'No location';
++    const away = driver.location ? null : 'Sem localização';
+ 
+     return {
+         id: driver.id,
+@@ -102,9 +102,9 @@ export function driverRow(driver, needs = {}, now = new Date()) {
+         metres: drive?.metres ?? null,
+         vehicle: vehicle ?? null,
+         carrying: Number(driver.carrying_kg ?? 0),
+-        line: [driver.online ? 'Online' : 'Offline', driver.online ? when : null, vehicle?.plate ?? vehicle?.name ?? 'no vehicle'].filter(Boolean).join(' · '),
++        line: [driver.online ? 'Online' : 'Offline', driver.online ? when : null, vehicle?.plate ?? vehicle?.name ?? 'sem veículo'].filter(Boolean).join(' · '),
+         /** The vehicle first, where the driver is being picked for it. */
+-        vehicleLine: [vehicle ? [vehicle.plate ?? vehicle.name, vehicle.type ? typeName(vehicle.type) : null].filter(Boolean).join(', ') : 'No vehicle', when].join(' · '),
++        vehicleLine: [vehicle ? [vehicle.plate ?? vehicle.name, vehicle.type ? typeName(vehicle.type) : null].filter(Boolean).join(', ') : 'Sem veículo', when].join(' · '),
+         skills: (driver.skills ?? []).map(skillName),
+         short: !driver.online ? 'Offline' : isTooLate ? 'Too late' : drive ? (drive.seconds > FAR_SECONDS ? kmLine(drive.metres) : minutesOf(drive)) : away,
+         isQuiet: !driver.online || isTooLate || !drive,
 @@ -114,12 +114,12 @@ export function driverRow(driver, needs = {}, now = new Date()) {
          problems,
          fits: !problems.length && met.length ? `Has ${listed(met)}, as the order asks.` : null,
@@ -27931,7 +28084,7 @@ index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..8223008019890ff325d06aa5d5a8bb0a
          metres: vehicle.drive?.metres ?? null,
 -        line: [type ?? 'No type', vehicle.driver ? `with ${vehicle.driver.name}` : 'nobody has it'].join(' · '),
 -        short: problems.length ? (load.over ? 'Too heavy' : 'Wrong type') : vehicle.driver ? 'In use' : 'Free',
-+        line: [type ?? 'No type', vehicle.driver ? `com ${vehicle.driver.name}` : 'ninguém tem isso'].join(' · '),
++        line: [type ?? 'Sem tipo', vehicle.driver ? `com ${vehicle.driver.name}` : 'ninguém tem isso'].join(' · '),
 +        short: problems.length ? (load.over ? 'Too heavy' : 'Tipo errado') : vehicle.driver ? 'Em uso' : 'Free',
          isQuiet: Boolean(vehicle.driver || problems.length),
 -        note: vehicle.driver ? `with ${vehicle.driver.name}` : 'free',
@@ -27951,6 +28104,13 @@ index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..8223008019890ff325d06aa5d5a8bb0a
 +            { label: 'Pedidos em mãos', value: vehicle.open_orders ? String(vehicle.open_orders) : null },
          ].filter(({ value }) => value),
      };
+ }
+@@ -161,5 +161,5 @@ export function firstChoice(rows, currentId = null) {
+ }
+ 
+ export function filterRows(rows, filter) {
+-    return rows.filter((row) => (filter === 'free' ? row.isFree : filter === 'fits' ? row.canDo : true));
++    return rows.filter((row) => (filter === 'free' ? row.isFree : filter === 'cabe' ? row.canDo : true));
  }
 diff --git a/addon/utils/carrier-format.js b/addon/utils/carrier-format.js
 index db89bb827db0e2cc252aae13c42912ea36bc4adf..078710fb5f000e9ebe9ce669e4c583a7404072c5 100644
@@ -27991,7 +28151,7 @@ index db89bb827db0e2cc252aae13c42912ea36bc4adf..078710fb5f000e9ebe9ce669e4c583a7
      return BOOKING_STATUSES[status] ?? { label: String(status ?? '—').replace(/_/g, ' '), tone: 'info' };
  }
 diff --git a/addon/utils/copy-order.js b/addon/utils/copy-order.js
-index c06a36f2696341001683276174ac30706ac1e012..6b4256b64dcddedf947d84e1c49e2a20f00a0bfd 100644
+index c06a36f2696341001683276174ac30706ac1e012..7551f66cc6528b21e81f5cbd69a8eb5230a0fb19 100644
 --- a/addon/utils/copy-order.js
 +++ b/addon/utils/copy-order.js
 @@ -1,10 +1,10 @@
@@ -28005,7 +28165,7 @@ index c06a36f2696341001683276174ac30706ac1e012..6b4256b64dcddedf947d84e1c49e2a20
 +    { key: 'type', label: 'Tipo e opções', hint: 'Tipo de pedido, facilitador, ad hoc, prova, prioridade, habilidades e tipo de veículo' },
 +    { key: 'customer', label: 'Cliente', hint: 'A quem se destina o pedido e de quem é cada parada' },
 +    { key: 'stops', label: 'Paradas', hint: 'Endereços, horários e o que o motorista deve saber' },
-+    { key: 'items', label: 'Unid', hint: 'O que se move, com seu tamanho e peso' },
++    { key: 'items', label: 'Itens', hint: 'O que se move, com seu tamanho e peso' },
 +    { key: 'notes', label: 'Notas e metadados' },
  ];
  
@@ -28089,7 +28249,7 @@ index 8f84f5a2c95d4964fdb56f157eba10ff9b23a99c..1f79346aa7ee1f9abb6bbdcd79e53f3f
      }
  
 diff --git a/addon/utils/device-table-columns.js b/addon/utils/device-table-columns.js
-index 289f4323fc8b94b8cc4c3a0dc591ee56f17f1ab0..bf64e94dd214799be9b2702cf48713c2fab21594 100644
+index 289f4323fc8b94b8cc4c3a0dc591ee56f17f1ab0..1985fcea9326a15b540fb9b817f6eb618412b0d7 100644
 --- a/addon/utils/device-table-columns.js
 +++ b/addon/utils/device-table-columns.js
 @@ -2,16 +2,16 @@ import { buildIdentityStub } from './identity-cell-resource';
@@ -28111,7 +28271,7 @@ index 289f4323fc8b94b8cc4c3a0dc591ee56f17f1ab0..bf64e94dd214799be9b2702cf48713c2
  const attachmentStateOptions = [
 -    { label: 'Attached', value: 'attached' },
 -    { label: 'Unattached', value: 'unattached' },
-+    { label: 'Apegado', value: 'attached' },
++    { label: 'Vinculado', value: 'attached' },
 +    { label: 'Desanexado', value: 'unattached' },
  ];
  
@@ -28272,7 +28432,7 @@ index 8f1d950f28d1fe1d503a373f1bc5e5844e2c83bd..0fbe399d79d54455e3964fc4ddcebaa8
      const extras = normaliseRule(rule).extras;
      const chips = [];
 diff --git a/addon/utils/fleet-ops-options.js b/addon/utils/fleet-ops-options.js
-index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a68545e26 100644
+index 6f25b4cad371e5050f1630d5c54072719088e322..70c753dda5c0af5a78c0a7b885b6b5c85c312dd4 100644
 --- a/addon/utils/fleet-ops-options.js
 +++ b/addon/utils/fleet-ops-options.js
 @@ -1,680 +1,680 @@
@@ -28364,7 +28524,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a
 +    { label: 'Caminhão de contêiner', value: 'container_truck', description: 'Caminhão para carga conteinerizada' },
 +    { label: 'Petroleiro', value: 'tanker', description: 'Caminhão para transporte de líquidos/gás' },
 +    { label: 'Caminhão baú', value: 'box_truck', description: 'Caminhão baú fechado' },
-+    { label: 'Mesa plana', value: 'flatbed', description: 'Plataforma aberta para cargas de grandes dimensões' },
++    { label: 'Plataforma', value: 'flatbed', description: 'Plataforma aberta para cargas de grandes dimensões' },
 +    { label: 'Coleta', value: 'pickup', description: 'Coletor utilitário para serviços leves' },
 +    { label: 'Ônibus / Microônibus', value: 'bus', description: 'Transporte de passageiros' },
 +    { label: 'Empilhadeira', value: 'forklift', description: 'Equipamento de manuseio de materiais' },
@@ -28396,7 +28556,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a
 +    { label: 'Fora de serviço', value: 'out_of_service', description: 'Veículo não está operacional' },
 +    { label: 'Reservado', value: 'reserved', description: 'O veículo está reservado para uma missão futura' },
 +    { label: 'Aposentado', value: 'retired', description: 'Veículo está desativado' },
-+    { label: 'Encenação', value: 'staging', description: 'Preparado e na fila para envio' },
++    { label: 'Em preparação', value: 'staging', description: 'Preparado e na fila para envio' },
 +    { label: 'Na rota', value: 'on_route', description: 'Executando ativamente uma rota' },
 +    { label: 'Parado', value: 'idle', description: 'Ligado, mas sem movimento' },
 +    { label: 'Limpeza', value: 'cleaning', description: 'Sob lavagem/detalhamento' },
@@ -28664,7 +28824,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a
 +    { label: 'Rejeitado', value: 'rejected', description: 'O relatório de combustível foi rejeitado' },
 +    { label: 'Revisão pendente', value: 'pending', description: 'Aguardando verificação do gerente' },
 +    { label: 'Correspondido', value: 'matched', description: 'Correspondido automaticamente à viagem/veículo' },
-+    { label: 'Incomparável', value: 'unmatched', description: 'Nenhuma viagem/veículo correspondente encontrado' },
++    { label: 'Sem correspondência', value: 'unmatched', description: 'Nenhuma viagem/veículo correspondente encontrado' },
 +    { label: 'Anomalia sinalizada', value: 'flagged', description: 'Outlier (volume, preço, localização, hora)' },
 +    { label: 'Reembolsado', value: 'reimbursed', description: 'Despesas do motorista reembolsadas' },
  ];
@@ -28789,7 +28949,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a
 +    { label: 'Danos Corporais', value: 'body_damage', description: 'Danos não acidentais na carroceria, painel, pintura, vidro, porta ou cosméticos' },
 +    { label: 'Danos do acidente', value: 'accident_damage', description: 'Inspeção e reparo relacionados a colisões ou incidentes' },
 +    { label: 'Assistência rodoviária', value: 'roadside_assistance', description: 'Reboque, recuperação, partida rápida, bloqueio ou solicitação de serviço de campo' },
-+    { label: 'Discriminação', value: 'breakdown', description: 'Falha não planejada de ativos que requer reparo urgente' },
++    { label: 'Quebra', value: 'breakdown', description: 'Falha não planejada de ativos que requer reparo urgente' },
 +    { label: 'Outro', value: 'other', description: 'Trabalho que não se enquadra em outra categoria operacional' },
  ];
  
@@ -29158,7 +29318,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a
 -    { label: 'Region', value: 'region', description: 'A larger geographic area that may include multiple cities, states, or provinces.' },
 -    { label: 'Country', value: 'country', description: 'A sovereign nation with defined borders and central governance.' },
 -    { label: 'Continent', value: 'continent', description: 'A global landmass encompassing multiple countries (e.g., Asia, Europe, Africa).' },
-+    { label: 'Vizinhança', value: 'neighborhood', description: 'Uma área pequena e localizada dentro de uma cidade, normalmente residencial ou comunitária.' },
++    { label: 'Bairro', value: 'neighborhood', description: 'Uma área pequena e localizada dentro de uma cidade, normalmente residencial ou comunitária.' },
 +    { label: 'Cidade', value: 'city', description: 'Uma área urbana com governo municipal próprio e limites definidos.' },
 +    { label: 'Estado', value: 'state', description: 'Uma importante divisão administrativa dentro de um país, muitas vezes com autoridade governamental própria.' },
 +    { label: 'Província', value: 'province', description: 'Uma divisão territorial dentro de um país, semelhante a um estado, comum em regiões fora dos EUA.' },
@@ -29412,7 +29572,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a
 +    { label: 'Caminhonete', value: 'pickup_truck', description: 'Caminhão com área de carga aberta e cabine fechada.' },
 +    { label: 'Van', value: 'van', description: 'Veículo polivalente para transporte de passageiros ou mercadorias.' },
 +    { label: 'Caminhão baú', value: 'box_truck', description: 'Caminhão de carga fechado para operações de logística ou entrega.' },
-+    { label: 'Mesa plana', value: 'flatbed', description: 'Caminhão com plataforma plana e aberta para transporte de cargas de grandes dimensões.' },
++    { label: 'Plataforma', value: 'flatbed', description: 'Caminhão com plataforma plana e aberta para transporte de cargas de grandes dimensões.' },
 +    { label: 'Reboque', value: 'trailer', description: 'Veículo sem motor rebocado para transporte de mercadorias.' },
 +    { label: 'Ônibus', value: 'bus', description: 'Veículo de transporte de passageiros com múltiplas filas de assentos.' },
  ];
@@ -29545,7 +29705,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a
 +    { label: 'Estantes de paletes', value: 'pallet_racking', description: 'Sistema interno de estantes de paletes.', group: 'equipment' },
 +    { label: 'Cama de rolos/piso transportador', value: 'roller_bed', description: 'Piso rolante motorizado para facilitar a movimentação da carga.', group: 'equipment' },
 +    { label: 'Cortina', value: 'curtainsider', description: 'Reboque com cortina lateral para fácil carregamento lateral.', group: 'equipment' },
-+    { label: 'Mesa plana/degrau', value: 'flatbed', description: 'Plataforma aberta ou plataforma escalonada para cargas superdimensionadas.', group: 'equipment' },
++    { label: 'Plataforma / Prancha rebaixada', value: 'flatbed', description: 'Plataforma aberta ou plataforma escalonada para cargas superdimensionadas.', group: 'equipment' },
 +    { label: 'Refrigerado (Reefer)', value: 'refrigerated', description: 'Unidade de refrigeração ativa para cargas da cadeia de frio.', group: 'temperature' },
 +    { label: 'Refrigerado (2–8 °C)', value: 'chilled', description: 'Mantém a faixa de temperatura refrigerada de 2–8 °C.', group: 'temperature' },
 +    { label: 'Congelado (< −18 °C)', value: 'frozen', description: 'Mantém a temperatura congelada abaixo de -18 °C.', group: 'temperature' },
@@ -29816,10 +29976,26 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..85ad781e33a858cde76030f5cedd430a
  
  export default function fleetOpsOptions(key) {
 diff --git a/addon/utils/fuel-integration-format.js b/addon/utils/fuel-integration-format.js
-index 88dd4e4da1628062f88776dca8134e5b8a50b1da..9a9d0d36157f182584beab6b4691fc6bcb0da220 100644
+index 88dd4e4da1628062f88776dca8134e5b8a50b1da..25f4164e312a25e1eb873bd901027f4b5394099f 100644
 --- a/addon/utils/fuel-integration-format.js
 +++ b/addon/utils/fuel-integration-format.js
-@@ -28,16 +28,16 @@ export function syncRunView(run) {
+@@ -1,6 +1,6 @@
+ import { minorUnitFactor } from './carrier-format';
+ 
+-export function fuelDate(value, fallback = 'Not yet') {
++export function fuelDate(value, fallback = 'Ainda não') {
+     if (!value) return fallback;
+     const date = new Date(value);
+     if (Number.isNaN(date.getTime())) return fallback;
+@@ -21,25 +21,25 @@ export function syncRunView(run) {
+     const received = run.summary?.received ?? Number(run.imported ?? 0) + Number(run.summary?.updated ?? 0);
+     const pending = ['queued', 'running'].includes(run.status);
+     const waiting = run.status === 'queued' && Date.now() - new Date(run.created_at).getTime() > 120000;
+-    const labels = { queued: 'Queued', running: 'Importing', completed: 'Completed', error: 'Failed' };
++    const labels = { queued: 'Na fila', running: 'Importando', completed: 'Concluído', error: 'Failed' };
+     return {
+         ...run,
+         pending,
          label: labels[run.status] ?? run.status,
          tone: run.status === 'error' ? 'danger' : pending ? 'warning' : 'success',
          date: fuelDate(run.finished_at || run.started_at || run.created_at),
@@ -29839,10 +30015,13 @@ index 88dd4e4da1628062f88776dca8134e5b8a50b1da..9a9d0d36157f182584beab6b4691fc6b
 -                      ? 'Reading transactions from the provider.'
 +                      ? 'Lendo transações do provedor.'
                        : received === 0
-                         ? 'No transactions returned for this date range.'
+-                        ? 'No transactions returned for this date range.'
++                        ? 'Nenhuma transação retornada para este período.'
                          : `${fuelNumber(run.imported)} new · ${fuelNumber(run.summary?.updated)} updated · ${fuelNumber(run.unmatched)} need matching`,
+         received,
+     };
 diff --git a/addon/utils/fuel-transaction.js b/addon/utils/fuel-transaction.js
-index bcd905bebb80fb69a2ee071e027855d698627fae..f96c46c72f5d034c0eb77384748be22564b34f48 100644
+index bcd905bebb80fb69a2ee071e027855d698627fae..8a5844f1eb6ade2bbaee19906731cbae4af05aec 100644
 --- a/addon/utils/fuel-transaction.js
 +++ b/addon/utils/fuel-transaction.js
 @@ -1,35 +1,35 @@
@@ -29858,7 +30037,7 @@ index bcd905bebb80fb69a2ee071e027855d698627fae..f96c46c72f5d034c0eb77384748be225
 -    error: { label: 'Error', tone: 'error' },
 +    imported: { label: 'Importado', tone: 'info' },
 +    matched: { label: 'Correspondido', tone: 'success' },
-+    unmatched: { label: 'Incomparável', tone: 'warning' },
++    unmatched: { label: 'Não conciliadas', tone: 'warning' },
 +    reviewed: { label: 'Revisado', tone: 'success' },
 +    ignored: { label: 'Ignorado', tone: 'default' },
 +    duplicate: { label: 'Duplicado', tone: 'warning' },
@@ -29880,7 +30059,7 @@ index bcd905bebb80fb69a2ee071e027855d698627fae..f96c46c72f5d034c0eb77384748be225
      },
      reprocess: {
 -        title: 'Reprocess / Rematch',
-+        title: 'Reprocessar/Revanche',
++        title: 'Reprocessar',
          description:
 -            'Run the integration’s matching rules again for missing matches. Existing vehicle and order links are kept. Reviewed or ignored status will be replaced with Matched or Unmatched. A Fuel Report may be created if enabled in the integration settings.',
 +            'Execute novamente as regras de correspondência da integração para correspondências ausentes. Os links de veículos e pedidos existentes são mantidos. O status revisado ou ignorado será substituído por Correspondente ou Não Correspondente. Um Relatório de Combustível pode ser criado se habilitado nas configurações de integração.',
@@ -29948,7 +30127,7 @@ index bcd905bebb80fb69a2ee071e027855d698627fae..f96c46c72f5d034c0eb77384748be225
              ['Structure number', transaction.structure_number],
              ['Trip number', transaction.trip_number],
 diff --git a/addon/utils/geocoder-settings.js b/addon/utils/geocoder-settings.js
-index c86a31ab766926b8b44cf3e97db9db9a2df6ad09..6c4cdef0b8e32f1ad07fb5c95dd80012fb3a0f5e 100644
+index c86a31ab766926b8b44cf3e97db9db9a2df6ad09..f033a12177aaeb857a33fcf098cfdd66be159b71 100644
 --- a/addon/utils/geocoder-settings.js
 +++ b/addon/utils/geocoder-settings.js
 @@ -16,11 +16,11 @@ export function geocoderFields(provider, values = {}, secrets = {}, idPrefix = '
@@ -29965,7 +30144,7 @@ index c86a31ab766926b8b44cf3e97db9db9a2df6ad09..6c4cdef0b8e32f1ad07fb5c95dd80012
              secretSet,
          };
      });
-@@ -35,7 +35,7 @@ export function geocoderTestMessage(result) {
+@@ -35,11 +35,11 @@ export function geocoderTestMessage(result) {
      }
  
      if (result.status !== 'ok') {
@@ -29974,6 +30153,11 @@ index c86a31ab766926b8b44cf3e97db9db9a2df6ad09..6c4cdef0b8e32f1ad07fb5c95dd80012
      }
  
      const { address, latitude, longitude } = result.result ?? {};
+-    const point = latitude === null || latitude === undefined ? 'no coordinates' : `${latitude}, ${longitude}`;
++    const point = latitude === null || latitude === undefined ? 'sem coordenadas' : `${latitude}, ${longitude}`;
+ 
+     return `${address || 'Found'} · ${point}`;
+ }
 diff --git a/addon/utils/initials-of.js b/addon/utils/initials-of.js
 index 16b67d4b23276c47be7cda3d69e3b00468538691..0cd20cf1afc22414ff0919e419ab96166625bfa6 100644
 --- a/addon/utils/initials-of.js
@@ -29985,9 +30169,18 @@ index 16b67d4b23276c47be7cda3d69e3b00468538691..0cd20cf1afc22414ff0919e419ab9616
      return String(name ?? '')
          .trim()
 diff --git a/addon/utils/manifest-fit.js b/addon/utils/manifest-fit.js
-index ff9bb9205c150f90665446a65bf942b9ef2f71e7..8b323f7e90f5de6643d267f9c7ce06311a6b4e39 100644
+index ff9bb9205c150f90665446a65bf942b9ef2f71e7..d1c616ee4612b2a3784d6cf84ff90aa7b7ae63db 100644
 --- a/addon/utils/manifest-fit.js
 +++ b/addon/utils/manifest-fit.js
+@@ -21,7 +21,7 @@ export function candidateRow(candidate) {
+     const count = candidate.stop_count;
+     return {
+         id: candidate.manifest_id,
+-        driver: candidate.driver_name ?? 'No driver',
++        driver: candidate.driver_name ?? 'Sem motorista',
+         name: [candidate.driver_name, candidate.number].filter(Boolean).join(' · '),
+         line: [statusWord(candidate.status), `${count} ${count === 1 ? 'stop' : 'stops'}`, candidate.vehicle_name].filter(Boolean).join(' · '),
+         short: added(candidate.added_distance_m, distanceLine),
 @@ -82,9 +82,9 @@ export function fitView(fit, position) {
          own: rows.slice(position, position + own.length),
          after: rows.slice(position + own.length),
@@ -30025,19 +30218,6 @@ index ff9bb9205c150f90665446a65bf942b9ef2f71e7..8b323f7e90f5de6643d267f9c7ce0631
  }
  
  /** `Today`, `Tomorrow`, or `Tue 23 Dec`. */
-diff --git a/addon/utils/map-provider-options.js b/addon/utils/map-provider-options.js
-index 0284571114dc6f91b0dc42152efe94a7707a8e7b..731208f9ee916d8d0b0fc61b5087ef3794c3c8a4 100644
---- a/addon/utils/map-provider-options.js
-+++ b/addon/utils/map-provider-options.js
-@@ -1,6 +1,6 @@
- const MAP_PROVIDER_OPTIONS = [
--    { label: 'Leaflet', value: 'leaflet' },
--    { label: 'Google Maps', value: 'google' },
-+    { label: 'Folheto', value: 'leaflet' },
-+    { label: 'Google Mapas', value: 'google' },
- ];
- 
- export default MAP_PROVIDER_OPTIONS;
 diff --git a/addon/utils/missing-custom-fields.js b/addon/utils/missing-custom-fields.js
 index 41af2076f20a26463a619cec436e617300dcc719..5573deff30a1bf452de680f0f6c1014509a2504c 100644
 --- a/addon/utils/missing-custom-fields.js
@@ -30052,7 +30232,7 @@ index 41af2076f20a26463a619cec436e617300dcc719..5573deff30a1bf452de680f0f6c10145
          return [];
      }
 diff --git a/addon/utils/order-changes.js b/addon/utils/order-changes.js
-index 832b11c15207ada07b353bfa32df6a6a493f65af..24ac4a29f4e6cd74d8bf0478c750e3ef25939431 100644
+index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e96759d882e6 100644
 --- a/addon/utils/order-changes.js
 +++ b/addon/utils/order-changes.js
 @@ -34,9 +34,9 @@ const skillsOf = (skills) => [...(skills ?? [])].map((skill) => skill?.value ??
@@ -30114,7 +30294,7 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..24ac4a29f4e6cd74d8bf0478c750e3ef
          keys: ['pod_required', 'pod_method'],
          is: ({ pod_required: required, pod_method: method }) => (required ? [method] : false),
          line: ({ pod_required: required, pod_method: method }) => (required ? (proofLine(method) ?? 'Any') : 'None'),
-@@ -109,7 +109,7 @@ const FIELDS = [
+@@ -109,16 +109,16 @@ const FIELDS = [
      },
      {
          key: 'driver',
@@ -30123,7 +30303,9 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..24ac4a29f4e6cd74d8bf0478c750e3ef
          keys: ['driver_assigned'],
          with: ['vehicle_assigned'],
          is: ({ driver_assigned: driver }) => idOf(driver),
-@@ -118,7 +118,7 @@ const FIELDS = [
+-        line: ({ driver_assigned: driver }) => read(driver, 'name') ?? 'No driver yet',
++        line: ({ driver_assigned: driver }) => read(driver, 'name') ?? 'Nenhum motorista ainda',
+         input: ({ driver_assigned: driver }) => ({ driver_assigned_uuid: idOf(driver) }),
      },
      {
          key: 'vehicle',
@@ -30218,7 +30400,7 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..24ac4a29f4e6cd74d8bf0478c750e3ef
          {
              key: 'items',
 -            label: 'Items',
-+            label: 'Unid',
++            label: 'Itens',
              was: before.itemsLine,
 -            now: [added && `${added} added`, removed && `${removed} taken off`, edited && `${edited} edited`].filter(Boolean).join(', '),
 +            now: [added && `${added} adicionado`, removed && `${removed} taken off`, edited && `${edited} edited`].filter(Boolean).join(', '),
@@ -30274,7 +30456,7 @@ index e0d877adac825002c9db6cb4d69da7a520e591ee..3fe7b469621d7f5bf706523ec369dd0c
          const meta = data?.meta;
          if (event === 'chat_channel.created' && meta && (meta.order_public_id === this.#order.public_id || meta.storefront_order_uuid === this.#order.id)) {
 diff --git a/addon/utils/order-details.js b/addon/utils/order-details.js
-index 84db6adcd16211347563e5924f52627770fccf6b..490f503fd5b451195173e0e8b64945fc12f72625 100644
+index 84db6adcd16211347563e5924f52627770fccf6b..d1e28e4b4f0e4b6508604d51a1448c4b8df6fad5 100644
 --- a/addon/utils/order-details.js
 +++ b/addon/utils/order-details.js
 @@ -119,13 +119,13 @@ export function customersOf(order) {
@@ -30340,6 +30522,15 @@ index 84db6adcd16211347563e5924f52627770fccf6b..490f503fd5b451195173e0e8b64945fc
  }
  
  const itemRow = (entity, stop, rows) => ({
+@@ -264,7 +264,7 @@ export function itemGroups(order, rows) {
+         .filter(({ items }) => items.length);
+     const rest = entitiesOf(order).filter((entity) => !seen.has(entity));
+     if (rest.length) {
+-        groups.push({ key: 'none', title: groups.length ? 'No stop chosen' : null, stop: null, items: rest.map((entity) => itemRow(entity, null, rows)) });
++        groups.push({ key: 'none', title: groups.length ? 'Nenhuma parada escolhida' : null, stop: null, items: rest.map((entity) => itemRow(entity, null, rows)) });
+     }
+     return groups;
+ }
 @@ -279,7 +279,7 @@ export function proofTile(proof) {
          href: image ?? proof.url ?? null,
          isSignature,
@@ -30349,9 +30540,12 @@ index 84db6adcd16211347563e5924f52627770fccf6b..490f503fd5b451195173e0e8b64945fc
          label: proof.remarks || { signature: 'Signature', photo: 'Photo', scan: 'Scan' }[proof.type] || 'Proof',
          time: clock(proof.created_at),
      };
-@@ -326,7 +326,7 @@ export function proofSections(order, stops, proofs, isClosed) {
+@@ -324,9 +324,9 @@ export function proofSections(order, stops, proofs, isClosed) {
+             stop,
+             tiles: mine.map(proofTile),
              isMissing,
-             missing: isMissing ? (wanted === 'signature' ? 'No signature' : wanted === 'photo' ? 'No photo' : 'No proof') : null,
+-            missing: isMissing ? (wanted === 'signature' ? 'No signature' : wanted === 'photo' ? 'No photo' : 'No proof') : null,
++            missing: isMissing ? (wanted === 'signature' ? 'Sem assinatura' : wanted === 'photo' ? 'Sem foto' : 'Sem comprovante') : null,
              canAdd: stop.completed,
 -            line: mine.length || isMissing ? null : isDone ? 'None was added.' : wanted ? `Needs a ${wanted}.${expected}` : 'Not asked for here.',
 +            line: mine.length || isMissing ? null : isDone ? 'Nenhum foi adicionado.' : wanted ? `Needs a ${wanted}.${expected}` : 'Não solicitado aqui.',
@@ -30589,9 +30783,18 @@ index 0f88822a1a8c5d367c4f3ceb167c49388c0b2dc4..19e914ef7a61bce3dc6a52e8c6253ac4
      return more > 2 ? `${first} ${more} stops change places.` : first;
  }
 diff --git a/addon/utils/sheet-pills.js b/addon/utils/sheet-pills.js
-index 531520f0966ac06ae1958f37afd4fa222cede49d..0a5ff10d82409646546bde36498f023dbc1bc753 100644
+index 531520f0966ac06ae1958f37afd4fa222cede49d..559a61de77f99568dfa4ea032057efc1a6df0f2c 100644
 --- a/addon/utils/sheet-pills.js
 +++ b/addon/utils/sheet-pills.js
+@@ -85,7 +85,7 @@ export function priorityPill(priority) {
+ 
+ /**
+  * A pill naming a related record ("Driver · Amara Chen"), or a warning one when
+- * it is missing ("No driver"). Pass `missing: null` to show nothing instead.
++ * it is missing ("Sem motorista"). Pass `missing: null` to show nothing instead.
+  *
+  * @param {String} key
+  * @param {String} label e.g. "Driver"
 @@ -115,7 +115,7 @@ export function relationPill(key, label, name, { missing } = {}) {
   */
  export function onlinePill(online, detail) {

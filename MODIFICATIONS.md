@@ -49,6 +49,15 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   Nenhum nome de rota/atalho/ícone/chave i18n/valor de opção/permissão é alterado; parâmetros `@for`/`@accept`/`@permission`
   preservados. Cobre os 195 literais/80 `.hbs`, o toast do engine, os 210 literais/86 `.js` apontados pelo Design/RQA
   (D-02) e os achados D-01/D-03; gerado por `pnpm patch`/`pnpm patch-commit`.
+  (d) glossário oficial PT-BR (Design UX, 14 termos): Bill to→Faturar para, Bed Length→Comprimento da caçamba,
+  Body Type→Tipo de carroceria, Staging→Em preparação (valor `staging` preservado), Breakdown→Quebra,
+  Flatbed→Plataforma, Flatbed / Step-deck→Plataforma / Prancha rebaixada, Unmatched→Não conciliadas/Sem correspondência,
+  Fallback→Alternativa, Chat→Conversa, Heading→Rumo, Neighborhood→Bairro, Play→Reproduzir,
+  Fall Back to Google→Usar o Google como alternativa, Create and dispatch→Criar e despachar;
+  (e) correções finais de literais visíveis restantes em getters/ternários/labels (ex.: "No carrier is connected yet…",
+  "No drivers yet…", "No load limit set for this vehicle", "No stop yet", "No changes yet", "No address was found there…",
+  "The order stays as it was.", "No driver assigned", "Not yet→Ainda não", "Queued→Na fila", "Completed→Concluído",
+  "No proof→Sem comprovante", "no ETA→Baixa confiança no ETA" etc.), preservando marcas: Leaflet, Google Maps, Valhalla.
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
