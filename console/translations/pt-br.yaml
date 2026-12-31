@@ -1038,6 +1038,8 @@ console:
     notification-settings-saved: Configurações de notificação salvas com sucesso.
     profile-saved: Alterações do perfil salvas.
     auth-settings-saved: Configurações de autenticação salvas.
+    notifications-deleted: "{count} notificações excluídas"
+    notifications-marked-read: "{count} notificações marcadas como lidas"
 invite:
   for-users:
     invitation-message: Você foi convidado para se juntar à {companyName}

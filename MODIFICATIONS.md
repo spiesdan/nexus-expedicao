@@ -27,7 +27,9 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `console/app/controllers/console/account/auth.js` (notificações/erros), `console/app/utils/get-two-fa-methods.js`
   (métodos 2FA) e os modais `create-dashboard.hbs`, `edit-organization.hbs`, `validate-password.{hbs,js}`.
   Também os 5 toasts de controllers ativos (`notifications.js`, `settings/index.js`, `settings/notifications.js`,
-  `account/index.js`, `settings/auth.js`) e `settings.map.map-section-help` ("widget Mapa da frota ao vivo").
+  `account/index.js`, `settings/auth.js`), os toasts de excluir/marcar notificações como lidas
+  (`notifications.js`, chaves `console.toasts.notifications-deleted`/`notifications-marked-read`) e
+  `settings.map.map-section-help` ("widget Mapa da frota ao vivo").
 - Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
   registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): tradução PT-BR dos
   textos visíveis hardcoded do engine, sem tocar identificadores de código. Cobre:

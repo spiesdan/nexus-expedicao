@@ -1025,6 +1025,8 @@ console:
     notification-settings-saved: Notification settings successfully saved.
     profile-saved: Profile changes saved.
     auth-settings-saved: Authentication settings saved.
+    notifications-deleted: "{count} notifications deleted"
+    notifications-marked-read: "{count} notifications marked as read"
 modals:
   set-password:
     message: Your account was created from an invitation and does not have a password yet. Set one now to finish securing your account.
