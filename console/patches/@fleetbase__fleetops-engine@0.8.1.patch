@@ -559,7 +559,7 @@ index 42bc2797a7771364b16fb63b39b046655ea1ece4..0dd82b1df111faec041c8a05a5179f4c
              this.notifications.serverError(error);
          }
 diff --git a/addon/components/admin/navigator-app.hbs b/addon/components/admin/navigator-app.hbs
-index 453ed1769283e2392d130bbf4da10faafcc53573..4c81da9c4a1edaa0eca6b1809d3abe1414128214 100644
+index 453ed1769283e2392d130bbf4da10faafcc53573..58ad7f065911823bf67ceebdc1136b63e8cafda4 100644
 --- a/addon/components/admin/navigator-app.hbs
 +++ b/addon/components/admin/navigator-app.hbs
 @@ -1,60 +1,60 @@
@@ -578,7 +578,7 @@ index 453ed1769283e2392d130bbf4da10faafcc53573..4c81da9c4a1edaa0eca6b1809d3abe14
 +                <img src={{this.link.qrCode}} alt="Código QR que aponta a aplicação Navigator para este servidor" width="126" height="126" class="fleetops-nv-qr" />
                  <div class="fleetops-nv-link-body">
 -                    <span class="fb-settings-muted">Drivers scan this to point the Navigator app at this server; they then sign in to their own organization.</span>
-+                    <span class="fb-settings-muted">Os drivers verificam isso para apontar o aplicativo Navigator para este servidor; eles então se inscrevem em sua própria organização.</span>
++                    <span class="fb-settings-muted">Os motoristas verificam isso para apontar o aplicativo Navigator para este servidor; eles então se inscrevem em sua própria organização.</span>
                      <div class="fleetops-nv-field">
 -                        <span class="fleetops-nv-field-label">Deep link</span>
 +                        <span class="fleetops-nv-field-label">Link direto</span>
@@ -588,8 +588,8 @@ index 453ed1769283e2392d130bbf4da10faafcc53573..4c81da9c4a1edaa0eca6b1809d3abe14
 -                        <Button @size="xs" @icon="copy" @text="Copy deep link" @onClick={{fn this.copy this.link.deepLink "Deep link copied."}} />
 -                        <Button @size="xs" @icon="copy" @text="Copy web link · 30 min" @onClick={{fn this.copy this.link.linkUrl "Web link copied. It works for 30 minutes."}} />
 -                        <Button @size="xs" @icon="download" @text="Download QR" @onClick={{this.downloadQrCode}} />
-+                        <Button @size="xs" @icon="copy" @text="Copiar link direto" @onClick={{fn this.copy this.link.deepLink "Deep link copied."}} />
-+                        <Button @size="xs" @icon="copy" @text="Copiar link da web · 30 min" @onClick={{fn this.copy this.link.linkUrl "Web link copied. It works for 30 minutes."}} />
++                        <Button @size="xs" @icon="copy" @text="Copiar link direto" @onClick={{fn this.copy this.link.deepLink "Link direto copiado."}} />
++                        <Button @size="xs" @icon="copy" @text="Copiar link da web · 30 min" @onClick={{fn this.copy this.link.linkUrl "Link da web copiado. Ele funciona por 30 minutos."}} />
 +                        <Button @size="xs" @icon="download" @text="Baixar QR" @onClick={{this.downloadQrCode}} />
                      </div>
                  </div>
@@ -1641,7 +1641,7 @@ index daf8eb563afb680f9da2eff38819807a4fa05de7..520abe480f96caf1f0670076b9f26a15
              this.notifications.serverError(error);
          }
 diff --git a/addon/components/ai/create-order-preview.hbs b/addon/components/ai/create-order-preview.hbs
-index 9126e3bcaa15d3fa15a1a4ac43cbb8a4d5a877c6..e209d265128bfb4cb401a414816eb38f30f37e43 100644
+index 9126e3bcaa15d3fa15a1a4ac43cbb8a4d5a877c6..7e2db224166c1058a9d8104691467dd15955008d 100644
 --- a/addon/components/ai/create-order-preview.hbs
 +++ b/addon/components/ai/create-order-preview.hbs
 @@ -4,7 +4,7 @@
@@ -1784,7 +1784,7 @@ index 9126e3bcaa15d3fa15a1a4ac43cbb8a4d5a877c6..e209d265128bfb4cb401a414816eb38f
                  <Button
                      @icon={{if this.isEditingDriver "xmark" "pen"}}
 -                    @helpText={{if this.isEditingDriver "Close editor" "Edit driver"}}
-+                    @helpText={{if this.isEditingDriver "Fechar editor" "Editar driver"}}
++                    @helpText={{if this.isEditingDriver "Fechar editor" "Editar motorista"}}
                      @wrapperClass="fleetbase-ai-create-order-preview__edit-wrapper"
                      class="fleetbase-ai-create-order-preview__edit-button"
                      @onClick={{if this.isEditingDriver this.closeEditor (fn this.editField "driver")}}
@@ -4531,9 +4531,18 @@ index b205c34d099b51ed9975f05436422e08a22cb749..8054ebadd8a953cd0094ea48f614f439
              </div>
          </dl>
 diff --git a/addon/components/device-event/details.js b/addon/components/device-event/details.js
-index 380d2be465db98af5013096cc3920b874e3a8590..406433b6d08df4a426966e6e372e075fef389019 100644
+index 380d2be465db98af5013096cc3920b874e3a8590..4ff496a497e107fcc4fdb121460b413cdb8a3f82 100644
 --- a/addon/components/device-event/details.js
 +++ b/addon/components/device-event/details.js
+@@ -48,7 +48,7 @@ export default class DeviceEventDetailsComponent extends Component {
+     }
+ 
+     get processedLabel() {
+-        return this.isProcessed ? 'Processed' : 'Unprocessed';
++        return this.isProcessed ? 'Processado' : 'Não processado';
+     }
+ 
+     get message() {
 @@ -113,18 +113,18 @@ export default class DeviceEventDetailsComponent extends Component {
  
      get metrics() {
@@ -5956,7 +5965,7 @@ index 88c0581e741c3f8a710322365bd47afd5fd69340..7ea87d9aedcdeda6b1f128afb7ef7270
  </div>
 \ No newline at end of file
 diff --git a/addon/components/fuel-integration/matching-priority.js b/addon/components/fuel-integration/matching-priority.js
-index f7ff6743d206dc453e32aee0da7aa1d682aa7bdb..30c54670540b9296337b7bc5405972ce3e09c8ad 100644
+index f7ff6743d206dc453e32aee0da7aa1d682aa7bdb..baa9cd126e7340ea6b58eb220aaee7b85eb25b35 100644
 --- a/addon/components/fuel-integration/matching-priority.js
 +++ b/addon/components/fuel-integration/matching-priority.js
 @@ -4,59 +4,59 @@ import { action } from '@ember/object';
@@ -6029,10 +6038,11 @@ index f7ff6743d206dc453e32aee0da7aa1d682aa7bdb..30c54670540b9296337b7bc5405972ce
      {
          key: 'trip_number',
 -        label: 'Trip number / order reference',
-+        label: 'Número da viagem/referência do pedido',
-         source: 'Provider trip/order reference',
+-        source: 'Provider trip/order reference',
 -        target: 'Order public ID, internal ID, or tracking number',
 -        description: 'Links the transaction to an order when the provider sends a trip or order reference. It does not identify the vehicle by itself.',
++        label: 'Número da viagem/referência do pedido',
++        source: 'Referência de viagem/pedido do provedor',
 +        target: 'Solicitar ID público, ID interno ou número de rastreamento',
 +        description: 'Vincula a transação a um pedido quando o fornecedor envia uma referência de viagem ou pedido. Ele não identifica o veículo por si só.',
      },
@@ -9659,7 +9669,7 @@ index 3b5115450c82fce341dcc1f6839ecee36af69a99..bd321f6d597c2f1f5f2a1154e9070bca
                                          <option value={{col}} selected={{eq col mapping.mappedColumn}}>{{col}}</option>
                                      {{/each}}
 diff --git a/addon/components/modals/orchestrator-import.js b/addon/components/modals/orchestrator-import.js
-index de8edf14442484864296e81082f34f257ceae5c5..abed28ad27f29f5e93547eff72df18247af41f56 100644
+index de8edf14442484864296e81082f34f257ceae5c5..5aa23762aee1029706966d6011e31098582b02e6 100644
 --- a/addon/components/modals/orchestrator-import.js
 +++ b/addon/components/modals/orchestrator-import.js
 @@ -26,124 +26,124 @@ import spreadsheetLibrary from '../../utils/spreadsheet-library';
@@ -9861,7 +9871,7 @@ index de8edf14442484864296e81082f34f257ceae5c5..abed28ad27f29f5e93547eff72df1824
              },
          ],
      },
-@@ -154,59 +154,59 @@ const TARGET_FIELDS = FIELD_SECTIONS.flatMap((s) => s.fields);
+@@ -154,74 +154,74 @@ const TARGET_FIELDS = FIELD_SECTIONS.flatMap((s) => s.fields);
  
  /** Auto-mapping aliases: key => array of substrings to match against column names. */
  const ALIASES = {
@@ -9874,8 +9884,9 @@ index de8edf14442484864296e81082f34f257ceae5c5..abed28ad27f29f5e93547eff72df1824
 +    type: ['configuração do pedido', 'config slug', 'pedir lesma'],
      status: ['status'],
 -    scheduled_at: ['scheduled', 'delivery date', 'date', 'delivery time'],
-+    scheduled_at: ['scheduled', 'data de entrega', 'date', 'prazo de entrega'],
-     notes: ['notes', 'instructions', 'remarks', 'reference'],
+-    notes: ['notes', 'instructions', 'remarks', 'reference'],
++    scheduled_at: ['scheduled', 'data de entrega', 'date', 'prazo de entrega', 'agendado para'],
++    notes: ['notes', 'instructions', 'remarks', 'reference', 'notas'],
      priority: ['priority', 'urgency'],
 -    time_window_start: ['time window start', 'tw start', 'earliest', 'from time'],
 -    time_window_end: ['time window end', 'tw end', 'latest', 'to time'],
@@ -9888,51 +9899,62 @@ index de8edf14442484864296e81082f34f257ceae5c5..abed28ad27f29f5e93547eff72df1824
 +    service_time_min: ['tempo de serviço', 'tempo de permanência', 'parar o tempo'],
 +    required_skills: ['skills', 'requirements', 'habilidades necessárias'],
 +    pickup_name: ['nome da coleta', 'nome de origem', 'do nome'],
-+    pickup_street1: ['pickup street', 'pickup address', 'do endereço', 'origin address', 'collection address', 'pick up'],
++    pickup_street1: ['pickup street', 'pickup address', 'do endereço', 'origin address', 'collection address', 'pick up', 'rua de coleta'],
      pickup_street2: ['pickup street 2', 'pickup address 2'],
 -    pickup_city: ['pickup city', 'origin city', 'from city'],
 -    pickup_state: ['pickup state', 'origin state', 'from state'],
-+    pickup_city: ['pickup city', 'origin city', 'da cidade'],
-+    pickup_state: ['pickup state', 'origin state', 'do estado'],
-     pickup_postal_code: ['pickup postal', 'pickup zip', 'origin postal'],
-     pickup_country: ['pickup country', 'origin country'],
+-    pickup_postal_code: ['pickup postal', 'pickup zip', 'origin postal'],
+-    pickup_country: ['pickup country', 'origin country'],
++    pickup_city: ['pickup city', 'origin city', 'da cidade', 'cidade de retirada'],
++    pickup_state: ['pickup state', 'origin state', 'do estado', 'estado de retirada'],
++    pickup_postal_code: ['pickup postal', 'pickup zip', 'origin postal', 'código postal de retirada'],
++    pickup_country: ['pickup country', 'origin country', 'país de retirada'],
      pickup_phone: ['pickup phone', 'origin phone'],
 -    pickup_lat: ['pickup lat', 'origin lat', 'from lat'],
 -    pickup_lng: ['pickup lng', 'pickup lon', 'origin lng', 'from lng'],
-+    pickup_lat: ['pickup lat', 'origin lat', 'de lat'],
-+    pickup_lng: ['pickup lng', 'pickup lon', 'origin lng', 'de GNL'],
++    pickup_lat: ['pickup lat', 'origin lat', 'de lat', 'latitude de coleta'],
++    pickup_lng: ['pickup lng', 'pickup lon', 'origin lng', 'de GNL', 'longitude de coleta'],
  
 -    dropoff_name: ['dropoff name', 'destination name', 'to name', 'delivery name'],
 -    dropoff_street1: ['dropoff street', 'dropoff address', 'to address', 'destination address', 'delivery address', 'drop off'],
 +    dropoff_name: ['nome de entrega', 'nome do destino', 'nomear', 'nome da entrega'],
-+    dropoff_street1: ['dropoff street', 'dropoff address', 'abordar', 'destination address', 'delivery address', 'drop off'],
++    dropoff_street1: ['dropoff street', 'dropoff address', 'abordar', 'destination address', 'delivery address', 'drop off', 'rua de entrega'],
      dropoff_street2: ['dropoff street 2', 'dropoff address 2'],
 -    dropoff_city: ['dropoff city', 'destination city', 'to city'],
-+    dropoff_city: ['dropoff city', 'destination city', 'para a cidade'],
-     dropoff_state: ['dropoff state', 'destination state'],
-     dropoff_postal_code: ['dropoff postal', 'dropoff zip', 'destination postal'],
-     dropoff_country: ['dropoff country', 'destination country'],
+-    dropoff_state: ['dropoff state', 'destination state'],
+-    dropoff_postal_code: ['dropoff postal', 'dropoff zip', 'destination postal'],
+-    dropoff_country: ['dropoff country', 'destination country'],
++    dropoff_city: ['dropoff city', 'destination city', 'para a cidade', 'cidade de entrega'],
++    dropoff_state: ['dropoff state', 'destination state', 'estado de entrega'],
++    dropoff_postal_code: ['dropoff postal', 'dropoff zip', 'destination postal', 'código postal de entrega'],
++    dropoff_country: ['dropoff country', 'destination country', 'país de entrega'],
      dropoff_phone: ['dropoff phone', 'recipient phone'],
 -    dropoff_lat: ['dropoff lat', 'destination lat', 'to lat'],
 -    dropoff_lng: ['dropoff lng', 'dropoff lon', 'destination lng', 'to lng'],
-+    dropoff_lat: ['dropoff lat', 'destination lat', 'para lat'],
-+    dropoff_lng: ['dropoff lng', 'dropoff lon', 'destination lng', 'para GNL'],
++    dropoff_lat: ['dropoff lat', 'destination lat', 'para lat', 'latitude de entrega'],
++    dropoff_lng: ['dropoff lng', 'dropoff lon', 'destination lng', 'para GNL', 'longitude de entrega'],
  
-     weight_kg: ['weight', 'kg', 'weight kg', 'gross weight'],
+-    weight_kg: ['weight', 'kg', 'weight kg', 'gross weight'],
++    weight_kg: ['weight', 'kg', 'weight kg', 'gross weight', 'peso (kg)'],
      volume_m3: ['volume', 'm3', 'cbm', 'cubic'],
-     parcels: ['parcels', 'packages', 'pieces'],
+-    parcels: ['parcels', 'packages', 'pieces'],
 -    cod_amount: ['cod amount', 'cash on delivery', 'cod'],
-+    cod_amount: ['cod amount', 'dinheiro na entrega', 'cod'],
-     cod_currency: ['cod currency', 'currency'],
+-    cod_currency: ['cod currency', 'currency'],
 -    customer_name: ['customer name', 'customer', 'recipient', 'consignee'],
-+    customer_name: ['nome do cliente', 'customer', 'recipient', 'consignee'],
-     customer_email: ['customer email', 'recipient email'],
-     customer_phone: ['customer phone', 'recipient phone', 'mobile'],
+-    customer_email: ['customer email', 'recipient email'],
+-    customer_phone: ['customer phone', 'recipient phone', 'mobile'],
 -    customer_type: ['customer type'],
 -    facilitator_name: ['facilitator name', 'facilitator', 'vendor name', 'partner'],
+-    facilitator_email: ['facilitator email', 'vendor email'],
++    parcels: ['parcels', 'packages', 'pieces', 'pacotes'],
++    cod_amount: ['cod amount', 'dinheiro na entrega', 'cod', 'valor cod'],
++    cod_currency: ['cod currency', 'currency', 'moeda cod'],
++    customer_name: ['nome do cliente', 'customer', 'recipient', 'consignee'],
++    customer_email: ['customer email', 'recipient email', 'e-mail do cliente'],
++    customer_phone: ['customer phone', 'recipient phone', 'mobile', 'telefone do cliente'],
 +    customer_type: ['tipo de cliente'],
 +    facilitator_name: ['nome do facilitador', 'facilitator', 'nome do fornecedor', 'partner'],
-     facilitator_email: ['facilitator email', 'vendor email'],
++    facilitator_email: ['facilitator email', 'vendor email', 'e-mail do facilitador'],
      facilitator_phone: ['facilitator phone', 'vendor phone'],
 -    facilitator_type: ['facilitator type', 'vendor type'],
 -    vehicle_plate: ['vehicle plate', 'plate number', 'plate', 'registration'],
@@ -9941,6 +9963,7 @@ index de8edf14442484864296e81082f34f257ceae5c5..abed28ad27f29f5e93547eff72df1824
 -    driver_email: ['driver email'],
 -    entity_name: ['entity name', 'item name', 'parcel name', 'package name', 'passenger name', 'item', 'parcel'],
 -    entity_type: ['entity type', 'item type', 'parcel type', 'package type'],
+-    entity_description: ['entity description', 'item description', 'parcel description', 'description'],
 +    facilitator_type: ['tipo de facilitador', 'tipo de fornecedor'],
 +    vehicle_plate: ['placa do veículo', 'plate number', 'plate', 'registration'],
 +    driver_name: ['nome do motorista', 'driver'],
@@ -9948,12 +9971,25 @@ index de8edf14442484864296e81082f34f257ceae5c5..abed28ad27f29f5e93547eff72df1824
 +    driver_email: ['e-mail do motorista'],
 +    entity_name: ['nome da entidade', 'nome do item', 'nome do pacote', 'nome do pacote', 'nome do passageiro', 'item', 'parcel'],
 +    entity_type: ['tipo de entidade', 'tipo de item', 'tipo de pacote', 'tipo de pacote'],
-     entity_description: ['entity description', 'item description', 'parcel description', 'description'],
++    entity_description: ['entity description', 'item description', 'parcel description', 'description', 'descrição da entidade'],
      entity_sku: ['sku', 'entity sku', 'item sku', 'product code'],
      entity_barcode: ['barcode', 'entity barcode', 'item barcode'],
-@@ -221,7 +221,7 @@ const ALIASES = {
-     entity_width: ['entity width', 'item width', 'width'],
-     entity_height: ['entity height', 'item height', 'height'],
+     entity_internal_id: ['entity internal id', 'item id', 'parcel id'],
+-    entity_declared_value: ['declared value', 'entity value', 'item value'],
+-    entity_currency: ['entity currency', 'item currency'],
++    entity_declared_value: ['declared value', 'entity value', 'item value', 'valor declarado da entidade'],
++    entity_currency: ['entity currency', 'item currency', 'moeda da entidade'],
+     entity_price: ['entity price', 'item price', 'price'],
+     entity_sale_price: ['sale price', 'entity sale price'],
+-    entity_weight: ['entity weight', 'item weight', 'parcel weight'],
++    entity_weight: ['entity weight', 'item weight', 'parcel weight', 'peso da entidade'],
+     entity_weight_unit: ['entity weight unit', 'weight unit'],
+-    entity_length: ['entity length', 'item length', 'length'],
+-    entity_width: ['entity width', 'item width', 'width'],
+-    entity_height: ['entity height', 'item height', 'height'],
++    entity_length: ['entity length', 'item length', 'length', 'comprimento da entidade'],
++    entity_width: ['entity width', 'item width', 'width', 'largura da entidade'],
++    entity_height: ['entity height', 'item height', 'height', 'altura da entidade'],
      entity_dimensions_unit: ['dimensions unit', 'dim unit', 'entity dim unit'],
 -    entity_destination: ['entity destination', 'item destination', 'deliver to', 'waypoint'],
 +    entity_destination: ['entity destination', 'item destination', 'entregar para', 'waypoint'],
@@ -10608,7 +10644,7 @@ index 5b9b73f096edf70e69359d3a09c3dd5b5a4bcfef..c4133e15e2cbe5d91dd5872e1c871cc9
      {{#if this.isOpen}}
          <ModelSelect
 diff --git a/addon/components/onboarding/canvas.hbs b/addon/components/onboarding/canvas.hbs
-index 4a6b65df7828e1b10d48f0ede7c6e02991368550..eb4f74a83450db6c2031acc31af1275ad595f564 100644
+index 4a6b65df7828e1b10d48f0ede7c6e02991368550..11bce442bc55d24ad320051c0f883d76432c7b7b 100644
 --- a/addon/components/onboarding/canvas.hbs
 +++ b/addon/components/onboarding/canvas.hbs
 @@ -6,7 +6,7 @@
@@ -10904,7 +10940,7 @@ index 4a6b65df7828e1b10d48f0ede7c6e02991368550..eb4f74a83450db6c2031acc31af1275a
              </div>
 -            <button type="button" class="fb-onboard-button is-primary is-wide" {{on "click" this.addDrivers}}>Add your drivers</button>
 -            <button type="button" class="fb-onboard-link" {{on "click" this.finishCoach}}>Close</button>
-+            <button type="button" class="fb-onboard-button is-primary is-wide" {{on "click" this.addDrivers}}>Adicione seus drivers</button>
++            <button type="button" class="fb-onboard-button is-primary is-wide" {{on "click" this.addDrivers}}>Adicione seus motoristas</button>
 +            <button type="button" class="fb-onboard-link" {{on "click" this.finishCoach}}>Fechar</button>
          </div>
      {{/if}}
@@ -11581,15 +11617,33 @@ index a8d3f69a4209468eaee6899aa60f7d8af1d6857d..b069648e0c377a11194e5761d0554179
              <Button
                  @type={{if this.canOffer "primary" "default"}}
 diff --git a/addon/components/order/details/assign-offer.js b/addon/components/order/details/assign-offer.js
-index 1aa2719d787a0ac3737413d8580be02692392c72..b39a1c1c504274a3aec8609655588354a4a8253d 100644
+index 1aa2719d787a0ac3737413d8580be02692392c72..5391459dcdcf9a0a008ea931a0d3b896b72caac3 100644
 --- a/addon/components/order/details/assign-offer.js
 +++ b/addon/components/order/details/assign-offer.js
+@@ -8,7 +8,7 @@ import { initials } from '../../../utils/order-dispatch';
+ import CandidateLayer from '../../../utils/candidate-layer';
+ 
+ const REACHES = [3000, 5000, 8000, 15000];
+-const ORDINALS = ['1st', '2nd', '3rd'];
++const ORDINALS = ['1º', '2º', '3º'];
+ const SWITCH_MS = 150;
+ 
+ /**
+@@ -62,7 +62,7 @@ export default class OrderDetailsAssignOfferComponent extends Component {
+     }
+ 
+     get drivers() {
+-        return (this.rows ?? []).map((row, index) => ({ ...row, initials: initials(row.name), place: this.isInTurn ? (ORDINALS[index] ?? `${index + 1}th`) : null }));
++        return (this.rows ?? []).map((row, index) => ({ ...row, initials: initials(row.name), place: this.isInTurn ? (ORDINALS[index] ?? `${index + 1}º`) : null }));
+     }
+ 
+     get canOffer() {
 @@ -71,7 +71,7 @@ export default class OrderDetailsAssignOfferComponent extends Component {
  
      get offerLabel() {
          const { length } = this.drivers;
 -        return length ? `Offer to ${length} ${length === 1 ? 'driver' : 'drivers'}` : 'Offer';
-+        return length ? `Ofereça para ${length} ${length === 1 ? 'driver' : 'drivers'}` : 'Offer';
++        return length ? `Oferecer a ${length} ${length === 1 ? 'motorista' : 'motoristas'}` : 'Oferecer';
      }
  
      @action setMetres(metres) {
@@ -15299,7 +15353,7 @@ index 9b0c98208737c506562b275b8be03366ae483b6f..18a2b34e9ce23e8b111eac8a5ec7c07a
                      @infiniteScroll={{false}}
                      @customSearchEndpoint="places/search"
 diff --git a/addon/components/order/form/canvas-route.js b/addon/components/order/form/canvas-route.js
-index 79cc88b34c42dc85c3cc244b544040b0def39224..bac024c561fc5ae3a2cf1edae2669d2125b4a808 100644
+index 79cc88b34c42dc85c3cc244b544040b0def39224..938ef8e27f8cfd776c90ee19a884e14fa45eb297 100644
 --- a/addon/components/order/form/canvas-route.js
 +++ b/addon/components/order/form/canvas-route.js
 @@ -150,8 +150,8 @@ export default class OrderFormCanvasRouteComponent extends OrderFormRouteCompone
@@ -15335,6 +15389,18 @@ index 79cc88b34c42dc85c3cc244b544040b0def39224..bac024c561fc5ae3a2cf1edae2669d21
                  line: isPerStop ? does : [slot && !items.count ? null : does, window].filter(Boolean).join(' · '),
                  customer: isPerStop && customer >= 0 ? { name: customers[customer].customer?.name, tone: customer % 5 } : null,
                  time: plan ? clock(plan[index].arrives) : null,
+@@ -209,9 +209,9 @@ export default class OrderFormCanvasRouteComponent extends OrderFormRouteCompone
+             distance: kmLine(this.totals.km),
+             driving: minuteLine(this.totals.minutes),
+             done: last ? clock(last.leaves) : null,
+-            saved: this.optimized ? `saves ${this.optimized.saves}` : null,
++            saved: this.optimized ? `economia de ${this.optimized.saves}` : null,
+             ring: ring ? `${ring.metres.toLocaleString()} m` : null,
+-            free: ring ? `${ring.free} free ${ring.free === 1 ? 'driver' : 'drivers'}` : null,
++            free: ring ? `${ring.free} ${ring.free === 1 ? 'motorista livre' : 'motoristas livres'}` : null,
+         };
+     }
+ 
 @@ -310,7 +310,7 @@ export default class OrderFormCanvasRouteComponent extends OrderFormRouteCompone
  
      /** A place that is not saved yet, made as the next stop. */
@@ -23791,10 +23857,18 @@ index c76ad53d44a078dd82308d2a108c34e38d7bd75a..54f862fbb7efbb185380064ce9119d1f
              fn: this.deviceActions.bulkDelete,
              permission: 'fleet-ops delete device',
 diff --git a/addon/controllers/connectivity/events/index/details.js b/addon/controllers/connectivity/events/index/details.js
-index 5c0706e568e5b4962a1f3d0d215f31a8a8a04dd9..554f0f4b99f19c8e8973d7ecd2fe41f22c276bda 100644
+index 5c0706e568e5b4962a1f3d0d215f31a8a8a04dd9..6547ec7bde1a2a53e180f79cb0ec1b0ef80eb50c 100644
 --- a/addon/controllers/connectivity/events/index/details.js
 +++ b/addon/controllers/connectivity/events/index/details.js
-@@ -43,7 +43,7 @@ export default class ConnectivityEventsIndexDetailsController extends Controller
+@@ -36,14 +36,14 @@ export default class ConnectivityEventsIndexDetailsController extends Controller
+     }
+ 
+     get processedLabel() {
+-        return this.isProcessed ? 'Processed' : 'Unprocessed';
++        return this.isProcessed ? 'Processado' : 'Não processado';
+     }
+ 
+     get actionButtons() {
          return [
              {
                  icon: 'refresh',
@@ -27983,6 +28057,19 @@ index bab5c0ae9a287fa3071e68b6ccdc5bb1607fd85f..ea52f58ab1506f6bc395b97e3bbcf198
                  });
                  return { changed: { offer: error.offer, seen: error.seen }, choice };
              }
+diff --git a/addon/services/device-event-actions.js b/addon/services/device-event-actions.js
+index 8c3921fa424ff098fb9eb5c8d0860cb8cde1531d..63566f86d44e00a49a3e6025cb3d37765478e9dd 100644
+--- a/addon/services/device-event-actions.js
++++ b/addon/services/device-event-actions.js
+@@ -42,7 +42,7 @@ export default class DeviceEventActionsService extends ResourceActionService {
+ 
+     async markProcessed(deviceEvent) {
+         const response = await this.fetch.post(`device-events/${deviceEvent.id}/mark-processed`);
+-        this.notifications.success(response?.message ?? 'Event marked processed.');
++        this.notifications.success(response?.message ?? 'Evento marcado como processado.');
+ 
+         return response;
+     }
 diff --git a/addon/services/driver-scheduling.js b/addon/services/driver-scheduling.js
 index 693a9be30fb5eece93990f40002741e1664948d3..89a87ee9e94df3deb6410c3988e117c2952e0a2e 100644
 --- a/addon/services/driver-scheduling.js
@@ -29047,7 +29134,7 @@ index dfa887574937dfe96bd5d35c50b66b4fc7412ce8..45c1ff55abe9a058a5a8a006ac9d1a29
      }
  }
 diff --git a/addon/services/order-import.js b/addon/services/order-import.js
-index fe4f7b30497fbec87b98b0242c1f14c15094d100..7942a4f64258be43746c17899cfa9dab514b90f9 100644
+index fe4f7b30497fbec87b98b0242c1f14c15094d100..5caf748e13d424a02573e8a490e3b9c6efdb699c 100644
 --- a/addon/services/order-import.js
 +++ b/addon/services/order-import.js
 @@ -15,17 +15,17 @@ export default class OrderImportService extends Service {
@@ -29057,7 +29144,7 @@ index fe4f7b30497fbec87b98b0242c1f14c15094d100..7942a4f64258be43746c17899cfa9dab
 -            title: 'Import order(s) with spreadsheets',
 -            acceptButtonText: 'Start Upload',
 +            title: 'Importar pedidos com planilhas',
-+            acceptButtonText: 'Iniciar upload',
++            acceptButtonText: 'Iniciar envio',
              acceptButtonScheme: 'magic',
              acceptButtonIcon: 'upload',
              acceptButtonDisabled: true,
@@ -30021,7 +30108,7 @@ index b4d38e43ebf4eadd024d9f7fdd3ff5aacc30a5b8..988ad05409f0fb7785309f97b79efe7b
              {{/each}}
          </:default>
 diff --git a/addon/templates/connectivity/fuel-providers/details/transactions.hbs b/addon/templates/connectivity/fuel-providers/details/transactions.hbs
-index aab41d315a801865fb6ff2ee3e7fc753cff86380..a8c4e1b85b528d3dbf643f60876e75fbc2ff509f 100644
+index aab41d315a801865fb6ff2ee3e7fc753cff86380..a5dbaa4b4b95dc1aef9c467d86ebde65c0f54261 100644
 --- a/addon/templates/connectivity/fuel-providers/details/transactions.hbs
 +++ b/addon/templates/connectivity/fuel-providers/details/transactions.hbs
 @@ -2,7 +2,7 @@
@@ -30043,7 +30130,7 @@ index aab41d315a801865fb6ff2ee3e7fc753cff86380..a8c4e1b85b528d3dbf643f60876e75fb
 -            filteredDescription="Adjust filters or sync the provider again to review imported transactions."
 -            primaryText="Refresh"
 +            title=(if this.hasFilters "Nenhuma transação corresponde aos seus filtros" "Nenhuma transação importada")
-+            description=(if this.hasFilters "Ajuste ou limpe os filtros para ver outras transações." "Fuel transactions appear here after this provider syncs bills.")
++            description=(if this.hasFilters "Ajuste ou limpe os filtros para ver outras transações." "As transações de combustível aparecerão aqui após o provedor sincronizar as faturas.")
 +            filteredTitle="Nenhuma transação corresponde aos seus filtros"
 +            filteredDescription="Ajuste os filtros ou sincronize o provedor novamente para revisar as transações importadas."
 +            primaryText="Atualizar"
@@ -31508,7 +31595,7 @@ index c782333218d4016fdd8bfd7a69a767cb22540e89..c5aa1028090435ba300a8f3bb534a7f3
      }}
  />
 diff --git a/addon/templates/settings/navigator-app.hbs b/addon/templates/settings/navigator-app.hbs
-index 4c12c398445ded026187d47b5af1195fcaaec86f..4d49620d4a73a32c5e225c27923a6594a95a87c9 100644
+index 4c12c398445ded026187d47b5af1195fcaaec86f..3c3dd111cda0cb45464b74a00f057e0dc38b692b 100644
 --- a/addon/templates/settings/navigator-app.hbs
 +++ b/addon/templates/settings/navigator-app.hbs
 @@ -1,7 +1,7 @@
@@ -31516,7 +31603,7 @@ index 4c12c398445ded026187d47b5af1195fcaaec86f..4d49620d4a73a32c5e225c27923a6594
      {{! NV2/NV3: one page in tabs. Every tab stays rendered, so the settings bar saves and discards the whole page at once; only the current one shows. }}
 -    <p class="fb-settings-muted">How the driver app works for {{this.currentUser.companyName}} · fleet-ops update navigator-settings</p>
 -    <nav class="fleetops-nv-tabs" aria-label="Navigator app settings" data-test-navigator-settings-tabs>
-+    <p class="fb-settings-muted">Como funciona o aplicativo de driver {{this.currentUser.companyName}} · Fleet-ops atualiza configurações do navegador</p>
++    <p class="fb-settings-muted">Como funciona o aplicativo do motorista {{this.currentUser.companyName}} · A Expedição atualiza as configurações do navegador</p>
 +    <nav class="fleetops-nv-tabs" aria-label="Configurações do aplicativo navegador" data-test-navigator-settings-tabs>
          {{#each this.tabs as |tab|}}
              <button
@@ -32172,7 +32259,7 @@ index 8f1d950f28d1fe1d503a373f1bc5e5844e2c83bd..0fbe399d79d54455e3964fc4ddcebaa8
      const extras = normaliseRule(rule).extras;
      const chips = [];
 diff --git a/addon/utils/fleet-ops-options.js b/addon/utils/fleet-ops-options.js
-index 6f25b4cad371e5050f1630d5c54072719088e322..87d3039dab8c79bf9d2840c95b46ccfb0a18b48a 100644
+index 6f25b4cad371e5050f1630d5c54072719088e322..c1be0c735d4b824eeec99daab276a1205ae1af1e 100644
 --- a/addon/utils/fleet-ops-options.js
 +++ b/addon/utils/fleet-ops-options.js
 @@ -1,680 +1,680 @@
@@ -33590,7 +33677,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..87d3039dab8c79bf9d2840c95b46ccfb
 +    { label: 'Minimize a distância total', value: 'min_distance', description: 'Produza rotas com a menor distância total de viagem.', icon: 'route' },
 +    { label: 'Minimize a duração total', value: 'min_duration', description: 'Produza rotas com o menor tempo total de viagem.', icon: 'clock' },
 +    { label: 'Minimize os veículos usados', value: 'min_vehicles', description: 'Use o mínimo de veículos possível enquanto atende todos os pedidos.', icon: 'truck' },
-+    { label: 'Equilibrar carga de trabalho', value: 'balance_workload', description: 'Distribua as paradas uniformemente entre todos os drivers disponíveis.', icon: 'scale' },
++    { label: 'Equilibrar carga de trabalho', value: 'balance_workload', description: 'Distribua as paradas uniformemente entre todos os motoristas disponíveis.', icon: 'scale' },
 +    { label: 'Maximize a entrega no prazo', value: 'max_on_time', description: 'Priorize as paradas de veiculação dentro de suas janelas de tempo.', icon: 'check-circle' },
 +    { label: 'Minimize as horas extras', value: 'min_overtime', description: 'Manter o horário de trabalho do motorista dentro dos limites contratados.', icon: 'user-clock' },
 +    { label: 'Minimizar Combustível/Emissões', value: 'min_emissions', description: 'Otimize para obter o menor consumo de combustível e produção de CO₂.', icon: 'leaf' },
@@ -34123,7 +34210,7 @@ index 41af2076f20a26463a619cec436e617300dcc719..5573deff30a1bf452de680f0f6c10145
          return [];
      }
 diff --git a/addon/utils/order-changes.js b/addon/utils/order-changes.js
-index 832b11c15207ada07b353bfa32df6a6a493f65af..7e9d800fa6bbbabfaeac0adbd2d8e8b7456a6fdd 100644
+index 832b11c15207ada07b353bfa32df6a6a493f65af..c0e4718e960616c8929eab5262e4a88069e8a750 100644
 --- a/addon/utils/order-changes.js
 +++ b/addon/utils/order-changes.js
 @@ -34,9 +34,9 @@ const skillsOf = (skills) => [...(skills ?? [])].map((skill) => skill?.value ??
@@ -34271,7 +34358,7 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..7e9d800fa6bbbabfaeac0adbd2d8e8b7
          keys: ['required_vehicle_type'],
          is: (values) => text(values.required_vehicle_type),
          line: (values) =>
-@@ -161,19 +161,19 @@ const FIELDS = [
+@@ -161,22 +161,22 @@ const FIELDS = [
                  .split(',')
                  .filter(Boolean)
                  .map((type) => labelIn(vehicleTypes, type.trim()))
@@ -34294,7 +34381,11 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..7e9d800fa6bbbabfaeac0adbd2d8e8b7
 +        label: 'Metadados',
          keys: ['meta'],
          is: (values) => values.meta ?? {},
-         line: (values) => count(Object.keys(values.meta ?? {}).length, 'key'),
+-        line: (values) => count(Object.keys(values.meta ?? {}).length, 'key'),
++        line: (values) => { const n = Object.keys(values.meta ?? {}).length; return `${n} ${n === 1 ? 'chave' : 'chaves'}`; },
+         /** Which of them, as their number may well be the same. */
+         now: (was, values) => metaLine(was.meta ?? {}, values.meta ?? {}),
+         input: (values) => ({ meta: copy(values.meta ?? {}) }),
 @@ -187,23 +187,23 @@ const ORDER_KEYS = [...new Set(FIELDS.flatMap(({ keys }) => keys))];
  
  /** What a stop says besides where it is. Its customer is compared apart. */

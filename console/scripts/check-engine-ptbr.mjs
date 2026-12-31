@@ -43,6 +43,46 @@ export const KNOWN_ENGLISH = [
     'desistência',
     'Fleetbase_Order_Import_Template',
     'Live Fleet Map',
+    // Rodada RQA no head 144bd8e1 (B-01): resíduos que sobraram no engine-*.js
+    'Ofereça para',
+    '"driver":"drivers"',
+    "'driver':'drivers'",
+    '"Offer"',
+    "'Offer'",
+    '"1st","2nd","3rd"',
+    "'1st','2nd','3rd'",
+    'saves ${',
+    ' free ${',
+    'Editar driver',
+    'Adicione seus drivers',
+    '"Processed":"Unprocessed"',
+    "'Processed':'Unprocessed'",
+    'Event marked processed.',
+    'Fuel transactions appear here',
+    'Provider trip/order reference',
+    'Iniciar upload',
+    'todos os drivers disponíveis',
+    'aplicativo de driver',
+    'Fleet-ops atualiza',
+    'Deep link copied',
+    'Web link copied. It works for 30 minutes.',
+];
+
+/**
+ * Padrões de resíduo que não são um literal fixo: plurais/interpolações
+ * compilados por template literals e o helper de contagem que concatenava
+ * `key` + `s` em inglês. (RQA B-01/B-03.)
+ */
+export const KNOWN_ENGLISH_PATTERNS = [
+    // plural ternário "driver"/"drivers" em qualquer variável minificada
+    /["']driver["']\s*:\s*["']drivers["']/,
+    // contagem `${n} ${"key"}${n === 1 ? "" : "s"}` (order-changes.js)
+    /["']key["']\}\$\{[^}]*\?["']{2}:["']s["']\}/,
+    // ordinal em inglês em template: `${n}th` / "1st"/"2nd"/"3rd"
+    /`\$\{[^}]*\}th`/,
+    // "free driver(s)" / "saves N" em template compilado
+    /\bfree\s+\$\{[^}]*\?\s*["']driver["']\s*:\s*["']drivers["']\}/,
+    /\bsaves\s+\$\{/,
 ];
 
 function walk(directory, found = []) {
@@ -82,7 +122,10 @@ export function bundleFiles(distDir) {
     return files.sort();
 }
 
-/** Procura literais conhecidos em todos os bundles de aplicação do dist. */
+/**
+ * Procura literais e padrões conhecidos em todos os bundles de aplicação do dist.
+ * @returns {{files: string[], hits: Array<{file: string, term: string}>}}
+ */
 export function scanDist(distDir) {
     const files = bundleFiles(distDir);
     const hits = [];
@@ -91,6 +134,12 @@ export function scanDist(distDir) {
         for (const term of KNOWN_ENGLISH) {
             if (text.includes(term)) {
                 hits.push({ file: relative(distDir, file), term });
+            }
+        }
+        for (const pattern of KNOWN_ENGLISH_PATTERNS) {
+            const match = text.match(pattern);
+            if (match) {
+                hits.push({ file: relative(distDir, file), term: `padrão ${String(pattern)} → ${match[0]}` });
             }
         }
     }
@@ -124,7 +173,9 @@ function main() {
         process.exit(1);
     }
 
-    console.log(`OK check-engine-ptbr: ${files.length} bundles sem ${KNOWN_ENGLISH.length} literais ingleses conhecidos.`);
+    console.log(
+        `OK check-engine-ptbr: ${files.length} bundles sem ${KNOWN_ENGLISH.length} literais e ${KNOWN_ENGLISH_PATTERNS.length} padrões ingleses conhecidos.`
+    );
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

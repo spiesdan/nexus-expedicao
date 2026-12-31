@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KNOWN_ENGLISH, bundleFiles, scanDist } from '../../scripts/check-engine-ptbr.mjs';
+import { KNOWN_ENGLISH, KNOWN_ENGLISH_PATTERNS, bundleFiles, scanDist } from '../../scripts/check-engine-ptbr.mjs';
 
 function fixtureDist() {
     const root = mkdtempSync(join(tmpdir(), 'nexus-engine-ptbr-'));
@@ -47,6 +47,59 @@ test('o gate falha para resíduo RQA/D-02-D-03 no engine e no console', () => {
     }
 });
 
+test('o gate falha para os 14 resíduos apontados pelo RQA no head 144bd8e1', () => {
+    const dist = fixtureDist();
+    try {
+        // Trechos minificados equivalentes ao bundle real de 144bd8e1 (B-01).
+        const residuals = [
+            'const M=["1st","2nd","3rd"]; const x=`Ofereça para ${e} ${1===e?"driver":"drivers"}`:"Offer";',
+            'const y=`saves ${this.optimized.saves}`; const z=`${t.free} free ${1===t.free?"driver":"drivers"}`;',
+            '"Fechar editor","Editar driver"',
+            '"Adicione seus drivers"',
+            'return this.isProcessed?"Processed":"Unprocessed"',
+            '"Event marked processed."',
+            '"Fuel transactions appear here after this provider syncs bills."',
+            'line:e=>`${t=Object.keys(e.meta??{}).length} ${"key"}${1===t?"":"s"}`',
+            'source:"Provider trip/order reference"',
+            'acceptButtonText:"Iniciar upload"',
+            'description:"Distribua as paradas uniformemente entre todos os drivers disponíveis."',
+            '"Como funciona o aplicativo de driver "',
+            '" · Fleet-ops atualiza configurações do navegador"',
+            '"Deep link copied."',
+            '"Web link copied. It works for 30 minutes."',
+        ];
+        writeFileSync(dist.engine, residuals.join('\n'));
+        const hits = scanDist(dist.root).hits;
+        const found = hits.map((hit) => hit.term).join('\n');
+        for (const expected of [
+            'Ofereça para',
+            '"driver":"drivers"',
+            '"Offer"',
+            '"1st","2nd","3rd"',
+            'saves ${',
+            ' free ${',
+            'Editar driver',
+            'Adicione seus drivers',
+            '"Processed":"Unprocessed"',
+            'Event marked processed.',
+            'Fuel transactions appear here',
+            'Provider trip/order reference',
+            'Iniciar upload',
+            'todos os drivers disponíveis',
+            'aplicativo de driver',
+            'Fleet-ops atualiza',
+            'Deep link copied',
+            'Web link copied. It works for 30 minutes.',
+        ]) {
+            assert.ok(found.includes(expected), `gate deve detectar ${JSON.stringify(expected)}`);
+        }
+        // Padrão específico de `${n} ${"key"}${1===t?"":"s"}` e ordinal `${n}th`.
+        assert.ok(hits.some((hit) => hit.term.startsWith('padrão ')));
+    } finally {
+        dist.cleanup();
+    }
+});
+
 test('o gate passa com bundle traduzido e ignora engine-vendor', () => {
     const dist = fixtureDist();
     try {
@@ -60,7 +113,7 @@ test('o gate passa com bundle traduzido e ignora engine-vendor', () => {
     }
 });
 
-test('a lista cobre os exemplos do TL e os achados RQA/Design', () => {
+test('a lista cobre os exemplos do TL, os achados RQA/Design e os 14 resíduos de 144bd8e1', () => {
     [
         'Not on a manifest.',
         'What happened',
@@ -83,5 +136,18 @@ test('a lista cobre os exemplos do TL e os achados RQA/Design', () => {
         'Nenhum driver',
         'Fleetbase_Order_Import_Template',
         'Live Fleet Map',
+        'Ofereça para',
+        'Editar driver',
+        'Adicione seus drivers',
+        'Event marked processed.',
+        'Fuel transactions appear here',
+        'Provider trip/order reference',
+        'Iniciar upload',
+        'todos os drivers disponíveis',
+        'aplicativo de driver',
+        'Fleet-ops atualiza',
+        'Deep link copied',
+        'Web link copied. It works for 30 minutes.',
     ].forEach((term) => assert.ok(KNOWN_ENGLISH.includes(term), `lista deve conter ${JSON.stringify(term)}`));
+    assert.ok(KNOWN_ENGLISH_PATTERNS.length >= 4);
 });

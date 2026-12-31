@@ -55,16 +55,35 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   Revisão de fraseado QA (D-03): descrições dos widgets em `extension.js` (gerado no build para
   `console/app/extensions/fleet-ops.js`) ajustadas — "Classificação de motoristas por pedidos, % de pontualidade ou distância.", "Gastos do provedor,
   transações não conciliadas e integridade da sincronização." e "Gastos com manutenção: vencida, programada e
-  acumulada no ano."; patch regenerado com `patch_hash dfb9d21f64d67cfc41b30a018f99b6735ea21d8ed4f02109939a8314de9135e9`.
+  acumulada no ano.".
+  Rodada RQA pós-`144bd8e1` (B-01): corrige os 14 resíduos ingleses apontados no bundle do engine —
+  `assign-offer.js` (ordinais `1º/2º/3º` e `Oferecer a N motorista(s)`/`Oferecer`), `canvas-route.js`
+  (`economia de N`, `N motorista(s) livre(s)`), `create-order-preview.hbs` (`Editar motorista`),
+  `onboarding/canvas.hbs` (`Adicione seus motoristas`), `device-event/details.js` e
+  `connectivity/events/index/details.js` (`Processado`/`Não processado`), `device-event-actions.js`
+  (`Evento marcado como processado.`), `connectivity/fuel-providers/details/transactions.hbs`
+  (descrição do estado vazio em PT-BR), `order-changes.js` (`chave(s)`), `matching-priority.js`
+  (`Referência de viagem/pedido do provedor`), `order-import.js` (`Iniciar envio`), `fleet-ops-options.js`
+  (`motoristas disponíveis`), `settings/navigator-app.hbs` (`aplicativo do motorista ... A Expedição atualiza`),
+  `admin/navigator-app.hbs` (`motoristas`, `Link direto copiado.`, `Link da web copiado. Ele funciona por 30 minutos.`).
+  `addon/components/modals/orchestrator-import.js` ganha aliases PT-BR para o novo modelo de planilha.
+  Patch final: 643 arquivos, `patch_hash 8a026d54476969c19fe1b97b68ad7e5353bedda12fbeaff39d6668a175c98c20`.
+  B-02: `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` substituído por planilha própria
+  em PT-BR (abas `Pedidos` e `Instruções`, 46 colunas, comentários e dados de exemplo sintéticos brasileiros),
+  sem `Fleetbase`/`FleetOps`/texto em inglês (0 ocorrências).
   Gate anti-regressão (V-02, decisão do CTO: zero inglês residual, sem waiver): `console/scripts/check-engine-ptbr.mjs`
   varre o `dist` pós-build (`engine-*.js` de todos os engines, sem `engine-vendor-*`, e `console-*.js`) e falha se
-  sobreviver literal inglês conhecido (`Not on a manifest.`, `What happened`, `What went wrong`, `Edit customer`,
-  `Drag to reorder stops`, `Dispatch or update the order to create activity`, `Try adjusting your filters`,
-  `Notification settings successfully saved.`, além dos resíduos RQA `Custom field`, `Pick a day`, `File Size`,
-  `Counting…`, `Actions for`, `Changes affect sync`, `of 100`, `an SMS`, `Too late`, `Dirigindo para a esquerda`,
+  sobreviver literal inglês conhecido (lista dos exemplos do TL/Design + resíduos RQA `Custom field`, `Pick a day`,
+  `File Size`, `Counting…`, `Actions for`, `Changes affect sync`, `of 100`, `an SMS`, `Too late`, `Dirigindo para a esquerda`,
   `Nenhum driver`, `driver enviado`, `driver está obsoleta`, `Desistência`, `desistência`,
-  `Fleetbase_Order_Import_Template`, `Live Fleet Map`); CI passo `Gate PT-BR do engine` no job `console` e autoteste
-  em `console/tests/node/engine-ptbr-gate.test.mjs` (roda no self-test node:test do CI).
+  `Fleetbase_Order_Import_Template`, `Live Fleet Map` + os 14 resíduos de `144bd8e1`, ex.: `Ofereça para`,
+  `"driver":"drivers"`, `"Offer"`, `"1st","2nd","3rd"`, `saves ${`, ` free ${`, `Editar driver`,
+  `Adicione seus drivers`, `"Processed":"Unprocessed"`, `Event marked processed.`, `Fuel transactions appear here`,
+  `Provider trip/order reference`, `Iniciar upload`, `todos os drivers disponíveis`, `aplicativo de driver`,
+  `Fleet-ops atualiza`, `Deep link copied`, `Web link copied. It works for 30 minutes.`) e padrões regex para
+  plurais/interpolações compilados (`"driver":"drivers"`, `${"key"}${1===t?"":"s"}`, `` `${...}th` ``, `free ... driver(s)`,
+  `saves ${`); CI passo `Gate PT-BR do engine` no job `console` e autoteste em
+  `console/tests/node/engine-ptbr-gate.test.mjs` (5 testes; roda no self-test node:test do CI).
   (d) glossário oficial PT-BR (Design UX, 14 termos): Bill to→Faturar para, Bed Length→Comprimento da caçamba,
   Body Type→Tipo de carroceria, Staging→Em preparação (valor `staging` preservado), Breakdown→Quebra,
   Flatbed→Plataforma, Flatbed / Step-deck→Plataforma / Prancha rebaixada, Unmatched→Não conciliadas/Sem correspondência,
@@ -93,7 +112,7 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `File Size`→`Tamanho do arquivo`, `Edit:`→`Editar:`, `Attach`→`Anexar`, `Counting…`→`Contando…`,
   `Actions for`→`Ações para`, `of 100`→`de 100`; `driver` em texto PT→`motorista`; `desistência`→`entrega`;
   `denyAccess({module:'Fleet-Ops'})`→`'Expedição'`; template de importação servido local em
-  `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` (URLs do engine atualizadas);
+  `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` (planilha PT-BR sem marca, ver B-02 acima);
   `app/components/device/panel-tabs/{events,sensors,vehicle}` do pacote engine alinhados ao addon em PT-BR.
 - Conta/segurança: `console/app/controllers/console/account/organizations.js` passa a usar chaves
   `console.account-organizations.*` (PT-BR em `translations/pt-br.yaml`; textos en-US preservados em
