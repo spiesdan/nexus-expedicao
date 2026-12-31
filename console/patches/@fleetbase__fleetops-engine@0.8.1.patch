@@ -3257,9 +3257,27 @@ index 62d5671eb3a5875eed1087d46183b886dbf021a1..05a5ab6a89b0b0bfd67515fe9fd0b8b8
                      <div class="lg:col-span-2">
                          <InputGroup>
 diff --git a/addon/components/customer/create-order-form.js b/addon/components/customer/create-order-form.js
-index ded15c7f18b6961293d0c1d02e171c560c0a7494..0049c3690cc948ba5350dc17e417eb9549e38e76 100644
+index ded15c7f18b6961293d0c1d02e171c560c0a7494..a7c5a45a37e35471be51878a5eb8971ce6696af9 100644
 --- a/addon/components/customer/create-order-form.js
 +++ b/addon/components/customer/create-order-form.js
+@@ -274,7 +274,7 @@ export default class CustomerCreateOrderFormComponent extends Component {
+                 this.args.onCustomFieldsReady(customFieldsManager);
+             }
+         } catch (err) {
+-            debug('Error loading order custom fields: ' + err.message);
++            debug('Erro ao carregar os campos personalizados do pedido: ' + err.message);
+         }
+     }
+ 
+@@ -383,7 +383,7 @@ export default class CustomerCreateOrderFormComponent extends Component {
+         }).addTo(this.map);
+ 
+         this.previewRouteControl.on('routingerror', (error) => {
+-            debug(`Routing Control Error: ${error.error.message}`);
++            debug(`Erro de controle de roteamento: ${error.error.message}`);
+         });
+ 
+         this.previewRouteControl.on('routesfound', (event) => {
 @@ -444,14 +444,14 @@ export default class CustomerCreateOrderFormComponent extends Component {
              owner_type: 'fleet-ops:contact',
          });
@@ -3377,6 +3395,19 @@ index d12811c384e2fbcb8ef629861bd8985a2648b4d3..9e5312642027d38c91f53e026572285b
                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
                      <div class="lg:col-span-2">
                          <InputGroup>
+diff --git a/addon/components/customer/order-form.js b/addon/components/customer/order-form.js
+index 7d4e63e608d5497969f2da0934ef20b6e68e7a01..8c3039aae8d2adca968698ebe84a6a58dc93bde7 100644
+--- a/addon/components/customer/order-form.js
++++ b/addon/components/customer/order-form.js
+@@ -125,7 +125,7 @@ export default class CustomerOrderFormComponent extends Component {
+                 this.args.onCustomFieldsReady(customFieldsManager);
+             }
+         } catch (err) {
+-            debug('Error loading order custom fields: ' + err.message);
++            debug('Erro ao carregar os campos personalizados do pedido: ' + err.message);
+         }
+     }
+ 
 diff --git a/addon/components/customer/orders.hbs b/addon/components/customer/orders.hbs
 index 4bec8587960cd335ce390f060ccb226e736a3c81..605be49749b213219c851b564f89e8197b249014 100644
 --- a/addon/components/customer/orders.hbs
@@ -3596,7 +3627,7 @@ index 4bec8587960cd335ce390f060ccb226e736a3c81..605be49749b213219c851b564f89e819
                  {{/if}}
              </div>
 diff --git a/addon/components/customer/orders.js b/addon/components/customer/orders.js
-index e156d4f3e866a924bc1061f20fde1f447662a20d..0a60e119768f7cebde1600365bfa20ba128b8973 100644
+index e156d4f3e866a924bc1061f20fde1f447662a20d..ed72627115d8584625c1b14947f65525d5e648e3 100644
 --- a/addon/components/customer/orders.js
 +++ b/addon/components/customer/orders.js
 @@ -170,9 +170,9 @@ export default class CustomerOrdersComponent extends Component {
@@ -3623,6 +3654,24 @@ index e156d4f3e866a924bc1061f20fde1f447662a20d..0a60e119768f7cebde1600365bfa20ba
              hideDeclineButton: true,
          });
  
+@@ -257,7 +257,7 @@ export default class CustomerOrdersComponent extends Component {
+             this.map.flyTo(waypoints.firstObject);
+         } catch (error) {
+             // unable to stop map
+-            debug(`Leaflet Map Error: ${error.message}`);
++            debug(`Erro no mapa do folheto: ${error.message}`);
+         }
+ 
+         const routingService = this.currentUser.getOption('routing', { router: 'valhalla' }).router;
+@@ -289,7 +289,7 @@ export default class CustomerOrdersComponent extends Component {
+         }).addTo(this.map);
+ 
+         this.routeControl.on('routingerror', (error) => {
+-            debug(`Routing Control Error: ${error.error.message}`);
++            debug(`Erro de controle de roteamento: ${error.error.message}`);
+         });
+ 
+         this.routeControl.on('routesfound', (event) => {
 @@ -381,7 +381,7 @@ export default class CustomerOrdersComponent extends Component {
          try {
              const response = await this.fetch.post(`customer-portal/orders/${this.selectedOrder.public_id}/cancel`, {}, { namespace: 'fleet-ops/int/v1' });
@@ -3804,6 +3853,19 @@ index cade1d20f6cff6e75929329ca384d1da63a12541..c7c8808e81a3b9759bfc1d16b2fa46ae
          } catch (err) {
 -            this.notifications.error('Unable to upload photo: ' + err.message);
 +            this.notifications.error('Não foi possível enviar a foto: ' + err.message);
+         }
+     }
+ }
+diff --git a/addon/components/device/manager.js b/addon/components/device/manager.js
+index 7cade083c0904f1c3714c0b92f9d10f808248554..cc2f2435bcaa8960be4fc0007ccb97ffcf1c2433 100644
+--- a/addon/components/device/manager.js
++++ b/addon/components/device/manager.js
+@@ -113,7 +113,7 @@ export default class DeviceManagerComponent extends Component {
+             const devices = yield this.store.query('device', { attachable_uuid: this.args.resource.id });
+             this.devices = devices;
+         } catch (err) {
+-            debug('Unable to load devices: ' + err.message);
++            debug('Não foi possível carregar dispositivos: ' + err.message);
          }
      }
  }
@@ -4915,6 +4977,19 @@ index 85c6a22ab1795037f0250f1a54e915b0745f58e9..4f959b280314f855bf2d192a0245f205
          <Fleet::HierarchyTree
              @fleet={{this.resource}}
              @onViewFleet={{this.viewFleet}}
+diff --git a/addon/components/fleet/driver-listing.js b/addon/components/fleet/driver-listing.js
+index 2dc45dc1102e14fda4f477c6c0a8159c6dbb4c57..a26f68ca3c7089dabb0cd3e6616235ec44da5351 100644
+--- a/addon/components/fleet/driver-listing.js
++++ b/addon/components/fleet/driver-listing.js
+@@ -37,7 +37,7 @@ export default class FleetDriverListingComponent extends Component {
+             contextComponentCallback(this, 'onLoaded', drivers);
+             return drivers;
+         } catch (err) {
+-            debug('Unable to load fleet drivers: ' + err.message);
++            debug('Não foi possível carregar os motoristas da frota: ' + err.message);
+         }
+     }
+ 
 diff --git a/addon/components/fleet/hierarchy-tree.hbs b/addon/components/fleet/hierarchy-tree.hbs
 index 4dfadf89d41f5ef06166737bd8efc62c4b267ad5..677d9bed378f4ba8c15f93176933901ead48137a 100644
 --- a/addon/components/fleet/hierarchy-tree.hbs
@@ -4994,7 +5069,7 @@ index 4dfadf89d41f5ef06166737bd8efc62c4b267ad5..677d9bed378f4ba8c15f93176933901e
                  {{/if}}
              </div>
 diff --git a/addon/components/fleet/hierarchy-tree.js b/addon/components/fleet/hierarchy-tree.js
-index b0faa1345934531ece38f01c371d8793ad59c267..1cf866ab7dbd8566fed3260cd468871cdb3c1537 100644
+index b0faa1345934531ece38f01c371d8793ad59c267..7f327ded29b2187c0e4baee6b2a1644139887cc5 100644
 --- a/addon/components/fleet/hierarchy-tree.js
 +++ b/addon/components/fleet/hierarchy-tree.js
 @@ -27,10 +27,10 @@ export default class FleetHierarchyTreeComponent extends Component {
@@ -5043,6 +5118,37 @@ index b0faa1345934531ece38f01c371d8793ad59c267..1cf866ab7dbd8566fed3260cd468871c
      }
  
      @action driverSubtitle(driver) {
+@@ -440,7 +440,7 @@ export default class FleetHierarchyTreeComponent extends Component {
+                 [key]: this.resourceArray(drivers),
+             };
+         } catch (error) {
+-            debug(`Unable to load hierarchy drivers for fleet ${key}: ${error.message}`);
++            debug(`Não foi possível carregar drivers de hierarquia para a frota ${key}: ${error.message}`);
+         } finally {
+             this.loadingDriverFleetKeys.delete(key);
+         }
+@@ -462,7 +462,7 @@ export default class FleetHierarchyTreeComponent extends Component {
+                 [key]: this.resourceArray(vehicles),
+             };
+         } catch (error) {
+-            debug(`Unable to load hierarchy vehicles for fleet ${key}: ${error.message}`);
++            debug(`Não foi possível carregar veículos de hierarquia para a frota ${key}: ${error.message}`);
+         } finally {
+             this.loadingVehicleFleetKeys.delete(key);
+         }
+diff --git a/addon/components/fleet/vehicle-listing.js b/addon/components/fleet/vehicle-listing.js
+index a3db2100f29a130af7d29179f024e3bb0ce8ddc5..e8f4586b12f2488796a99b44c3598ecbf047467c 100644
+--- a/addon/components/fleet/vehicle-listing.js
++++ b/addon/components/fleet/vehicle-listing.js
+@@ -37,7 +37,7 @@ export default class FleetVehicleListingComponent extends Component {
+             contextComponentCallback(this, 'onLoaded', vehicles);
+             return vehicles;
+         } catch (err) {
+-            debug('Unable to load fleet vehicles: ' + err.message);
++            debug('Não é possível carregar veículos da frota: ' + err.message);
+         }
+     }
+ 
 diff --git a/addon/components/fleet-panel/details.hbs b/addon/components/fleet-panel/details.hbs
 index fda6c31a5133f8f10588bbbc66d88f592cafc849..2c3b6e36188a78f0e1e036b57ce35f0ee26e0571 100644
 --- a/addon/components/fleet-panel/details.hbs
@@ -5056,6 +5162,19 @@ index fda6c31a5133f8f10588bbbc66d88f592cafc849..2c3b6e36188a78f0e1e036b57ce35f0e
              </div>
              <div class="field-info-container">
                  <div class="field-name">{{t "common.date-created"}}</div>
+diff --git a/addon/components/fleet-panel/vehicle-listing.js b/addon/components/fleet-panel/vehicle-listing.js
+index 4489b512130d7837472b0383be49f9d07f0edaa7..e65408d8977f10e2470bd3d45de8529fe8607182 100644
+--- a/addon/components/fleet-panel/vehicle-listing.js
++++ b/addon/components/fleet-panel/vehicle-listing.js
+@@ -35,7 +35,7 @@ export default class FleetPanelVehicleListingComponent extends Component {
+             contextComponentCallback(this, 'onLoaded', vehicles);
+             return vehicles;
+         } catch (err) {
+-            debug('Unable to load fleet vehicles: ' + err.message);
++            debug('Não é possível carregar veículos da frota: ' + err.message);
+         }
+     }
+ 
 diff --git a/addon/components/fuel-integration/form.hbs b/addon/components/fuel-integration/form.hbs
 index 776f82769f61309aa84e7264d75071785875a884..34f89d0c89ffeef1f40dd96e1a01f9af5d4da7f2 100644
 --- a/addon/components/fuel-integration/form.hbs
@@ -5659,6 +5778,19 @@ index 9689ebe78f72d0462a70527e242626d4277c7d4f..7847d823f6a02a4b50682b17e00f6856
                                          </div>
                                      </Badge>
                                  </div>
+diff --git a/addon/components/global-search.js b/addon/components/global-search.js
+index 4aa293f0179621f601f004f9212159f0ebca5dff..1eae54e45a86560cf2d4fe2073d9d4dc656e28f2 100644
+--- a/addon/components/global-search.js
++++ b/addon/components/global-search.js
+@@ -43,7 +43,7 @@ export default class GlobalSearchComponent extends Component {
+             const results = yield this.store.query('order', { query });
+             this.results = isArray(results) ? results : [];
+         } catch (err) {
+-            debug('Search failed: ' + err.message);
++            debug('Falha na pesquisa: ' + err.message);
+             this.results = [];
+         }
+     }
 diff --git a/addon/components/home/getting-started-guidance.js b/addon/components/home/getting-started-guidance.js
 index 2fef47e46150033bc908a2792472c92d8c4c0b68..4fc84f1aa420105e0a11fe41266b02585a8f2a98 100644
 --- a/addon/components/home/getting-started-guidance.js
@@ -5690,6 +5822,32 @@ index f45cd97277ee19fdc6e5cb9322e42ee0e7e93bc4..64be8469b2cae720cbc965e192fedeca
              </div>
              <div class="field-info-container">
                  <div class="field-name">{{t "inspection.record.submitted-by"}}</div>
+diff --git a/addon/components/inspection-submission/details.js b/addon/components/inspection-submission/details.js
+index a1bdd38d40856955fb5f397b99dd9e23218ac60c..7e91288bc0956aa1f1bc95dd47646faad2215d3a 100644
+--- a/addon/components/inspection-submission/details.js
++++ b/addon/components/inspection-submission/details.js
+@@ -124,7 +124,7 @@ export default class InspectionSubmissionDetailsComponent extends Component {
+                 this.groups = yield this.inspectionFormActions.loadStructure(form);
+             }
+         } catch (error) {
+-            debug('Unable to load inspection answers: ' + error.message);
++            debug('Não foi possível carregar as respostas da inspeção: ' + error.message);
+         }
+     }
+ }
+diff --git a/addon/components/inspection-submission/photos.js b/addon/components/inspection-submission/photos.js
+index 7ca3e0bcc131dbd5d9c2d70834b443948e344388..33b1cf8cf93f9e6dd5505a3c88ed1370aa519cf1 100644
+--- a/addon/components/inspection-submission/photos.js
++++ b/addon/components/inspection-submission/photos.js
+@@ -47,7 +47,7 @@ export default class InspectionSubmissionPhotosComponent extends Component {
+             const files = yield this.store.query('file', { subject_uuid: subjectUuid, type: PHOTO_TYPE, limit: -1 });
+             this.files = files.toArray();
+         } catch (error) {
+-            debug('Unable to load inspection photos: ' + error.message);
++            debug('Não foi possível carregar as fotos de inspeção: ' + error.message);
+         }
+     }
+ 
 diff --git a/addon/components/issue/details/comments.hbs b/addon/components/issue/details/comments.hbs
 index 7db0706a0db2ec116824fac3c2a18cee1ec1f8ed..4cf5acb0c338b769076df04c82937fe58830211f 100644
 --- a/addon/components/issue/details/comments.hbs
@@ -5759,8 +5917,21 @@ index f760642d5075b984de342dff3641f9fcc806a8b0..04bc33f6010cc88a246ae3c5b5e4c034
                          </FileUpload>
                      </div>
                  {{/if}}
+diff --git a/addon/components/issue/details/documents.js b/addon/components/issue/details/documents.js
+index 484078a5939dc1787150dd279817188bd5cf72c6..2dcd1a64c6c81dcd4880ba7b6d9f303f15a4baff 100644
+--- a/addon/components/issue/details/documents.js
++++ b/addon/components/issue/details/documents.js
+@@ -61,7 +61,7 @@ export default class IssueDetailsDocumentsComponent extends Component {
+                 }
+             );
+         } catch (err) {
+-            debug('Issue document upload failed: ' + err.message);
++            debug('Falha no upload do documento de emissão: ' + err.message);
+             this.notifications.serverError(err);
+         }
+     }
 diff --git a/addon/components/issue/details.hbs b/addon/components/issue/details.hbs
-index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..07fde3a4362a90719a73f86b78c781c111322b2f 100644
+index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..8cc9ea30dc1d024ff5f94f24588b81fc1bd7b44a 100644
 --- a/addon/components/issue/details.hbs
 +++ b/addon/components/issue/details.hbs
 @@ -2,29 +2,29 @@
@@ -5899,8 +6070,9 @@ index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..07fde3a4362a90719a73f86b78c781c1
                  <div class="issue-detail-resource-stack">
                      <div class="issue-detail-resource-row">
 -                        <div class="issue-detail-resource-label">Vehicle</div>
+-                        <Vehicle::Pill @vehicle={{@resource.vehicle}} @titleFallback={{n-a @resource.vehicle_name "No vehicle linked"}} @onClick={{this.viewVehicle}} />
 +                        <div class="issue-detail-resource-label">Veículo</div>
-                         <Vehicle::Pill @vehicle={{@resource.vehicle}} @titleFallback={{n-a @resource.vehicle_name "No vehicle linked"}} @onClick={{this.viewVehicle}} />
++                        <Vehicle::Pill @vehicle={{@resource.vehicle}} @titleFallback={{n-a @resource.vehicle_name "Nenhum veículo vinculado"}} @onClick={{this.viewVehicle}} />
                      </div>
                      <div class="issue-detail-resource-row">
 -                        <div class="issue-detail-resource-label">Driver</div>
@@ -5927,9 +6099,18 @@ index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..07fde3a4362a90719a73f86b78c781c1
                  </section>
              {{/if}}
 diff --git a/addon/components/issue/details.js b/addon/components/issue/details.js
-index d2deeccc81138da8a8b8396fed88c51430c22809..4f63b1068c5645b2d898396865938796d87ecf82 100644
+index d2deeccc81138da8a8b8396fed88c51430c22809..c03bedd8126d910acf17177f2561ffc15d738213 100644
 --- a/addon/components/issue/details.js
 +++ b/addon/components/issue/details.js
+@@ -35,7 +35,7 @@ export default class IssueDetailsComponent extends Component {
+         } catch (error) {
+             // Supplementary to the issue: a failed lookup should not put an error
+             // in front of someone who opened the issue to read it.
+-            debug(`Could not load the inspections linked to issue ${id}: ${error.message}`);
++            debug(`Não foi possível carregar as inspeções vinculadas ao problema ${id}: ${error.message}`);
+         }
+     }
+ 
 @@ -105,11 +105,11 @@ export default class IssueDetailsComponent extends Component {
  
      get resolutionTitle() {
@@ -6014,6 +6195,19 @@ index ba141806b5fd39304db67196de42c63672b64311..7e5e60fc5709e65e9b53363d300b6c18
          </div>
      {{/if}}
  </div>
+diff --git a/addon/components/issue/timeline.js b/addon/components/issue/timeline.js
+index bcd3ea1cb45b0ab3eb27a552870d4d2ab10675bd..ac6722693447af90235cae13db1f3f0368cfafb2 100644
+--- a/addon/components/issue/timeline.js
++++ b/addon/components/issue/timeline.js
+@@ -34,7 +34,7 @@ export default class IssueTimelineComponent extends Component {
+             const response = yield this.fetch.get(`issues/${this.issueId}/timeline`, {}, { namespace: 'int/v1' });
+             this.events = response.events ?? response.timeline ?? [];
+         } catch (err) {
+-            debug('Failed to load issue timeline: ' + err.message);
++            debug('Falha ao carregar o cronograma do problema: ' + err.message);
+             this.notifications.serverError(err);
+         }
+     }
 diff --git a/addon/components/layout/fleet-ops-sidebar/live-operations.hbs b/addon/components/layout/fleet-ops-sidebar/live-operations.hbs
 index 296c8da27a0245af618ed2d444855b2c42b511af..4a6b619f7e2e4deeb816656f0e4c87b24caa9007 100644
 --- a/addon/components/layout/fleet-ops-sidebar/live-operations.hbs
@@ -7269,9 +7463,18 @@ index 5722f7e295e09fe691e4a7b4d80e126c02428b4f..f26b1df8fd5f46daa14623852a89e28b
                      {{/each}}
                  </div>
 diff --git a/addon/components/maintenance-schedule/details.js b/addon/components/maintenance-schedule/details.js
-index 6673077103a7241e23970900e7eb8524c821137f..59b83003d2c9583e55843f969923285cc8dc8617 100644
+index 6673077103a7241e23970900e7eb8524c821137f..88a0792944b0ca67410c9060241befd342aae92f 100644
 --- a/addon/components/maintenance-schedule/details.js
 +++ b/addon/components/maintenance-schedule/details.js
+@@ -139,7 +139,7 @@ export default class MaintenanceScheduleDetailsComponent extends Component {
+             )
+             .catch((error) => {
+                 // eslint-disable-next-line no-console
+-                console.error('Failed to download iCal:', error);
++                console.error('Falha ao baixar o iCal:', error);
+             });
+     }
+ 
 @@ -147,7 +147,7 @@ export default class MaintenanceScheduleDetailsComponent extends Component {
       * Open the Google Calendar "add event" URL for this schedule's next due date.
       */
@@ -7659,6 +7862,19 @@ index 007bbbb01e493e7d0bb29d6ad0c16e12038ef8a3..77b0f2bd69d39ad8dbd9d0ac43a0bcb0
                      title: `${booking.carrier_name} · ${booking.order ?? ''}`,
                      tag: 'carrier',
                  });
+diff --git a/addon/components/map/control-column.js b/addon/components/map/control-column.js
+index fe911fb619934855aa6e791acd4c1d428c58f9ad..b49c2c5e7d66e36cf8c7c6463448cb207f867e8a 100644
+--- a/addon/components/map/control-column.js
++++ b/addon/components/map/control-column.js
+@@ -331,7 +331,7 @@ export default class MapControlColumnComponent extends Component {
+             const metrics = yield this.fetch.get('fleet-ops/metrics', { discover: ['active_live_orders'] });
+             this.activeOrderCount = Number(metrics?.active_live_orders ?? 0);
+         } catch (error) {
+-            debug('Could not load the active order count: ' + error?.message);
++            debug('Não foi possível carregar a contagem de pedidos ativos: ' + error?.message);
+         }
+     }
+ 
 diff --git a/addon/components/map/drawer/device-event-listing.hbs b/addon/components/map/drawer/device-event-listing.hbs
 index b60065ca31256896a1f2e4b8969e08321230071e..f7ca7e6019fba86056478ee3443a99e1a93a27e6 100644
 --- a/addon/components/map/drawer/device-event-listing.hbs
@@ -7957,9 +8173,18 @@ index 2aacd26749c9cdf239e42fe15e9bc76859790eb8..f8a6c7caef94fde65d6bfe5d91ee3620
              },
          });
 diff --git a/addon/components/map/drawer/route-listing.js b/addon/components/map/drawer/route-listing.js
-index 8fd76b7db23612c8295b957edd4ae988bd0daa52..6bc054b2ba65bd30f6534b1eb17d89d445811f48 100644
+index 8fd76b7db23612c8295b957edd4ae988bd0daa52..d3faabc3eb44d975a1fe8fa2f617db808c299c7b 100644
 --- a/addon/components/map/drawer/route-listing.js
 +++ b/addon/components/map/drawer/route-listing.js
+@@ -310,7 +310,7 @@ export default class MapDrawerRouteListingComponent extends Component {
+                 this.drawRoutes.perform();
+             }
+         } catch (error) {
+-            debug("Could not load the day's routes: " + error?.message);
++            debug("Não foi possível carregar as rotas do dia: " + error?.message);
+         } finally {
+             // A load for a day no longer shown (stepped past, or cancelled) leaves the new one loading.
+             if (day === this.day) this.loaded = true;
 @@ -319,7 +319,7 @@ export default class MapDrawerRouteListingComponent extends Component {
          if (this.#scrollPending) {
              scheduleOnce('afterRender', this, this.scrollToAnchor);
@@ -7987,6 +8212,24 @@ index 8fd76b7db23612c8295b957edd4ae988bd0daa52..6bc054b2ba65bd30f6534b1eb17d89d4
                  summary: this.intl.t('live-map-drawer.route-listing.strip-label', {
                      done: route.done ?? 0,
                      total: route.total ?? 0,
+@@ -662,7 +662,7 @@ export default class MapDrawerRouteListingComponent extends Component {
+                 this.lanePlan = plan;
+             }
+         } catch (error) {
+-            debug('Could not load the lane plan: ' + error?.message);
++            debug('Não foi possível carregar o plano de pista: ' + error?.message);
+         }
+     }
+ 
+@@ -699,7 +699,7 @@ export default class MapDrawerRouteListingComponent extends Component {
+         try {
+             this.mapManager.removeMarker?.(this.#ring);
+         } catch (error) {
+-            debug('Could not clear the ring: ' + error?.message);
++            debug('Não foi possível limpar o anel: ' + error?.message);
+         }
+         this.#ring = null;
+     }
 @@ -833,7 +833,7 @@ export default class MapDrawerRouteListingComponent extends Component {
          this.prepareMove.perform(lane.id, chip.stop.id);
      }
@@ -7996,6 +8239,15 @@ index 8fd76b7db23612c8295b957edd4ae988bd0daa52..6bc054b2ba65bd30f6534b1eb17d89d4
      @task({ restartable: true }) *prepareMove(manifestId, stopId) {
          let plan = this.lanePlan?.manifest?.id === manifestId ? this.lanePlan : null;
          if (!plan) {
+@@ -847,7 +847,7 @@ export default class MapDrawerRouteListingComponent extends Component {
+             this.fits = Array.isArray(response?.candidates) ? response.candidates : [];
+             this.fitSource = response?.source && typeof response.source === 'object' ? response.source : null;
+         } catch (error) {
+-            debug('Could not price the move: ' + error?.message);
++            debug('Não foi possível definir o preço da mudança: ' + error?.message);
+             this.fits = [];
+             this.fitSource = null;
+         }
 @@ -995,7 +995,7 @@ export default class MapDrawerRouteListingComponent extends Component {
                  name: fit.driver_name ?? this.intl.t('live-map-drawer.route-listing.no-driver'),
                  where,
@@ -8005,7 +8257,12 @@ index 8fd76b7db23612c8295b957edd4ae988bd0daa52..6bc054b2ba65bd30f6534b1eb17d89d4
                  checked: this.lateChoice === fit.manifest_id,
              };
          });
-@@ -1053,7 +1053,7 @@ export default class MapDrawerRouteListingComponent extends Component {
+@@ -1049,11 +1049,11 @@ export default class MapDrawerRouteListingComponent extends Component {
+         try {
+             this.mapManager.fitBounds(bounds, { paddingTopLeft: [96, 96], paddingBottomRight: [72, bottom], maxZoom, animate: true, fractionalZoom: true });
+         } catch (error) {
+-            debug('Could not fit the routes: ' + error?.message);
++            debug('Não foi possível ajustar as rotas: ' + error?.message);
          }
      }
  
@@ -8014,6 +8271,24 @@ index 8fd76b7db23612c8295b957edd4ae988bd0daa52..6bc054b2ba65bd30f6534b1eb17d89d4
      *loadGeometry() {
          const missing = this.routes.filter((route) => (route.stops ?? []).length >= 2 && !this.#geometry.has(`${route.id}:${route.revision}`));
          if (!missing.length) return;
+@@ -1063,7 +1063,7 @@ export default class MapDrawerRouteListingComponent extends Component {
+                 this.#geometry.set(`${route.id}:${route.revision}`, route.route?.polyline ?? null);
+             }
+         } catch (error) {
+-            debug('Could not load the route lines: ' + error?.message);
++            debug('Não foi possível carregar as linhas da rota: ' + error?.message);
+         }
+         for (const route of missing) {
+             if (!this.#geometry.has(`${route.id}:${route.revision}`)) this.#geometry.set(`${route.id}:${route.revision}`, null);
+@@ -1193,7 +1193,7 @@ export default class MapDrawerRouteListingComponent extends Component {
+                     map.removeOverlay?.(id);
+                 }
+             } catch (error) {
+-                debug('Could not clear the route: ' + error?.message);
++                debug('Não foi possível limpar a rota: ' + error?.message);
+             }
+         }
+         this.#drawn = [];
 diff --git a/addon/components/map/drawer/vehicle-listing.hbs b/addon/components/map/drawer/vehicle-listing.hbs
 index e78d7e76444e17d282a6b7d3ad1023d72bd88fa4..952ffff0629f6157b123d4349dedd9578832d934 100644
 --- a/addon/components/map/drawer/vehicle-listing.hbs
@@ -8056,9 +8331,36 @@ index 0344ccbb931f197ddb82faa2b4358ef3dccae103..fa1a01e9cb6ed0c43522c6550355160a
      {{/if}}
  
 diff --git a/addon/components/map/leaflet-live-map.js b/addon/components/map/leaflet-live-map.js
-index 8715c54b50c241a6e784977570096e7daa9e817c..2288ad44e51f2d389c4dddc48769304b14ed0147 100644
+index 8715c54b50c241a6e784977570096e7daa9e817c..4bc1644708e2beb630f8f8e74e9f313770b27624 100644
 --- a/addon/components/map/leaflet-live-map.js
 +++ b/addon/components/map/leaflet-live-map.js
+@@ -416,7 +416,7 @@ export default class MapLeafletLiveMapComponent extends Component {
+ 
+             return true;
+         } catch (err) {
+-            debug('Failed to fit live map to vehicles: ' + err.message);
++            debug('Falha ao ajustar o mapa ao vivo aos veículos: ' + err.message);
+             return false;
+         }
+     }
+@@ -452,7 +452,7 @@ export default class MapLeafletLiveMapComponent extends Component {
+             this.trigger('onLoaded', { map: this.map, data });
+             this.ready = true;
+         } catch (err) {
+-            debug('Failed to load live map: ' + err.message);
++            debug('Falha ao carregar o mapa ao vivo: ' + err.message);
+         }
+ 
+         // Moves while loading were held back: catch up if the map left the loaded area.
+@@ -492,7 +492,7 @@ export default class MapLeafletLiveMapComponent extends Component {
+             const data = yield all([this.loadResource.perform('vehicles', { params }), this.loadResource.perform('drivers', { params }), this.loadResource.perform('places', { params })]);
+             this.#rememberLoadedViewport(bounds, data);
+         } catch (err) {
+-            debug('Failed to reload resources in viewport: ' + err.message);
++            debug('Falha ao recarregar recursos na janela de visualização: ' + err.message);
+         }
+     }
+ 
 @@ -508,7 +508,7 @@ export default class MapLeafletLiveMapComponent extends Component {
  
          const name = camelize(path);
@@ -8067,6 +8369,24 @@ index 8715c54b50c241a6e784977570096e7daa9e817c..2288ad44e51f2d389c4dddc48769304b
 +        // A compact driver leaves out what the map does not show: the user's permissões e o veículo's details.
          const params = path === 'drivers' ? { ...options.params, compact: 1 } : (options.params ?? {});
          const url = `fleet-ops/live/${path}`;
+ 
+@@ -527,7 +527,7 @@ export default class MapLeafletLiveMapComponent extends Component {
+ 
+             return data;
+         } catch (err) {
+-            debug('Failed to load resource: ' + err.message);
++            debug('Falha ao carregar o recurso: ' + err.message);
+             if (typeof options.onFailure === 'function') {
+                 options.onFailure(err);
+             }
+@@ -549,7 +549,7 @@ export default class MapLeafletLiveMapComponent extends Component {
+                 this.leafletPluginsReady = true;
+             }
+         } catch (error) {
+-            debug('Failed to prepare Leaflet plugins: ' + error.message);
++            debug('Falha ao preparar plug-ins do Leaflet: ' + error.message);
+         }
+     }
  
 diff --git a/addon/components/map/order-list-overlay/order.hbs b/addon/components/map/order-list-overlay/order.hbs
 index dbacfdd0d9f122772937c233d80cf64ce49bdbe8..470f53530be71071a73b7ccebafac37d49b7fee1 100644
@@ -8127,6 +8447,19 @@ index dbacfdd0d9f122772937c233d80cf64ce49bdbe8..470f53530be71071a73b7ccebafac37d
                                  <div>{{n-a @order.driver_assigned.name "No Driver"}}</div>
                                  <div>{{n-a @order.driver_assigned.phone "No Phone"}}</div>
                              </div>
+diff --git a/addon/components/map/toolbar.js b/addon/components/map/toolbar.js
+index b57ce3bc1de4bbfe14fb5aae617581febb332f47..18e4955d246c31977f3b3f439f47c75334f504a3 100644
+--- a/addon/components/map/toolbar.js
++++ b/addon/components/map/toolbar.js
+@@ -53,7 +53,7 @@ export default class MapToolbarComponent extends Component {
+             this.activeOrderCount = count.active_live_orders;
+             return count;
+         } catch (err) {
+-            debug('Failed to get active order count: ' + err.message);
++            debug('Falha ao obter a contagem de pedidos ativos: ' + err.message);
+         }
+     }
+ }
 diff --git a/addon/components/modals/add-driver-shift.js b/addon/components/modals/add-driver-shift.js
 index 9e485f08ce43c544dbb416e0359f5b210da57761..a69d3f8d841352fa519e07301ab86611a766c593 100644
 --- a/addon/components/modals/add-driver-shift.js
@@ -10819,6 +11152,19 @@ index 1e3abfc569e60148552f93945a218fbdf28b89da..45c8ec6fb32ce32c3b6755acc1333fd3
                      <div class="field-value">{{@resource.orchestrator_priority}}</div>
                  </div>
              {{/if}}
+diff --git a/addon/components/order/details/documents.js b/addon/components/order/details/documents.js
+index a5ff16b4e812e38218c856118a36206ffb878cec..f03661bd6d549369cadd21bad52205216172ae2d 100644
+--- a/addon/components/order/details/documents.js
++++ b/addon/components/order/details/documents.js
+@@ -55,7 +55,7 @@ export default class OrderDetailsDocumentsComponent extends Component {
+                 }
+             );
+         } catch (err) {
+-            debug('Order document upload failed: ' + err.message);
++            debug('Falha no upload do documento do pedido: ' + err.message);
+             this.notifications.serverError(err);
+         }
+     }
 diff --git a/addon/components/order/details/effects.hbs b/addon/components/order/details/effects.hbs
 index 2ac866720b61cb8852bd7f7939780140b20ca576..1fdc33bacb2af32dd781749ac90daf2fcbed1aa5 100644
 --- a/addon/components/order/details/effects.hbs
@@ -11159,6 +11505,28 @@ index 3940507e558e813596c18281b301e1a1be3cd78e..4c48d3dad5e966fe47a02ff26dc5fe69
                  icon: 'pencil',
                  iconPrefix: 'fas',
                  permission: 'fleet-ops update order',
+diff --git a/addon/components/order/details/payload.js b/addon/components/order/details/payload.js
+index 3b24f85e47d7a14a0186ac9aae2ea4a2a339d423..f703d5d16127c128fb9ed8c91a2ea26af2d3a516 100644
+--- a/addon/components/order/details/payload.js
++++ b/addon/components/order/details/payload.js
+@@ -58,7 +58,7 @@ export default class OrderDetailsPayloadComponent extends Component {
+             }
+             this.args.resource.payload.entities.pushObject(entity);
+         } catch (err) {
+-            debug('Failed to add entity to order: ' + err.message);
++            debug('Falha ao adicionar entidade ao pedido: ' + err.message);
+             this.notifications.error(this.intl.t('order.prompts.unable-to-add-entity'));
+         }
+     }
+@@ -88,7 +88,7 @@ export default class OrderDetailsPayloadComponent extends Component {
+             fileReader.readAsDataURL(blob);
+         } catch (err) {
+             this.notifications.error(this.intl.t('order.prompts.failed-to-load-waypoint-label'));
+-            debug('Error loading waypoint label data: ' + err.message);
++            debug('Erro ao carregar dados do rótulo do waypoint: ' + err.message);
+         }
+     }
+ }
 diff --git a/addon/components/order/details/photo-picker.hbs b/addon/components/order/details/photo-picker.hbs
 index 00f91bcb0d152801b30f09ba9e6486e3382d3925..25dc2ff8e19762a3fd35531bf8f317528df71bcf 100644
 --- a/addon/components/order/details/photo-picker.hbs
@@ -11593,7 +11961,7 @@ index d51143cb22a361baaa27c1a1516419525889c4e0..9809cb205641aca5f3d6ff6d23f7f80e
                  <span>
                      {{#if this.hasTrackingDistance}}
 diff --git a/addon/components/order/details/route.js b/addon/components/order/details/route.js
-index f4b46f5dc133ec07a13c38be77898955c4ea0da0..ab3cf7410d22ee0ac762b985ec31fdd6be74d128 100644
+index f4b46f5dc133ec07a13c38be77898955c4ea0da0..db8a6ee64a66c5ba0cffad0f7abb203f458f5378 100644
 --- a/addon/components/order/details/route.js
 +++ b/addon/components/order/details/route.js
 @@ -46,7 +46,7 @@ export default class OrderDetailsRouteComponent extends Component {
@@ -11614,6 +11982,15 @@ index f4b46f5dc133ec07a13c38be77898955c4ea0da0..ab3cf7410d22ee0ac762b985ec31fdd6
                                icon: 'location-dot',
                                disabled: !this.args.resource.hasActiveStatus,
                                onClick: () => {
+@@ -138,7 +138,7 @@ export default class OrderDetailsRouteComponent extends Component {
+         try {
+             yield this.args.resource.loadTrackerData();
+         } catch (err) {
+-            debug('Failed to load order tracker data for route: ' + err.message);
++            debug('Falha ao carregar dados do rastreador de pedidos para rota: ' + err.message);
+         }
+     }
+ 
 @@ -147,7 +147,7 @@ export default class OrderDetailsRouteComponent extends Component {
          const optimizationInput = buildRouteOptimizationInput(order);
  
@@ -11669,15 +12046,17 @@ index f4b46f5dc133ec07a13c38be77898955c4ea0da0..ab3cf7410d22ee0ac762b985ec31fdd6
              hideDeclineButton: true,
          });
  
-@@ -248,7 +248,7 @@ export default class OrderDetailsRouteComponent extends Component {
+@@ -248,8 +248,8 @@ export default class OrderDetailsRouteComponent extends Component {
              };
              fileReader.readAsDataURL(blob);
          } catch (err) {
 -            this.notifications.error('Failed to load waypoint label.');
+-            debug('Error loading waypoint label data: ' + err.message);
 +            this.notifications.error('Falha ao carregar o rótulo do waypoint.');
-             debug('Error loading waypoint label data: ' + err.message);
++            debug('Erro ao carregar dados do rótulo do waypoint: ' + err.message);
          }
      }
+ }
 diff --git a/addon/components/order/details/stop-flyout.hbs b/addon/components/order/details/stop-flyout.hbs
 index 5d02000ce65dfe589a96937a37b1912048c74433..86566880aac7f3ea3f50666d53b11b14cdf047c2 100644
 --- a/addon/components/order/details/stop-flyout.hbs
@@ -11999,9 +12378,18 @@ index 75540f10cf523b7c2ab80b7e92a86a62d40c359e..5c70809ca54233ecf1e53cfbd16a4ee9
  </ContentPanel>
 \ No newline at end of file
 diff --git a/addon/components/order/details/tracking.js b/addon/components/order/details/tracking.js
-index 6dcfc72f3e5951975475dab4cb791de5e12880f5..a9dca36ca5c316f9bbb445f7832dfa4a12ce1002 100644
+index 6dcfc72f3e5951975475dab4cb791de5e12880f5..ea7af3f581449304ead785ff2f84d360cf004ef9 100644
 --- a/addon/components/order/details/tracking.js
 +++ b/addon/components/order/details/tracking.js
+@@ -22,7 +22,7 @@ export default class OrderDetailsTrackingComponent extends Component {
+         try {
+             yield this.args.resource.loadTrackerData();
+         } catch (err) {
+-            debug('Failed to load order tracker data: ' + err.message);
++            debug('Falha ao carregar dados do rastreador de pedidos: ' + err.message);
+         }
+     }
+ 
 @@ -110,19 +110,19 @@ export default class OrderDetailsTrackingComponent extends Component {
  
      get defaultLifecycleMessage() {
@@ -14736,6 +15124,41 @@ index 239e0c285094a7763a794e0e5f49f771935e7f27..752d9b94993cf57fe263e90ea3b14429
      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
          <InputGroup @name={{t "order.fields.order-type"}} @helpText={{t "order.fields.order-type-help-text"}} @required={{true}}>
              <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+diff --git a/addon/components/order/form/details.js b/addon/components/order/form/details.js
+index a46d36a91a078c0534402a7d84cc769e8a663b22..c86b446554d2953cc8dcec6482e1d4e96fed6753 100644
+--- a/addon/components/order/form/details.js
++++ b/addon/components/order/form/details.js
+@@ -127,7 +127,7 @@ export default class OrderFormDetailsComponent extends Component {
+                 this.args.onCustomFieldsReady(customFieldsManager);
+             }
+         } catch (err) {
+-            debug('Error loading order custom fields: ' + err.message);
++            debug('Erro ao carregar os campos personalizados do pedido: ' + err.message);
+         }
+     }
+ 
+@@ -140,7 +140,7 @@ export default class OrderFormDetailsComponent extends Component {
+                 this.args.resource.set('vehicle_assigned', vehicle);
+             }
+         } catch (err) {
+-            debug('Unable to load and set driver vehicle: ' + err.message);
++            debug('Não foi possível carregar e configurar o veículo do motorista: ' + err.message);
+         }
+ 
+         if (this.args.resource.isNew === false) {
+diff --git a/addon/components/order/form/documents.js b/addon/components/order/form/documents.js
+index 11da78ecced351d799b970192fc03afbdccc7e2c..55df77258d4817dbd5feef9f233b04b2b18fa741 100644
+--- a/addon/components/order/form/documents.js
++++ b/addon/components/order/form/documents.js
+@@ -60,7 +60,7 @@ export default class OrderFormDocumentsComponent extends Component {
+                 }
+             );
+         } catch (err) {
+-            debug('Order document upload failed: ' + err.message);
++            debug('Falha no upload do documento do pedido: ' + err.message);
+             this.notifications.serverError(err);
+         }
+     }
 diff --git a/addon/components/order/form/drivers-inside.js b/addon/components/order/form/drivers-inside.js
 index 791e0e58f58be93adcc2a169aeae88324c2f18a9..18460d0ff61bf7b6672168ec7edb1078f07a3094 100644
 --- a/addon/components/order/form/drivers-inside.js
@@ -14988,6 +15411,28 @@ index c4848fcbaa805f740a96df6c7052f9785a6283ef..2c23ae38d49042fa88318c1422c92ca4
      {{/if}}
  {{/let}}
 \ No newline at end of file
+diff --git a/addon/components/order/form.js b/addon/components/order/form.js
+index c2fbd0502abfe8f0fffc63adc85a44ff305a5e7e..7573c3d856984eaf94c28b59956f03e9716afa44 100644
+--- a/addon/components/order/form.js
++++ b/addon/components/order/form.js
+@@ -51,7 +51,7 @@ export default class OrderFormComponent extends Component {
+             this.customFields = yield this.customFieldsRegistry.loadSubjectCustomFields.perform(orderConfig);
+         } catch (err) {
+             this.customFields = undefined;
+-            debug('Unable to load order custom fields: ' + err.message);
++            debug('Não foi possível carregar os campos personalizados do pedido: ' + err.message);
+         }
+     }
+ 
+@@ -64,7 +64,7 @@ export default class OrderFormComponent extends Component {
+                 this.args.resource.set('vehicle_assigned', vehicle);
+             }
+         } catch (err) {
+-            debug('Unable to load and set driver vehicle: ' + err.message);
++            debug('Não foi possível carregar e configurar o veículo do motorista: ' + err.message);
+         }
+ 
+         this.mapManager.focusResource(driver, 18);
 diff --git a/addon/components/order/kanban-card.hbs b/addon/components/order/kanban-card.hbs
 index 3f3c036ae4d3d38b4430da2ee869e74694458b6a..446ba47f9e14519da8002e11985ec78c9ecd02c8 100644
 --- a/addon/components/order/kanban-card.hbs
@@ -15078,6 +15523,36 @@ index ed39b9def42d8cf92c5a2b8b5793340eb4c6fe01..8391f18a3c5ec0eddf93121f94df7164
          const eta = clock(card?.tracker_data?.eta?.completion_at);
 -        return eta ? `ETA ${eta}` : 'no ETA';
 +        return eta ? `ETA ${eta}` : 'sem previsão de chegada';
+     }
+ }
+diff --git a/addon/components/order/kanban.js b/addon/components/order/kanban.js
+index 04e4accf674cac3c36751c27284688528031bda4..1fdd6b42cd94635640c9bcd13f7410fa4a8a439b 100644
+--- a/addon/components/order/kanban.js
++++ b/addon/components/order/kanban.js
+@@ -74,7 +74,7 @@ export default class OrderKanbanComponent extends Component {
+         // work against the array the UI renders from
+         const order = this.orders.find((o) => o.id === card.id);
+         if (!order) {
+-            console.error('Order not found in this.orders:', card.id);
++            console.error('Pedido não encontrado neste.pedidos:', card.id);
+             return;
+         }
+ 
+@@ -194,14 +194,14 @@ export default class OrderKanbanComponent extends Component {
+             this.orderConfigRecord = this.orderConfig ? yield this.store.findRecord('order-config', this.orderConfig) : null;
+         } catch (err) {
+             this.orderConfigRecord = null;
+-            debug('Unable to load order config for board: ' + err.message);
++            debug('Não foi possível carregar a configuração do pedido para a placa: ' + err.message);
+         }
+ 
+         try {
+             const statuses = yield this.fetch.get('orders/statuses', params);
+             this.statuses = isArray(statuses) ? statuses : [];
+         } catch (err) {
+-            debug('Unable to load order statuses: ' + err.message);
++            debug('Não foi possível carregar os status do pedido: ' + err.message);
+         }
      }
  }
 diff --git a/addon/components/order/live-bar.hbs b/addon/components/order/live-bar.hbs
@@ -15840,6 +16315,28 @@ index 5d4f77ef0dd8d7ba85b4c8d49b562211cb661f23..b549a14bfaf36ed5e091c8466928c91e
      </div>
  </div>
 \ No newline at end of file
+diff --git a/addon/components/order-tracking-lookup.js b/addon/components/order-tracking-lookup.js
+index 70b7b9c6dfc84d949ad2d6e148b4697e7d4b07e2..b194779f4fb2cf0427d42afa9244ca2382b18d28 100644
+--- a/addon/components/order-tracking-lookup.js
++++ b/addon/components/order-tracking-lookup.js
+@@ -122,7 +122,7 @@ export default class OrderTrackingLookupComponent extends Component {
+             this.map.flyTo(waypoints.firstObject);
+         } catch (error) {
+             // unable to stop map
+-            debug(`Leaflet Map Error: ${error.message}`);
++            debug(`Erro no mapa do folheto: ${error.message}`);
+         }
+ 
+         const router = new OSRMv1({
+@@ -149,7 +149,7 @@ export default class OrderTrackingLookupComponent extends Component {
+         }).addTo(this.map);
+ 
+         this.routeControl.on('routingerror', (error) => {
+-            debug(`Routing Control Error: ${error.error.message}`);
++            debug(`Erro de controle de roteamento: ${error.error.message}`);
+         });
+ 
+         this.routeControl.on('routesfound', (event) => {
 diff --git a/addon/components/organization/geocoder-settings.hbs b/addon/components/organization/geocoder-settings.hbs
 index 88c5c1358eb0f92eda1b6623527fd261c384c37b..4428d8f57042425b82929c7f685420029c629631 100644
 --- a/addon/components/organization/geocoder-settings.hbs
@@ -16150,6 +16647,19 @@ index de7f695a024f7dacaa4fbd83802262d17cdae71a..44d06ab55380ca0984bdb5f462b5c26f
              <div class="text-xs text-text whitespace-pre-wrap">
                  {{@resource.description}}
              </div>
+diff --git a/addon/components/part/details.js b/addon/components/part/details.js
+index d8ebb601f4e405f71e6c1d9275a3d7b657f56b20..5fcd8a37cc377b96aecfd935c6a0c162410fdec0 100644
+--- a/addon/components/part/details.js
++++ b/addon/components/part/details.js
+@@ -32,7 +32,7 @@ export default class PartDetailsComponent extends Component {
+         try {
+             this.fittedTo = this.store.peekRecord(key, id) ?? (yield this.store.findRecord(key, id));
+         } catch (error) {
+-            debug(`Could not load the asset part ${part?.id} is fitted to: ${error.message}`);
++            debug(`Não foi possível carregar a parte do ativo ${part?.id} está instalada em: ${error.message}`);
+             this.fittedTo = null;
+         }
+     }
 diff --git a/addon/components/part/form.hbs b/addon/components/part/form.hbs
 index ced59d26f72ab9138fefd04af1157f284953c0b9..603e10d4169176227242bbc2709d500bf276262d 100644
 --- a/addon/components/part/form.hbs
@@ -16606,9 +17116,18 @@ index f104edc3938f3ac814139775f4c933ab9400d11e..a879fad3e45ab14856e9d9403a283b7a
              </div>
          {{/if}}
 diff --git a/addon/components/positions-replay.js b/addon/components/positions-replay.js
-index b2750713e0748f1d4d30edcce88e366d048f0ae9..ec8124eee6d3798b2defe2db0047f9fdd644249d 100644
+index b2750713e0748f1d4d30edcce88e366d048f0ae9..365ff1252fdc884d031249a0c5f4d75904ce4410 100644
 --- a/addon/components/positions-replay.js
 +++ b/addon/components/positions-replay.js
+@@ -183,7 +183,7 @@ export default class PositionsReplayComponent extends Component {
+ 
+         // Validate resource argument
+         if (!this.args.resource) {
+-            console.warn('PositionsReplay: @resource argument is required');
++            console.warn('PositionsReplay: o argumento @resource é obrigatório');
+         }
+ 
+         this.loadPositions.perform();
 @@ -236,12 +236,12 @@ export default class PositionsReplayComponent extends Component {
  
      @action startReplay() {
@@ -17411,7 +17930,7 @@ index c1b19dd491fa62aa150e383882f73abea9886a6e..347ae02bb7df6833b666a7fcfc2b3e8b
                  </div>
              </div>
 diff --git a/addon/components/service-rate/form.hbs b/addon/components/service-rate/form.hbs
-index 33a61f664154361f3e8f7f3ed020c27d9966fe0b..77341947055ada05f9c29ecd3047b2aeb7ea225b 100644
+index 33a61f664154361f3e8f7f3ed020c27d9966fe0b..f92f42b3af381dfe45ed04265570e17672ae0045 100644
 --- a/addon/components/service-rate/form.hbs
 +++ b/addon/components/service-rate/form.hbs
 @@ -100,13 +100,13 @@
@@ -17440,8 +17959,9 @@ index 33a61f664154361f3e8f7f3ed020c27d9966fe0b..77341947055ada05f9c29ecd3047b2ae
                  <InfoBlock
                      class="mb-3"
 -                    @text="Price route distance across multiple service areas or zones. Priority controls overlap: if a route segment matches more than one rule, the highest-priority rule is used. Unmatched distance can use a fallback rule."
+-                    @exampleText="Main City: 2.50 per km, Remote Area: 3.75 per km, Fallback: 3.75 per km."
 +                    @text="Avalie a distância da rota em diversas áreas ou zonas de serviço. Sobreposição de controles de prioridade: se um segmento de rota corresponder a mais de uma regra, a regra de maior prioridade será usada. A distância incomparável pode usar uma regra alternativa."
-                     @exampleText="Main City: 2.50 per km, Remote Area: 3.75 per km, Fallback: 3.75 per km."
++                    @exampleText="Cidade central: 2,50 por km, Área remota: 3,75 por km, Alternativa: 3,75 por km."
                  />
  
                  <div class="flex flex-row items-center space-x-2">
@@ -21125,6 +21645,28 @@ index 472afe837de94ab9e10af2472371adddf4c56b09..3cf989a683421b5b6aa3f75e7a96fe94
                          <div class="field-value whitespace-pre-wrap">{{@resource.meta.completion_data.notes}}</div>
                      </div>
                  {{/if}}
+diff --git a/addon/components/work-order/details.js b/addon/components/work-order/details.js
+index 8062736c95cd8a6bc9ade36b9c8580c3a6066966..68206453e965ab0cebe875e9c1c118fe2da24ce0 100644
+--- a/addon/components/work-order/details.js
++++ b/addon/components/work-order/details.js
+@@ -39,7 +39,7 @@ export default class WorkOrderDetailsComponent extends Component {
+         try {
+             this.schedule = this.store.peekRecord('maintenance-schedule', id) ?? (yield this.store.findRecord('maintenance-schedule', id));
+         } catch (error) {
+-            debug(`Could not load the schedule linked to work order ${id}: ${error.message}`);
++            debug(`Não foi possível carregar o agendamento vinculado à ordem de serviço ${id}: ${error.message}`);
+             this.schedule = null;
+         }
+     }
+@@ -56,7 +56,7 @@ export default class WorkOrderDetailsComponent extends Component {
+         } catch (error) {
+             // Supplementary to the work order: a failed lookup should not put an
+             // error in front of someone who opened the work order to read it.
+-            debug(`Could not load the inspections linked to work order ${id}: ${error.message}`);
++            debug(`Não foi possível carregar as inspeções vinculadas à ordem de serviço ${id}: ${error.message}`);
+         }
+     }
+ 
 diff --git a/addon/components/work-order/form.hbs b/addon/components/work-order/form.hbs
 index 3e309059f340faa7862419f2ba4ed2a0888458e1..840ca73c536e5c530925157887ceb6822511368e 100644
 --- a/addon/components/work-order/form.hbs
@@ -24095,7 +24637,7 @@ index 5763280e99fe0d165a2cb800c7c334aa86e48a94..31d2053bd47eb2e6cf8a7c3ebd11c55d
          this.syncCanvasContext();
          this.listenToWindow();
 diff --git a/addon/controllers/operations/orders/index/new.js b/addon/controllers/operations/orders/index/new.js
-index 5582e4d6d1157e2e7cbe875f0882c36cae7eecad..a0597bbab30116717d7404d55de4326f450317d8 100644
+index 5582e4d6d1157e2e7cbe875f0882c36cae7eecad..928c1a633c4c2e4cdcbda4f0c3cb083416b96a0a 100644
 --- a/addon/controllers/operations/orders/index/new.js
 +++ b/addon/controllers/operations/orders/index/new.js
 @@ -54,7 +54,7 @@ export default class OperationsOrdersIndexNewController extends Controller {
@@ -24107,7 +24649,7 @@ index 5582e4d6d1157e2e7cbe875f0882c36cae7eecad..a0597bbab30116717d7404d55de4326f
      }
  
      get actionButtons() {
-@@ -120,14 +120,14 @@ export default class OperationsOrdersIndexNewController extends Controller {
+@@ -120,19 +120,19 @@ export default class OperationsOrdersIndexNewController extends Controller {
              // Order creation completed
              yield this.hostRouter.transitionTo('console.fleet-ops.operations.orders.index.details', createdOrder);
              if (sent?.booking) {
@@ -24125,6 +24667,12 @@ index 5582e4d6d1157e2e7cbe875f0882c36cae7eecad..a0597bbab30116717d7404d55de4326f
              }
              this.notifications.success(this.intl.t('common.resource-created-success-name', { resource: this.intl.t('resource.order'), resourceName: createdOrder.tracking }));
          } catch (err) {
+             console.error(err);
+-            debug('Error creating order: ' + err.message);
++            debug('Erro ao criar pedido: ' + err.message);
+             this.notifications.serverError(err);
+         } finally {
+             this.loader.removeLoader();
 @@ -140,7 +140,7 @@ export default class OperationsOrdersIndexNewController extends Controller {
      }
  
@@ -25849,7 +26397,7 @@ index 693a9be30fb5eece93990f40002741e1664948d3..89a87ee9e94df3deb6410c3988e117c2
          } catch (error) {
              this.notifications.serverError(error);
 diff --git a/addon/services/entity-actions.js b/addon/services/entity-actions.js
-index 318667f34b1636c0a65302e65bfb6657a0d2c117..922432be8c685a19fd5cc4f4305e545c1f65d46f 100644
+index 318667f34b1636c0a65302e65bfb6657a0d2c117..80760ab37323743280c24b51a7ec59a6b837fea0 100644
 --- a/addon/services/entity-actions.js
 +++ b/addon/services/entity-actions.js
 @@ -23,7 +23,7 @@ export default class EntityActionsService extends ResourceActionService {
@@ -25861,6 +26409,15 @@ index 318667f34b1636c0a65302e65bfb6657a0d2c117..922432be8c685a19fd5cc4f4305e545c
                  acceptButtonText: this.intl.t('common.save-changes'),
                  saveButtonIcon: 'save',
                  component: 'entity/form',
+@@ -67,7 +67,7 @@ export default class EntityActionsService extends ResourceActionService {
+             fileReader.readAsDataURL(blob);
+         } catch (err) {
+             this.notifications.error(this.intl.t('order.prompts.failed-to-load-entity-label'));
+-            debug('Error loading entity label data: ' + err.message);
++            debug('Erro ao carregar dados do rótulo da entidade: ' + err.message);
+         }
+     }
+ }
 diff --git a/addon/services/form-sheet.js b/addon/services/form-sheet.js
 index f59583a821e3a513a9d3f765112d6dfeda957ede..b42b652463d3b0553fdb49d637b46481dd4c6e9d 100644
 --- a/addon/services/form-sheet.js
@@ -25888,7 +26445,7 @@ index 093ba3112f30903abe27be26a649997129dc15e4..99b282b880f23bfcf4b976a373704260
                  tabs: [
                      { key: 'overview', label: this.intl.t('common.overview'), component: 'fuel-report/details' },
 diff --git a/addon/services/geofence.js b/addon/services/geofence.js
-index c86ad3f0e6d9f2c0e978e8f002f2700b88f80008..778fb17d522657bbe92e8bea43c4963328f53e47 100644
+index c86ad3f0e6d9f2c0e978e8f002f2700b88f80008..955e7a885d0fbcc091c99607585ba038458a0271 100644
 --- a/addon/services/geofence.js
 +++ b/addon/services/geofence.js
 @@ -29,7 +29,7 @@ export default class GeofenceService extends Service {
@@ -25900,6 +26457,42 @@ index c86ad3f0e6d9f2c0e978e8f002f2700b88f80008..778fb17d522657bbe92e8bea43c49633
      #layerWaiters = new Map();
  
      /** Called with each deleted service area or zone, so a live map can drop its layers. */
+@@ -175,7 +175,7 @@ export default class GeofenceService extends Service {
+                 this.notifications.info(this.intl.t('geofence.prompts.edit-canceled'));
+             }
+         } catch (e) {
+-            debug(`editServiceArea error: ${e?.message ?? e}`);
++            debug(`erro de ediçãoServiceArea: ${e?.message ?? e}`);
+             serviceArea.rollbackAttributes?.();
+             this.notifications.serverError?.(e) || this.notifications.error?.(this.intl.t('geofence.prompts.failed-to-update-resource', { resource }));
+         }
+@@ -200,7 +200,7 @@ export default class GeofenceService extends Service {
+                 this.notifications.info(this.intl.t('geofence.prompts.edit-canceled'));
+             }
+         } catch (e) {
+-            debug(`editZone error: ${e?.message ?? e}`);
++            debug(`Erro de zona de edição: ${e?.message ?? e}`);
+             zone.rollbackAttributes?.();
+             this.notifications.serverError?.(e) || this.notifications.error?.(this.intl.t('geofence.prompts.failed-to-update-resource', { resource }));
+         }
+@@ -246,7 +246,7 @@ export default class GeofenceService extends Service {
+         try {
+             await this.serviceAreaActions.transitionTo('operations.orders.index', { queryParams: { layout: 'map' } });
+         } catch (e) {
+-            debug(`Unable to open the live map: ${e?.message ?? e}`);
++            debug(`Não foi possível abrir o mapa ao vivo: ${e?.message ?? e}`);
+         }
+     }
+ 
+@@ -299,7 +299,7 @@ export default class GeofenceService extends Service {
+             try {
+                 listener(model, zones);
+             } catch (e) {
+-                debug(`geofence removal listener failed: ${e?.message ?? e}`);
++                debug(`Falha no ouvinte de remoção de cerca geográfica: ${e?.message ?? e}`);
+             }
+         }
+         // The lists read `serviceAreas`; a fresh array re-renders them without the record.
 @@ -454,9 +454,9 @@ export default class GeofenceService extends Service {
  
      #openGenericLayerModal(geoJson) {
@@ -26163,6 +26756,36 @@ index 11b700df1877bd8fe29a18097bc032fd6e7f7b41..e320448408b6ac394d4e518cd4a76169
              }
          });
      }
+diff --git a/addon/services/location.js b/addon/services/location.js
+index f44245a92fb903a981d19caf5f4d4706e1d881c7..e8e90c020ecb60906f406b0a0979b17cee1d4b12 100644
+--- a/addon/services/location.js
++++ b/addon/services/location.js
+@@ -191,20 +191,20 @@ export default class LocationService extends Service {
+                 if (error instanceof GeolocationPositionError) {
+                     switch (error.code) {
+                         case error.PERMISSION_DENIED:
+-                            debug('LocationService Error: Geolocation permission denied.');
++                            debug('Erro LocationService: permissão de geolocalização negada.');
+                             break;
+                         case error.POSITION_UNAVAILABLE:
+-                            debug('LocationService Error: Position unavailable.');
++                            debug('Erro LocationService: Posição indisponível.');
+                             break;
+                         case error.TIMEOUT:
+-                            debug('LocationService Error: Geolocation request timed out.');
++                            debug('Erro LocationService: a solicitação de geolocalização expirou.');
+                             break;
+                         default:
+-                            debug('LocationService Error: An unknown geolocation error occurred.');
++                            debug('Erro LocationService: ocorreu um erro de geolocalização desconhecido.');
+                             break;
+                     }
+                 } else {
+-                    debug('LocationService Error: Geolocation request failed:', error.message);
++                    debug('Erro LocationService: falha na solicitação de geolocalização:', error.message);
+                 }
+                 return await this.getUserLocationFromWhois();
+             }
 diff --git a/addon/services/maintenance-schedule-actions.js b/addon/services/maintenance-schedule-actions.js
 index 6a73bb52b347705d9af502b94e86dfef58bc4d21..c652a567b00a84d8ad336ac3d9f00d7c25ad1d36 100644
 --- a/addon/services/maintenance-schedule-actions.js
@@ -26221,6 +26844,332 @@ index 6a73bb52b347705d9af502b94e86dfef58bc4d21..c652a567b00a84d8ad336ac3d9f00d7c
          const dueDate = schedule.next_due_date ? new Date(schedule.next_due_date) : new Date();
          const pad = (n) => String(n).padStart(2, '0');
          const dateStr = `${dueDate.getFullYear()}${pad(dueDate.getMonth() + 1)}${pad(dueDate.getDate())}`;
+diff --git a/addon/services/map-adapter/google.js b/addon/services/map-adapter/google.js
+index b947aea70022c38d79133c5eba57a86f7335c192..d7d9468cd407554a98dba6a8b95d06f8ab2f4910 100644
+--- a/addon/services/map-adapter/google.js
++++ b/addon/services/map-adapter/google.js
+@@ -1337,7 +1337,7 @@ export default class GoogleMapsAdapter extends MapAdapterInterface {
+             const script = document.createElement('script');
+             script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=geometry,marker,routes&callback=${callbackName}&loading=async`;
+             script.async = true;
+-            script.onerror = () => reject(new Error('[GoogleMapsAdapter] Failed to load Google Maps API'));
++            script.onerror = () => reject(new Error('[GoogleMapsAdapter] Falha ao carregar a API do Google Maps'));
+             document.head.appendChild(script);
+         });
+     }
+diff --git a/addon/services/map-adapter-interface.js b/addon/services/map-adapter-interface.js
+index 8951b9f91a769491c839c9fe6e8e839733f54506..481c7572ffacf5c9485e42a7f614500e49dfbe8c 100644
+--- a/addon/services/map-adapter-interface.js
++++ b/addon/services/map-adapter-interface.js
+@@ -57,14 +57,14 @@ export default class MapAdapterInterface extends Service {
+      * @returns {*} The native map instance
+      */
+     initializeMap(element, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement initializeMap(element, options)`);
++        throw new Error(`${this.constructor.name} deve implementar inicializeMap(elemento, opções)`);
+     }
+ 
+     /**
+      * Destroy the map and release all associated resources.
+      */
+     destroyMap() {
+-        throw new Error(`${this.constructor.name} must implement destroyMap()`);
++        throw new Error(`${this.constructor.name} deve implementar destroyMap()`);
+     }
+ 
+     /**
+@@ -94,7 +94,7 @@ export default class MapAdapterInterface extends Service {
+      * trigger the provider's internal resize/invalidate logic.
+      */
+     invalidateSize() {
+-        throw new Error(`${this.constructor.name} must implement invalidateSize()`);
++        throw new Error(`${this.constructor.name} deve implementar invalidateSize()`);
+     }
+ 
+     // ─── Viewport ──────────────────────────────────────────────────────────────
+@@ -107,7 +107,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {number} [zoom]
+      */
+     setCenter(lat, lng, zoom) {
+-        throw new Error(`${this.constructor.name} must implement setCenter(lat, lng, zoom)`);
++        throw new Error(`${this.constructor.name} deve implementar setCenter(lat, lng, zoom)`);
+     }
+ 
+     /**
+@@ -119,7 +119,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {Object} [options={}]
+      */
+     flyTo(lat, lng, zoom, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement flyTo(lat, lng, zoom, options)`);
++        throw new Error(`${this.constructor.name} deve implementar flyTo(lat, lng, zoom, options)`);
+     }
+ 
+     /**
+@@ -129,7 +129,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {Object} [options={}]
+      */
+     fitBounds(bounds, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement fitBounds(bounds, options)`);
++        throw new Error(`${this.constructor.name} deve implementar fitBounds(limites, opções)`);
+     }
+ 
+     /**
+@@ -140,21 +140,21 @@ export default class MapAdapterInterface extends Service {
+      * @param {Object} [options={}]
+      */
+     panTo(lat, lng, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement panTo(lat, lng, options)`);
++        throw new Error(`${this.constructor.name} deve implementar panTo(lat, lng, opções)`);
+     }
+ 
+     /**
+      * Increase the zoom level by one step.
+      */
+     zoomIn() {
+-        throw new Error(`${this.constructor.name} must implement zoomIn()`);
++        throw new Error(`${this.constructor.name} deve implementar zoomIn()`);
+     }
+ 
+     /**
+      * Decrease the zoom level by one step.
+      */
+     zoomOut() {
+-        throw new Error(`${this.constructor.name} must implement zoomOut()`);
++        throw new Error(`${this.constructor.name} deve implementar zoomOut()`);
+     }
+ 
+     /**
+@@ -163,7 +163,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {number}
+      */
+     getZoom() {
+-        throw new Error(`${this.constructor.name} must implement getZoom()`);
++        throw new Error(`${this.constructor.name} deve implementar getZoom()`);
+     }
+ 
+     /**
+@@ -172,7 +172,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {{ lat: number, lng: number }}
+      */
+     getCenter() {
+-        throw new Error(`${this.constructor.name} must implement getCenter()`);
++        throw new Error(`${this.constructor.name} deve implementar getCenter()`);
+     }
+ 
+     /**
+@@ -181,7 +181,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {Array}
+      */
+     getBounds() {
+-        throw new Error(`${this.constructor.name} must implement getBounds()`);
++        throw new Error(`${this.constructor.name} deve implementar getBounds()`);
+     }
+ 
+     // ─── Markers ───────────────────────────────────────────────────────────────
+@@ -196,7 +196,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {*} The native marker object
+      */
+     addMarker(id, lat, lng, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement addMarker(id, lat, lng, options)`);
++        throw new Error(`${this.constructor.name} deve implementar addMarker(id, lat, lng, options)`);
+     }
+ 
+     /**
+@@ -209,7 +209,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {number} [duration=500] - Animation duration in ms
+      */
+     updateMarkerPosition(id, lat, lng, animated = true, duration = 500) {
+-        throw new Error(`${this.constructor.name} must implement updateMarkerPosition(id, lat, lng, animated, duration)`);
++        throw new Error(`${this.constructor.name} deve implementar updateMarkerPosition(id, lat, lng, animado, duração)`);
+     }
+ 
+     /**
+@@ -219,7 +219,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {number} degrees
+      */
+     setMarkerRotation(id, degrees) {
+-        throw new Error(`${this.constructor.name} must implement setMarkerRotation(id, degrees)`);
++        throw new Error(`${this.constructor.name} deve implementar setMarkerRotation(id, graus)`);
+     }
+ 
+     /**
+@@ -228,7 +228,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {string} id
+      */
+     removeMarker(id) {
+-        throw new Error(`${this.constructor.name} must implement removeMarker(id)`);
++        throw new Error(`${this.constructor.name} deve implementar removeMarker(id)`);
+     }
+ 
+     /**
+@@ -262,7 +262,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {*} The native polygon object
+      */
+     addPolygon(id, coordinates, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement addPolygon(id, coordinates, options)`);
++        throw new Error(`${this.constructor.name} deve implementar addPolygon(id, coordenadas, opções)`);
+     }
+ 
+     /**
+@@ -274,7 +274,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {*} The native polyline object
+      */
+     addPolyline(id, coordinates, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement addPolyline(id, coordinates, options)`);
++        throw new Error(`${this.constructor.name} deve implementar addPolyline(id, coordenadas, opções)`);
+     }
+ 
+     /**
+@@ -288,7 +288,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {*} The native circle object
+      */
+     addCircle(id, lat, lng, radiusMeters, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement addCircle(id, lat, lng, radiusMeters, options)`);
++        throw new Error(`${this.constructor.name} deve implementar addCircle(id, lat, lng, radiusMeters, options)`);
+     }
+ 
+     /**
+@@ -297,7 +297,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {string} id
+      */
+     removeOverlay(id) {
+-        throw new Error(`${this.constructor.name} must implement removeOverlay(id)`);
++        throw new Error(`${this.constructor.name} deve implementar removeOverlay(id)`);
+     }
+ 
+     /**
+@@ -322,7 +322,7 @@ export default class MapAdapterInterface extends Service {
+     // ─── Routing Controls ─────────────────────────────────────────────────────
+ 
+     addRoutingControl(route, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement addRoutingControl(route, options)`);
++        throw new Error(`${this.constructor.name} deve implementar addRoutingControl(route, options)`);
+     }
+ 
+     replaceRoutingControl(route, existingHandle, options = {}) {
+@@ -334,7 +334,7 @@ export default class MapAdapterInterface extends Service {
+     }
+ 
+     removeRoutingControl(handle, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement removeRoutingControl(handle, options)`);
++        throw new Error(`${this.constructor.name} deve implementar removeRoutingControl(handle, options)`);
+     }
+ 
+     clearRoutingControls(filter) {
+@@ -358,28 +358,28 @@ export default class MapAdapterInterface extends Service {
+      * @param {'polygon'|'circle'|'rectangle'|'polyline'|'marker'|null} type
+      */
+     enableDrawingMode(type, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement enableDrawingMode(type)`);
++        throw new Error(`${this.constructor.name} deve implementar enableDrawingMode(type)`);
+     }
+ 
+     /**
+      * Disable drawing mode and return to normal interaction.
+      */
+     disableDrawingMode() {
+-        throw new Error(`${this.constructor.name} must implement disableDrawingMode()`);
++        throw new Error(`${this.constructor.name} deve implementar disableDrawingMode()`);
+     }
+ 
+     /**
+      * Show the drawing toolbar UI control.
+      */
+     showDrawControl(config = {}) {
+-        throw new Error(`${this.constructor.name} must implement showDrawControl()`);
++        throw new Error(`${this.constructor.name} deve implementar showDrawControl()`);
+     }
+ 
+     /**
+      * Hide the drawing toolbar UI control.
+      */
+     hideDrawControl() {
+-        throw new Error(`${this.constructor.name} must implement hideDrawControl()`);
++        throw new Error(`${this.constructor.name} deve implementar hideDrawControl()`);
+     }
+ 
+     // ─── Labels and cards ──────────────────────────────────────────────────────
+@@ -443,7 +443,7 @@ export default class MapAdapterInterface extends Service {
+      * `{ lat, lng }` and `domEvent` the click the map's own click carries too, if it hears it.
+      */
+     onPointer(layer, handlers) {
+-        throw new Error(`${this.constructor.name} must implement onPointer(layer, handlers)`);
++        throw new Error(`${this.constructor.name} deve implementar onPointer(camada, manipuladores)`);
+     }
+ 
+     /** The box of a point on the map, as `markerBox` gives a marker's. */
+@@ -460,7 +460,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {Array<{label: string, action: Function, separator?: boolean}>} items
+      */
+     registerContextMenu(target, items) {
+-        throw new Error(`${this.constructor.name} must implement registerContextMenu(target, items)`);
++        throw new Error(`${this.constructor.name} deve implementar registrarContextMenu(destino, itens)`);
+     }
+ 
+     /**
+@@ -469,7 +469,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {'map'|string} target
+      */
+     removeContextMenu(target) {
+-        throw new Error(`${this.constructor.name} must implement removeContextMenu(target)`);
++        throw new Error(`${this.constructor.name} deve implementar removeContextMenu(target)`);
+     }
+ 
+     // ─── Events ────────────────────────────────────────────────────────────────
+@@ -483,7 +483,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {Function} handler
+      */
+     on(event, handler) {
+-        throw new Error(`${this.constructor.name} must implement on(event, handler)`);
++        throw new Error(`${this.constructor.name} deve implementar on(event, handler)`);
+     }
+ 
+     /**
+@@ -493,7 +493,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {Function} handler
+      */
+     off(event, handler) {
+-        throw new Error(`${this.constructor.name} must implement off(event, handler)`);
++        throw new Error(`${this.constructor.name} deve implementar off(event, handler)`);
+     }
+ 
+     /**
+@@ -503,7 +503,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {Function} handler
+      */
+     once(event, handler) {
+-        throw new Error(`${this.constructor.name} must implement once(event, handler)`);
++        throw new Error(`${this.constructor.name} deve implementar uma vez(evento, manipulador)`);
+     }
+ 
+     // ─── Utilities ─────────────────────────────────────────────────────────────
+@@ -518,7 +518,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {number} Distance in metres
+      */
+     distanceBetween(lat1, lng1, lat2, lng2) {
+-        throw new Error(`${this.constructor.name} must implement distanceBetween(lat1, lng1, lat2, lng2)`);
++        throw new Error(`${this.constructor.name} deve implementar distanceBetween(lat1, lng1, lat2, lng2)`);
+     }
+ 
+     /**
+@@ -530,7 +530,7 @@ export default class MapAdapterInterface extends Service {
+      * @returns {*} The native GeoJSON layer object
+      */
+     addGeoJson(id, geojson, options = {}) {
+-        throw new Error(`${this.constructor.name} must implement addGeoJson(id, geojson, options)`);
++        throw new Error(`${this.constructor.name} deve implementar addGeoJson(id, geojson, options)`);
+     }
+ 
+     /**
+@@ -539,7 +539,7 @@ export default class MapAdapterInterface extends Service {
+      * @param {string} id
+      */
+     removeGeoJson(id) {
+-        throw new Error(`${this.constructor.name} must implement removeGeoJson(id)`);
++        throw new Error(`${this.constructor.name} deve implementar removeGeoJson(id)`);
+     }
+ 
+     /**
 diff --git a/addon/services/map-drawer.js b/addon/services/map-drawer.js
 index a244f4ad253c114e329bea35af9131c77f0f797d..617e36ac2f23a42cb67fedce5e15ee11384398e6 100644
 --- a/addon/services/map-drawer.js
@@ -26234,10 +27183,32 @@ index a244f4ad253c114e329bea35af9131c77f0f797d..617e36ac2f23a42cb67fedce5e15ee11
          panel.style.height = '0px';
          const done = () => {
              panel.style.removeProperty('transition');
+diff --git a/addon/services/orchestration-engine.js b/addon/services/orchestration-engine.js
+index 8c235c759373198122359aeafffc164d2b863858..4eeba3ce74936b6cab8492d5c0d6520aadd9815f 100644
+--- a/addon/services/orchestration-engine.js
++++ b/addon/services/orchestration-engine.js
+@@ -28,7 +28,7 @@ export default class AllocationEngineService extends Service {
+      */
+     register(identifier, engine) {
+         if (this._engines.has(identifier)) {
+-            throw new Error(`AllocationEngineService: engine '${identifier}' is already registered.`);
++            throw new Error(`AllocationEngineService: o mecanismo '${identifier}' já está registrado.`);
+         }
+         this._engines.set(identifier, engine);
+     }
 diff --git a/addon/services/order-actions.js b/addon/services/order-actions.js
-index 8268f7a11330494de8161065735137e9baa6b95c..54b3c9ffe0542e978719bada1759d486ea3b3569 100644
+index 8268f7a11330494de8161065735137e9baa6b95c..a6a22163e2740c5925fbbe183995151e574f89d0 100644
 --- a/addon/services/order-actions.js
 +++ b/addon/services/order-actions.js
+@@ -292,7 +292,7 @@ export default class OrderActionsService extends ResourceActionService {
+                 try {
+                     await this.hostRouter.refresh();
+                 } catch (error) {
+-                    debug('Could not refresh the orders after rescheduling: ' + error?.message);
++                    debug('Não foi possível atualizar os pedidos após o reagendamento: ' + error?.message);
+                 }
+             },
+         });
 @@ -355,7 +355,7 @@ export default class OrderActionsService extends ResourceActionService {
              this.modalsManager.setOption('fetchParams', next);
          };
@@ -26283,6 +27254,15 @@ index 8268f7a11330494de8161065735137e9baa6b95c..54b3c9ffe0542e978719bada1759d486
              headers,
              withCredentials: true,
          });
+@@ -652,7 +652,7 @@ export default class OrderActionsService extends ResourceActionService {
+             fileReader.readAsDataURL(blob);
+         } catch (err) {
+             this.notifications.error(this.intl.t('order.prompts.failed-to-load-order-label'));
+-            debug('Error loading order label data: ' + err.message);
++            debug('Erro ao carregar os dados da etiqueta do pedido: ' + err.message);
+         }
+     }
+ 
 @@ -662,7 +662,7 @@ export default class OrderActionsService extends ResourceActionService {
      @action importOrders(options = {}) {
          return this.modalsManager.show('modals/orchestrator-import', {
@@ -26292,8 +27272,21 @@ index 8268f7a11330494de8161065735137e9baa6b95c..54b3c9ffe0542e978719bada1759d486
              modalHeaderClass: 'import-modal-header',
              hideAcceptButton: true,
              onImportComplete: options.onImportComplete ?? this.refresh,
+diff --git a/addon/services/order-config-actions.js b/addon/services/order-config-actions.js
+index dfa887574937dfe96bd5d35c50b66b4fc7412ce8..45c1ff55abe9a058a5a8a006ac9d1a29f1c5bdae 100644
+--- a/addon/services/order-config-actions.js
++++ b/addon/services/order-config-actions.js
+@@ -13,7 +13,7 @@ export default class OrderConfigActionsService extends ResourceActionService {
+ 
+             return orderConfigs;
+         } catch (err) {
+-            debug('Unable to load order configs: ' + err.message);
++            debug('Não foi possível carregar as configurações do pedido: ' + err.message);
+         }
+     }
+ }
 diff --git a/addon/services/order-import.js b/addon/services/order-import.js
-index fe4f7b30497fbec87b98b0242c1f14c15094d100..fa177fbe7a9bb11d56baa74b49518bc68f10a6cb 100644
+index fe4f7b30497fbec87b98b0242c1f14c15094d100..4e106693006838f147ebef170e0ce491846c6632 100644
 --- a/addon/services/order-import.js
 +++ b/addon/services/order-import.js
 @@ -15,17 +15,17 @@ export default class OrderImportService extends Service {
@@ -26318,8 +27311,35 @@ index fe4f7b30497fbec87b98b0242c1f14c15094d100..fa177fbe7a9bb11d56baa74b49518bc6
                  { name: '', valuePath: '', key: 'delete' },
              ],
              acceptedFileTypes: ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
+@@ -82,7 +82,7 @@ export default class OrderImportService extends Service {
+             const results = yield this.fetch.post('orders/process-imports', { files: ids });
+             return results;
+         } catch (err) {
+-            debug('Error processing file imports: ' + err.message);
++            debug('Erro ao processar importações de arquivos: ' + err.message);
+             this.notifications.serverError(err);
+         }
+     }
+@@ -101,7 +101,7 @@ export default class OrderImportService extends Service {
+ 
+             return uploaded;
+         } catch (err) {
+-            debug('Error uploading import queue: ' + err.message);
++            debug('Erro ao fazer upload da fila de importação: ' + err.message);
+         }
+     }
+ 
+@@ -115,7 +115,7 @@ export default class OrderImportService extends Service {
+             this.uploadedFiles.pushObject(uploadedFile);
+             return uploadedFile;
+         } catch (err) {
+-            debug('Error uploading order import source: ' + err.message);
++            debug('Erro ao carregar a origem de importação do pedido: ' + err.message);
+         }
+     }
+ 
 diff --git a/addon/services/osrm.js b/addon/services/osrm.js
-index 28c0348b595843d21bc7ad65ad23181376aa76b1..ab8b1e18e96b6db73d617977d6b8d6112ec1b83d 100644
+index 28c0348b595843d21bc7ad65ad23181376aa76b1..850de09f9133f9907b380c6f101c5f954a81e3d2 100644
 --- a/addon/services/osrm.js
 +++ b/addon/services/osrm.js
 @@ -29,7 +29,7 @@ export default class OsrmService extends RouteOptimizationInterfaceService {
@@ -26331,8 +27351,29 @@ index 28c0348b595843d21bc7ad65ad23181376aa76b1..ab8b1e18e96b6db73d617977d6b8d611
          }
  
          const routingHost = this.routingHost(options.payload, options.waypoints);
+@@ -37,7 +37,7 @@ export default class OsrmService extends RouteOptimizationInterfaceService {
+         const response = await fetch(`${routingHost}/route/v1/driving/${coordStr}?overview=full&geometries=polyline&steps=true`);
+ 
+         if (!response.ok) {
+-            throw new Error(`OSRM route request failed with status ${response.status}`);
++            throw new Error(`A solicitação de rota OSRM falhou com status ${response.status}`);
+         }
+ 
+         const result = await response.json();
+diff --git a/addon/services/route-optimization-interface.js b/addon/services/route-optimization-interface.js
+index 430494575cf5e8ce57bb93fb8c7d210ecbb5904e..ab0b701a143669599e5e3394b943182899d7c3b9 100644
+--- a/addon/services/route-optimization-interface.js
++++ b/addon/services/route-optimization-interface.js
+@@ -4,6 +4,6 @@ export default class RouteOptimizationInterfaceService extends Service {
+     @service fetch;
+ 
+     optimize() {
+-        throw new Error(`${this.constructor.name} must implement optimize(params, options)`);
++        throw new Error(`${this.constructor.name} deve implementar otimizar(parâmetros, opções)`);
+     }
+ }
 diff --git a/addon/services/route-optimization.js b/addon/services/route-optimization.js
-index cc590b34128fa5071158ff46bbd1cc31736945e2..f6f386eabbc24d5dcac4b1d805abf8766f86abec 100644
+index cc590b34128fa5071158ff46bbd1cc31736945e2..b7ec2b486b8dafb509da004dc5c9c049184ae2a8 100644
 --- a/addon/services/route-optimization.js
 +++ b/addon/services/route-optimization.js
 @@ -73,7 +73,7 @@ export default class RouteOptimizationService extends Service {
@@ -26341,6 +27382,15 @@ index cc590b34128fa5071158ff46bbd1cc31736945e2..f6f386eabbc24d5dcac4b1d805abf876
          if (!this.isAllowed(name)) {
 -            return Promise.reject(new Error(`Route optimization engine "${name}" has been switched off by the administrator`));
 +            return Promise.reject(new Error(`O mecanismo de otimização de rota "${name}" foi desligado pelo administrador`));
+         }
+ 
+         let engine = this.registry.engines[underscore(name)];
+@@ -85,7 +85,7 @@ export default class RouteOptimizationService extends Service {
+ 
+     handler(name, context, data) {
+         if (!this.isAllowed(name)) {
+-            throw new Error(`Route optimization engine "${name}" has been switched off by the administrator`);
++            throw new Error(`O mecanismo de otimização de rota "${name}" foi desligado pelo administrador`);
          }
  
          let engine = this.registry.engines[underscore(name)];
@@ -26358,6 +27408,32 @@ index 3dbd64ff06c11a89bc9e62787643b9f2d3e2316e..cc4bbb2ab1b0a7b2b5f2c7cadc168a02
          } catch {
 -            this.notifications.error('The sample data did not load. Nothing was added.');
 +            this.notifications.error('Os dados de amostra não foram carregados. Nada foi adicionado.');
+         }
+     }
+ 
+diff --git a/addon/services/service-area-actions.js b/addon/services/service-area-actions.js
+index 54895492fcb103cd832944e95ee1cbcba8776329..08621994b34743817f3dfdbeb82c1b5719033c35 100644
+--- a/addon/services/service-area-actions.js
++++ b/addon/services/service-area-actions.js
+@@ -131,7 +131,7 @@ export default class ServiceAreaActionsService extends ResourceActionService {
+             this.serviceAreas = serviceAreas;
+             return serviceAreas;
+         } catch (err) {
+-            debug('Unable to load service areas: ' + err.message);
++            debug('Não foi possível carregar áreas de serviço: ' + err.message);
+         }
+     }
+ }
+diff --git a/addon/services/service-area-manager.js b/addon/services/service-area-manager.js
+index d5fb0d340e6de110a0a54e24411087f0fa6c20a9..7393b079180d18a2338c4c686d00f216412deec3 100644
+--- a/addon/services/service-area-manager.js
++++ b/addon/services/service-area-manager.js
+@@ -16,7 +16,7 @@ export default class ServiceAreaManagerService extends Service {
+             this.serviceAreas = serviceAreas;
+             return serviceAreas;
+         } catch (err) {
+-            debug('Unable to load service areas: ' + err.message);
++            debug('Não foi possível carregar áreas de serviço: ' + err.message);
          }
      }
  
@@ -30168,6 +31244,32 @@ index 16b67d4b23276c47be7cda3d69e3b00468538691..0cd20cf1afc22414ff0919e419ab9616
  export default function initialsOf(name) {
      return String(name ?? '')
          .trim()
+diff --git a/addon/utils/leaflet-plugin-loader.js b/addon/utils/leaflet-plugin-loader.js
+index be2f19be6df7093065c1001f9594c277e98b668c..a578dc0048f7413fa6c74147edfcf306acae2f8a 100644
+--- a/addon/utils/leaflet-plugin-loader.js
++++ b/addon/utils/leaflet-plugin-loader.js
+@@ -143,7 +143,7 @@ function loadScript(src, { timeoutMs = 8000, isReady = null } = {}) {
+ 
+         const onError = () => {
+             cleanup();
+-            reject(new Error(`[Fleet-Ops Leaflet] Failed to load ${src}`));
++            reject(new Error(`[Expedição Leaflet] Falha ao carregar ${src}`));
+         };
+ 
+         script.addEventListener('load', onLoad);
+diff --git a/addon/utils/load-jointjs.js b/addon/utils/load-jointjs.js
+index 4f813d9df41d25c1d59b9e08c0af85c567ac80d0..4a5c09d955a54532538e863624aa6452ab8c2d73 100644
+--- a/addon/utils/load-jointjs.js
++++ b/addon/utils/load-jointjs.js
+@@ -14,7 +14,7 @@ function loadScript(src) {
+         const script = document.createElement('script');
+         script.src = src;
+         script.addEventListener('load', () => resolve(script), { once: true });
+-        script.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
++        script.addEventListener('error', () => reject(new Error(`Falha ao carregar ${src}`)), { once: true });
+         document.body.appendChild(script);
+     });
+ }
 diff --git a/addon/utils/manifest-fit.js b/addon/utils/manifest-fit.js
 index ff9bb9205c150f90665446a65bf942b9ef2f71e7..d1c616ee4612b2a3784d6cf84ff90aa7b7ae63db 100644
 --- a/addon/utils/manifest-fit.js
@@ -30804,6 +31906,17 @@ index 531520f0966ac06ae1958f37afd4fa222cede49d..559a61de77f99568dfa4ea032057efc1
      }
  
      return { key: 'online', label: detail ? `● Online · ${detail}` : '● Online', tone: 'ok' };
+diff --git a/addon/utils/to-multi-polygon.js b/addon/utils/to-multi-polygon.js
+index 7686ec78f2dd95c23bdcb4d5098aab997d899558..160606bd71e6a020343f8869122938f55d1d673e 100644
+--- a/addon/utils/to-multi-polygon.js
++++ b/addon/utils/to-multi-polygon.js
+@@ -58,5 +58,5 @@ export default function toMultiPolygon(input, { asFeature = false } = {}) {
+         return asFeature || wasFeature ? new Feature({ type: 'MultiPolygon', coordinates: geom.coordinates, properties: props, id, bbox }) : input.geometry ? input.geometry : input;
+     }
+ 
+-    throw new Error(`toMultiPolygon: unsupported geometry type "${geom?.type}"`);
++    throw new Error(`toMultiPolygon: tipo de geometria não suportado "${geom?.type}"`);
+ }
 diff --git a/addon/utils/trackable-option.js b/addon/utils/trackable-option.js
 index 95326634820b29bd5adb956a5ba7c88e30434f01..48cb591b83207d81d4d5a25aaf3ce72daec51a20 100644
 --- a/addon/utils/trackable-option.js
