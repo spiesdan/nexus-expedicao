@@ -328,10 +328,10 @@ export const KNOWN_VENDOR_ENGLISH = [
     'Insert Horizontal Rule',
     'Insert Youtube Video',
     'Heading 1',
-    'Strikethrough',
-    'Superscript',
-    'Underline',
-    'Italic',
+    '"Strikethrough"',
+    '"Superscript"',
+    '"Underline"',
+    '"Italic"',
 ];
 
 export const KNOWN_VENDOR_PATTERNS = [
