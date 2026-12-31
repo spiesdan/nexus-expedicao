@@ -3,6 +3,57 @@
 Todas as modificações são datadas UTC e ficam neste repositório público AGPL
 (Corresponding Source). Copyright e avisos upstream foram preservados.
 
+## 2026-12-31 — P4.1 UI/F2: 7 complementos da Expedição no console tematizado (enxerto nos fluxos Fleet-Ops)
+
+**Escopo (P4.1, AD-P4.1-02..08; AD-P4.1-01 "Checagem Google" revogado em 31/12/2026):** os sete
+complementos vivem dentro dos fluxos originais do console — no detalhe do pedido
+(`Order::DetailsView`) e no detalhe da carga/rota (`ManifestPanel`, aba "Expedição"), sem tela
+paralela e sem item novo de menu. Toda leitura/escrita passa exclusivamente pelo BFF same-origin
+(`/api/v1/expedicao-bff/**`) e pelo contexto do console (`/api/v1/expedicao/console/context`);
+o browser não lê nem guarda chave/segredo de mapa/Google, e a UI só renderiza o envelope do
+servidor (zero regra de negócio no cliente: totais, diferença, contagens, status, precisão,
+confiança, limite e "primeira publicação" vêm prontos do BFF). Rotas consumidas (contrato
+p4.1.2): `GET /cargas/:id/{selecao,separacao,publicacao,enderecos,fechamento,timeline}`,
+`POST /cargas/:id/{separacao,publicar,conciliar}`, `PUT /cargas/:id/fechamento`,
+`GET /cargas/:id/{mapa,romaneio,fechamento/pdf}` e `GET /orders/:id/comercial-fiscal`
+(no detalhe do pedido, o endereço/CNEFE/"é aqui" vem de `GET /cargas/:cargaId/enderecos`,
+filtrando a parada cujo `order_ids` inclui o pedido; sem carga vinculada o bloco mostra estado
+honesto). Toda mutação envia `Idempotency-Key` e `X-CSRF-Token` do contexto do console.
+Sem fluxo/tela/rota/caso de
+"Checagem Google de cargas" e sem gate 422/CAS/evidência por checagem Google.
+
+**Arquivos (diff real vs `f9149629`):**
+- `console/app/styles/nexus-p4-1.css` (novo) + `@import 'nexus-p4-1.css'` em
+  `console/app/styles/app.css`: estilos dos 7 complementos usando apenas tokens `--fb-*` do
+  console tematizado (claro/escuro, white-label, foco visível, alvos ≥44 px abaixo de 1024 px)
+  — seleção/limite 200, separação/conferência de doca, aviso WhatsApp da 1ª publicação,
+  endereço/CNEFE/"é aqui"/mapa com fallback OSM/OpenFreeMap sem chave (mapa nunca branco),
+  pedido comercial/fiscal somente leitura, fechamento de caixa (8 linhas, totais do servidor,
+  conciliação em diálogo separado, PDFs por rota autenticada) e timeline/atividade.
+- Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1`
+  (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`, `patch_hash` atualizado em
+  `console/pnpm-lock.yaml`):
+  - `addon/components/nexus-p41/panel.{hbs,js}` e `addon/utils/nexus-p41.js` (novos): painel
+  enxertado em `addon/components/order/details-view.hbs` (contexto `order`) e em
+  `addon/components/manifest-panel.{hbs,js}` (aba `p41`, canvas e não-canvas, contexto
+  `manifest`). Helpers same-origin (`caminhoSeguro` rejeita `//host`, URL absoluta, barra
+  invertida e controle), `Idempotency-Key` por mutação, `X-CSRF-Token` do contexto, estados
+  de carregando/vazio/erro/retry/409/422/403/5xx, `role="status"`/`role="alert"` e diálogos
+  acessíveis (foco inicial/Esc) para "Publicar rota?" (condicional à 1ª publicação) e
+  "Conciliar fechamento?".
+  - `addon/components/order/details-view.hbs`: bloco `NexusP41Panel` no fim do corpo rolável
+  do detalhe do pedido (endereço/CNEFE/"é aqui", pedido comercial/fiscal e atividade).
+  - `addon/components/manifest-panel.{hbs,js}`: aba "Expedição" (`p41`) no painel de
+  carga/rota, com seleção/limite 200, separação, aviso WhatsApp, endereço, fechamento/
+  conciliação/romaneio e atividade.
+- `console/translations/pt-br.yaml`: chave `manifest-panel.tabs.p41: Expedição`.
+- `console/tests/node/p41-ui.test.mjs` (novo) + linha no self-test de
+  `.github/workflows/ci.yml`: cobre helper same-origin, valores em reais, normalização fiel ao
+  servidor (zero regra no cliente), rótulos PT-BR, literais do adendo, ausência de
+  "Checagem Google"/chave/URL Google no painel e pedido comercial/fiscal somente leitura.
+- `console/pnpm-lock.yaml`: `patch_hash` do `@fleetbase/fleetops-engine@0.8.1` atualizado para
+  o patch novo.
+
 ## 2026-12-31 — P3.2: console Fleet-Ops original + tradução PT-BR + marca/cor Nexus por org + rodapé legal
 
 **Escopo (decisão do dono via CTO, 31/12/2026; `gates/p3-2-reescopo-marca-e-cor-20261231.md`):** UI/UX do
