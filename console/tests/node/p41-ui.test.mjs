@@ -149,6 +149,13 @@ test('fechamento usa servidor para totais/diferença e aviso não promete envio 
     assert.match(panelSource, /Republicar não envia novo aviso por WhatsApp/);
 });
 
+test('conciliar não envia lista vazia e não marca pagamento por omissão', () => {
+    assert.match(panelSource, /const confirmacoes = \(this\.fechamentoPedidos \?\? \[\]\)\.map\(\(pedido\) => \(\{ order_id: pedido\.order_id, pago: false \}\)\);/);
+    assert.match(panelSource, /if \(!confirmacoes\.length\)/);
+    assert.match(panelSource, /Conciliação sem baixa: nenhum pedido marcado como pago\./);
+    assert.match(panelSource, /conciliacao\.baixados > 0 \? 'Fechamento conciliado\.' :/);
+});
+
 test('correções de Design: busca sem contradição, fallback em erro de imagem, erro sem código cru, foco/teclado', () => {
     assert.match(panelSource, /if \(sep\.total === 0\) return 'Sem pedidos para separar';\s+if \(this\.filtroBusca\.trim\(\) && this\.separacaoItens\.length === 0\) return 'Nenhum pedido encontrado para a busca\.';/);
     assert.match(panelSource, /mostrarMapa\(end, chave\)[\s\S]{0,160}this\.mapasFalhos\?\.\[chave/);
@@ -204,10 +211,10 @@ test('rotas F1/F2 do BFF: leitura paralela por bloco, ordem e cabeçalhos de mut
         await helper.salvarFechamentoApi({ id: 'c1', ctx: { csrf_token: 'tok' }, body: { linhas: {}, conferidos: [], conferente_nome: null, observacao: null } });
         assert.ok(calls.some((c) => c.key === 'PUT /api/v1/expedicao-bff/cargas/c1/fechamento' && c.headers['X-CSRF-Token'] === 'tok'));
         calls.length = 0;
-        await helper.conciliarCargaApi({ id: 'c1', ctx: { csrf_token: 'tok' }, confirmacoes: [] });
+        await helper.conciliarCargaApi({ id: 'c1', ctx: { csrf_token: 'tok' }, confirmacoes: [{ order_id: 'o1', pago: false }] });
         const reqConc = calls.find((c) => c.key === 'POST /api/v1/expedicao-bff/cargas/c1/conciliar');
         assert.ok(reqConc);
-        assert.equal(reqConc.body, JSON.stringify({ confirmacoes: [] }));
+        assert.equal(reqConc.body, JSON.stringify({ confirmacoes: [{ order_id: 'o1', pago: false }] }));
     } finally {
         globalThis.fetch = originalFetch;
     }

@@ -10836,7 +10836,7 @@ index 5b9b73f096edf70e69359d3a09c3dd5b5a4bcfef..c4133e15e2cbe5d91dd5872e1c871cc9
          <ModelSelect
 diff --git a/addon/components/nexus-p41/panel.hbs b/addon/components/nexus-p41/panel.hbs
 new file mode 100644
-index 0000000000000000000000000000000000000000..174153743e68034e5ae5e3053e551c7c18b7d23f
+index 0000000000000000000000000000000000000000..48199f9e958c390b3a8f3dda8ce25fd1306b6f1a
 --- /dev/null
 +++ b/addon/components/nexus-p41/panel.hbs
 @@ -0,0 +1,678 @@
@@ -11437,7 +11437,7 @@ index 0000000000000000000000000000000000000000..174153743e68034e5ae5e3053e551c7c
 +                        <button
 +                            type="button"
 +                            class="nexus-p41-btn"
-+                            disabled={{or (not this.podeGerir) this.busyKey (if this.fechamento.conciliado_em true false)}}
++                            disabled={{or (not this.podeGerir) this.busyKey (if this.fechamento.conciliado_em true false) (eq this.fechamentoPedidos.length 0)}}
 +                            data-test-p41-abrir-conciliar
 +                            {{on "click" this.abrirDialogoConciliar}}
 +                        >Conciliar</button>
@@ -11520,10 +11520,10 @@ index 0000000000000000000000000000000000000000..174153743e68034e5ae5e3053e551c7c
 +</section>
 diff --git a/addon/components/nexus-p41/panel.js b/addon/components/nexus-p41/panel.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..b0294c93252db0ae579d38dcdbdd8ef8b03ef940
+index 0000000000000000000000000000000000000000..173d0204ae714ef5a415703788e999a23c486d40
 --- /dev/null
 +++ b/addon/components/nexus-p41/panel.js
-@@ -0,0 +1,1002 @@
+@@ -0,0 +1,1016 @@
 +/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.1 UI/F2). */
 +import Component from '@glimmer/component';
 +import { tracked } from '@glimmer/tracking';
@@ -12413,6 +12413,10 @@ index 0000000000000000000000000000000000000000..b0294c93252db0ae579d38dcdbdd8ef8
 +            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Conciliar exige papel de gestor.', details: null };
 +            return;
 +        }
++        if (!this.fechamentoPedidos.length) {
++            this.erroAcao = { status: 422, code: 'validation_failed', message: 'Sem pedidos para conciliar.', details: null };
++            return;
++        }
 +        this.erroAcao = null;
 +        this.gatilhoFoco = event?.currentTarget ?? null;
 +        this.dialogoConciliarAberto = true;
@@ -12433,14 +12437,24 @@ index 0000000000000000000000000000000000000000..b0294c93252db0ae579d38dcdbdd8ef8
 +            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Conciliar exige papel de gestor.', details: null };
 +            return;
 +        }
++        // O BFF p4.1.2 exige ao menos uma confirmação e só dá baixa do que vier com pago:true.
++        // A UI não marca pagamento por omissão: envia todos os pedidos do fechamento com pago:false.
++        const confirmacoes = (this.fechamentoPedidos ?? []).map((pedido) => ({ order_id: pedido.order_id, pago: false }));
++        if (!confirmacoes.length) {
++            this.dialogoConciliarAberto = false;
++            this.erroAcao = { status: 422, code: 'validation_failed', message: 'Sem pedidos para conciliar.', details: null };
++            this.devolverFoco();
++            return;
++        }
 +        this.busyKey = 'conciliar';
 +        this.erroAcao = null;
 +        this.sucessoAcao = null;
 +        try {
-+            const resposta = await conciliarCargaApi({ id: this.idCarga, confirmacoes: [], ctx: this.ctx });
-+            this.conciliacao = normalizarConciliacao(resposta);
++            const resposta = await conciliarCargaApi({ id: this.idCarga, confirmacoes, ctx: this.ctx });
++            const conciliacao = normalizarConciliacao(resposta);
++            this.conciliacao = conciliacao;
 +            this.dialogoConciliarAberto = false;
-+            this.sucessoAcao = 'Fechamento conciliado.';
++            this.sucessoAcao = conciliacao && conciliacao.baixados > 0 ? 'Fechamento conciliado.' : 'Conciliação sem baixa: nenhum pedido marcado como pago.';
 +            this.devolverFoco();
 +            await this.recarregarSilencioso();
 +        } catch (erro) {
