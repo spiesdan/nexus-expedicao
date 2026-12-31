@@ -1370,7 +1370,7 @@ map:
     autohide-hint: Oculte os controles na borda do mapa; aponte para o canto inferior direito para mostrá-los
     map-style: Estilo do mapa
     company-default: Inadimplência da empresa
-    company-default-hint: Volte para o estilo de mapa definido nas configurações do Fleet-Ops
+    company-default-hint: Volte para o estilo de mapa definido nas configurações da Expedição
     theme: Tema
     theme-auto: Auto
     theme-light: Luz
@@ -1711,7 +1711,7 @@ order-config-manager:
     legend-default: "Deixado sozinho: segue o padrão mostrado."
     legend-set: Definido para esta configuração. Redefinir traz de volta o padrão.
     legend-click: Clique em qualquer palavra destacada para alterá-las.
-    defaults-banner: "Cada política aqui segue seu padrão, então esta configuração funciona como um pedido padrão de Fleet-Ops: sua equipe atribui motoristas e os clientes podem cancelar até que termine. Mude apenas o que sua operação precisa."
+    defaults-banner: "Cada política aqui segue seu padrão, então esta configuração funciona como um pedido padrão da Expedição: sua equipe atribui motoristas e os clientes podem cancelar até que termine. Mude apenas o que sua operação precisa."
     save-hint: As políticas salvas se aplicam a novos pedidos. Os pedidos já em execução mantêm as políticas com as quais começaram.
     save-hint-errors: "{count, plural, one {Corrija a configuração destacada para salvar.} other {Corrija as configurações destacadas para salvar.}}"
     unsaved-count: "{count, plural, one {# política não salva} other {# políticas não salvas}}"
@@ -1836,7 +1836,7 @@ order-config-manager:
   details:
     name-help: Exibido ao criar um pedido.
     identity: Identidade
-    identity-meta: Definido por Fleet-Ops
+    identity-meta: Definido pela Expedição
     delete-title: Excluir esta configuração
     delete-help: Os pedidos já criados continuam em execução; nenhum novo pedido pode usá-lo.
   lifecycle:
@@ -2004,7 +2004,7 @@ order-config-manager:
       description: Entregas e transportes despachados pela sua equipe, o padrão que toda empresa recebe.
       name-placeholder: por exemplo Entrega no mesmo dia
       fact-1: Os pedidos são atribuídos ou despachados pela sua equipe
-      fact-2: Todas as políticas deixadas em seu padrão Fleet-Ops
+      fact-2: Todas as políticas deixadas em seu padrão da Expedição
       fact-3: Ainda não há notificações automáticas
     passenger:
       name: Passageiro
@@ -2018,7 +2018,7 @@ order-config-manager:
       description: Uma configuração para um processo que você mesmo deseja construir, passo a passo.
       name-placeholder: por exemplo Aluguel de equipamentos
       fact-1: Começa com as etapas padrão; crie o seu próprio no fluxo de atividades
-      fact-2: Todas as políticas deixadas em seu padrão Fleet-Ops
+      fact-2: Todas as políticas deixadas em seu padrão da Expedição
       fact-3: Adicione o que acontece em cada etapa conforme você avança
   flow:
     reset: Reiniciar
@@ -3186,13 +3186,15 @@ widget:
   transactions:
     message: Quando os pedidos são processados com taxas de serviço, a Expedição rastreia as transações automaticamente.
   get-started:
-    title: Primeiros passos no Fleet-Ops
+    title: Primeiros passos na Expedição
     subtitle: Configure o essencial e conclua seu primeiro fluxo de despacho.
     preview-title: Fluxo de trabalho de primeiro pedido
   recommended-features:
     title: Recursos recomendados para você
     subtitle: Explore ferramentas que ajudam novas equipes de operações a serem produtivas com mais rapidez.
     learn-more: Saber mais
+  key-metrics:
+    title: Métricas da Expedição
 geofence:
   prompts:
     draw-service-area-hint: Desenhe uma área de serviço
@@ -3488,7 +3490,7 @@ settings:
     prolonged-stoppages-sub: Parado durante uma viagem ativa
     stoppage-duration: Duração
   map:
-    fleet-ops-map-settings: Configurações do mapa Fleet-Ops
+    fleet-ops-map-settings: Configurações do mapa da Expedição
     fleet-ops-map: Mapa de operações de frota
     configure-map: Mapa
     map-section-help: O mapa atrás de suas janelas e no widget Live Fleet Map.
@@ -3533,7 +3535,7 @@ settings:
     fit-to-vehicles-help-text: Quando o mapa abrir, enquadre todos os veículos que possuem uma posição. Se nenhum veículo tiver uma posição ainda, o centro padrão será usado.
   customer-apps:
     customer-apps-settings: Configurações de aplicativos do cliente
-    lede: Configurações dos aplicativos nos quais seus clientes fazem login com a chave de API desta organização, como um aplicativo de cliente ou passageiro criado na API do cliente do Fleet-Ops. Essas configurações não se aplicam ao Navigator, que possui seu próprio aplicativo Navigator.
+    lede: Configurações dos aplicativos nos quais seus clientes fazem login com a chave de API desta organização, como um aplicativo de cliente ou passageiro criado na API do cliente da Expedição. Essas configurações não se aplicam ao Navigator, que possui seu próprio aplicativo Navigator.
   payments:
     take-payments: Receber pagamentos de pedidos
     take-payments-sub: Os clientes pagam quando reservam. Stripe guarda o dinheiro e paga para você.
@@ -5642,7 +5644,7 @@ driver-cash:
   subtitle: Os motoristas retêm o dinheiro na entrega e o que foi entregue no depósito. Cada entrega é lançada na conta Dinheiro em trânsito.
   export: Exportar
   open-desk: Abra o caixa
-  needs-fleet-ops: O dinheiro do motorista vem do Fleet-Ops. Instale o Fleet-Ops para ver o dinheiro retido pelos motoristas.
+  needs-fleet-ops: O dinheiro do motorista vem da Expedição. Instale a Expedição para ver o dinheiro retido pelos motoristas.
   held-now: Mantido por motoristas agora
   held-sub: "{drivers, plural, one {# motorista} other {# motoristas}} · {orders, plural, one {# ordem} other {# pedidos}}"
   waiting-desk: Esperando na mesa
@@ -6030,7 +6032,7 @@ ledger-settings:
     template-section: Modelo de fatura padrão
     template: Modelo padrão
     template-sub: Deixe em branco para usar o padrão do sistema.
-    template-help: O modelo de fatura aplicado a todas as novas faturas, incluindo aquelas geradas a partir de pedidos Fleet-Ops.
+    template-help: O modelo de fatura aplicado a todas as novas faturas, incluindo aquelas geradas a partir de pedidos da Expedição.
     template-placeholder: Selecione um modelo de fatura
     no-templates: Ainda não há modelos de fatura.
     create-template: Crie um modelo
@@ -6115,6 +6117,8 @@ trailer:
   connectivity:
     online: On-line
     offline: Off-line
+  help:
+    name: O nome exibido na Expedição. Obrigatório.
 fleet:
   actions:
     assign-vehicle: Atribuir veículo à frota
@@ -6125,3 +6129,5 @@ fleet:
     select-vehicle-warning: Selecione um veículo para atribuir.
     assign-driver-success: Driver atribuído a {fleetName}.
     assign-vehicle-success: Veículo atribuído a {fleetName}.
+fleet-ops:
+  extension-name: Expedição
