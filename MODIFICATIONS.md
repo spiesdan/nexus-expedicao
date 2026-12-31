@@ -27,6 +27,12 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   (métodos 2FA) e os modais `create-dashboard.hbs`, `edit-organization.hbs`, `validate-password.{hbs,js}`.
   Também os 5 toasts de controllers ativos (`notifications.js`, `settings/index.js`, `settings/notifications.js`,
   `account/index.js`, `settings/auth.js`) e `settings.map.map-section-help` ("widget Mapa da frota ao vivo").
+- Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
+  registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): traduz os
+  literais ingleses hardcoded nas telas ativas do engine (257 `.hbs`/1.878 literais visíveis + 185 strings
+  em branches `{{if ...}}`) e o toast do controller `settings/notifications.js`
+  ("Configurações de notificação salvas com sucesso."); nenhum nome de rota/atalho/ícone/chave i18n é alterado.
+  Cobre os 195 literais/80 `.hbs` apontados pelo Design UX e o toast do engine; gerado por `pnpm patch`/`pnpm patch-commit`.
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,

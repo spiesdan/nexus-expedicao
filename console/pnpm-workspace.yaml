@@ -28,3 +28,5 @@ minimumReleaseAgeExclude:
   - '@fleetbase/ai-engine@0.2.0'
   - '@fleetbase/iam-engine@0.2.0'
   - '@fleetbase/pallet-engine@0.2.0'
+patchedDependencies:
+  '@fleetbase/fleetops-engine@0.8.1': patches/@fleetbase__fleetops-engine@0.8.1.patch
