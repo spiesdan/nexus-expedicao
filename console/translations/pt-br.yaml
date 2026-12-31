@@ -992,6 +992,25 @@ console:
     password-changed: Senha alterada com sucesso.
     password-change-failed: Não foi possível alterar a senha.
     two-fa-saved: Configurações de autenticação em dois fatores salvas com sucesso.
+  account-organizations:
+    role-owner: Proprietário
+    role-member: Membro
+    open-it-first: Abra-a primeiro
+    edit: Editar
+    give: Passar para outra pessoa
+    leave: Sair
+    only-member: Você é o único membro dela
+    only-organization: É a sua única organização
+    invitation-declined: "Convite de {name} recusado"
+    leave-title: "Sair de {name}?"
+    stay: Ficar
+    choose-owner-title: Escolha um novo proprietário primeiro
+    give-title: "Passar {name} para outra pessoa"
+    give-and-leave: Passar e sair
+    give-it: Passar
+    give-to-and-leave: "Passar para {name} e sair"
+    give-to: "Passar para {name}"
+    has-new-owner: "{name} tem um novo proprietário"
   modals:
     dashboard-name: Nome do painel
     dashboard-name-help: Digite o nome do seu painel

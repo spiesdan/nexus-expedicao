@@ -979,6 +979,25 @@ console:
     password-changed: Password changed successfully.
     password-change-failed: Failed to change password.
     two-fa-saved: 2FA settings saved successfully.
+  account-organizations:
+    role-owner: Owner
+    role-member: Member
+    open-it-first: Open it first
+    edit: Edit
+    give: Give to someone else
+    leave: Leave
+    only-member: You are its only member
+    only-organization: It is your only organization
+    invitation-declined: "Invitation from {name} declined"
+    leave-title: "Leave {name}?"
+    stay: Stay
+    choose-owner-title: Choose a new owner first
+    give-title: "Give {name} to someone else"
+    give-and-leave: Give it and leave
+    give-it: Give it
+    give-to-and-leave: "Give it to {name} and leave"
+    give-to: "Give it to {name}"
+    has-new-owner: "{name} has a new owner"
   modals:
     dashboard-name: Dashboard name
     dashboard-name-help: Enter the name of your dashboard

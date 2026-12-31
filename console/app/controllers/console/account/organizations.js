@@ -3,12 +3,10 @@ import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 
-/** The server changes only the organization that is open. */
-const OPEN_IT_FIRST = 'Open it first';
-
 export default class ConsoleAccountOrganizationsController extends Controller {
     @controller('console') console;
     @service currentUser;
+    @service intl;
     @service modalsManager;
     @service notifications;
     @service organizations;
@@ -25,7 +23,7 @@ export default class ConsoleAccountOrganizationsController extends Controller {
             return {
                 organization,
                 isCurrent,
-                role: isOwner ? 'Owner' : (organization.role ?? 'Member'),
+                role: isOwner ? this.intl.t('console.account-organizations.role-owner') : (organization.role ?? this.intl.t('console.account-organizations.role-member')),
                 items: this.#menu(organization, { isCurrent, isOwner }),
             };
         });
@@ -40,14 +38,15 @@ export default class ConsoleAccountOrganizationsController extends Controller {
         const isAlone = isOwner && !(organization.users_count > 1);
         const isOnly = this.model.length < 2;
         const item = (label, action, blocked = null) => {
-            const description = isCurrent ? blocked : OPEN_IT_FIRST;
+            const description = isCurrent ? blocked : this.intl.t('console.account-organizations.open-it-first');
             return { label, action, description, disabled: Boolean(description) };
         };
+        const onlyMember = this.intl.t('console.account-organizations.only-member');
 
         return [
-            isOwner && item('Edit', () => this.editOrganization(organization)),
-            isOwner && item('Give to someone else', () => this.giveOrganization(organization), isAlone ? 'You are its only member' : null),
-            item('Leave', () => this.leaveOrganization(organization), isOnly ? 'It is your only organization' : isAlone ? 'You are its only member' : null),
+            isOwner && item(this.intl.t('console.account-organizations.edit'), () => this.editOrganization(organization)),
+            isOwner && item(this.intl.t('console.account-organizations.give'), () => this.giveOrganization(organization), isAlone ? onlyMember : null),
+            item(this.intl.t('console.account-organizations.leave'), () => this.leaveOrganization(organization), isOnly ? this.intl.t('console.account-organizations.only-organization') : isAlone ? onlyMember : null),
         ].filter(Boolean);
     }
 
@@ -70,7 +69,7 @@ export default class ConsoleAccountOrganizationsController extends Controller {
     @action async declineInvitation(invitation) {
         try {
             await this.organizations.decline(invitation);
-            this.notifications.success(`Invitation from ${invitation.organization.name} declined`);
+            this.notifications.success(this.intl.t('console.account-organizations.invitation-declined', { name: invitation.organization.name }));
         } catch (error) {
             this.notifications.serverError(error);
         }
@@ -83,11 +82,11 @@ export default class ConsoleAccountOrganizationsController extends Controller {
         }
 
         this.modalsManager.show('modals/leave-organization', {
-            title: `Leave ${organization.name}?`,
+            title: this.intl.t('console.account-organizations.leave-title', { name: organization.name }),
             modalClass: 'modal-sm',
             organization,
-            declineButtonText: 'Stay',
-            acceptButtonText: 'Leave',
+            declineButtonText: this.intl.t('console.account-organizations.stay'),
+            acceptButtonText: this.intl.t('console.account-organizations.leave'),
             acceptButtonScheme: 'danger',
             // Open until it worked: a failure leaves it to try again.
             keepOpen: true,
@@ -113,13 +112,13 @@ export default class ConsoleAccountOrganizationsController extends Controller {
         organization.loadUsers({ exclude: [this.currentUser.id] });
 
         this.modalsManager.show('modals/leave-organization', {
-            title: leave ? 'Choose a new owner first' : `Give ${organization.name} to someone else`,
+            title: leave ? this.intl.t('console.account-organizations.choose-owner-title') : this.intl.t('console.account-organizations.give-title', { name: organization.name }),
             modalClass: 'modal-sm',
             organization,
             needsOwner: true,
             leave,
             newOwnerId: null,
-            acceptButtonText: leave ? 'Give it and leave' : 'Give it',
+            acceptButtonText: leave ? this.intl.t('console.account-organizations.give-and-leave') : this.intl.t('console.account-organizations.give-it'),
             acceptButtonScheme: leave ? 'danger' : 'primary',
             acceptButtonDisabled: true,
             selectNewOwner: (newOwnerId) => {
@@ -127,7 +126,7 @@ export default class ConsoleAccountOrganizationsController extends Controller {
                 this.modalsManager.setOption('newOwnerId', newOwnerId);
                 this.modalsManager.setOption('acceptButtonDisabled', !newOwnerId);
                 if (name) {
-                    this.modalsManager.setOption('acceptButtonText', leave ? `Give it to ${name} and leave` : `Give it to ${name}`);
+                    this.modalsManager.setOption('acceptButtonText', leave ? this.intl.t('console.account-organizations.give-to-and-leave', { name }) : this.intl.t('console.account-organizations.give-to', { name }));
                 }
             },
             // Open until it worked: a failure leaves it to try again.
@@ -146,7 +145,7 @@ export default class ConsoleAccountOrganizationsController extends Controller {
                     return this.organizations.open(this.#nextName(organization));
                 }
                 done?.();
-                this.notifications.success(`${organization.name} has a new owner`);
+                this.notifications.success(this.intl.t('console.account-organizations.has-new-owner', { name: organization.name }));
                 this.router.refresh();
             },
         });

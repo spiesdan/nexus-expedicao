@@ -30,12 +30,12 @@ componentes próprios, sem tela "Sobre e licenças" nova.
 - Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
   registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): tradução PT-BR dos
   textos visíveis hardcoded do engine, sem tocar identificadores de código. Cobre:
-  (a) 250 `.hbs` (literais visíveis e branches `{{if ...}}`) — mantendo intactos `@name` de `FileUpload`/`UploadButton`
+  (a) 276 `.hbs` (literais visíveis e branches `{{if ...}}`) — mantendo intactos `@name` de `FileUpload`/`UploadButton`
   (fila de upload: `files`, `photos`/`Photos`, `serviceQuote`, `contact-photo`, `order-details-files`, `order-update-proof`,
   `orchestrator-import`, `orchestrator-import-sheet`, `issue-files`), `name` de inputs radio (`fleetops-late-fit`,
   `tp-channel`, `vehicle-papers-kind-ends`, `vehicle-papers-kind-needed`) e os comentários `{{!-- ... --}}` originais
   (`@disabled`/`@permission="fleet-ops create order"` em `customer/order-form.hbs` e `modals/order-route-form.hbs`);
-  (b) 304 `.js` do engine — toasts/notificações (`notifications.*`/`notify.*`), títulos, rótulos, descrições,
+  (b) 361 `.js` do engine — toasts/notificações (`notifications.*`/`notify.*`), títulos, rótulos, descrições,
   placeholders, mensagens de estado vazio/erro e ações de modais (`title`, `label`, `description`, `text`, `message`,
   `hint`, `helpText`, `placeholder`, `acceptButtonText`, `declineButtonText`, `primaryText`, `secondaryText`,
   `filterLabel`, `filterComponentPlaceholder`, `body`, `error` etc.) e listas/opções visíveis (`fleet-ops-options.js`:
@@ -63,6 +63,16 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   Corrige a regressão do filtro `fits` (chave/filtro preservados `fits`, só o rótulo traduzido), fecha literais visíveis
   restantes de RQA/D-02 (None, Pickup/Drop-off, Draft, Empty, datas Hoje/Amanhã/Ontem, Assign, View activity, etc.),
   erros internos em inglês dos serviços de rota/movimento e mantém os aliases de importação do orquestrador intactos.
+  Rodada final (revisão QA/RQA de 31/12): restaura a atribuição legal literal AGPL/upstream nos 3 templates
+  (`public-inspection.hbs`, `tracking-page.hbs`) e o comentário de licença de `operations/scheduler/index.hbs`;
+  traduz os empty states/botões restantes (`filteredTitle`/`filteredDescription`/`primaryText`/`Refresh`/criação),
+  resíduos JS visíveis (paradas, tempos relativos, capacidades, contagens, datas, revisão de combustível),
+  corrige "Desistência"→"Entrega" e "Retornar"→"Retorno" nas paradas de entrega/retorno (glossário/yaml) e
+  neutraliza "Fleet-Ops" visível residual (toasts, fallback, menu de topo e mensagem de carregamento).
+- Conta/segurança: `console/app/controllers/console/account/organizations.js` passa a usar chaves
+  `console.account-organizations.*` (PT-BR em `translations/pt-br.yaml`; textos en-US preservados em
+  `translations/en-us.yaml` como fallback dos testes); seletor de idioma restrito a pt-BR (`locale.js`,
+  `language.js`) para não expor o catálogo en-US com nomes do fornecedor.
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
