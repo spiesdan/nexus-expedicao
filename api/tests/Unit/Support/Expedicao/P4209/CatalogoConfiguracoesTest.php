@@ -113,6 +113,19 @@ class CatalogoConfiguracoesTest extends TestCase
             ['mapa', ['provedor' => 'bing']],
             ['mapa', ['tiles_url' => 'javascript:alert(1)']],
             ['mapa', ['tiles_url' => 'ftp://exemplo.test/x']],
+            // SEG-02: credencial embutida (userinfo) e segredo na query.
+            ['mapa', ['tiles_url' => 'https://usuario:senha@tiles.exemplo.test/x']],
+            ['mapa', ['tiles_url' => 'https://usuario@tiles.exemplo.test/x']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?token=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?access_token=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?key=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?api_key=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?apiKey=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?X-Amz-Signature=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?signature=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?secret=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?auth=abc']],
+            ['mapa', ['tiles_url' => 'https://tiles.exemplo.test/x?a[token]=abc']],
             ['notificacoes', ['eventos' => 'pedido_publicado']],
             ['notificacoes', ['eventos' => ['evento_inventado']]],
             ['push', ['silencio_inicio' => '24:00']],
@@ -136,6 +149,11 @@ class CatalogoConfiguracoesTest extends TestCase
         $this->assertSame(
             ['provedor' => 'openfreemap', 'tiles_url' => 'https://mapas.interno.test/tiles', 'distancia_max_km' => 120],
             $cat->validarAtualizacao('mapa', ['provedor' => 'openfreemap', 'tiles_url' => 'https://mapas.interno.test/tiles', 'distancia_max_km' => 120])
+        );
+        // SEG-02 positivo: URL https limpa (com query comum, sem segredo) passa.
+        $this->assertSame(
+            ['tiles_url' => 'https://mapas.interno.test/tiles?lang=pt-BR&v=2'],
+            $cat->validarAtualizacao('mapa', ['tiles_url' => 'https://mapas.interno.test/tiles?lang=pt-BR&v=2'])
         );
         $this->assertSame(
             ['eventos' => ['pedido_publicado', 'atraso']],

@@ -156,6 +156,13 @@ class ExpedicaoP4209MysqlTest extends TestCase
         $r = $this->como(self::A)->putJson('/__p4209/settings/mapa', ['distancia_max_km' => '300']);
         $r->assertStatus(422);
         $this->assertArrayHasKey('distancia_max_km', (array) $r->json('erros'));
+
+        // SEG-02: tiles_url com userinfo ou segredo na query é 422 e não grava/audita.
+        foreach (['https://usuario:senha@tiles.exemplo.test/x', 'https://tiles.exemplo.test/x?token=abc', 'https://tiles.exemplo.test/x?api_key=abc'] as $urlProibida) {
+            $r = $this->como(self::A)->putJson('/__p4209/settings/mapa', ['tiles_url' => $urlProibida]);
+            $r->assertStatus(422);
+            $this->assertArrayHasKey('tiles_url', (array) $r->json('erros'));
+        }
         $this->assertSame(0, (int) DB::table('expedicao_p4209_configuracoes')->count());
         $this->assertSame(0, (int) DB::table('expedicao_p4209_auditoria')->count());
 

@@ -60,6 +60,23 @@ calculado no servidor a partir de `EXPEDICAO_P4209_<PROVEDOR>_SECRET`
 (`GOOGLE_MAPS`, `FCM`, `APNS`, `WHATSAPP`, `SMTP`); o valor do secret nunca é
 persistido em tabela/auditoria nem devolvido em resposta/log.
 
+- **SEG-01 (log de escritas P4209):** `ExpedicaoLogApiRequests` reconhece
+  qualquer escrita (`POST`/`PUT`/`PATCH`/`DELETE`) em `/v1/expedicao/*` e, em
+  **todos os status** (200, 400, 415, 422, ...), zera `request_body`,
+  `request_raw_body`, `query_params`, `request_headers`, `response_body` e
+  `response_raw_body` antes de despachar o job de `api_request_logs`; o log
+  guarda só método, rota, status, company, credencial, duração e IP. Assim
+  `google_maps_secret`, `senha_smtp`, `tiles_url` com token na query ou um
+  segredo em corpo rejeitado nunca ficam em texto claro no log (o
+  `CredentialRedactor` upstream só redige nomes exatos). Escritas fora do
+  módulo seguem o log upstream normal.
+- **SEG-02 (`mapa.tiles_url`):** além de http/https com host, a URL é recusada
+  com 422 se tiver **userinfo** (`user:pass@host`) ou parâmetro de query com
+  cara de segredo (`token`, `access_token`, `key`, `api_key`, `apikey`,
+  `signature`, `secret`, `auth`, `senha`, `credencial`, `private_key` etc.,
+  inclusive aninhado `a[token]=...`); URL https limpa com query comum
+  (`lang`, `v`) é aceita.
+
 ## Flags por organização (P7) — desligadas por padrão
 
 `GET /v1/expedicao/flags` devolve `{"data": [{"flag","rotulo","habilitada","padrao","atualizada_em"}], "meta": {"versao"}}`.

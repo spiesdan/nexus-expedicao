@@ -11,6 +11,11 @@ class CatalogoConfiguracoes
 {
     private const PADRAO_CHAVE_SECRETA = '/(secret|segredo|senha|password|passwd|token|api[_-]?key|apikey|credencial|private[_-]?key|client[_-]?secret)/i';
 
+    // SEG-02: parâmetro de query de URL (ex.: tiles_url) com cara de segredo.
+    // Cobre token/access_token, key/api_key/apikey, signature, secret, auth,
+    // senha, credencial etc. sem confundir parâmetros comuns (lang, v, style).
+    private const PADRAO_QUERY_SECRETA = '/(secret|segredo|senha|password|passwd|token|api[_-]?key|apikey|credencial|credential|private[_-]?key|signature|(^|[^a-z0-9])(key|auth|authorization|sig)([^a-z0-9]|$))/i';
+
     /** @return array<string, array{rotulo:string, campos:array<string, array<string,mixed>>}> */
     public function categorias(): array
     {
@@ -211,8 +216,18 @@ class CatalogoConfiguracoes
                 if ($valor !== '') {
                     $partes = parse_url($valor);
                     $esquema = strtolower((string) ($partes['scheme'] ?? ''));
-                    if (!filter_var($valor, FILTER_VALIDATE_URL) || !in_array($esquema, ['http', 'https'], true) || empty($partes['host'])) {
+                    if (!is_array($partes) || !filter_var($valor, FILTER_VALIDATE_URL) || !in_array($esquema, ['http', 'https'], true) || empty($partes['host'])) {
                         throw new ConfiguracaoInvalida('URL inválida (use http/https com host).');
+                    }
+                    // SEG-02: credencial embutida (user:pass@host) nunca é aceita.
+                    if (array_key_exists('user', $partes) || array_key_exists('pass', $partes)) {
+                        throw new ConfiguracaoInvalida('URL não pode conter usuário/senha embutidos (user:pass@host).');
+                    }
+                    // SEG-02: query não pode carregar segredo (token, key, signature...).
+                    $query = [];
+                    parse_str((string) ($partes['query'] ?? ''), $query);
+                    if ($this->temChaveSecretaNaQuery($query)) {
+                        throw new ConfiguracaoInvalida('URL não pode conter token/chave/assinatura/segredo na query.');
                     }
                 }
 
@@ -234,5 +249,25 @@ class CatalogoConfiguracoes
         }
 
         throw new ConfiguracaoInvalida('Tipo de campo não suportado no catálogo.');
+    }
+
+    /**
+     * Procura, em qualquer profundidade, nome de parâmetro de query com cara
+     * de segredo (inclui notação aninhada a[token]=...).
+     *
+     * @param array<mixed> $query
+     */
+    private function temChaveSecretaNaQuery(array $query): bool
+    {
+        foreach ($query as $chave => $valor) {
+            if (is_string($chave) && preg_match(self::PADRAO_QUERY_SECRETA, $chave) === 1) {
+                return true;
+            }
+            if (is_array($valor) && $this->temChaveSecretaNaQuery($valor)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
