@@ -1,0 +1,63 @@
+{{#if this.isOpen}}
+    <div class="nexus-about-backdrop" role="presentation" {{on "click" this.onBackdrop}}>
+        <section class="nexus-about" role="dialog" aria-modal="true" aria-labelledby="nexus-about-title" tabindex="-1" {{did-insert this.setPanel}} {{on "click" this.stopPropagation}}>
+            <header class="nexus-about-header">
+                <div>
+                    <p class="nexus-about-eyebrow">{{this.exibicaoMarca}}</p>
+                    <h1 id="nexus-about-title" class="nexus-about-title">Sobre e licenças</h1>
+                </div>
+                <button type="button" class="nexus-about-close" aria-label="Fechar" title="Fechar" {{on "click" this.close}} {{did-insert this.setCloseButton}}>
+                    <FaIcon @icon="xmark" @size="sm" aria-hidden="true" />
+                </button>
+            </header>
+
+            <div class="nexus-about-body">
+                <section aria-labelledby="nexus-about-build">
+                    <h2 id="nexus-about-build" class="nexus-about-section-title">Versão e build</h2>
+                    {{#if this.buildResumo}}
+                        <p class="nexus-about-value">{{this.buildResumo}}</p>
+                    {{else}}
+                        <p class="nexus-about-muted">Informação de versão/fonte não configurada.</p>
+                    {{/if}}
+                    <p><a class="nexus-about-link" href={{this.sourceUrl}} target="_blank" rel="noopener noreferrer">Código-fonte (AGPL)</a></p>
+                </section>
+
+                <section aria-labelledby="nexus-about-license">
+                    <h2 id="nexus-about-license" class="nexus-about-section-title">Licença e atribuição</h2>
+                    <p>{{#if this.licenca}}{{this.licenca}}{{else}}GNU Affero General Public License, versão 3 ou posterior (AGPL-3.0-or-later).{{/if}}</p>
+                    <p class="nexus-attribution">Derivado de Fleetbase/Fleet-Ops (copyright Fleetbase Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Fleetbase.</p>
+                    <p class="nexus-about-muted">{{#if this.copyright}}{{this.copyright}}{{else}}Copyright (C) 2026 Nexus Expedição contributors (modificações) e Fleetbase Pte Ltd. e autores dos repositórios upstream (código base).{{/if}}</p>
+                    <p><a class="nexus-about-link" href={{this.terceirosUrl}} target="_blank" rel="noopener noreferrer">Avisos de terceiros (THIRD_PARTY_NOTICES)</a></p>
+                </section>
+
+                <section aria-labelledby="nexus-about-controller">
+                    <h2 id="nexus-about-controller" class="nexus-about-section-title">Controlador e privacidade</h2>
+                    {{#if this.controladorConfigurado}}
+                        <dl class="nexus-about-dl">
+                            {{#if this.controlador.nome}}
+                                <div><dt>Nome</dt><dd>{{this.controlador.nome}}</dd></div>
+                            {{/if}}
+                            {{#if this.controlador.razao_social}}
+                                <div><dt>Razão social</dt><dd>{{this.controlador.razao_social}}</dd></div>
+                            {{/if}}
+                            {{#if this.controlador.cnpj}}
+                                <div><dt>CNPJ</dt><dd>{{this.controlador.cnpj}}</dd></div>
+                            {{/if}}
+                            {{#if this.dpoCanal}}
+                                <div><dt>Encarregado (DPO) ou canal de privacidade</dt><dd>{{this.dpoCanal}}</dd></div>
+                            {{/if}}
+                        </dl>
+                    {{else}}
+                        <p class="nexus-about-muted">Não configurado</p>
+                    {{/if}}
+                    {{#if (or this.politicaUrl this.termosUrl)}}
+                        <p class="nexus-about-links">
+                            {{#if this.politicaUrl}}<a class="nexus-about-link" href={{this.politicaUrl}}>Política de privacidade</a>{{/if}}
+                            {{#if this.termosUrl}}<a class="nexus-about-link" href={{this.termosUrl}}>Termos de uso</a>{{/if}}
+                        </p>
+                    {{/if}}
+                </section>
+            </div>
+        </section>
+    </div>
+{{/if}}

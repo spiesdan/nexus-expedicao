@@ -1,6 +1,8 @@
 # Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md).
 app:
   name: Expedição
+  language-unavailable: '{language} não pôde ser baixado. Verifique sua conexão e clique aqui para tentar novamente.'
+  language-unavailable-reload: '{language} ainda não pôde ser baixado. Clique aqui para recarregar a página: o console pode ter sido atualizado.'
 common:
   new: Novo
   create: Criar
@@ -8,7 +10,7 @@ common:
   edit: Editar
   update: Atualizar
   save: Salvar
-  save-changes: Salvar Alterações
+  save-changes: Salvar alterações
   delete: Excluir
   delete-selected: Excluir Selecionados
   delete-selected-count: Excluir {count} Selecionados
@@ -40,7 +42,7 @@ common:
   proceed: Prosseguir
   select: Selecionar
   deselect: Desmarcar
-  search: Pesquisar
+  search: Buscar
   filter: Filtrar
   sort: Ordenar
   view-all: Ver Todos
@@ -65,11 +67,11 @@ common:
   panel: Painel
   card: Cartão
   tab: Aba
-  modal: Modal
+  modal: Janela modal
   dialog: Diálogo
   menu: Menu
-  dropdown: Dropdown
-  tooltip: Tooltip
+  dropdown: Lista suspensa
+  tooltip: Dica
   sidebar: Barra Lateral
   toolbar: Barra de Ferramentas
   footer: Rodapé
@@ -77,7 +79,7 @@ common:
   title: Título
   subtitle: Legenda
   description: Descrição
-  placeholder: Placeholder
+  placeholder: Texto de exemplo
   label: Etiqueta
   button: Botão
   icon: Ícone
@@ -85,12 +87,12 @@ common:
   link: Link
   badge: Distintivo
   tag: Etiqueta
-  banner: Banner
+  banner: Faixa
   step: Passo
   progress: Progresso
   map: Mapa
   board: Quadro
-  loading: Carregando
+  loading: Carregando…
   loading-resource: Carregando {resource}
   saving: Salvando
   processing: Processando
@@ -108,15 +110,15 @@ common:
   inactive: Inativo
   enabled: Habilitado
   disabled: Desabilitado
-  online: Online
-  offline: Offline
+  online: Conectado
+  offline: Sem conexão
   pending: Pendente
   archived: Arquivado
   hidden: Oculto
   visible: Visível
   empty: Vazio
   not-found: Não Encontrado
-  no-results: Sem Resultados
+  no-results: Nenhum resultado
   try-again: Tente Novamente
   are-you-sure: Você tem certeza?
   changes-saved: Alterações salvas com sucesso.
@@ -139,7 +141,7 @@ common:
   change-password: Alterar Senha
   password: Senha
   confirm-password: Confirmar Senha
-  email: Email
+  email: E-mail
   username: Nome de Usuário
   remember-me: Lembrar-me
   welcome: Bem-vindo
@@ -287,8 +289,8 @@ common:
   zoom-out: Diminuir Zoom
   fullscreen: Tela Cheia
   exit-fullscreen: Sair da Tela Cheia
-  true: 'true'
-  false: 'false'
+  'true': 'true'
+  'false': 'false'
   ok: OK
   none-available: Nenhum Disponível
   default: Padrão
@@ -310,10 +312,8 @@ common:
   delete-resource: Excluir {resource}
   delete-resource-name: 'Excluir: {resourceName}'
   delete-resource-named: Excluir {resource} ({resourceName})
-  delete-resource-prompt: Esta ação não pode ser desfeita. Uma vez excluído, o registro
-    será removido permanentemente.
-  delete-cannot-be-undone: Esta ação não pode ser desfeita. Uma vez excluído, o registro
-    será removido permanentemente.
+  delete-resource-prompt: Esta ação não pode ser desfeita. Uma vez excluído, o registro será removido permanentemente.
+  delete-cannot-be-undone: Esta ação não pode ser desfeita. Uma vez excluído, o registro será removido permanentemente.
   create-resource: Criar {resource}
   edit-resource: Editar {resource}
   edit-resource-details: Editar detalhes de {resource}
@@ -331,8 +331,33 @@ common:
   resource-deleted-success: '{resource} ({resourceName}) excluído com sucesso.'
   resource-deleted: '{resource} ({resourceName}) excluído.'
   continue-without-saving: Continuar sem salvar?
-  continue-without-saving-prompt: Você tem alterações não salvas neste {resource}.
-    Continuar irá descartá-las. Clique em Continuar para prosseguir.
+  continue-without-saving-prompt: Você tem alterações não salvas neste {resource}. Continuar irá descartá-las. Clique em Continuar para prosseguir.
+  close-and-save: Fechar e salvar
+  your-profile: Seu perfil
+  date-of-birth: Data de nascimento
+  organization: Organização
+  two-factor: Autenticação em dois fatores
+  activity: Atividade
+  authentication: Autenticação
+  phone: Telefone
+  placeholders:
+    password: Sua senha
+    current-password: Sua senha atual
+    new-password: Escolha uma senha
+    password-again: Digite novamente
+    emailed-code: Código enviado por e-mail
+    full-name: Seu nome completo
+    organization: Transportadora Exemplo
+  country: País
+  currency: Moeda
+  filter-by-field: Filtrar por {field}
+  timezone: Fuso horário
+  'yes': Sim
+  'no': Não
+  resource-actions: Ações de {resource}
+  resource-location: Localização de {resource}
+  changelog: Novidades
+  reload: Recarregar
 resource:
   alert: Alerta
   alerts: Alertas
@@ -388,6 +413,7 @@ resource:
   user-devices: Dispositivos do Usuário
   user: Usuário
   users: Usuários
+  country: País
 dropzone:
   file: arquivo
   drop-to-upload: Solte para enviar
@@ -397,17 +423,14 @@ dropzone:
   upload-documents: Enviar Documentos
   upload-documents-files: Enviar Documentos e Arquivos
   upload-avatar-files: Enviar Avatares Personalizados
-  dropzone-supported-images-videos: Arraste e solte arquivos de imagem e vídeo nesta
-    área
+  dropzone-supported-images-videos: Arraste e solte arquivos de imagem e vídeo nesta área
   dropzone-supported-avatars: Arraste e solte arquivos SVG ou PNG
   dropzone-supported-files: Arraste e solte arquivos nesta área
   or-select-button-text: ou selecione arquivos para enviar.
   upload-queue: Fila de Envio
   uploading: Enviando...
 two-fa-enforcement-alert:
-  message: Para aumentar a segurança da sua conta, sua organização exige Autenticação
-    de Dois Fatores (2FA). Ative a 2FA nas configurações da sua conta para uma camada
-    adicional de proteção.
+  message: Para aumentar a segurança da sua conta, sua organização exige Autenticação de Dois Fatores (2FA). Ative a 2FA nas configurações da sua conta para uma camada adicional de proteção.
   button-text: Configurar 2FA
 comment-thread:
   publish-comment-button-text: Publicar comentário
@@ -435,6 +458,14 @@ dashboard-widget-panel:
   widget-name: Widget {widgetName}
   select-widgets: Selecionar Widgets
   close-and-save: Fechar e Salvar
+  filter-widgets: Buscar indicadores…
+  no-widgets-match: Nenhum indicador corresponde aos filtros.
+  tab-all: Todos
+  tab-default: Recomendados
+  tab-added: No painel
+  badge-default: Padrão
+  add: Adicionar
+  add-another: Adicionar outro
 filters-picker:
   filters: Filtros
   filter-data: Filtrar Dados
@@ -463,17 +494,14 @@ component:
     upload-documents: Enviar Documentos
     upload-documents-files: Enviar Documentos e Arquivos
     upload-avatar-files: Enviar Avatares Personalizados
-    dropzone-supported-images-videos: Arraste e solte arquivos de imagem e vídeo nesta
-      área
+    dropzone-supported-images-videos: Arraste e solte arquivos de imagem e vídeo nesta área
     dropzone-supported-avatars: Arraste e solte arquivos SVG ou PNG
     dropzone-supported-files: Arraste e solte arquivos nesta área
     or-select-button-text: ou selecione arquivos para enviar.
     upload-queue: Fila de Envio
     uploading: Enviando...
   two-fa-enforcement-alert:
-    message: Para aumentar a segurança da sua conta, sua organização exige Autenticação
-      de Dois Fatores (2FA). Ative o 2FA nas configurações da sua conta para uma camada
-      adicional de proteção.
+    message: Para aumentar a segurança da sua conta, sua organização exige Autenticação de Dois Fatores (2FA). Ative o 2FA nas configurações da sua conta para uma camada adicional de proteção.
     button-text: Configurar 2FA
   comment-thread:
     publish-comment-button-text: Publicar comentário
@@ -496,23 +524,56 @@ component:
     delete-dashboard: Excluir painel
     save-dashboard: Salvar Painel
     you-cannot-delete-this-dashboard: Você não pode excluir este painel.
-    are-you-sure-you-want-delete-dashboard: Tem certeza de que deseja excluir este
-      {dashboardName}?
+    are-you-sure-you-want-delete-dashboard: Tem certeza de que deseja excluir este {dashboardName}?
+    create-to-customize-hint: Crie um painel para personalizar os indicadores.
+    customize: Personalizar
+    done: Concluir
+    widget: Indicador
+    more: Mais ações do painel
+    period:
+      label: Período
+      today: Hoje
+      week: Semana
+      month: Mês
   dashboard-widget-panel:
     widget-name: Widget {widgetName}
     select-widgets: Selecionar Widgets
     close-and-save: Fechar e Salvar
+  update-notice:
+    info-message: A versão {latest} está disponível. Esta instalação usa a versão {current}.
+    warning-message: A versão {current} não é mais suportada. Atualize para {latest} para continuar recebendo correções.
+    critical-message: A versão {current} não tem uma correção de segurança. Atualize para {latest} o quanto antes.
+    advisory: 'Corrigido em {version}:'
+    advisory-link: Aviso de segurança
+    release-notes: Notas da versão
+    upgrade-guide: Guia de atualização
+    dismiss: Dispensar
+  fleetbase-blog:
+    title: Blog do fornecedor
+    subtitle: Novidades e versões da equipe do fornecedor
+    visit-blog: Visitar blog
+    empty: Nenhum artigo disponível no momento.
+  github-card:
+    title: Código no GitHub
+    subtitle: Código aberto no GitHub
+    star: Favoritar
+    star-repository: Favoritar o repositório no GitHub
+    default-description: Sistema operacional de logística e cadeia de suprimentos.
+    latest-release: Última versão
+    stats: Estatísticas do repositório
+    stars: Favoritos
+    watchers: Observadores
+    forks: Ramificações
+    issues: Pendências
 services:
   dashboard-service:
-    create-dashboard-success-notification: Novo painel `{dashboardName}` criado com
-      sucesso.
+    create-dashboard-success-notification: Novo painel `{dashboardName}` criado com sucesso.
     delete-dashboard-success-notification: Painel `{dashboardName}` foi excluído.
 auth:
   verification:
     header-title: Verificação de Conta
     title: Verifique seu endereço de e-mail
-    message-text: <strong>Quase pronto!</strong><br> Verifique seu e-mail para um
-      código de verificação.
+    message-text: <strong>Quase pronto!</strong><br> Verifique seu e-mail para um código de verificação.
     verification-code-text: Digite o código de verificação que você recebeu por e-mail.
     verification-input-label: Código de Verificação
     verify-button-text: Verificar e Continuar
@@ -522,42 +583,69 @@ auth:
       alternative-choice: Use as opções alternativas abaixo para verificar sua conta.
       resend-email: Reenviar E-mail
       send-by-sms: Enviar por SMS
+    heading: Confirme seu e-mail
+    sent: Enviamos um código de 6 dígitos por e-mail.
+    sent-to: Enviamos um código de 6 dígitos para
   two-fa:
     verify-code:
       verification-code: Código de Verificação
       check-title: Verifique seu e-mail ou telefone
-      check-subtitle: Enviamos um código de verificação para você. Digite o código
-        abaixo para concluir o processo de login.
-      expired-help-text: Seu código de autenticação 2FA expirou. Você pode solicitar
-        outro código se precisar de mais tempo.
+      check-subtitle: Enviamos um código de verificação para você. Digite o código abaixo para concluir o processo de login.
+      expired-help-text: Seu código de autenticação 2FA expirou. Você pode solicitar outro código se precisar de mais tempo.
       resend-code: Reenviar Código
       verify-code: Verificar Código
       cancel-two-factor: Cancelar Autenticação de Dois Fatores
       invalid-session-error-notification: Sessão inválida. Por favor, tente novamente.
       verification-successful-notification: Verificação bem-sucedida!
-      verification-code-expired-notification: O código de verificação expirou. Por
-        favor, solicite um novo.
-      verification-code-failed-notification: Falha na verificação. Por favor, tente
-        novamente.
+      verification-code-expired-notification: O código de verificação expirou. Por favor, solicite um novo.
+      verification-code-failed-notification: Falha na verificação. Por favor, tente novamente.
+      eyebrow: Etapa 2 · Verificação em duas etapas
+      expires-in: O código expira em
+      expired-short: Código expirado.
+      verify-and-continue: Verificar e continuar
+      back-to-sign-in: Voltar para a entrada
+      too-many-attempts-notification: Muitos códigos incorretos. Entre novamente.
+      authenticator-title: Abra seu aplicativo autenticador
+      authenticator-subtitle: Digite o código de 6 dígitos que o aplicativo autenticador mostra para esta conta.
+      recovery-code-title: Digite um código de recuperação
+      recovery-code-subtitle: Use um dos códigos de recuperação que você guardou ao configurar o aplicativo autenticador. Cada código funciona uma vez.
+      use-recovery-code: Usar um código de recuperação
+      use-authenticator-code: Usar o aplicativo autenticador
+      send-code-instead: Enviar um código para mim
     resend-code:
       verification-code-resent-notification: Novo código de verificação enviado.
-      verification-code-resent-error-notification: Erro ao reenviar código de verificação.
-        Por favor, tente novamente.
+      verification-code-resent-error-notification: Erro ao reenviar código de verificação. Por favor, tente novamente.
+    heading: Digite seu código de 6 dígitos
+    from-app: Do seu aplicativo autenticador
+    from-email: Enviamos por e-mail
+    from-text: Enviamos por mensagem de texto
+    wrong-code: Esse código não está correto. Use o mais recente.
+    another-way: Tentar de outra forma
+    app: Aplicativo autenticador
+    app-hint: O código de 6 dígitos exibido agora
+    send-hint: Por e-mail ou mensagem de texto
+    recovery: Código de recuperação
+    recovery-hint: Um dos códigos que você guardou
+    recovery-once: Cada código funciona uma vez.
   forgot-password:
     success-message: Verifique seu e-mail para continuar!
     is-sent:
       title: Quase lá!
-      message: <strong>Confira seu e-mail!</strong><br> Enviamos um link mágico para
-        o seu e-mail que permitirá redefinir sua senha. O link expira em 15 minutos.
+      message: <strong>Confira seu e-mail!</strong><br> Enviamos um link mágico para o seu e-mail que permitirá redefinir sua senha. O link expira em 15 minutos.
     not-sent:
       title: Esqueceu sua senha?
-      message: <strong>Não se preocupe, estamos aqui para ajudar.</strong><br> Digite
-        o e-mail que você usa para entrar no {appName} e enviaremos um link seguro
-        para redefinir sua senha.
+      message: <strong>Não se preocupe, estamos aqui para ajudar.</strong><br> Digite o e-mail que você usa para entrar no {appName} e enviaremos um link seguro para redefinir sua senha.
     form:
       email-label: Seu endereço de e-mail
       submit-button: OK, envie-me um link mágico!
       nevermind-button: Deixa pra lá
+    lede: Enviaremos um link por e-mail para você escolher uma nova.
+    send-link: Enviar link por e-mail
+    check-email: Verifique seu e-mail
+    check-email-text: Se houver uma conta para este endereço, um link está a caminho de
+    link-lasts: O link funciona por 15 minutos.
+    wait-to-resend: Você pode pedir outro em 5 minutos.
+    another-email: Usar outro e-mail
   login:
     title: Faça login na sua conta
     no-identity-notification: Esqueceu de digitar seu e-mail?
@@ -565,9 +653,10 @@ auth:
     unverified-notification: Sua conta precisa ser verificada para continuar.
     password-reset-required: É necessário redefinir a senha para continuar.
     failed-attempt:
-      message: <strong>Esqueceu sua senha?</strong><br> Clique no botão abaixo para
-        redefinir sua senha.
+      message: <strong>Esqueceu sua senha?</strong><br> Clique no botão abaixo para redefinir sua senha.
       button-text: Ok, me ajude a redefinir!
+      title: Três tentativas não funcionaram
+      send-link: Enviar link de redefinição
     form:
       email-label: Endereço de e-mail
       password-label: Senha
@@ -575,42 +664,61 @@ auth:
       forgot-password-label: Esqueceu sua senha?
       sign-in-button: Entrar
       create-account-button: Criar uma nova conta
+      keep-signed-in: Manter conectado
+      email-placeholder: voce@empresa.com
+      show-password: Mostrar
+      hide-password: Ocultar
+      show-password-label: Mostrar senha
+      hide-password-label: Ocultar senha
     oauth:
-      divider: 'Ou continuar com'
-      continue-with: 'Continuar com {provider}'
-      signing-in: 'Entrando...'
-      finish-signup: 'Conclua a configuração da sua conta Expedição para continuar.'
-      connected-accounts: 'Contas conectadas'
-      connected-accounts-help: 'Entre com um provedor em vez de uma senha. Você pode conectar mais de um.'
-      linked-heading: 'Conectadas'
-      available-heading: 'Disponíveis para conectar'
-      link-button: 'Conectar'
-      unlink-button: 'Desconectar'
-      unlink-title: 'Desconectar {provider}?'
-      unlink-body: 'Você não poderá mais entrar com {provider}. Você pode conectá-lo novamente depois.'
-      linked: 'Provedor conectado à sua conta.'
+      divider: Ou continuar com
+      continue-with: Continuar com {provider}
+      signing-in: Entrando...
+      finish-signup: Conclua a configuração da sua conta Expedição para continuar.
+      connected-accounts: Contas conectadas
+      connected-accounts-help: Entre com um provedor em vez de uma senha. Você pode conectar mais de um.
+      linked-heading: Conectadas
+      available-heading: Disponíveis para conectar
+      link-button: Conectar
+      unlink-button: Desconectar
+      unlink-title: Desconectar {provider}?
+      unlink-body: Você não poderá mais entrar com {provider}. Você pode conectá-lo novamente depois.
+      linked: Provedor conectado à sua conta.
       auto-linked: '{provider} agora está conectado à sua conta. A partir de agora você pode entrar com ele.'
-      existing-account: 'Você já tem uma conta, então fizemos seu login.'
+      existing-account: Você já tem uma conta, então fizemos seu login.
       unlinked: '{provider} desconectado.'
       errors:
-        generic: 'Não foi possível concluir o login. Tente novamente.'
-        access-denied: 'O login foi cancelado.'
-        provider-error: 'O provedor de login relatou um problema. Tente novamente.'
-        provider-disabled: 'Esse método de login não está disponível.'
-        invalid-state: 'Esse link de login não é mais válido. Tente novamente.'
-        exchange-failed: 'Não foi possível contatar o provedor de login. Tente novamente.'
-        expired: 'Essa sessão de login expirou. Tente novamente.'
-        hosted-domain: 'Sua conta não pertence a um domínio permitido.'
-        registration-disabled: 'Novos cadastros não estão disponíveis.'
-        link-required: 'Já existe uma conta com este e-mail. Entre e vincule este provedor nas configurações da sua conta.'
-        customer-account: 'Contas de cliente devem entrar pelo portal do cliente.'
-        not-verified: 'Sua conta precisa ser verificada para continuar.'
-        rate-limited: 'Muitas tentativas. Tente novamente em breve.'
-        already-linked: 'Esse provedor já está conectado à sua conta.'
-        identity-already-linked: 'Essa conta já está conectada a outro usuário do Expedição.'
-        last-credential: 'Defina uma senha ou conecte outro provedor primeiro, ou você não conseguirá entrar.'
-        link-failed: 'Não foi possível conectar esse provedor. Tente novamente.'
+        generic: Não foi possível concluir o login. Tente novamente.
+        access-denied: O login foi cancelado.
+        provider-error: O provedor de login relatou um problema. Tente novamente.
+        provider-disabled: Esse método de login não está disponível.
+        invalid-state: Esse link de login não é mais válido. Tente novamente.
+        exchange-failed: Não foi possível contatar o provedor de login. Tente novamente.
+        expired: Essa sessão de login expirou. Tente novamente.
+        hosted-domain: Sua conta não pertence a um domínio permitido.
+        registration-disabled: Novos cadastros não estão disponíveis.
+        link-required: Já existe uma conta com este e-mail. Entre e vincule este provedor nas configurações da sua conta.
+        customer-account: Contas de cliente devem entrar pelo portal do cliente.
+        not-verified: Sua conta precisa ser verificada para continuar.
+        rate-limited: Muitas tentativas. Tente novamente em breve.
+        already-linked: Esse provedor já está conectado à sua conta.
+        identity-already-linked: Essa conta já está conectada a outro usuário do Expedição.
+        last-credential: Defina uma senha ou conecte outro provedor primeiro, ou você não conseguirá entrar.
+        link-failed: Não foi possível conectar esse provedor. Tente novamente.
+      or: ou
+      not-signed-in: Você não está conectado
     slow-connection-message: Problemas de conexão detectados.
+    heading-app: Entrar no {appName}
+    password-heading: Digite sua senha
+    another-way: Entrar de outra forma
+    change: Alterar
+    email-reset-link: Enviar link de redefinição
+    back-to-password: Voltar para a senha
+    eyebrow: Etapa 1 · Entrar
+    heading: Bem-vindo de volta
+    lede: Entre no console do Expedição.
+    new-to-fleetbase: Primeira vez no Expedição?
+    create-organization: Criar uma organização
   reset-password:
     success-message: Sua senha foi redefinida! Faça login para continuar.
     invalid-verification-code: Este link para redefinir a senha é inválido ou expirou.
@@ -627,18 +735,44 @@ auth:
         help-text: Digite uma senha com pelo menos 6 caracteres para continuar.
       submit-button: Redefinir senha
       back-button: Voltar
+    heading: Escolha uma nova senha
+    save: Salvar senha
   confirm-email-change:
-    success-message: Your email address has been updated.
-    invalid-verification-code: This email change link is invalid or expired.
-    title: Confirm email change
+    success-message: Seu endereço de e-mail foi atualizado.
+    invalid-verification-code: Este link de alteração de e-mail é inválido ou expirou.
+    title: Confirmar alteração de e-mail
     message-text: Confirm this change to update the login email for your Expedição account.
     form:
       code:
-        label: Confirmation code
-        help-text: The confirmation code from your email.
-      submit-button: Confirm Email Change
-      back-button: Back
-
+        label: Código de confirmação
+        help-text: O código de confirmação enviado por e-mail.
+      submit-button: Confirmar alteração de e-mail
+      back-button: Voltar
+    heading: Este é o seu novo e-mail?
+    lede: Confirme para entrar com ele de agora em diante.
+    confirm: Sim, confirmar
+  password-rule: 8 caracteres ou mais, com letras maiúsculas e minúsculas, um número e um símbolo.
+  code:
+    label: Código de 6 dígitos
+    nothing-yet: Não recebeu nada ainda?
+    send-again: Enviar novamente
+    send-new: Enviar um novo código
+    text-instead: Enviar por mensagem de texto
+  verify-contact:
+    invalid-link: Este link de verificação é inválido ou expirou.
+    email-title: Verifique seu endereço de e-mail
+    phone-title: Verifique seu número de telefone
+    email-message: Confirme que este endereço de e-mail pertence a você.
+    phone-message: Confirme que este número de telefone pertence a você.
+    email-verified: Seu endereço de e-mail foi verificado.
+    phone-verified: Seu número de telefone foi verificado.
+    continue-button: Continuar
+    form:
+      code:
+        label: Código de verificação
+        help-text: O código de verificação do seu e-mail ou mensagem de texto.
+      submit-button: Verificar
+      back-button: Voltar
 console:
   create-or-join-organization:
     modal-title: Criar ou entrar em uma organização
@@ -646,10 +780,12 @@ console:
     create-success-notification: Você criou uma nova organização!
   switch-organization:
     modal-title: Tem certeza que deseja mudar para a organização {organizationName}?
-    modal-body: Ao confirmar, sua conta permanecerá conectada, mas sua organização
-      principal será alterada.
+    modal-body: Ao confirmar, sua conta permanecerá conectada, mas sua organização principal será alterada.
     modal-accept-button-text: Sim, quero mudar de organização
     success-notification: Você mudou de organização
+    unsaved-title: Abrir {organizationName}?
+    unsaved-body: Você tem configurações não salvas. Abrir outra organização descarta essas alterações.
+    unsaved-accept: Abrir {organizationName}
   account:
     index:
       upload-new: Enviar novo
@@ -668,9 +804,10 @@ console:
       filesystem: Sistema de Arquivos
       queue: Fila
       socket: Socket
-      oauth: 'Login OAuth'
-      oauth-apps: "Apps OAuth"
+      oauth: Login OAuth
+      oauth-apps: Apps OAuth
       push-notifications: Notificações Push
+      platform-api-token: Token da API da plataforma
     schedule-monitor:
       schedule-monitor: Monitor de Agendamento
       task-logs-for: 'Logs da Tarefa Para: '
@@ -692,7 +829,7 @@ console:
       filesystem:
         title: Configuração do Sistema de Arquivos
       oauth:
-        title: 'Configuração do login OAuth'
+        title: Configuração do login OAuth
       mail:
         title: Configuração de Email
       notification-channels:
@@ -708,7 +845,7 @@ console:
       icon-text: Ícone
       upload-new: Enviar novo
       reset-default: Redefinir para padrão
-      logo-text: Logo
+      logo-text: Logotipo
       theme: Tema Padrão
     index:
       total-users: Total de Usuários
@@ -725,9 +862,33 @@ console:
         owner-email-column: Email do Proprietário
         users-count-column: Usuários
         phone-column: Telefone
-        email-column: Email
+        email-column: E-mail
       users:
         title: Usuários
+    unavailable: A administração do sistema não pôde ser carregada. Verifique sua conexão e clique aqui para tentar novamente.
+    unavailable-reload: A administração do sistema ainda não pôde ser carregada. Clique aqui para recarregar a página.
+    platform-api-token:
+      title: Token da API da plataforma
+      description: Gerencie o token da API da plataforma usado por integrações confiáveis para acessar endpoints protegidos.
+      loading: Carregando o status do token da API da plataforma...
+      status: Status
+      configured: Configurado
+      not-configured: Não configurado
+      last-rotated: Última rotação
+      last-used: Último uso
+      never: Nunca
+      generate-token: Gerar token
+      rotate-token: Rotacionar token
+      revoke-token: Revogar token
+      one-time-warning: Copie este token agora. Ele não será mostrado novamente.
+      rotate-confirm-title: Rotacionar o token da API da plataforma?
+      rotate-warning: Rotacionar este token invalida imediatamente as integrações que usam o token anterior.
+      revoke-confirm-title: Revogar o token da API da plataforma?
+      revoke-warning: Revogar desativa o acesso com token aos endpoints protegidos da plataforma.
+      generated: Token da API da plataforma gerado.
+      rotated: Token da API da plataforma rotacionado.
+      revoked: Token da API da plataforma revogado.
+      copied: Token da API da plataforma copiado para a área de transferência.
   settings:
     index:
       title: Configurações da Organização
@@ -737,7 +898,7 @@ console:
       organization-currency: Moeda da organização
       organization-id: ID da organização
       organization-branding: Marca da Organização
-      logo: Logo
+      logo: Logotipo
       logo-help-text: Logo da sua organização.
       upload-new-logo: Enviar novo logo
       backdrop: Plano de fundo
@@ -747,8 +908,7 @@ console:
       select-timezone: Selecione o fuso horário.
   extensions:
     title: Extensões chegando em breve!
-    message: Por favor, volte nas próximas versões enquanto preparamos o lançamento
-      do repositório e marketplace de Extensões.
+    message: Por favor, volte nas próximas versões enquanto preparamos o lançamento do repositório e marketplace de Extensões.
   notifications:
     select-all: Selecionar Tudo
     mark-as-read: Marcar como Lido
@@ -757,49 +917,58 @@ console:
 invite:
   for-users:
     invitation-message: Você foi convidado para se juntar à {companyName}
-    invitation-sent-message: Você foi convidado para se juntar à organização {companyName}
-      no {appName}. Para aceitar este convite, insira seu código de convite recebido
-      por e-mail e clique em continuar.
+    invitation-sent-message: Você foi convidado para se juntar à organização {companyName} no {appName}. Para aceitar este convite, insira seu código de convite recebido por e-mail e clique em continuar.
     invitation-code-sent-text: Seu código de convite
     accept-invitation-text: Aceitar Convite
+    join: Entrar em {companyName}
+    join-any: Entrar em uma organização
+    invited: Você foi convidado.
+    invited-by: '{name} convidou você.'
+    invited-by-as: '{name} convidou você como {role}.'
+    code-label: Código do convite
+    code-placeholder: 7 letras e números
+    code-help: Está no e-mail do convite. Não diferencia maiúsculas de minúsculas.
+    go-to-sign-in: Ir para a entrada
+    ended: Este convite terminou
+    ended-text: Ele foi usado, retirado ou tem mais de 48 horas. Peça um novo.
 oauth:
   authorize:
-    title: "Continuar com a Expedição"
-    loading: "Verificando a solicitação..."
-    heading: "{app} quer acessar sua conta da Expedição"
-    official: "Feito pela Expedição"
-    signed-in-as: "Conectado como {email}"
-    not-you: "Não é você?"
-    organization-label: "Organização a compartilhar"
-    organization-help: "O app só pode ver e alterar esta organização. Você pode remover o acesso dele a qualquer momento em Conta → Autenticação."
-    not-admin: "só administradores podem compartilhá-la"
-    no-organization: "Você não administra nenhuma organização que possa compartilhar. Peça a um administrador da sua organização para conectar o app."
-    your-organization: "sua organização"
-    will-be-able-to: "{app} poderá:"
-    allow: "Permitir"
-    cancel: "Cancelar"
-    footnote: "Você está compartilhando isto com {app}, não com a Expedição."
-    privacy: "Política de privacidade"
-    terms: "Termos"
-    reauthenticate: "Entre novamente para continuar..."
+    title: Continuar com a Expedição
+    loading: Verificando a solicitação...
+    heading: '{app} quer acessar sua conta da Expedição'
+    official: Feito pela Expedição
+    signed-in-as: Conectado como {email}
+    not-you: Não é você?
+    organization-label: Organização a compartilhar
+    organization-help: O app só pode ver e alterar esta organização. Você pode remover o acesso dele a qualquer momento em Conta → Autenticação.
+    not-admin: só administradores podem compartilhá-la
+    no-organization: Você não administra nenhuma organização que possa compartilhar. Peça a um administrador da sua organização para conectar o app.
+    your-organization: sua organização
+    will-be-able-to: '{app} poderá:'
+    allow: Permitir
+    cancel: Cancelar
+    footnote: Você está compartilhando isto com {app}, não com a Expedição.
+    privacy: Política de privacidade
+    terms: Termos
+    reauthenticate: Entre novamente para continuar...
     errors:
-      generic: "Não foi possível concluir esta solicitação."
-      invalid-client: "Este app não está registrado na Expedição ou foi desativado."
-      invalid-request: "O link do app não é válido. Volte ao app e tente novamente."
-      invalid-scope: "O app pediu um acesso que não tem permissão para ter."
-      no-organization: "Escolha uma organização que você administra para compartilhar com este app."
-      go-back: "Você pode fechar esta página e voltar ao app."
+      generic: Não foi possível concluir esta solicitação.
+      invalid-client: Este app não está registrado na Expedição ou foi desativado.
+      invalid-request: O link do app não é válido. Volte ao app e tente novamente.
+      invalid-scope: O app pediu um acesso que não tem permissão para ter.
+      no-organization: Escolha uma organização que você administra para compartilhar com este app.
+      go-back: Você pode fechar esta página e voltar ao app.
   connected-apps:
-    title: "Apps conectados"
-    help: "Apps em que você entrou com sua conta da Expedição e o que cada um pode fazer. Remover um app desconecta você dele e encerra o acesso na hora."
-    organization: "Tem acesso a {organization}"
-    sign-in-only: "Somente login"
-    last-used: "último uso em {date}"
-    never-used: "ainda não usado"
-    remove-button: "Remover acesso"
-    remove-title: "Remover {app}?"
-    remove-body: "{app} será desconectado e perderá o acesso na hora. Para usá-lo de novo, você precisará autorizá-lo novamente."
-    removed: "{app} não tem mais acesso."
+    title: Apps conectados
+    help: Apps em que você entrou com sua conta da Expedição e o que cada um pode fazer. Remover um app desconecta você dele e encerra o acesso na hora.
+    organization: Tem acesso a {organization}
+    sign-in-only: Somente login
+    last-used: último uso em {date}
+    never-used: ainda não usado
+    remove-button: Remover acesso
+    remove-title: Remover {app}?
+    remove-body: '{app} será desconectado e perderá o acesso na hora. Para usá-lo de novo, você precisará autorizá-lo novamente.'
+    removed: '{app} não tem mais acesso.'
 onboard:
   index:
     title: Crie sua conta
@@ -812,21 +981,34 @@ onboard:
     phone: Número de telefone
     phone-help-text: Seu número de telefone
     organization-name: Nome da organização
-    organization-help-text: O nome da sua organização, todos os seus serviços e recursos
-      serão gerenciados sob esta organização, depois você pode criar quantas organizações
-      quiser ou precisar.
+    organization-help-text: O nome da sua organização, todos os seus serviços e recursos serão gerenciados sob esta organização, depois você pode criar quantas organizações quiser ou precisar.
     password: Digite uma senha
     password-help-text: Sua senha, certifique-se de que seja uma boa.
     confirm-password: Confirme sua senha
     confirm-password-help-text: Apenas para confirmar a senha que você digitou acima.
-    oauth-verified: 'Sua identidade foi verificada. Não é necessária senha — você entrará com seu provedor.'
-    oauth-divider: 'Ou cadastre-se com e-mail'
+    oauth-verified: Sua identidade foi verificada. Não é necessária senha — você entrará com seu provedor.
+    oauth-divider: Ou cadastre-se com e-mail
     continue-button-text: Continuar
+    you-title: Como devemos chamar você?
+    organization-title: Dê um nome à sua organização
+    organization-lede: Normalmente, o nome da sua empresa.
+    organization-help: 4 caracteres ou mais. Você pode alterar depois.
+    routing-title: Ativar distâncias por estrada?
+    routing-lede: Rotas e previsões de chegada que seguem as ruas reais.
+    routing-on: Usar roteirização do Expedição
+    routing-on-hint: Grátis, 500 rotas por dia
+    routing-off: Agora não
+    routing-off-hint: Linhas retas até você ativar
+    routing-shares: Registra esta instalação no serviço de roteirização usando seu e-mail e este endereço, e envia coordenadas de rota.
+    create-account: Criar conta
+    have-an-account: Já tem uma conta?
+    sign-in: Entrar
+    hosted-routing-label: Usar roteirização hospedada (grátis)
+    hosted-routing-help-text: 'Distâncias por estrada, previsões de chegada e rotas no mapa: 500 rotas por dia grátis.'
   verify-email:
     header-title: Verificação de Conta
     title: Verifique seu endereço de e-mail
-    message-text: <strong>Quase lá!</strong><br> Verifique seu e-mail para um código
-      de verificação.
+    message-text: <strong>Quase lá!</strong><br> Verifique seu e-mail para um código de verificação.
     verification-code-text: Digite o código de verificação que você recebeu por e-mail.
     verification-input-label: Código de Verificação
     verify-button-text: Verificar e Continuar
@@ -836,12 +1018,30 @@ onboard:
       alternative-choice: Use as opções alternativas abaixo para verificar sua conta.
       resend-email: Reenviar E-mail
       send-by-sms: Enviar por SMS
+  shell:
+    title: Configurar o Expedição
+    exit: Salvar e sair
+  steps:
+    signup:
+      title: Sua conta
+      description: Você e sua organização
+    verify-email:
+      title: Verifique seu e-mail
+      description: Digite o código que enviamos por e-mail
 install:
   not-configured-title: Expedição is not installed or configured
   not-configured-message: Complete setup from the Expedição CLI or application container, then reload this page once the database, migrations, and seed data are ready.
-  running-locally-docs: See running locally docs
-  cloud-docs: See cloud deployment docs
-  refreshing: Installation complete, refreshing...
+  running-locally-docs: Ver documentação de execução local
+  cloud-docs: Ver documentação de implantação em nuvem
+  refreshing: Instalação concluída, recarregando...
+  heading: Configurar o Expedição
+  lede: Ainda não está configurado. Onde está sendo executado?
+  this-computer: Neste computador
+  this-computer-hint: Docker ou linha de comando
+  server: Em um servidor
+  server-hint: Nuvem ou hospedagem própria
+  check: Já executei a configuração
+  check-hint: Verificar novamente
 layout:
   header:
     menus:
@@ -853,3 +1053,94 @@ layout:
         view-profile: Ver perfil
         keyboard-shortcuts: Mostrar atalhos de teclado
         changelog: Registro de alterações
+boot:
+  opening: Abrindo {page}
+  still: Ainda abrindo {page}
+  modules: '{done} de {total} módulos prontos'
+  slow: Isso está mais demorado que o normal
+  slowFiles: Os arquivos do console ainda estão sendo baixados.
+  slowModule: '{name} não respondeu por {seconds} segundos.'
+  slowServer: O servidor não respondeu por {seconds} segundos.
+  offline: Não foi possível conectar ao serviço
+  offlineRetry: Tentando novamente em {seconds} segundos.
+  offlineNow: Tentando novamente agora.
+  offlineDesk: O layout vem deste computador. Nada aqui está ao vivo.
+  failedFile: Uma parte do console não foi baixada
+  failedFileBody: Recarregue para tentar novamente. Se continuar acontecendo, verifique a conexão ou fale com o administrador.
+  failed: O console não pôde iniciar
+  failedBody: Recarregue para tentar novamente. Se continuar acontecendo, envie os passos abaixo ao administrador.
+  skip: Iniciar sem {name}
+  reload: Recarregar
+  retry: Tentar agora
+  show: Mostrar passos
+  hide: Ocultar passos
+  ready: '{page} pronto'
+  files: Arquivos do console
+  module: Módulos
+  account: Sua conta
+  workspace: Seu espaço de trabalho
+  page: Página
+  signin: entrada
+  unavailable: 'Iniciado sem: {names}. O restante funciona. Recarregue para tentar novamente.'
+modals:
+  set-password:
+    message: Sua conta foi criada por convite e ainda não tem uma senha. Defina uma agora para concluir a proteção da conta.
+    new-password: Nova senha
+    confirm-password: Confirmar senha
+    help-text: Digite uma senha com pelo menos 6 caracteres para continuar.
+menu:
+  operations: Operações
+  dashboard: Painel
+  orders: Pedidos
+  routes: Rotas
+  orchestrator: Orquestrador
+  scheduler: Programação
+  order-config: Configurações de pedido
+  service-rates: Tarifas de serviço
+  resources: Recursos
+  drivers: Motoristas
+  vehicles: Veículos
+  trailers: Reboques
+  fleets: Frotas
+  vendors: Fornecedores
+  customers: Clientes
+  contacts: Contatos
+  places: Locais
+  fuel-reports: Relatórios de combustível
+  fuel-transactions: Transações de combustível
+  issues: Ocorrências
+  maintenance: Manutenção
+  inspection-forms: Formulários de inspeção
+  inspections: Inspeções
+  schedules: Programação de manutenção
+  work-orders: Ordens de serviço
+  maintenances: Manutenções
+  equipment: Equipamentos
+  parts: Peças
+  connectivity: Conectividade
+  telematics: Telemetria
+  fuel-providers: Integrações de combustível
+  carriers: Transportadoras
+  devices: Dispositivos
+  sensors: Sensores
+  events: Eventos
+  analytics: Análises
+  reports: Relatórios
+  delivery-attempts: Tentativas de entrega
+  settings: Configurações
+  navigator-app: App do motorista
+  driver-pay: Pagamento de motoristas
+  customer-apps: Aplicativos de clientes
+  map: Mapa
+  payments: Pagamentos
+  notifications: Notificações
+  push-apps: Aplicativos de notificação
+  routing: Roteirização
+  dispatch: Despacho
+  orchestrator-settings: Orquestrador
+  scheduling: Programação
+  tracking-page: Página de rastreamento
+  telematics-settings: Telemetria
+  custom-fields: Campos personalizados
+  avatars: Avatares
+  order-board: Quadro de pedidos

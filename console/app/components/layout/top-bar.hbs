@@ -1,0 +1,116 @@
+{{! P3.2 — override de layout/top-bar (origem @fleetbase/ember-ui@0.5.0, AGPL na zona).
+    Removidos: sandbox/Test mode, Criar organização, Entrar com código, convites, idioma estrangeiro,
+    docs/updates/What's new do fornecedor, admin de sistema. PT-BR conforme mapa P3.2. }}
+<div class="fb-top-bar fb-chrome-surface" ...attributes>
+    <Layout::ConnectionBanner />
+    <button type="button" class="fb-top-bar-search" aria-label="Buscar em tudo, {{this.searchShortcut}}" aria-keyshortcuts="Meta+K Control+K" {{on "click" this.openSearch}}>
+        <FaIcon @icon="magnifying-glass" @size="sm" aria-hidden="true" />
+        <span class="fb-top-bar-search-label">Buscar</span>
+        <kbd class="fb-top-bar-kbd">{{this.searchShortcut}}</kbd>
+    </button>
+    <div id="view-header-actions" class="fb-top-bar-slot"></div>
+    <div id="view-header-tray-items" class="fb-top-bar-tray">
+        <RegistryYield @registry="header-tray-items" as |RegistryComponent|>
+            <RegistryComponent @header={{this}} />
+        </RegistryYield>
+        <Layout::NotificationPanel @onClickNotification={{@onClickNotification}} />
+        <ChatTray @variant="card" />
+    </div>
+    {{#if @environment}}
+        <span class="fb-env-chip is-{{this.environmentTone}}"><span class="fb-env-chip-dot" aria-hidden="true"></span>{{@environment}}</span>
+    {{/if}}
+    {{! Organização atual em modo leitura: troca de organização é pelo fluxo Nexus/BFF. }}
+    <span class="fb-top-bar-org nexus-org-static" aria-label="Organização: {{this.currentUser.companyName}}" title={{this.currentUser.companyName}}>
+        <span class="fb-org-badge" aria-hidden="true">{{this.companyInitial}}</span>
+        <span class="nexus-org-static-name">{{this.currentUser.companyName}}</span>
+    </span>
+    <Layout::ChromeMenu class="fb-top-bar-account" @ariaLabel="Conta, tema e preferências" @align="right" @triggerClass="fb-top-bar-account-trigger">
+        <:trigger>
+            <span class="fb-avatar" aria-hidden="true">{{this.userInitials}}</span>
+        </:trigger>
+        <:panel as |menu|>
+            <div class="fb-account-menu" {{will-destroy this.resetPicker}}>
+                <div class="fb-account-identity">
+                    <span class="fb-avatar is-large" aria-hidden="true">{{this.userInitials}}</span>
+                    <span class="fb-account-identity-text">
+                        <strong>{{this.currentUser.name}}</strong>
+                        <span>{{this.currentUser.roleName}}</span>
+                    </span>
+                </div>
+                <div class="fb-account-section" role="group" aria-label="Preferências">
+                    <div class="fb-account-row-wrap" role="none">
+                        <div class="fb-account-row" data-account-row="language" aria-label="Idioma: Português (Brasil)">
+                            <FaIcon @icon="globe" class="fb-account-row-icon" aria-hidden="true" />
+                            <span class="fb-account-row-label">Idioma</span>
+                            <span class="fb-account-row-value">Português (Brasil)</span>
+                        </div>
+                    </div>
+                    <div class="fb-account-row-wrap" role="none">
+                        <button
+                            type="button"
+                            role="menuitem"
+                            class="fb-account-row"
+                            aria-haspopup="menu"
+                            aria-expanded={{if (eq this.picker "timezone") "true" "false"}}
+                            data-account-row="timezone"
+                            {{on "click" (fn this.togglePicker "timezone")}}
+                        >
+                            <FaIcon @icon="clock" class="fb-account-row-icon" aria-hidden="true" />
+                            <span class="fb-account-row-label">Fuso horário</span>
+                            <span class="fb-account-row-value">{{this.currentTimezone}}</span>
+                            <FaIcon @icon={{if (eq this.picker "timezone") "chevron-left" "chevron-right"}} @size="xs" class="fb-account-row-caret" aria-hidden="true" />
+                        </button>
+                        {{#if (eq this.picker "timezone")}}
+                            <Layout::TopBar::Picker
+                                @label="Fuso horário"
+                                @placeholder="Buscar fusos horários"
+                                @options={{this.timezoneOptions}}
+                                @value={{this.currentTimezone}}
+                                @onPick={{this.pickTimezone}}
+                                @onClose={{fn this.closePicker "timezone"}}
+                            />
+                        {{/if}}
+                    </div>
+                    <div class="fb-account-theme">
+                        <span class="fb-account-row-label" aria-hidden="true">Tema</span>
+                        <div class="fb-segmented" role="radiogroup" aria-label="Tema">
+                            {{#each this.themes as |choice|}}
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    data-theme-choice={{choice.value}}
+                                    aria-checked={{if (eq this.currentTheme choice.value) "true" "false"}}
+                                    {{on "click" (fn this.changeTheme choice.value)}}
+                                >{{if (eq choice.value "light") "Claro" (if (eq choice.value "dark") "Escuro" "Sistema")}}</button>
+                            {{/each}}
+                        </div>
+                    </div>
+                </div>
+                <ul class="fb-account-section fb-account-links" role="group" aria-label="Conta e ajuda">
+                    <li role="none"><button
+                            type="button"
+                            role="menuitem"
+                            class="fb-account-link"
+                            data-account-link="profile"
+                            {{on "click" (fn menu.select (hash route="console.account.index"))}}
+                        >Minha conta</button></li>
+                    <li role="none"><a class="fb-account-link" href="/#sobre" data-account-link="about" data-nexus-about>Sobre e licenças</a></li>
+                    <li role="none"><a class="fb-account-link" href="/source" data-account-link="source" target="_blank" rel="noopener noreferrer">Código-fonte (AGPL)</a></li>
+                    {{#each @accountLinks as |link|}}
+                        <li role="none"><button
+                                type="button"
+                                role="menuitem"
+                                class="fb-account-link"
+                                data-account-link={{link.id}}
+                                {{on "click" (fn this.menuAction menu link.action link.params)}}
+                            >{{link.label}}</button></li>
+                    {{/each}}
+                </ul>
+                <div class="fb-account-section" role="group" aria-label="Sessão">
+                    <button type="button" role="menuitem" class="fb-account-link is-danger" data-account-link="sign-out" {{on "click" (fn this.menuAction menu "invalidateSession")}}>Sair</button>
+                </div>
+            </div>
+        </:panel>
+    </Layout::ChromeMenu>
+    <Layout::NoAccess />
+</div>

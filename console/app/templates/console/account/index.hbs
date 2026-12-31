@@ -5,7 +5,7 @@
     </:actions>
     <:default>
         <Settings::Section @title={{t "common.your-profile"}}>
-            <Settings::Row @label="Photo">
+            <Settings::Row @label="Foto">
                 <Image src={{this.user.avatar_url}} @fallbackSrc={{config "defaultValues.userImage"}} alt={{this.user.name}} class="console-settings-avatar" />
                 <FileUpload @name={{t "console.account.index.photos"}} @accept="image/*" @onFileAdded={{this.uploadNewPhoto}} as |queue|>
                     <a tabindex={{0}} class="btn btn-sm btn-default console-settings-upload" disabled={{queue.files.length}}>
@@ -22,7 +22,7 @@
             <Settings::Row @label={{t "common.name"}}>
                 <Input @type="text" @value={{this.user.name}} placeholder={{t "common.placeholders.full-name"}} class="form-input" aria-label={{t "common.name"}} />
             </Settings::Row>
-            <Settings::Row @label={{t "common.email"}} @sub="Change it under Sign-in & security">
+            <Settings::Row @label={{t "common.email"}} @sub="Altere em Entrada e segurança">
                 <span class="fb-settings-value">{{this.user.email}}</span>
             </Settings::Row>
             <Settings::Row @label={{t "common.phone"}} @tip={{t "console.account.index.phone"}}>

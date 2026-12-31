@@ -1,0 +1,40 @@
+{{! P3.2 — override de layout/dock/apps (origem @fleetbase/ember-ui@0.5.0, AGPL na zona). }}
+<div class="fb-dock-apps-backdrop" aria-hidden="true" {{on "pointerdown" (or @onClose (noop))}}></div>
+<section class="fb-dock-apps fb-chrome-surface is-dock-{{or @position 'left'}}" role="dialog" aria-labelledby="{{this.id}}-title" {{on "keydown" this.onKeydown}} ...attributes>
+    <header class="fb-dock-apps-header">
+        <strong id="{{this.id}}-title" class="fb-dock-apps-title">Todos os módulos</strong>
+        <button type="button" class="fb-dock-flyout-action" aria-label="Fechar" {{on "click" (or @onClose (noop))}}>
+            <FaIcon @icon="xmark" @size="sm" aria-hidden="true" />
+        </button>
+    </header>
+    <label class="fb-dock-apps-search">
+        <FaIcon @icon="magnifying-glass" @size="xs" aria-hidden="true" />
+        <input type="search" placeholder="Buscar módulo" aria-label="Buscar módulo" value={{this.query}} {{did-insert this.focusSearch}} {{on "input" this.search}} />
+    </label>
+    <div class="fb-dock-apps-body">
+        {{#if this.inDock.length}}
+            <h3 class="fb-dock-apps-heading">Fixos na barra</h3>
+            <ul class="fb-dock-apps-list" aria-label="Fixos na barra">
+                {{#each this.inDock key="id" as |entry|}}
+                    <li><Layout::Dock::AppsRow @entry={{entry}} @onOpen={{this.open}} /></li>
+                {{/each}}
+            </ul>
+        {{/if}}
+        {{#if this.more.length}}
+            <h3 class="fb-dock-apps-heading">Mais módulos</h3>
+            <ul class="fb-dock-apps-list" aria-label="Mais módulos">
+                {{#each this.more key="id" as |entry|}}
+                    <li><Layout::Dock::AppsRow @entry={{entry}} @onOpen={{this.open}} /></li>
+                {{/each}}
+            </ul>
+        {{/if}}
+        {{#if this.isEmpty}}
+            <p class="fb-dock-apps-empty">Nenhum módulo corresponde a “{{this.query}}”.</p>
+        {{/if}}
+    </div>
+    <footer class="fb-dock-apps-footer">
+        <button type="button" class="fb-dock-apps-customize" aria-expanded={{if @customizing "true" "false"}} aria-haspopup="dialog" {{on "click" (or @onCustomize (noop))}}>
+            <FaIcon @icon="sliders" @size="xs" aria-hidden="true" />Personalizar barra
+        </button>
+    </footer>
+</section>

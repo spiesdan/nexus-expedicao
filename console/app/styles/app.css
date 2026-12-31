@@ -14,3 +14,9 @@
 @import 'admin/fields.css';
 @import 'admin/layout.css';
 @import 'admin/phone.css';
+/* P3.2 — camada de tema Nexus entra por último para vencer os tokens do console/ember-ui. */
+@import 'nexus/tokens.css';
+@import 'nexus/base.css';
+@import 'nexus/map.css';
+@import 'nexus/components.css';
+@import 'nexus/auth.css';

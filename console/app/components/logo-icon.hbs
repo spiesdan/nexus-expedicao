@@ -1,0 +1,7 @@
+{{#if this.ready}}
+    {{#if this.logoSrc}}
+        <Image src={{this.logoSrc}} @fallbackSrc="/favicon.svg" height={{this.px}} width={{this.px}} class="nexus-logo-image w-{{this.size}} h-{{this.size}}" alt={{this.displayName}} ...attributes />
+    {{else}}
+        <span class="nexus-logo-text {{@class}}" ...attributes>{{this.displayName}}</span>
+    {{/if}}
+{{/if}}

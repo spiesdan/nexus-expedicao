@@ -7,7 +7,7 @@
         {{#each-in this.groupedNotifications as |groupName notifications|}}
             <Settings::Section
                 @title={{concat (smart-humanize groupName) " " (t "console.admin.notifications.notification-settings")}}
-                @tip="Who receives each notification, by email and SMS."
+                @tip="Quem recebe cada notificação, por e-mail e SMS."
             >
                 {{#each notifications as |notification|}}
                     <Settings::Row @label={{titleize notification.name}} @tip={{notification.description}} @stacked={{true}}>
@@ -17,7 +17,7 @@
                                 @options={{this.notifiables}}
                                 @selected={{get this.notificationSettings (concat (get-notification-key notification.definition notification.name) ".notifiables")}}
                                 @onChange={{fn this.onSelectNotifiable notification}}
-                                @placeholder="Select notifiables..."
+                                @placeholder="Selecionar destinatários..."
                                 @triggerClass="form-select form-input flex-1"
                                 as |notifiable|
                             >
@@ -31,20 +31,20 @@
 
         <Settings::Section
             @title="SMS"
-            @tip="A sender name such as your brand in place of a phone number, for every SMS sent for your organization. Delivery depends on local carriers: some regions require one, some block it, and you are responsible for local messaging rules."
+            @tip="Um nome remetente, como sua marca, no lugar de um número de telefone em cada SMS enviado pela sua organização. A entrega depende das operadoras locais e das regras de mensageria."
         >
-            <Settings::Row @label="Alphanumeric sender ID" @sub="Replaces the number shown as the SMS sender">
-                <Toggle @isToggled={{this.company.options.alpha_numeric_sender_id_enabled}} @onToggle={{this.toggleAlphaNumericSenderId}} aria-label="Alphanumeric sender ID" />
+            <Settings::Row @label="Remetente alfanumérico" @sub="Substitui o número exibido como remetente do SMS">
+                <Toggle @isToggled={{this.company.options.alpha_numeric_sender_id_enabled}} @onToggle={{this.toggleAlphaNumericSenderId}} aria-label="Remetente alfanumérico" />
             </Settings::Row>
             {{#if this.company.options.alpha_numeric_sender_id_enabled}}
-                <Settings::Row @label="Sender ID" @sub="Up to 11 letters or numbers" @indent={{true}}>
+                <Settings::Row @label="Identificação do remetente" @sub="Até 11 letras ou números" @indent={{true}}>
                     <input
                         type="text"
                         class="form-input"
                         maxlength="11"
                         value={{this.company.options.alpha_numeric_sender_id}}
-                        placeholder="ACMELOGIST"
-                        aria-label="Sender ID"
+                        placeholder="TRANSPORTE"
+                        aria-label="Identificação do remetente"
                         {{on "input" this.setAlphaNumericSenderId}}
                     />
                 </Settings::Row>

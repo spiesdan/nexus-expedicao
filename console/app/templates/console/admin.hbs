@@ -1,12 +1,5 @@
-{{page-title "Admin"}}
-
-{{! SH1: the dock's rail is System admin's navigation (a settings scope); each page opens in this window, search in its bar. }}
-<Admin::ShellContext />
-<Layout::Window::Controls @label="Search admin" @align="end">
-    <Admin::Search />
-</Layout::Window::Controls>
-<div class="console-admin-canvas" data-test-admin-canvas {{window-claim}}>
-    <div class="console-admin-main">
-        {{outlet}}
-    </div>
+{{page-title "Recurso indisponível"}}
+<div class="h-full w-full nexus-unavailable" role="status">
+    <h1 class="nexus-unavailable-title">Recurso indisponível</h1>
+    <p class="nexus-unavailable-text">Este recurso não está disponível neste console.</p>
 </div>

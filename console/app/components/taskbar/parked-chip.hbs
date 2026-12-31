@@ -1,0 +1,13 @@
+{{! P3.2 — override de taskbar/parked-chip (origem @fleetbase/ember-ui@0.5.0, AGPL na zona). }}
+<button
+    type="button"
+    class="fb-taskbar-parked-chip"
+    aria-label="Restaurar painel {{@label}}"
+    title="Restaurar {{@label}}"
+    {{set-css-var "--fb-module-color" @color}}
+    {{on "click" this.restore}}
+    ...attributes
+>
+    <span class="fb-taskbar-parked-dot" aria-hidden="true"></span>
+    <span class="fb-taskbar-parked-title">{{@label}}</span>
+</button>
