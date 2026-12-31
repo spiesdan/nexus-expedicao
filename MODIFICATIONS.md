@@ -35,6 +35,12 @@ componentes próprios, sem tela "Sobre e licenças" nova.
 - Bloqueio de segurança (sem redesenho): `console/app/templates/console/admin.hbs`,
   `console/app/templates/console/account/organizations.hbs`, `console/app/templates/console/settings/two-fa.hbs`
   (recurso indisponível) e remoção de `UpdateNotice`/`TwoFaEnforcementAlert` de `console/app/templates/console/home.hbs`.
+- Rotas removidas do router (O1, segurança): `console/app/router.js` e `console/router.map.js` não registram mais
+  `console.admin*` (admin/config/branding/oauth/orgs/schedule/etc.), `auth` legado (`forgot-password`,
+  `reset-password`, `two-fa`, `verification`, `confirm-email-change`, `verify-contact`), `account.organizations`
+  nem `settings.two-fa`; `router.map.js` também remove `install`, `onboard`, `invite`, `oauth`/`oauth-callback` e
+  `portal-login`. Ficam só `auth.login`, `console.home/notifications`, `account`/`settings` virtuais e a página
+  pública `/~/...`; `/source`, `/licenses` e `/legal/*` são páginas do Nexus fora do console.
 - `MODIFICATIONS.md` (esta entrada).
 
 **Fora do diff:** boot/SRI (PR #17, `c6d56106`); rota `/sobre-e-licencas`; tokens/ícones/componentes do escopo anterior.
