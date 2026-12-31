@@ -1,0 +1,20 @@
+{{! P3.2 — override mínimo de layout/auth-shell/locale (origem @fleetbase/ember-ui@0.5.0,
+    AGPL na zona): mesmo menu de idioma do upstream, com os rótulos em PT-BR e sem o
+    aria-label "Language" divergente do texto visível (axe label-content-name-mismatch). }}
+<Layout::ChromeMenu class="fb-auth-locale" @align="right" @triggerClass="fb-auth-locale-trigger" data-test-auth-locale ...attributes>
+    <:trigger>
+        <FaIcon @icon="globe" @size="sm" aria-hidden="true" />
+        <span>{{this.currentLanguageLabel}}</span>
+        <FaIcon @icon="chevron-down" @size="xs" aria-hidden="true" />
+    </:trigger>
+    <:panel as |menu|>
+        <Layout::TopBar::Picker
+            @label="Idioma"
+            @placeholder="Buscar idiomas"
+            @options={{this.languageOptions}}
+            @value={{this.currentLocale}}
+            @onPick={{fn this.pickLanguage menu}}
+            @onClose={{menu.close}}
+        />
+    </:panel>
+</Layout::ChromeMenu>

@@ -1,6 +1,7 @@
 {{! P3.2 — override mínimo de layout/auth-shell (origem @fleetbase/ember-ui@0.5.0, AGPL na zona).
-    Mesma estrutura e classes do upstream; só o rodapé legal (atribuição nominativa literal
-    e links same-origin) e os rótulos em PT-BR. Tradução/legal, não redesenho. }}
+    Mesma estrutura, classes e comportamento do upstream; só o rodapé legal (atribuição
+    nominativa literal + links same-origin), o rótulo PT-BR do menu de idioma e o cabeçalho
+    semântico da marca (landmark) mudam. Tradução/legal/acessibilidade, não redesenho. }}
 <div class="fb-auth-shell" data-test-auth-shell ...attributes>
     <div class="fb-auth-tools">
         {{#if @status.text}}
@@ -10,9 +11,9 @@
     </div>
 
     <div class="fb-auth-column {{if @wide 'is-wide'}}">
-        <div class="fb-auth-brand" data-test-auth-brand>
+        <header class="fb-auth-brand" data-test-auth-brand>
             <LogoIcon @brand={{@brand}} @size="12" class="fb-auth-brand-logo" />
-        </div>
+        </header>
         <main class="fb-auth-card" aria-label={{@label}} data-test-auth-card>
             {{yield}}
         </main>

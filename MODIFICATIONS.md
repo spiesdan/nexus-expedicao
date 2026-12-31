@@ -20,11 +20,15 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
   `--fb-accent*`, `--fb-auth-link*`, `--fb-focus`, só hex; favicon e título do contexto), `console/app/initializers/marca.js`,
   `console/app/adapters/brand.js` (marca do contexto P3.1 `GET /api/v1/expedicao/console/context` em vez de
-  `/settings/branding`), `console/app/models/brand.js`.
+  `/settings/branding`), `console/app/serializers/brand.js` (normaliza o sub-objeto `marca` do contexto para o
+  model Brand e aplica paleta/favicon/título), `console/app/models/brand.js`.
 - Marca/legal: `console/app/components/logo-icon.{hbs,js}` (sem `alt="Fleetbase"` nem fallback do fornecedor;
   logo/nome do contexto, fallback "Expedição"), `console/app/components/layout/auth-shell.{hbs,js}` (mesma
   estrutura/classes do upstream; rodapé com a atribuição nominativa literal e links legais same-origin; rótulos
-  PT-BR) e o rodapé estático `#nexus-legal-links` de `console/app/index.html` com a mesma atribuição.
+  PT-BR; marca em `<header>` para o landmark), `console/app/components/layout/auth-shell/locale.{hbs,js}` (rótulos
+  PT-BR do menu de idioma e nome acessível = texto visível) e o rodapé estático `#nexus-legal-links` de
+  `console/app/index.html` com a mesma atribuição. `index.html` também remove `maximum-scale=1` do viewport (axe
+  `meta-viewport`; sem mudança visual).
 - Bloqueio de segurança (sem redesenho): `console/app/templates/console/admin.hbs`,
   `console/app/templates/console/account/organizations.hbs`, `console/app/templates/console/settings/two-fa.hbs`
   (recurso indisponível) e remoção de `UpdateNotice`/`TwoFaEnforcementAlert` de `console/app/templates/console/home.hbs`.
