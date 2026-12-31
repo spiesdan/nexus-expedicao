@@ -12,7 +12,7 @@ overrides:
 patchedDependencies:
   '@fleetbase/ember-core@0.5.2': c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0
   '@fleetbase/ember-ui@0.5.0': 471a195e8b6204ccf7a0f3355710b50d13d8c4404144e51b121859af29a81c3b
-  '@fleetbase/fleetops-engine@0.8.1': 8555f6d20e4ece239deda2e9b061c86193ec6614dd47cce26b35e75c1924abbc
+  '@fleetbase/fleetops-engine@0.8.1': a8294e41c29ec2d5290ef6e97328e4ea0e320c7cbecbda8f175af0e9b2aacb23
   '@fleetbase/ledger-engine@0.2.0': c8f20200036fa243d6039c629558b3577991d1572103446dc583704b90fa6181
 
 importers:
@@ -33,7 +33,7 @@ importers:
         version: 0.2.6(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(webpack@5.109.2(postcss@8.5.26)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(eslint@8.57.1)(webpack@5.109.2(postcss@8.5.26))
       '@fleetbase/fleetops-engine':
         specifier: ^0.8.1
-        version: 0.8.1(patch_hash=8555f6d20e4ece239deda2e9b061c86193ec6614dd47cce26b35e75c1924abbc)(bffd95f1ee8fa5c6dc085f568b2e0221)
+        version: 0.8.1(patch_hash=a8294e41c29ec2d5290ef6e97328e4ea0e320c7cbecbda8f175af0e9b2aacb23)(bffd95f1ee8fa5c6dc085f568b2e0221)
       '@fleetbase/iam-engine':
         specifier: ^0.2.0
         version: 0.2.0(bffd95f1ee8fa5c6dc085f568b2e0221)
@@ -11036,7 +11036,7 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@fleetbase/fleetops-engine@0.8.1(patch_hash=8555f6d20e4ece239deda2e9b061c86193ec6614dd47cce26b35e75c1924abbc)(bffd95f1ee8fa5c6dc085f568b2e0221)':
+  '@fleetbase/fleetops-engine@0.8.1(patch_hash=a8294e41c29ec2d5290ef6e97328e4ea0e320c7cbecbda8f175af0e9b2aacb23)(bffd95f1ee8fa5c6dc085f568b2e0221)':
     dependencies:
       '@babel/core': 7.29.7
       '@fleetbase/ember-core': 0.5.2(patch_hash=c80a7c8c12c9e3aa66695fb7c30389e2d889142f33c6d701eb9da5f2b6f0e7b0)(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(webpack@5.109.2(postcss@8.5.26)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(eslint@8.57.1)(webpack@5.109.2(postcss@8.5.26))

@@ -16204,7 +16204,7 @@ index 5b0d507544b87d973cb29788b0fbfcf74bdd31f6..bc97501b81c2a5bacf269bd5dea18948
      >{{@row.label}}</span>
      <button type="button" class="fleetops-nof-row-open" aria-expanded={{if @row.isOpen "true" "false"}} {{on "click" (fn @onOpen @row.key)}}>
 diff --git a/addon/components/order/form/canvas-stop.hbs b/addon/components/order/form/canvas-stop.hbs
-index 7c645af59c4aeebdc246886a8757156ed1f033f2..c128c0f4a389a67c35f15f4c2f011c22e5ee5f51 100644
+index 7c645af59c4aeebdc246886a8757156ed1f033f2..7e81a21a126f039f1f5a13cf15ec074534061ceb 100644
 --- a/addon/components/order/form/canvas-stop.hbs
 +++ b/addon/components/order/form/canvas-stop.hbs
 @@ -2,12 +2,12 @@
@@ -16313,7 +16313,7 @@ index 7c645af59c4aeebdc246886a8757156ed1f033f2..c128c0f4a389a67c35f15f4c2f011c22
                      <p class="fleetops-nof-note">
 -                        {{#if this.orderItems.count}}Collects {{this.orderItems.countLine}} for {{this.dropCount}} {{if (eq this.dropCount 1) "drop" "drops"}}. {{/if}}Items belong to the
 -                        stop they are dropped at.
-+                        {{#if this.orderItems.count}}Coleta {{this.orderItems.countLine}} para {{this.dropCount}} {{if (eq this.dropCount 1) "drop" "drops"}}. {{/if}}Os itens pertencem ao pare em que eles são descartados.
++                        {{#if this.orderItems.count}}Coleta {{this.orderItems.countLine}} para {{this.dropCount}} {{if (eq this.dropCount 1) "entrega" "entregas"}}. {{/if}}Os itens pertencem à parada em que são deixados.
                      </p>
                  {{else}}
                      {{#if @itemsLock}}<p class="fleetops-nof-note">{{@itemsLock}}</p>{{/if}}
@@ -33387,7 +33387,7 @@ index 41af2076f20a26463a619cec436e617300dcc719..5573deff30a1bf452de680f0f6c10145
          return [];
      }
 diff --git a/addon/utils/order-changes.js b/addon/utils/order-changes.js
-index 832b11c15207ada07b353bfa32df6a6a493f65af..c0e4718e960616c8929eab5262e4a88069e8a750 100644
+index 832b11c15207ada07b353bfa32df6a6a493f65af..5d6998143ac2efd942b5abff10fe3d8395408fa5 100644
 --- a/addon/utils/order-changes.js
 +++ b/addon/utils/order-changes.js
 @@ -34,9 +34,9 @@ const skillsOf = (skills) => [...(skills ?? [])].map((skill) => skill?.value ??
@@ -33572,7 +33572,7 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..c0e4718e960616c8929eab5262e4a880
      {
          key: 'window',
 -        label: 'window',
-+        label: 'janela',
++        label: 'janela de tempo',
          keys: ['time_window_start', 'time_window_end'],
          is: (values) => [iso(values.time_window_start), iso(values.time_window_end)],
          line: (values) => windowLine(values.time_window_start, values.time_window_end),
@@ -33588,7 +33588,7 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..c0e4718e960616c8929eab5262e4a880
      },
 -    { key: 'proof', label: 'proof', keys: ['pod_method', 'pod_required'], is: (values) => values.pod_method || null, line: (values) => proofLine(values.pod_method) ?? 'As the order' },
 -    { key: 'note', label: 'note', keys: ['notes'], is: (values) => text(values.notes), line: (values) => text(values.notes) || 'None' },
-+    { key: 'proof', label: 'comprovante', keys: ['pod_method', 'pod_required'], is: (values) => values.pod_method || null, line: (values) => proofLine(values.pod_method) ?? 'Como o pedido' },
++    { key: 'proof', label: 'comprovante', keys: ['pod_method', 'pod_required'], is: (values) => values.pod_method || null, line: (values) => proofLine(values.pod_method) ?? 'Conforme o pedido' },
 +    { key: 'note', label: 'observação', keys: ['notes'], is: (values) => text(values.notes), line: (values) => text(values.notes) || 'Nenhum' },
  ];
  
