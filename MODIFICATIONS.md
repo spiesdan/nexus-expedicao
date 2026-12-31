@@ -114,8 +114,11 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `portal-login`. Ficam só `auth.login`, `console.home/notifications`, `account`/`settings` virtuais e a página
   pública `/~/...`; `/source`, `/licenses` e `/legal/*` são páginas do Nexus fora do console.
 - Escopos de Configurações (`console/app/instance-initializers/register-settings-scopes.js`): removidos
-  `console.settings.two-fa`, `console.account.organizations` e o escopo/`registerWindowDocs` de `console.admin`;
-  o item de conta usa `console.account-auth.page-title` (PT-BR).
+  `console.settings.two-fa`, `console.account.organizations`, o escopo/`registerWindowDocs` de `console.admin`
+  e os helpers mortos `adminPage`/`ADMIN_DOCS`/`adminDocsFor` (nada no trilho de conta/configurações aponta
+  para rota removida — achado R2 do RQA); o item de conta usa `console.account-auth.page-title` (PT-BR).
+  Testes ajustados ao mapa Nexus (`console/tests/unit/router-test.js` e
+  `console/tests/unit/instance-initializers/register-settings-scopes-test.js`).
 - Bundle/chunk admin (O1): `console/lib/admin-file/index.js` deixa de gerar `assets/@fleetbase/console-admin-*.js`
   e `<meta name="fleetbase:admin">`; em produção os componentes de `console/app/components/admin` saem do bundle
   do console (em dev/testes continuam como antes).

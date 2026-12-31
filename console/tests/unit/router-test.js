@@ -19,22 +19,13 @@ module('Unit | Router', function (hooks) {
     }
     /* eslint-enable ember/no-private-routing-service */
 
-    test('every route the sign-in flows transition to is mapped', function (assert) {
-        ['auth.login', 'auth.oauth-callback', 'auth.two-fa', 'onboard', 'console.account.auth'].forEach((name) => {
+    test('the Nexus public and console routes are mapped and the blocked legacy routes are not', function (assert) {
+        ['auth.login', 'console.account.auth', 'console.settings.auth', 'console.settings.notifications'].forEach((name) => {
             assert.true(hasRoute(this.owner, name), `${name} is in router.map.js`);
         });
-    });
-
-    test('every System admin page with a route points at a mapped one', function (assert) {
-        const { groups } = this.owner.lookup('service:admin-navigation');
-        const routes = groups.flatMap((group) => group.pages.map((page) => page.route)).filter(Boolean);
-
-        assert.ok(routes.includes('console.admin.organizations'), 'the core route pages are in the admin menu');
-        routes.forEach((name) => {
-            assert.true(hasRoute(this.owner, name), `${name} is in router.map.js`);
+        ['auth.two-fa', 'auth.forgot-password', 'auth.verification', 'onboard', 'console.admin.virtual', 'console.account.organizations', 'console.settings.two-fa'].forEach((name) => {
+            assert.false(hasRoute(this.owner, name), `${name} is not in router.map.js`);
         });
-        // Every other page (core panels such as Sign-in and 2FA, and extensions') opens through the virtual route.
-        assert.true(hasRoute(this.owner, 'console.admin.virtual'), 'console.admin.virtual is in router.map.js');
     });
 
     test('a public page can carry more of its own path', function (assert) {
