@@ -5,9 +5,10 @@
 // versionado do pacote 0.8.1 (console/patches/@fleetbase__fleetops-engine@0.8.1.patch)
 // traduz os .hbs/.js do engine; este gate impede regressão no dist.
 //
-// Varre apenas os bundles de aplicação (engine-*.js de cada engine, sem
-// engine-vendor-*, e console-*.js); o catálogo en-us do vendor.js é fallback
-// interno e não é renderizado.
+// Varre bundles de aplicação (engine-*.js de cada engine, sem engine-vendor-*,
+// console-*.js) e o vendor principal (assets/vendor-*.js) onde vive o chrome do
+// @fleetbase/ember-ui. B-03 (Design/QA/RQA): o vendor também tem literais
+// hardcoded visíveis; não é só catálogo en-us.
 //
 // Uso: node scripts/check-engine-ptbr.mjs <dist>
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -134,6 +135,42 @@ export const KNOWN_FLEETOPS_ENGLISH = [
     '"Resource"',
     '"Maintenance"',
     '"Attached asset"',
+    // B-03 / glossário oficial (Design UX 31/12): famílias visíveis em inglês
+    '"Dispatched"',
+    'Navigator app',
+    'Fall Back to Google',
+    'Bill to',
+    'Bed Length',
+    'Body Type',
+    'Step-deck',
+    'Review unmatched',
+    'Avaliação incomparável',
+    'Offering it dispatches the order.',
+    'No times yet',
+    'The first driver to accept gets it.',
+    'You choose the driver.',
+    'No drivers yet. Add them under Resources, Drivers.',
+    'Set the first stop to see who is close.',
+    'Create and dispatch',
+    'No order matches.',
+    'The orders could not be loaded.',
+    'No report was provided.',
+    'No customer yet',
+    'Our own fleet',
+    'Provider identity is locked',
+    'No drivers match your search',
+    'No location from the driver yet',
+    'No driver yet',
+    'No vehicles yet',
+    'The order stays as it was.',
+    'No changes yet',
+    'Fits best as the next stop',
+    'No load limit set for this vehicle',
+    'No address was found there',
+    'No carrier is connected yet',
+    'They drive on the map',
+    'Track Order',
+    'Company tracking',
 ];
 
 /**
@@ -145,7 +182,115 @@ export const KNOWN_FLEETOPS_PATTERNS = [
     /\boperadoras?\b/,
     /\bLivros?\b/,
     /\bHEC\b/,
+    // B-03 / glossário: Navigator/Orchestrator visíveis e o chip "N active"
+    /\bNavigator\b/,
+    /\bOrchestrator\b/,
+    /\b\d+ active\b/,
 ];
+
+/**
+ * B-03: literais visíveis em inglês no bundle do console (shim do ledger e
+ * telas do console). Restrito ao console-*.js; outros engines têm seus próprios
+ * catálogos e não entram nesta família.
+ */
+export const KNOWN_CONSOLE_ENGLISH = [
+    '"Invoice"',
+    '"Invoices"',
+    'title:"Invoice"',
+    'title:"Invoices"',
+    '"Taler Refund"',
+];
+
+/**
+ * B-03: chrome hardcoded do @fleetbase/ember-ui (assets/vendor-*.js). O vendor
+ * é patchado via pnpm (console/patches/@fleetbase__ember-ui@0.5.0.patch); estas
+ * famílias garantem que o chrome traduzido não regrida para inglês.
+ */
+export const KNOWN_VENDOR_ENGLISH = [
+    'All records',
+    'Advanced · AND/OR',
+    'More actions',
+    'Click to copy',
+    'Jump to a ',
+    'Comments did not load',
+    'The rest is fine',
+    'Find a setting',
+    'No comments yet',
+    'Write down what your team should know',
+    'No setting matches',
+    'Open as tab',
+    'Open as its own',
+    'Open in a new tab',
+    'No records found',
+    "Couldn't load these records",
+    'No records match these filters',
+    'Open chat inbox',
+    'Loading conversations',
+    'Nothing matches',
+    'Search Fleetbase',
+    'Fleetbase Documentation',
+    'Open Fleetbase documentation',
+    'Untitled',
+    'Needs attention',
+    'More tabs',
+    'New tab',
+    'Previous page',
+    'Next page',
+    'Clear selection',
+    'Clear all',
+    'This page could not open here',
+    'is a map page',
+    'Map pages use the map behind the windows',
+    'Snap this window',
+    'Drop to fill the screen',
+    'Keyboard shortcuts',
+    'No shortcuts match',
+    'Press ?',
+];
+
+export const KNOWN_VENDOR_PATTERNS = [
+    /\bpinned (?:left|right)\b/,
+    /\bcolumns · \d+ hidden\b/,
+    /\b\d+–\d+ of \d+\b/,
+    /\b\d+ results\b/,
+];
+
+/**
+ * Remove o catálogo de traduções em `e.default=[["ar-ae",…]]` do vendor antes da
+ * varredura de chrome hardcoded: o en-us é fallback interno e não é renderizado.
+ * Mantém o restante do bundle (componentes/hardcoded) para o gate.
+ */
+export function stripTranslationCatalogs(text) {
+    const match = /=\[\[["']ar-ae["']/.exec(text);
+    if (!match) {
+        return text;
+    }
+    const start = match.index + 1;
+    let depth = 0;
+    let quote = null;
+    for (let i = start; i < text.length; i += 1) {
+        const ch = text[i];
+        if (quote) {
+            if (ch === '\\') {
+                i += 1;
+            } else if (ch === quote) {
+                quote = null;
+            }
+            continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') {
+            quote = ch;
+        } else if (ch === '[') {
+            depth += 1;
+        } else if (ch === ']') {
+            depth -= 1;
+            if (depth === 0) {
+                return text.slice(0, start) + text.slice(i + 1);
+            }
+        }
+    }
+    return text;
+}
 
 function walk(directory, found = []) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
@@ -181,6 +326,15 @@ export function bundleFiles(distDir) {
         }
     }
 
+    const assetsDir = join(distDir, 'assets');
+    if (existsSync(assetsDir)) {
+        for (const name of readdirSync(assetsDir)) {
+            if (/^vendor-.*\.js$/.test(name)) {
+                files.push(join(assetsDir, name));
+            }
+        }
+    }
+
     return files.sort();
 }
 
@@ -192,11 +346,19 @@ export function scanDist(distDir) {
     const files = bundleFiles(distDir);
     const hits = [];
     for (const file of files) {
-        const text = readFileSync(file, 'utf8');
         const rel = relative(distDir, file);
         const isFleetopsEngine = rel.includes('@fleetbase/fleetops-engine');
-        const terms = isFleetopsEngine ? [...KNOWN_ENGLISH, ...KNOWN_FLEETOPS_ENGLISH] : KNOWN_ENGLISH;
-        const patterns = isFleetopsEngine ? [...KNOWN_ENGLISH_PATTERNS, ...KNOWN_FLEETOPS_PATTERNS] : KNOWN_ENGLISH_PATTERNS;
+        const norm = rel.replace(/\\/g, '/');
+        const isConsole = norm.startsWith('assets/@fleetbase/console-') && norm.endsWith('.js');
+        const isVendor = norm.startsWith('assets/vendor-') && norm.endsWith('.js');
+        const rawText = readFileSync(file, 'utf8');
+        const text = isVendor ? stripTranslationCatalogs(rawText) : rawText;
+        const terms = isVendor
+            ? KNOWN_VENDOR_ENGLISH
+            : [...KNOWN_ENGLISH, ...(isFleetopsEngine ? KNOWN_FLEETOPS_ENGLISH : []), ...(isConsole ? KNOWN_CONSOLE_ENGLISH : [])];
+        const patterns = isVendor
+            ? KNOWN_VENDOR_PATTERNS
+            : [...KNOWN_ENGLISH_PATTERNS, ...(isFleetopsEngine ? KNOWN_FLEETOPS_PATTERNS : [])];
         for (const term of terms) {
             if (text.includes(term)) {
                 hits.push({ file: rel, term });
@@ -227,7 +389,7 @@ function main() {
 
     const { files, hits } = scanDist(root);
     if (files.length === 0) {
-        console.error('[check-engine-ptbr] nenhum bundle engine-*.js/console-*.js encontrado no dist');
+        console.error('[check-engine-ptbr] nenhum bundle engine-*.js/console-*.js/vendor-*.js encontrado no dist');
         process.exit(1);
     }
 
@@ -239,8 +401,10 @@ function main() {
         process.exit(1);
     }
 
+    const totalTerms = KNOWN_ENGLISH.length + KNOWN_FLEETOPS_ENGLISH.length + KNOWN_CONSOLE_ENGLISH.length + KNOWN_VENDOR_ENGLISH.length;
+    const totalPatterns = KNOWN_ENGLISH_PATTERNS.length + KNOWN_FLEETOPS_PATTERNS.length + KNOWN_VENDOR_PATTERNS.length;
     console.log(
-        `OK check-engine-ptbr: ${files.length} bundles sem ${KNOWN_ENGLISH.length + KNOWN_FLEETOPS_ENGLISH.length} literais e ${KNOWN_ENGLISH_PATTERNS.length + KNOWN_FLEETOPS_PATTERNS.length} padrões ingleses conhecidos.`
+        `OK check-engine-ptbr: ${files.length} bundles sem ${totalTerms} literais e ${totalPatterns} padrões ingleses conhecidos.`
     );
 }
 

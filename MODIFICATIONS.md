@@ -67,7 +67,7 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   (`motoristas disponíveis`), `settings/navigator-app.hbs` (`aplicativo do motorista ... A Expedição atualiza`),
   `admin/navigator-app.hbs` (`motoristas`, `Link direto copiado.`, `Link da web copiado. Ele funciona por 30 minutos.`).
   `addon/components/modals/orchestrator-import.js` ganha aliases PT-BR para o novo modelo de planilha.
-  Patch final: 644 arquivos, `patch_hash 38fbeb2aab6d1a6e4d80a2e1e3c6c45dd657df809e2fa49fbb1037761bd23256`.
+  Patch final: 627 arquivos, `patch_hash 594108dbef7a70e93203d6508818ea34fae2f3af942d4f5b3a0b8f20ee937c80`.
   B-02: `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` substituído por planilha própria
   em PT-BR (abas `Pedidos` e `Instruções`, 46 colunas, comentários e dados de exemplo sintéticos brasileiros),
   sem `Fleetbase`/`FleetOps`/texto em inglês (0 ocorrências).
@@ -137,7 +137,34 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `Folheto`→`Leaflet`, `Estádios`→`Stadia`, `Azulejos`→`Blocos do mapa`, `Luz`→`Claro`, `Fracassado`→`Falhou`,
   `HEC`→`Previsão`, `Habitar`→`Permanência`, `Hospedar`→`Servidor`, `Devido`→`Vencimento`, `Publicado`→`Emitida`
   em notas, `Unid`→`Itens`, `Lenda`→`Legenda`, `Encomendar eventos`→`Ordenar eventos`, `Desanexado`→`Desvinculado`).
-  Patch final: 644 arquivos, `patch_hash 38fbeb2aab6d1a6e4d80a2e1e3c6c45dd657df809e2fa49fbb1037761bd23256`.
+  Patch final: 627 arquivos, `patch_hash 594108dbef7a70e93203d6508818ea34fae2f3af942d4f5b3a0b8f20ee937c80`.
+  Rodada glossário oficial + B-03 (Design/QA/RQA de 31/12): comentários JS/HBS corrompidos por tradução automática foram
+  restaurados ao upstream (18 arquivos que só tinham comentário alterado saíram do patch; total 627). Aplicado o glossário
+  PT-BR de 14 termos e literais visíveis (`Bill to`→Faturar para, `Bed Length`→Comprimento da caçamba, `Body Type`→Tipo
+  de carroceria, `Staging`→Em preparação, `Breakdown`→Quebra/detalhamento, `Flatbed`/`Step-deck`→Plataforma/Prancha
+  rebaixada, `Unmatched`→Não conciliadas/Sem correspondência, `Fallback`→Alternativa, `Chat`→Conversa/Conversar,
+  `Heading`→Rumo/Título, `Neighborhood`→Bairro, `Play`→Reproduzir, `Fall Back to Google`→Usar o Google como alternativa,
+  `Create and dispatch`→Criar e despachar), com literais das listas QA/Design em `.hbs`/`.js` e `ordem`/`Motoristas` etc.;
+  `Navigator` visível→Aplicativo do motorista (0 `Navigator`; `App do motorista` também alinhado), `Orchestrator`→Orquestrador
+  (incl. logs `[Orquestrador]`), `Avaliação incomparável`→Revisar não conciliadas, `order-status` PT em `pt-br.yaml`
+  (Criado/Pronto/Despachado/Iniciado/Concluído/Cancelado), `live-map.card.heading`/`resource-summary.facts.heading`→Rumo,
+  `resource.chat-*`→conversa, `menu.navigator-app`→Aplicativo do motorista. O engine ganha `humanizeStatus`/chips PT
+  (`Criado/Despachado/Concluído/Padrão`, `N ativo(s)`), badge `Detalhes` via `order-status.dispatched` e datas pt-BR via
+  `setDefaultOptions({locale: ptBR})` em `console/app/instance-initializers/date-fns-locale.js` + helper `format-date-fns`.
+  Patch novo do chrome `@fleetbase/ember-ui@0.5.0` (102 arquivos; `patch_hash bc37936e854f1386db480de77954d7a5d6de768a0bbe477143070e05cc328541`)
+  traduz o chrome hardcoded (`All records`→Todos os registros, `pinned left/right`, `columns · hidden`, `Advanced · AND/OR`,
+  `More actions`, `Click to copy`, `New tab`, `Jump to a … page`, `Comments did not load`/`The rest is fine`/`Try again`,
+  `Find a setting`, `Open as tab`, `Split`, `Search`, `Home`, `Workspace Home`, `Edited`, `Clean all`, paginação `1–N de M`,
+  menus do topo/workspace/dock, folha de atalhos, paleta de comandos, comentários/atividade, chat e humanização de status
+  PT em `safe-humanize`/`smart-humanize`). Patch `@fleetbase/ember-core@0.5.2` (2 arquivos;
+  `patch_hash 7996915b100dbed3faddec9092fdf4a942b93d33e9f074b670317dd8c8a6daf6`): workspace padrão `Área de trabalho` e
+  `humanizeRouteSegment` com rótulos PT (Início/Configurações/Conta/Gestão/Motoristas/etc para crumbs/tabs). Patch
+  `@fleetbase/ledger-engine@0.2.0` (1 arquivo; `patch_hash 5cb990e72f2a157620003c73c2973752306c920b3047471c8d761a2840ed97ac`):
+  shim da extensão em PT (`Fatura/Faturas`, carteiras, transações, relatórios e widgets). Gate V-02 ampliado:
+  `KNOWN_FLEETOPS_ENGLISH`/`KNOWN_FLEETOPS_PATTERNS` (B-02+B-03/glossário: `Dispatched`, `Navigator`, `Orchestrator`,
+  `N active` etc), `KNOWN_CONSOLE_ENGLISH` (`Invoice`/`Invoices`) e `KNOWN_VENDOR_ENGLISH`/`KNOWN_VENDOR_PATTERNS`
+  (chrome do vendor principal `assets/vendor-*.js`), 9 testes `node:test`.
+
 - Conta/segurança: `console/app/controllers/console/account/organizations.js` passa a usar chaves
   `console.account-organizations.*` (PT-BR em `translations/pt-br.yaml`; textos en-US preservados em
   `translations/en-us.yaml` como fallback dos testes); `console/app/controllers/auth/verification.js`

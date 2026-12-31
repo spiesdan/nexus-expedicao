@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KNOWN_ENGLISH, KNOWN_ENGLISH_PATTERNS, KNOWN_FLEETOPS_ENGLISH, KNOWN_FLEETOPS_PATTERNS, bundleFiles, scanDist } from '../../scripts/check-engine-ptbr.mjs';
+import { KNOWN_CONSOLE_ENGLISH, KNOWN_ENGLISH, KNOWN_ENGLISH_PATTERNS, KNOWN_FLEETOPS_ENGLISH, KNOWN_FLEETOPS_PATTERNS, KNOWN_VENDOR_ENGLISH, KNOWN_VENDOR_PATTERNS, bundleFiles, scanDist } from '../../scripts/check-engine-ptbr.mjs';
 
 function fixtureDist() {
     const root = mkdtempSync(join(tmpdir(), 'nexus-engine-ptbr-'));
@@ -15,6 +15,7 @@ function fixtureDist() {
         root,
         engine: join(assets, 'engine-abc123.js'),
         vendor: join(assets, 'engine-vendor-abc123.js'),
+        mainVendor: join(root, 'assets', 'vendor-abc123.js'),
         console: join(consoleDir, 'console-abc123.js'),
         cleanup: () => rmSync(root, { recursive: true, force: true }),
     };
@@ -198,7 +199,53 @@ test('a lista cobre os exemplos do TL, os achados RQA/Design e os 14 resíduos d
         'Web link copied. It works for 30 minutes.',
     ].forEach((term) => assert.ok(KNOWN_ENGLISH.includes(term), `lista deve conter ${JSON.stringify(term)}`));
     assert.ok(KNOWN_ENGLISH_PATTERNS.length >= 4);
-    assert.equal(KNOWN_FLEETOPS_ENGLISH.length, 37);
-    assert.equal(KNOWN_FLEETOPS_PATTERNS.length, 3);
+    assert.ok(KNOWN_FLEETOPS_ENGLISH.length >= 37);
+    assert.ok(KNOWN_FLEETOPS_PATTERNS.length >= 3);
+    assert.ok(KNOWN_VENDOR_ENGLISH.length >= 30);
+    assert.ok(KNOWN_VENDOR_PATTERNS.length >= 4);
+    assert.ok(KNOWN_CONSOLE_ENGLISH.includes('"Invoice"'));
+    ['All records', 'Click to copy', 'Comments did not load', 'Find a setting', 'More actions', 'New tab'].forEach((term) => assert.ok(KNOWN_VENDOR_ENGLISH.includes(term), `lista vendor deve conter ${term}`));
+    ['\"Dispatched\"', 'Navigator app', 'Fall Back to Google', 'Bill to', 'Bed Length', 'Body Type', 'Review unmatched'].forEach((term) => assert.ok(KNOWN_FLEETOPS_ENGLISH.includes(term), `lista B-03 deve conter ${term}`));
     ['"Cancelled"', '"Needs info"', '"Run Test"', '"Routes"', '"Entered"', '"Length"', '"Late"', '"Book"', '" Border Color"'].forEach((term) => assert.ok(KNOWN_FLEETOPS_ENGLISH.includes(term), `lista B-02 deve conter ${term}`));
+});
+
+
+test('o gate falha para B-03 no vendor, console e engine', () => {
+    const dist = fixtureDist();
+    try {
+        writeFileSync(
+            dist.mainVendor,
+            'const a="All records"; const b=`${r} pinned left`; const c=`21 columns · 9 hidden`; const d="Advanced · AND/OR"; const e="More actions"; const f="Click to copy"; const g="Jump to a page"; const h="Comments did not load. The rest is fine."; const i="Find a setting"; const j="1–3 of 3";'
+        );
+        writeFileSync(dist.console, 'registerMenuItem("fleet-ops:component:order:details", {title:"Invoice"}); const x="Invoices";');
+        writeFileSync(dist.engine, 'const a="Dispatched"; const b="pelo Orchestrator"; const c="1 active"; const d="Navigator app";');
+        const hits = scanDist(dist.root).hits;
+        const found = hits.map((hit) => hit.term).join('\n');
+        for (const term of ['All records', 'Advanced · AND/OR', 'More actions', 'Click to copy', 'Jump to a ', 'Comments did not load', 'Find a setting', 'Invoices']) {
+            assert.ok(found.includes(term), `gate deve detectar ${JSON.stringify(term)}`);
+        }
+        assert.ok(found.includes('padrão /\\bpinned (?:left|right)\\b/'), 'gate deve detectar pinned left');
+        assert.ok(found.includes('padrão /\\bcolumns · \\d+ hidden\\b/'), 'gate deve detectar columns hidden');
+        assert.ok(found.includes('padrão /\\b\\d+–\\d+ of \\d+\\b/'), 'gate deve detectar paginação em inglês');
+        assert.ok(found.includes('padrão /\\bOrchestrator\\b/'), 'gate deve detectar Orchestrator');
+        assert.ok(found.includes('padrão /\\b\\d+ active\\b/'), 'gate deve detectar active');
+        assert.ok(found.includes('"Dispatched"'));
+        assert.ok(found.includes('Navigator app'));
+    } finally {
+        dist.cleanup();
+    }
+});
+
+test('o gate cobre o vendor principal, mas não cobra literais do console no engine', () => {
+    const dist = fixtureDist();
+    try {
+        writeFileSync(dist.engine, 'const a="Tudo em português"; const b="Invoice";');
+        writeFileSync(dist.vendor, 'const v="All records";');
+        writeFileSync(dist.mainVendor, 'const x="Tudo certo no chrome";');
+        assert.deepEqual(scanDist(dist.root).hits, []);
+        writeFileSync(dist.mainVendor, 'const x="All records";');
+        assert.ok(scanDist(dist.root).hits.some((hit) => hit.term === 'All records' && hit.file.includes('vendor-')));
+    } finally {
+        dist.cleanup();
+    }
 });

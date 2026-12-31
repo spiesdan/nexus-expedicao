@@ -3,6 +3,14 @@ app:
   name: Expedição
   language-unavailable: "{language} não pôde ser baixado. Verifique sua conexão e clique aqui para tentar novamente."
   language-unavailable-reload: "{language} ainda não pôde ser baixado. Clique aqui para recarregar a página: o console pode ter sido atualizado."
+
+order-status:
+  created: Criado
+  ready: Pronto
+  dispatched: Despachado
+  started: Iniciado
+  completed: Concluído
+  canceled: Cancelado
 common:
   new: Novo
   create: Criar
@@ -378,18 +386,18 @@ resource:
   brands: Marcas
   category: Categoria
   categories: Categorias
-  chat-attachment: Anexo de Chat
-  chat-attachments: Anexos de Chat
-  chat-channel: Canal de Chat
-  chat-channels: Canais de Chat
-  chat-log: Registro de Chat
-  chat-logs: Registros de Chat
-  chat-message: Mensagem de Chat
-  chat-messages: Mensagens de Chat
-  chat-participant: Participante do Chat
-  chat-participants: Participantes do Chat
-  chat-receipt: Recibo de Chat
-  chat-receipts: Recibos de Chat
+  chat-attachment: Anexo de conversa
+  chat-attachments: Anexos de conversa
+  chat-channel: Canal de conversa
+  chat-channels: Canais de conversa
+  chat-log: Registro de conversa
+  chat-logs: Registros de conversa
+  chat-message: Mensagem de conversa
+  chat-messages: Mensagens de conversa
+  chat-participant: Participante da conversa
+  chat-participants: Participantes da conversa
+  chat-receipt: Recibo de conversa
+  chat-receipts: Recibos de conversa
   comment: Comentário
   comments: Comentários
   company: Empresa
@@ -1275,7 +1283,7 @@ menu:
   reports: Relatórios
   delivery-attempts: Tentativas de entrega
   settings: Configurações
-  navigator-app: App do motorista
+  navigator-app: Aplicativo do motorista
   driver-pay: Pagamento de motoristas
   customer-apps: Aplicativos de clientes
   map: Mapa
@@ -2291,7 +2299,7 @@ zone:
     edit-boundary: Editar limite no mapa
 navigator-app-review-settings:
   title: Revisão do aplicativo
-  lede: A Apple e o Google testam o Navigator antes de ele ser lançado e seus revisores não conseguem receber uma mensagem de texto. Ative isso para permitir que eles façam login como motorista de teste com um número de telefone e um código fornecido à app store.
+  lede: A Apple e o Google testam o aplicativo do motorista antes de ele ser lançado e seus revisores não conseguem receber uma mensagem de texto. Ative isso para permitir que eles façam login como motorista de teste com um número de telefone e um código fornecido à App Store.
   "on": Sobre
   "off": Desligado
   phone-label: Número de telefone do revisor
@@ -2306,7 +2314,7 @@ navigator-app-review-settings:
   turn-on: Ligar
   turn-off: Desligar
   turn-off-title: Desativar o acesso à revisão de aplicativos?
-  turn-off-body: Os revisores não podem mais fazer login no Navigator. Desligue-o assim que seu aplicativo for aprovado e ligue-o novamente antes de enviar uma atualização.
+  turn-off-body: Os revisores não podem mais fazer login no aplicativo do motorista. Desligue-o assim que seu aplicativo for aprovado e ligue-o novamente antes de enviar uma atualização.
   regenerate: Criar novo código
   regenerate-title: Criar um novo código?
   regenerate-body: O código atual para de funcionar imediatamente. Insira o novo no App Store Connect e no Google Play Console.
@@ -2321,7 +2329,7 @@ customer-app-review-settings:
   access-label: Revise o login
   access-sub: Para revisores da Apple e do Google
   phone-label: Telefone do revisor
-  phone-help: Um número de teste que nunca é enviado por mensagem de texto. O código decide em qual organização entrar. É diferente do Navigator porque cliente e motorista são contas diferentes.
+  phone-help: Um número de teste que nunca é enviado por mensagem de texto. O código decide em qual organização entrar. É diferente do aplicativo do motorista porque cliente e motorista são contas diferentes.
   code-label: Código de login
   code-new: Copie este código agora. Só é mostrado uma vez.
   code-hidden: Código criado {date}. Ele é mostrado apenas uma vez, então crie um novo caso o tenha perdido.
@@ -2339,20 +2347,20 @@ customer-app-review-settings:
   turned-off: O acesso à revisão de aplicativos está desativado.
   regenerated: Novo código criado.
 navigator-app-link:
-  title: Vincule o aplicativo Navigator
-  unavailable: O link do Navigator não está disponível para sua conta. Pergunte a um administrador do sistema.
+  title: Vincule o aplicativo do motorista
+  unavailable: O link do aplicativo do motorista não está disponível para sua conta. Pergunte a um administrador do sistema.
   organization-key-warning: Este link ainda contém uma chave de API da organização. Um administrador do sistema pode alternar o token da API da plataforma uma vez (Admin, token da API da plataforma) para que o link carregue o token da plataforma mais seguro.
-  qr-alt: Código QR que liga a app Navigator a este servidor
+  qr-alt: Código QR que liga o aplicativo do motorista a este servidor
   download: Baixar
   print: Imprimir
   print-title: Conecte o aplicativo do motorista
-  print-hint: Abra o Navigator, toque em "Escanear seu código QR" e aponte seu telefone para este código.
+  print-hint: Abra o aplicativo do motorista, toque em "Escanear seu código QR" e aponte seu telefone para este código.
   how-title: Como um motorista se conecta
-  how-1: Instale o aplicativo Navigator e abra-o.
+  how-1: Instale o aplicativo do motorista e abra-o.
   how-2: Na primeira tela, toque em “Escanear seu código QR” e escaneie este código. A própria câmera do telefone também funciona.
   how-3: Confirme o servidor e faça login com o número de telefone.
   link: Link para enviar
-  link-help: Abri-lo em um telefone abre o aplicativo Navigator e o conecta. Ele para de funcionar 30 minutos depois de ser mostrado aqui; atualizar para um novo.
+  link-help: Abri-lo em um telefone abre o aplicativo do motorista e o conecta. Ele para de funcionar 30 minutos depois de ser mostrado aqui; atualizar para um novo.
   app-link: Link do aplicativo
   app-link-help: Os mesmos detalhes que o código QR contém, para colar no aplicativo em “Entrar manualmente”. Não expira.
   app-link-copy: Clique para copiar o link do aplicativo
@@ -2450,7 +2458,7 @@ navigator-app-display-settings:
   does-offline: Off-line
   does-offline-off: —
   does-offline-on: Ambos funcionam offline e enviam com sinal; aprovação aguarda sinal.
-  page-intro: O que os motoristas podem fazer no aplicativo Navigator. As alterações chegarão aos motoristas na próxima vez que o aplicativo fizer check-in.
+  page-intro: O que os motoristas podem fazer no aplicativo do motorista. As alterações chegarão aos motoristas na próxima vez que o aplicativo fizer check-in.
   group-orders: Pedidos e problemas
   group-orders-help: O que os motoristas veem nos pedidos atribuídos a eles e o que podem fazer com os pedidos e os problemas que relatam.
   group-route: Rota
@@ -2470,7 +2478,7 @@ navigator-app-version-override:
   platform-ios: iOS
   platform-android: Android
   help-text: Deixe um campo vazio para usar a configuração da instância, mostrada em cinza. Uma versão abaixo do mínimo deverá ser atualizada a partir da data exigida; abaixo o mais recente é oferecido a atualização.
-  intro: Informe aos seus motoristas quando um aplicativo Navigator mais recente for lançado e quando eles deverão instalá-lo. Configure por plataforma, iOS e Android.
+  intro: Informe aos seus motoristas quando um aplicativo do motorista mais recente for lançado e quando eles deverão instalá-lo. Configure por plataforma, iOS e Android.
   when: Use-o depois de publicar uma nova versão do seu aplicativo ou para impedir que os motoristas funcionem em uma versão muito antiga. A maioria das organizações preenche apenas a versão mais recente e o link da loja.
   empty-hint: Cada campo é opcional. Um campo vazio mantém a configuração da instância, mostrada abaixo dele como padrão da instância.
   instance-default: "Padrão da instância:"
@@ -2494,7 +2502,7 @@ navigator-app-version-override:
   saved: As configurações de atualização do aplicativo foram salvas.
 driver-devices:
   title: Dispositivos
-  none: Este motorista ainda não fez login no aplicativo Navigator em nenhum telefone.
+  none: Este motorista ainda não fez login no aplicativo do motorista em nenhum telefone.
   unknown-device: Dispositivo desconhecido
   status-signed-in: Conectado
   status-signed-out: Desconectado
@@ -2503,7 +2511,7 @@ driver-devices:
   summary-signed-in: "{count} conectado"
   summary-signed-out: "{count} desconectado"
   summary-invalid: "{count} não acessível"
-  version-help: Versão do aplicativo Navigator (compilação)
+  version-help: Versão do aplicativo do motorista (compilação)
   development-build: Construção de desenvolvimento
   dev: DEV
   last-seen: Visto pela última vez {date}
@@ -2802,11 +2810,11 @@ vehicle-papers:
     previous: Anterior
     next: Próximo
 driver-onboard-settings:
-  sign-up-help: Como os novos condutores conseguem uma conta na app Navigator.
+  sign-up-help: Como os novos condutores conseguem uma conta no aplicativo do motorista.
   method-invite: Somente convite
   method-button: Botão de inscrição
   join-title: Código de inscrição
-  join-help: Um novo motorista abre o Navigator, toca em "Começar" e escaneia este código QR ou digita o código. A digitalização também conecta o aplicativo a este servidor.
+  join-help: Um novo motorista abre o aplicativo do motorista, toca em "Começar" e escaneia este código QR ou digita o código. A digitalização também conecta o aplicativo a este servidor.
   join-qr-alt: Código QR que um novo motorista verifica para se inscrever
   join-download: Baixar
   join-code: Código de adesão
@@ -2906,7 +2914,7 @@ live-map-drawer:
 scheduler:
   driver-hours: Horas que o motorista pode trabalhar
   driver-hours-off: Desligado
-  driver-hours-requested: O motorista solicitou esses horários no aplicativo Navigator. Aprove-os para torná-los os horários planejados ou recuse-os a manter os horários à esquerda.
+  driver-hours-requested: O motorista solicitou esses horários no aplicativo do motorista. Aprove-os para torná-los os horários planejados ou recuse-os a manter os horários à esquerda.
   driver-hours-was-declined: Você recusou as horas solicitadas pela última vez pelo motorista.
   driver-hours-approve: Aprovar horários
   driver-hours-decline: Declínio
@@ -3246,7 +3254,7 @@ live-map:
     no-vehicle: nenhum veículo
     reconnecting: Reconectando
     speed: Velocidade
-    heading: Cabeçalho
+    heading: Rumo
     stopped: Parou
     stopped-seconds: Parou {count} é
     stopped-minutes: Parou {count} min
@@ -3337,7 +3345,7 @@ settings:
     col-android: Android
     col-devices: Dispositivos
     col-key: Chave
-    intro: Adicione um aplicativo push para cada aplicativo móvel que você publicar, como seu aplicativo de cliente ou aplicativo de motorista. O mesmo aplicativo no iOS e no Android é um aplicativo push, mesmo quando o ID do pacote iOS e o nome do pacote Android são diferentes. O Navigator e os aplicativos que registram dispositivos sem uma chave de aplicativo push usam as configurações de push definidas pelo administrador do sistema.
+    intro: Adicione um aplicativo push para cada aplicativo móvel que você publicar, como seu aplicativo de cliente ou aplicativo de motorista. O mesmo aplicativo no iOS e no Android é um aplicativo push, mesmo quando o ID do pacote iOS e o nome do pacote Android são diferentes. O aplicativo do motorista e os aplicativos que registram dispositivos sem uma chave de aplicativo push usam as configurações de push definidas pelo administrador do sistema.
     add: Aplicativo
     new-title: Novo aplicativo push
     edit-title: Editar {name}
@@ -3572,7 +3580,7 @@ settings:
     fit-to-vehicles-help-text: Quando o mapa abrir, enquadre todos os veículos que possuem uma posição. Se nenhum veículo tiver uma posição ainda, o centro padrão será usado.
   customer-apps:
     customer-apps-settings: Configurações de aplicativos do cliente
-    lede: Configurações dos aplicativos nos quais seus clientes fazem login com a chave de API desta organização, como um aplicativo de cliente ou passageiro criado na API do cliente da Expedição. Essas configurações não se aplicam ao Navigator, que possui seu próprio aplicativo Navigator.
+    lede: Configurações dos aplicativos nos quais seus clientes fazem login com a chave de API desta organização, como um aplicativo de cliente ou passageiro criado na API do cliente da Expedição. Essas configurações não se aplicam ao aplicativo do motorista, que é configurado separadamente.
   payments:
     take-payments: Receber pagamentos de pedidos
     take-payments-sub: Os clientes pagam quando reservam. Stripe guarda o dinheiro e paga para você.
@@ -3679,7 +3687,7 @@ orchestrator:
   overridden: Substituído
   on-shift: No turno
   empty-state-title: Ainda não há plano de orquestração
-  empty-state-body: Clique em "Executar Orchestrator" para gerar um plano de atribuição otimizado para pedidos não atribuídos.
+  empty-state-body: Clique em "Executar Orquestrador" para gerar um plano de atribuição otimizado para pedidos não atribuídos.
   unassigned-warning: Alguns pedidos não puderam ser atribuídos — capacidade insuficiente do veículo ou ausência de motoristas no turno.
   run-orchestration: Executar orquestrador
   options: Opções
@@ -4004,7 +4012,7 @@ orchestrator:
     edit-phase: Fase de edição
     remove-phase: Remover
     engine-default: Motor nas configurações
-    default-phase: Uma passagem com {engine}, o mecanismo definido nas configurações do Orchestrator
+    default-phase: Uma passagem com {engine}, o mecanismo definido nas configurações do Orquestrador
     return-to-start: Voltar para começar
     hint-capacity: kg, volume, encomendas
     hint-skills: Materiais perigosos, resfriador…
@@ -4562,7 +4570,7 @@ resource-summary:
     fleet: Frota
     form: Formulário
     fuel-report: Relatório de combustível
-    heading: Cabeçalho
+    heading: Rumo
     host: Servidor
     imei: IMEI
     installed: Instalado
@@ -4836,7 +4844,7 @@ driver-pay:
   hourly-basis: Qual tempo conta
   hourly-basis-shift: no turno
   hourly-basis-on_job: no trabalho
-  hourly-no-shifts: O pagamento por hora conta o tempo de turno e os turnos estão desativados para seus motoristas. Ative os turnos nas configurações do aplicativo Navigator ou pague por tempo de trabalho.
+  hourly-no-shifts: O pagamento por hora conta o tempo de turno e os turnos estão desativados para seus motoristas. Ative os turnos nas configurações do aplicativo do motorista ou pague por tempo de trabalho.
   turn-on-shifts: Ativar turnos
   time-on-job: Tempo no trabalho
   none-help: "Sem base: um trabalho paga apenas os extras e bônus abaixo."

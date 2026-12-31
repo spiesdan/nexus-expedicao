@@ -29,4 +29,7 @@ minimumReleaseAgeExclude:
   - '@fleetbase/iam-engine@0.2.0'
   - '@fleetbase/pallet-engine@0.2.0'
 patchedDependencies:
+  '@fleetbase/ember-core@0.5.2': patches/@fleetbase__ember-core@0.5.2.patch
+  '@fleetbase/ember-ui@0.5.0': patches/@fleetbase__ember-ui@0.5.0.patch
   '@fleetbase/fleetops-engine@0.8.1': patches/@fleetbase__fleetops-engine@0.8.1.patch
+  '@fleetbase/ledger-engine@0.2.0': patches/@fleetbase__ledger-engine@0.2.0.patch

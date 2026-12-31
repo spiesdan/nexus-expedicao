@@ -1,0 +1,78 @@
+diff --git a/addon/services/context-bar.js b/addon/services/context-bar.js
+index 0e4b32b6897a8b4c03384151a4af546bc9b66fd3..9b321d767195b6479af760733f57f5a7c265870a 100644
+--- a/addon/services/context-bar.js
++++ b/addon/services/context-bar.js
+@@ -31,8 +31,38 @@ const ACRONYMS = { api: 'API', oauth: 'OAuth', sms: 'SMS', id: 'ID', url: 'URL',
+ /**
+  * Turn the last segment of a route name into a label: 'order-configs' → 'Order Configs'.
+  */
++const ROUTE_LABELS = {
++    home: 'Início',
++    settings: 'Configurações',
++    account: 'Conta',
++    management: 'Gestão',
++    drivers: 'Motoristas',
++    vehicles: 'Veículos',
++    fleets: 'Frotas',
++    places: 'Locais',
++    vendors: 'Fornecedores',
++    customers: 'Clientes',
++    orders: 'Pedidos',
++    operations: 'Operações',
++    reports: 'Relatórios',
++    fuel_reports: 'Relatórios de combustível',
++    'fuel-reports': 'Relatórios de combustível',
++    issues: 'Problemas',
++    maintenance: 'Manutenção',
++    connectivity: 'Conectividade',
++    analytics: 'Análises',
++    billing: 'Cobrança',
++    payments: 'Pagamentos',
++    accounting: 'Contabilidade',
++};
++
+ export function humanizeRouteSegment(routeName) {
+     const segment = String(routeName).split('.').pop();
++    const mapped = ROUTE_LABELS[String(segment ?? '').toLowerCase()];
++    if (mapped) {
++        return mapped;
++    }
++
+     return segment
+         .split(/[-_]/)
+         .filter(Boolean)
+@@ -215,8 +245,10 @@ export default class ContextBarService extends Service {
+                 continue;
+             }
+ 
+-            const titled = this.#virtualTitle(info) ?? titles.get(name) ?? titles.get(`${name}.index`);
+-            const crumb = { label: titled ?? this.#routeLabel(info, crumbs), route: name };
++            const styled = this.#virtualTitle(info) ?? titles.get(name) ?? titles.get(`${name}.index`);
++            const segment = String(name).split('.').pop();
++            const mapped = ROUTE_LABELS[String(segment ?? '').toLowerCase()];
++            const crumb = { label: mapped ?? styled ?? this.#routeLabel(info, crumbs), route: name };
+             if (models.length) {
+                 crumb.models = [...models];
+             }
+@@ -228,7 +260,7 @@ export default class ContextBarService extends Service {
+             }
+ 
+             crumbs.push(crumb);
+-            if (!titled && RECORD_ROUTE.test(name) && recordLabel(info.attributes)) {
++            if (!styled && RECORD_ROUTE.test(name) && recordLabel(info.attributes)) {
+                 record = crumb;
+             }
+ 
+diff --git a/addon/services/workspace.js b/addon/services/workspace.js
+index 36bcab9faf00454d85cd9e4e04f753e4aff89ddc..c1c0ef0b8a82f0d39df0ceffbdf6f539baed6262 100644
+--- a/addon/services/workspace.js
++++ b/addon/services/workspace.js
+@@ -52,7 +52,7 @@ export const SYNC_DELAY = 800;
+  *
+  * @type {String}
+  */
+-export const DEFAULT_WORKSPACE_NAME = 'Workspace';
++export const DEFAULT_WORKSPACE_NAME = 'Área de trabalho';
+ 
+ /**
+  * Tab statuses; anything else becomes null.
