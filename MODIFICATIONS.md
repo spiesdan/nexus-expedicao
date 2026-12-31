@@ -26,9 +26,12 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   logo/nome do contexto, fallback "Expedição"), `console/app/components/layout/auth-shell.{hbs,js}` (mesma
   estrutura/classes do upstream; rodapé com a atribuição nominativa literal e links legais same-origin; rótulos
   PT-BR; marca em `<header>` para o landmark), `console/app/components/layout/auth-shell/locale.{hbs,js}` (rótulos
-  PT-BR do menu de idioma e nome acessível = texto visível) e o rodapé estático `#nexus-legal-links` de
-  `console/app/index.html` com a mesma atribuição. `index.html` também remove `maximum-scale=1` do viewport (axe
-  `meta-viewport`; sem mudança visual).
+  PT-BR do menu de idioma e nome acessível = texto visível),
+  `console/app/components/layout/auth-shell/steps.{hbs,js}` (mesmos pontos do upstream com o texto para leitor de
+  tela em PT-BR, "Etapa X de Y") e o rodapé estático `#nexus-legal-links` de `console/app/index.html` com a mesma
+  atribuição. `index.html` também remove `maximum-scale=1` do viewport (axe `meta-viewport`; sem mudança visual).
+- `pt-br.yaml`: `auth.login.heading-app` = "Acessar {appName}"; o logo do contexto só aceita URL same-origin
+  (`/...`) ou `data:image/...` (parecer AppSec O3), senão cai no nome textual.
 - Bloqueio de segurança (sem redesenho): `console/app/templates/console/admin.hbs`,
   `console/app/templates/console/account/organizations.hbs`, `console/app/templates/console/settings/two-fa.hbs`
   (recurso indisponível) e remoção de `UpdateNotice`/`TwoFaEnforcementAlert` de `console/app/templates/console/home.hbs`.

@@ -26,6 +26,12 @@ export default class MarcaLogoIcon extends Base {
         const claro = brand.logo_claro || brand.logo_url_light || brand.logo_url || brand.icon_url;
         const escuro = brand.logo_escuro || brand.icon_url || brand.logo_url;
         const src = this.temaAtual === 'light' ? claro || escuro : escuro || claro;
-        return typeof src === 'string' && src.trim() ? src.trim() : null;
+        if (typeof src !== 'string' || !src.trim()) {
+            return null;
+        }
+        // P3.2 (segurança, parecer AppSec O3): logo só de mesma origem (`/...`) ou data URL de imagem;
+        // esquema externo/arbitrário cai no nome textual "Expedição".
+        const url = src.trim();
+        return /^\/(?!\/)/.test(url) || /^data:image\/(?:png|svg\+xml|webp|gif);/.test(url) ? url : null;
     }
 }
