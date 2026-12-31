@@ -30,12 +30,12 @@ componentes próprios, sem tela "Sobre e licenças" nova.
 - Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
   registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): tradução PT-BR dos
   textos visíveis hardcoded do engine, sem tocar identificadores de código. Cobre:
-  (a) 274 `.hbs` (literais visíveis e branches `{{if ...}}`) — mantendo intactos `@name` de `FileUpload`/`UploadButton`
+  (a) 276 `.hbs` (literais visíveis e branches `{{if ...}}`) — mantendo intactos `@name` de `FileUpload`/`UploadButton`
   (fila de upload: `files`, `photos`/`Photos`, `serviceQuote`, `contact-photo`, `order-details-files`, `order-update-proof`,
   `orchestrator-import`, `orchestrator-import-sheet`, `issue-files`), `name` de inputs radio (`fleetops-late-fit`,
   `tp-channel`, `vehicle-papers-kind-ends`, `vehicle-papers-kind-needed`) e os comentários `{{!-- ... --}}` originais
   (`@disabled`/`@permission="fleet-ops create order"` em `customer/order-form.hbs` e `modals/order-route-form.hbs`);
-  (b) 361 `.js` do engine — toasts/notificações (`notifications.*`/`notify.*`), títulos, rótulos, descrições,
+  (b) 366 `.js` do engine — toasts/notificações (`notifications.*`/`notify.*`), títulos, rótulos, descrições,
   placeholders, mensagens de estado vazio/erro e ações de modais (`title`, `label`, `description`, `text`, `message`,
   `hint`, `helpText`, `placeholder`, `acceptButtonText`, `declineButtonText`, `primaryText`, `secondaryText`,
   `filterLabel`, `filterComponentPlaceholder`, `body`, `error` etc.) e listas/opções visíveis (`fleet-ops-options.js`:
@@ -69,6 +69,14 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   resíduos JS visíveis (paradas, tempos relativos, capacidades, contagens, datas, revisão de combustível),
   corrige "Desistência"→"Entrega" e "Retornar"→"Retorno" nas paradas de entrega/retorno (glossário/yaml) e
   neutraliza "Fleet-Ops" visível residual (toasts, fallback, menu de topo e mensagem de carregamento).
+  Rodada RQA/Design (D-02/D-03): pluralizações/interpolações visíveis em PT (`parada(s)`, `item(ns)`,
+  `arquivo(s)`, `chave(s)`, `campo(s)`, `alteração(ões)`, `dia(s)`, `restante(s)`, `dia da semana`/meses),
+  `Left`→`Restante`, `about`→`cerca de`, `an SMS`→`SMS`, `Pick a day`→`Escolha um dia`,
+  `File Size`→`Tamanho do arquivo`, `Edit:`→`Editar:`, `Attach`→`Anexar`, `Counting…`→`Contando…`,
+  `Actions for`→`Ações para`, `of 100`→`de 100`; `driver` em texto PT→`motorista`; `desistência`→`entrega`;
+  `denyAccess({module:'Fleet-Ops'})`→`'Expedição'`; template de importação servido local em
+  `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` (URLs do engine atualizadas);
+  `app/components/device/panel-tabs/{events,sensors,vehicle}` do pacote engine alinhados ao addon em PT-BR.
 - Conta/segurança: `console/app/controllers/console/account/organizations.js` passa a usar chaves
   `console.account-organizations.*` (PT-BR em `translations/pt-br.yaml`; textos en-US preservados em
   `translations/en-us.yaml` como fallback dos testes); `console/app/controllers/auth/verification.js`
