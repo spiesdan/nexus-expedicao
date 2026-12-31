@@ -9,15 +9,18 @@ pela Fleetbase) e licenciada em **AGPL-3.0-or-later**.
 - **Oferta de fonte (AGPL §13):** a zona expõe `/source`, `/licenses` e
   `/source.json` com versão, commit, licença, copyright, terceiros e link para
   o commit/tag exato da build. O console Ember upstream **não** é servido.
-- **Estado atual:** P1, **staging isolado somente com dados sintéticos**.
-  Não há dado real de cliente/tenant, migração, deploy de produção, tag ou
-  release nesta fase. Produção do Nexus segue intocada (v5.6.0).
+- **Estado atual:** P1 + **P3.0 base do console Ember** (imagem interna, sem
+  porta pública; SSO/BFF será P3.1), **staging isolado somente com dados
+  sintéticos**. Não há dado real de cliente/tenant, migração, deploy de
+  produção, tag ou release nesta fase. Produção do Nexus segue intocada (v5.6.0).
 
 ## O que está desligado por padrão (C-01/C-02/C-03/C-06/C-09/C-10)
 
 - API base (`v1`/`int/v1`) e console **não** têm porta pública; a única entrada
   pública da zona é o ingress de webhook/BFF e a rota de fonte/legal. Em
-  staging tudo escuta apenas em `127.0.0.1`/rede interna.
+  staging tudo escuta apenas em `127.0.0.1`/rede interna. O console Ember
+  (P3.0) é uma imagem interna atrás do BFF/SSO Nexus (P3.1), sem login/signup/
+  onboarding/join/social próprios e com CSP/headers estritos.
 - OAuth server/registro/social/onboarding/join de motorista desligados
   (`OAUTH_SERVER_ENABLED=false`, `OAUTH_SERVER_REGISTRATION_ENABLED=false`,
   `OAUTH_ENABLED=false`, `OAUTH_ALLOW_REGISTRATION=false`); as rotas de
@@ -59,8 +62,9 @@ bash scripts/egress-lockdown.sh apply   # fecha a saída da rede edge (Linux e D
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d --wait
 ```
 
-O mapa `tag ↔ commit ↔ digest` e os SBOMs CycloneDX de cada imagem saem no
-resumo/artefato do run e no branch `release-map` do repositório
+O mapa `tag ↔ commit ↔ digest` e os SBOMs CycloneDX de cada imagem (incluindo
+`sbom-console.cyclonedx.json`) saem no resumo/artefato do run e no branch
+`release-map` do repositório
 (`release-map/sha-<commit>.json` na main; `release-map/vX.Y.Z.json` na tag,
 gerado após verificar o digest da main). Imagens de terceiros (FrankenPHP, MySQL, Valkey, Caddy, Node,
 Nginx) e o download de build (`php-geos`) são fixados por digest/sha256;

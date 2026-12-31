@@ -1,0 +1,17 @@
+<div class="fb-auth-head">
+    <h1 class="fb-auth-title">{{t "auth.confirm-email-change.heading"}}</h1>
+    <p class="fb-auth-lede">{{t "auth.confirm-email-change.lede"}}</p>
+</div>
+
+<Auth::CodeForm
+    @code={{this.code}}
+    @onCode={{this.setCode}}
+    @onSubmit={{perform this.confirmEmailChange}}
+    @isRunning={{this.confirmEmailChange.isRunning}}
+    @error={{this.error}}
+    @text={{t "auth.confirm-email-change.confirm"}}
+/>
+
+<div class="fb-auth-links">
+    <LinkTo @route="auth.login">{{t "auth.two-fa.verify-code.back-to-sign-in"}}</LinkTo>
+</div>

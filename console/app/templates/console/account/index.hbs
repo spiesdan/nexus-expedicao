@@ -1,0 +1,51 @@
+{{page-title (t "common.profile")}}
+<Settings::Page @title={{t "common.profile"}}>
+    <:actions>
+        <Button @type="primary" @icon="save" @text={{t "common.save-changes"}} @onClick={{perform this.saveProfile}} @isLoading={{not this.saveProfile.isIdle}} />
+    </:actions>
+    <:default>
+        <Settings::Section @title={{t "common.your-profile"}}>
+            <Settings::Row @label="Photo">
+                <Image src={{this.user.avatar_url}} @fallbackSrc={{config "defaultValues.userImage"}} alt={{this.user.name}} class="console-settings-avatar" />
+                <FileUpload @name={{t "console.account.index.photos"}} @accept="image/*" @onFileAdded={{this.uploadNewPhoto}} as |queue|>
+                    <a tabindex={{0}} class="btn btn-sm btn-default console-settings-upload" disabled={{queue.files.length}}>
+                        {{#if queue.files.length}}
+                            <Spinner class="mr-1" />
+                            <span>{{t "common.uploading"}}</span>
+                        {{else}}
+                            <FaIcon @icon="image" class="mr-1" />
+                            <span>{{t "console.account.index.upload-new"}}</span>
+                        {{/if}}
+                    </a>
+                </FileUpload>
+            </Settings::Row>
+            <Settings::Row @label={{t "common.name"}}>
+                <Input @type="text" @value={{this.user.name}} placeholder={{t "common.placeholders.full-name"}} class="form-input" aria-label={{t "common.name"}} />
+            </Settings::Row>
+            <Settings::Row @label={{t "common.email"}} @sub="Change it under Sign-in & security">
+                <span class="fb-settings-value">{{this.user.email}}</span>
+            </Settings::Row>
+            <Settings::Row @label={{t "common.phone"}} @tip={{t "console.account.index.phone"}}>
+                <PhoneInput @value={{this.user.phone}} @onInput={{fn (mut this.user.phone)}} class="form-input" aria-label={{t "common.phone"}} />
+            </Settings::Row>
+            <Settings::Row @label={{t "common.date-of-birth"}}>
+                <Input @type="date" @value={{this.user.date_of_birth}} class="form-input" aria-label={{t "common.date-of-birth"}} />
+            </Settings::Row>
+            <Settings::Row @label={{t "common.timezone"}} @tip={{t "console.account.index.timezone"}}>
+                <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                    <PowerSelect
+                        @options={{this.timezones}}
+                        @selected={{this.user.timezone}}
+                        @onChange={{fn (mut this.user.timezone)}}
+                        @placeholder={{t "console.account.index.timezone"}}
+                        @triggerClass="form-select form-input"
+                        @searchEnabled={{true}}
+                        as |option|
+                    >
+                        <div>{{option}}</div>
+                    </PowerSelect>
+                </div>
+            </Settings::Row>
+        </Settings::Section>
+    </:default>
+</Settings::Page>

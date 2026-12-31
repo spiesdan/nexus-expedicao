@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<!-- Modificado/adicionado pela Expedição Nexus em 2026-12-30 (P3.0, ver MODIFICATIONS.md). -->
+<html lang="pt-BR" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Expedição</title>
+
+    {{content-for "head"}}
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/favicon/site.webmanifest" />
+    {{content-for "boot-head"}}
+    <link integrity="" rel="stylesheet" href="{{rootURL}}assets/vendor.css">
+    <link integrity="" rel="stylesheet" href="{{rootURL}}assets/@fleetbase/console.css">
+
+    {{content-for "head-footer"}}
+  </head>
+  <body>
+    {{content-for "body"}}
+    <div id="boot-loader" class="overloader">
+      <div class="loader-container">
+        <span class="console-loader" width="16" height="16"></span>
+        <div class="loading-message">Carregando…</div>
+      </div>
+    </div>
+    {{content-for "boot-screen"}}
+    <script src="{{rootURL}}assets/vendor.js"></script>
+    <script src="{{rootURL}}assets/@fleetbase/console.js"></script>
+
+    {{content-for "body-footer"}}
+    <footer id="nexus-legal-links" lang="pt-BR">
+      <a href="/source">Código-fonte (AGPL)</a>
+      <a href="/licenses">Sobre e licenças</a>
+      <a href="/legal/privacy">Privacidade</a>
+      <a href="/legal/terms">Termos</a>
+    </footer>
+  </body>
+</html>

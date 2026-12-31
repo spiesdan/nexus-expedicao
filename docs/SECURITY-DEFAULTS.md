@@ -9,7 +9,7 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
 | Controle | Default na zona | Onde |
 |---|---|---|
 | Ingress público | só `127.0.0.1:${INGRESS_PORT:-8088}:8080`; só `/source*`, `/licenses`, `/legal/*`; resto 404 | `compose/staging/docker-compose.yml`, `compose/staging/Caddyfile` |
-| API base (`/v1`, `/int/v1`), console, `/health`, OAuth | sem porta pública; ficam na rede `internal` | compose |
+| API base (`/v1`, `/int/v1`), console (P3.0, imagem interna), `/health`, OAuth | sem porta pública; ficam na rede `internal` (console sem porta publicada) | compose |
 | Redes | `internal: true` para app/fila/scheduler/socket/DB/Valkey (cache); `edge` só para publicar o loopback do ingress | compose, `docs/EGRESS-ALLOWLIST.md` |
 | Debug/Sentry/Telescope | `APP_DEBUG=false`, `SENTRY_LARAVEL_DSN=""`, `TELESCOPE_ENABLED=false` | compose |
 | Sessão/cookies | `SESSION_SECURE_COOKIE=true`, `SESSION_HTTP_ONLY=true`, `SESSION_SAME_SITE=lax` | compose |
@@ -20,8 +20,32 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
   `OAUTH_ALLOW_REGISTRATION=false`, `OAUTH_SERVER_ENABLED=false`,
   `OAUTH_SERVER_REGISTRATION_ENABLED=false`, `OAUTH_{GOOGLE,MICROSOFT,GITHUB,APPLE}_ENABLED=false`
   (`api/config/oauth.php`, `api/config/oauth-server.php`, compose).
-- Console Ember não é construído nem servido; registry de extensões, installer
-  worker e `REGISTRY_SERVICE_URL` removidos/desligados (`MODIFICATIONS.md`).
+- Console Ember (P3.0) é construído em imagem interna separada, sem porta
+  pública e sem login/signup/onboarding/join/social próprios; `router.js` não
+  expõe `install`/`onboard`/`invite`/`oauth`/`oauth-callback`, o login não
+  carrega provedores sociais nem onboarding e o runtime engines/registry não
+  busca manifesto hospedado. Ele só será exposto same-origin atrás do BFF/SSO
+  Nexus em P3.1, após parecer de Segurança (`gates/desenho-p3-1-sso-bff-console-20261230.md`
+  e ajustes obrigatórios do parecer). Registry de extensões, installer worker e
+  `REGISTRY_SERVICE_URL` seguem removidos/desligados (`MODIFICATIONS.md`).
+- Console/P3.0: scripts/CSS do boot externalizados como assets same-origin com hash
+  (`assets/nexus-boot-*-<hash>.{js,css}`), sem `<script>/<style>` inline;
+  `ember-simple-auth` em store efêmero e boot sem sessão/opções em localStorage nem
+  `Authorization: Bearer`; `boot-requests` só chama o contexto same-origin do BFF;
+  Links legais/AGPL no HTML inicial (`/source`, `/licenses`, `/legal/privacy|terms`);
+  engines fora do escopo (ai/customer-portal/dev/pallet/registry-bridge/storefront)
+  removidos do package/lock/build; `console/licenses-inventory.json` + SBOM CycloneDX
+  no job `console`; `docker/console/nginx.conf` serve `/fleetbase/licenses/` e `/licenses`;
+  `console/config/environment.js` sem `flb-assets`/OSRM público,
+  `DISABLE_FLEETBASE_ATTRIBUTION=true`, marca visível trocada por
+  "Expedição"/placeholder; o `dist` passa por `console/scripts/sanitize-dist-hosts.mjs`
+  para remover origens `flb-assets`/S3, API/registry Fleetbase e OSRM público
+  herdadas dos pacotes Ember/engines; `docker/console/nginx.conf` aplica CSP restritiva
+  (`default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'none'`,
+  `script-src 'self'`, sem `unsafe-eval`), `nosniff`, `X-Frame-Options DENY`,
+  `Referrer-Policy no-referrer`, `Permissions-Policy`, COOP/CORP e
+  `server_tokens off`. Sem token/segredo no bundle; `LICENSE`/`NOTICE`/
+  `THIRD_PARTY_NOTICES.md` entram em `/fleetbase/licenses/` na imagem.
 - Onboarding/join/request-code bloqueados **fail-closed no app** (C-06):
   `EXPEDICAO_ONBOARDING_ENABLED=false` (default) + middleware global
   `App\Http\Middleware\BlockDisabledOnboarding` responde **404** sem chegar ao

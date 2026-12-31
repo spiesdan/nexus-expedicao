@@ -1,0 +1,23 @@
+{{#if this.verified}}
+    <span class="fb-auth-mark" aria-hidden="true"><FaIcon @icon="check" @size="lg" /></span>
+    <div class="fb-auth-head">
+        <h1 class="fb-auth-title" role="status">{{if (eq this.model.channel "phone") (t "auth.verify-contact.phone-verified") (t "auth.verify-contact.email-verified")}}</h1>
+    </div>
+    <button type="button" class="fb-auth-submit" {{on "click" this.continue}} data-test-verify-contact-continue>{{t "auth.verify-contact.continue-button"}}</button>
+{{else}}
+    <div class="fb-auth-head">
+        <h1 class="fb-auth-title">{{if (eq this.model.channel "phone") (t "auth.verify-contact.phone-title") (t "auth.verify-contact.email-title")}}</h1>
+        <p class="fb-auth-lede">{{if (eq this.model.channel "phone") (t "auth.verify-contact.phone-message") (t "auth.verify-contact.email-message")}}</p>
+    </div>
+    <Auth::CodeForm
+        @code={{this.code}}
+        @onCode={{this.setCode}}
+        @onSubmit={{perform this.verify}}
+        @isRunning={{this.verify.isRunning}}
+        @error={{this.error}}
+        @text={{t "auth.verify-contact.form.submit-button"}}
+    />
+    <div class="fb-auth-links">
+        <LinkTo @route="auth.login">{{t "auth.two-fa.verify-code.back-to-sign-in"}}</LinkTo>
+    </div>
+{{/if}}

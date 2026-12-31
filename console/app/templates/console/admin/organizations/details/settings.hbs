@@ -1,0 +1,81 @@
+{{page-title "Settings"}}
+
+<div class="mx-auto grid w-full max-w-7xl gap-3 p-4 md:grid-cols-2 md:p-6">
+    <section class="rounded-md border bg-surface p-3 shadow-sm">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <h2 class="text-xs font-bold uppercase text-text">Organization Settings</h2>
+                <p class="mt-1 text-sm text-muted">Core organization profile, phone, and currency fields.</p>
+            </div>
+            <Button @icon="edit" @text="Edit" @size="xs" @type="primary" @onClick={{this.editOrganization}} />
+        </div>
+
+        <div class="mt-3 space-y-2 text-sm">
+            <div class="flex justify-between gap-4">
+                <span class="text-muted">Name</span>
+                <span class="text-right font-medium text-text">{{@model.name}}</span>
+            </div>
+            <div class="flex justify-between gap-4">
+                <span class="text-muted">Description</span>
+                <span class="text-right font-medium text-text">{{n-a @model.description}}</span>
+            </div>
+            <div class="flex justify-between gap-4">
+                <span class="text-muted">Phone</span>
+                <span class="text-right font-medium text-text">{{n-a @model.phone}}</span>
+            </div>
+            <div class="flex justify-between gap-4">
+                <span class="text-muted">Currency</span>
+                <span class="text-right font-medium text-text">{{n-a @model.currency}}</span>
+            </div>
+            <div class="flex justify-between gap-4">
+                <span class="text-muted">Timezone</span>
+                <span class="text-right font-medium text-text">{{n-a @model.timezone}}</span>
+            </div>
+        </div>
+    </section>
+
+    <RegistryYield @registry="console:admin:organization:settings-panels" @context={{hash organization=@model}} as |RegistryComponent context|>
+        <RegistryComponent @organization={{context.organization}} />
+    </RegistryYield>
+
+    <section class="rounded-md border bg-surface p-3 shadow-sm">
+        <h2 class="text-xs font-bold uppercase text-text">Lifecycle Controls</h2>
+        <p class="mt-1 text-sm text-muted">Status and onboarding changes are recorded in organization activity.</p>
+
+        <div class="mt-4 space-y-3">
+            <div class="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+                <div>
+                    <div class="text-sm font-semibold text-text">Organization Status</div>
+                    <div class="text-xs text-muted">Suspend, reactivate, or flag inactive access.</div>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <Button @size="xs" @text="Activate" @icon="circle-check" @onClick={{fn this.setStatus "active"}} />
+                    <Button @size="xs" @text="Inactive" @icon="circle-pause" @onClick={{fn this.setStatus "inactive"}} />
+                    <Button @size="xs" @type="danger" @text="Suspend" @icon="ban" @onClick={{fn this.setStatus "suspended"}} />
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+                <div>
+                    <div class="text-sm font-semibold text-text">Onboarding State</div>
+                    <div class="text-xs text-muted">Manually correct onboarding state for support workflows.</div>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <Button @size="xs" @text="Mark Complete" @icon="circle-check" @onClick={{fn this.setOnboarding true}} />
+                    <Button @size="xs" @text="Mark Incomplete" @icon="triangle-exclamation" @onClick={{fn this.setOnboarding false}} />
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="rounded-md border bg-surface p-3 shadow-sm">
+        <h2 class="text-xs font-bold uppercase text-text">Danger Zone</h2>
+        <div class="mt-4 rounded-md border border-dashed border-border p-4 text-sm text-muted">
+            Destructive organization deletion and data purge actions remain intentionally unavailable until separate purge contracts and confirmation workflows are added.
+        </div>
+    </section>
+</div>
+
+{{#if this.isEditing}}
+    <OrganizationSheet @organization={{@model}} @title="Edit organization" @onSave={{this.saveOrganization}} @onClose={{this.closeEdit}} />
+{{/if}}

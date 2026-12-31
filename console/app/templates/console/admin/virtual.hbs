@@ -1,0 +1,19 @@
+{{page-title @model.title}}
+{{#if @model.ownsPage}}
+    {{! A core page (SH1) draws its own Admin::Page. }}
+    {{component (lazy-engine-component @model.component) params=@model.componentParams controller=this}}
+{{else}}
+    {{! An extension's page: headed like every admin page, its extension named, and the extension's content below. }}
+    <Admin::Page @title={{this.pageTitle}} @description={{this.pageDescription}} @fill={{this.isFullBleed}} @flush={{this.isFullBleed}} @slot={{this.pageSlot}} class="is-extension-page">
+        {{#if this.isFullBleed}}
+            <div class={{this.wrapperClass}}>
+                {{component (lazy-engine-component @model.component) params=@model.componentParams controller=this}}
+            </div>
+        {{else}}
+            {{! A settings page (B1): the column, its panels in the settings look (@legacy). }}
+            <Settings::Page @legacy={{true}} @class={{@model.wrapperClass}}>
+                {{component (lazy-engine-component @model.component) params=@model.componentParams controller=this}}
+            </Settings::Page>
+        {{/if}}
+    </Admin::Page>
+{{/if}}

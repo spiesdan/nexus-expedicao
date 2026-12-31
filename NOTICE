@@ -21,6 +21,10 @@ UPSTREAM.md):
 - fleetbase/valhalla @ e6c74f7b2f5ec4e9422e49877212903f9e23f00d (AGPL-3.0-or-later)
 - fleetbase/vroom @ e90892054b4c32ad7f453624e03bd32bd07f7b27 (AGPL-3.0-or-later)
 - fleetbase/ledger @ d1e30f194250758d9f5f0388e726211f227b7368 (AGPL-3.0-or-later)
+- console Ember: fleetbase/fleetbase @ bf22d4315b424a21f9eaea20916e96309162c832 (diretório console/)
+- fleetbase/ember-core @ 0d9d86aa420f4e8b5563df6a77e08cb212ff9f16 (AGPL-3.0-or-later)
+- fleetbase/ember-ui @ 49c9046ced410abfc7cc9206e8cd7ec3a12102ea (AGPL-3.0-or-later)
+- fleetbase/fleetbase-extensions-indexer @ db26b8add36a53345997fe6263ef5b6a151c712f (AGPL-3.0-or-later)
 
 Modificações da Expedição Nexus estão listadas em MODIFICATIONS.md e nos
 cabeçalhos dos arquivos alterados, com data. Avisos de copyright dos autores

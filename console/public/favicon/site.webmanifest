@@ -1,0 +1,15 @@
+{
+    "_modificacao": "Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md).",
+    "name": "Expedição",
+    "short_name": "Expedição",
+    "theme_color": "#0f766e",
+    "background_color": "#ffffff",
+    "display": "standalone",
+    "icons": [
+        {
+            "src": "/favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml"
+        }
+    ]
+}

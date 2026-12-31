@@ -46,10 +46,14 @@ python3 scripts/notices.py           # regenera a partir de api/composer.lock + 
 python3 scripts/notices.py --check   # CI falha se estiver desatualizado
 ```
 
-O arquivo é copiado para `/fleetbase/licenses/` na imagem (`docker/Dockerfile`)
-e `SourceOffer::file()` o procura primeiro lá; em checkout de repositório (CI e
-testes) lê a raiz do repo. `scripts/ci/license_gate.py` confere os componentes
-obrigatórios e as licenças dos lockfiles.
+O arquivo é copiado para `/fleetbase/licenses/` nas imagens (`docker/Dockerfile`
+e `docker/console/Dockerfile`) e `SourceOffer::file()` o procura primeiro lá; em
+checkout de repositório (CI e testes) lê a raiz do repo. `scripts/ci/license_gate.py`
+confere os componentes obrigatórios e as licenças dos lockfiles (incluindo
+`console/package.json` AGPL e `console/pnpm-lock.yaml`); o CI gera também o SBOM
+CycloneDX da imagem do console (`sbom-console.cyclonedx.json`) no run/release-map.
+O console Ember (P3.0) é imagem interna, sem porta pública no ingress; a oferta
+de fonte continua sendo servida pela zona nas rotas `/source*` e `/licenses`.
 
 ## L1 fail-closed
 

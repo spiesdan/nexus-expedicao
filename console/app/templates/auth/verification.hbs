@@ -1,0 +1,12 @@
+{{page-title (t "auth.verification.header-title")}}
+
+<Auth::VerifyEmail
+    @email={{this.email}}
+    @code={{this.code}}
+    @onCode={{this.setCode}}
+    @onSubmit={{perform this.verifyCode}}
+    @isRunning={{this.verifyCode.isRunning}}
+    @error={{this.error}}
+    @onResendEmail={{this.resendEmail}}
+    @onResendBySms={{this.resendBySms}}
+/>

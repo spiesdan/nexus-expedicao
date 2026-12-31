@@ -8,6 +8,7 @@ Uso:
 Fontes lidas do repositório:
   - api/composer.lock        (pacotes de runtime; require-dev não entra na imagem)
   - socket/package-lock.json (pacotes de runtime do socket; dev não entra na imagem)
+  - console/pnpm-lock.yaml   (console Ember/P3.0 fixado; resumo + SBOM da imagem)
   - submodules pinados em .gitmodules / UPSTREAM.md
 Dependências de build/imagem (Dockerfile, compose) ficam na seção estática abaixo.
 """
@@ -36,8 +37,8 @@ LICENSE_RESOLUTION = {
 
 STATIC_HEADER = """# THIRD_PARTY_NOTICES — Nexus Expedição (Zona AGPL)
 
-**Gerado por:** `scripts/notices.py` a partir de `api/composer.lock`, `socket/package-lock.json`
-e dos pinos de `UPSTREAM.md`. **Não edite à mão:** rode o gerador e commite o resultado.
+**Gerado por:** `scripts/notices.py` a partir de `api/composer.lock`, `socket/package-lock.json`,
+`console/pnpm-lock.yaml` e dos pinos de `UPSTREAM.md`. **Não edite à mão:** rode o gerador e commite o resultado.
 O CI (`ci.yml`) falha se este arquivo divergir dos lockfiles.
 
 Este arquivo responde aos avisos de terceiros citados em `NOTICE`, `README.md`,
@@ -62,14 +63,19 @@ instalado (Composer/NPM) ou a imagem base correspondente.
 | `packages/core-api` | https://github.com/fleetbase/core-api | `6c16207c4578a42ba16a2a7ed39754919be90bbb` | AGPL-3.0-or-later | identidade, company scoping, API/arquivos/webhooks |
 | `packages/fleetops` | https://github.com/fleetbase/fleetops | `2a3f4214c397ed9978c8714888b3044866ced628` | AGPL-3.0-or-later | domínio logístico (Orders/Manifests/Proofs/frota) |
 | `packages/fleetops-data` | https://github.com/fleetbase/fleetops-data | `30ac97c7ed6e1f7c535e0dfff894fbe7b46aba55` | AGPL-3.0-or-later | dados/modelos auxiliares upstream |
-| `packages/iam-engine` | https://github.com/fleetbase/iam-engine | `adc550f8ef6053c32f9fc6096641b28f73d6a6b9` | AGPL-3.0-or-later | UI Ember de IAM (fonte; não construída/servida em P1) |
+| `packages/iam-engine` | https://github.com/fleetbase/iam-engine | `adc550f8ef6053c32f9fc6096641b28f73d6a6b9` | AGPL-3.0-or-later | UI Ember de IAM |
+| `packages/ember-core` | https://github.com/fleetbase/ember-core | `0d9d86aa420f4e8b5563df6a77e08cb212ff9f16` | AGPL-3.0-or-later | base Ember do console (P3.0) |
+| `packages/ember-ui` | https://github.com/fleetbase/ember-ui | `49c9046ced410abfc7cc9206e8cd7ec3a12102ea` | AGPL-3.0-or-later | UI Ember do console (P3.0) |
+| `packages/fleetbase-extensions-indexer` | https://github.com/fleetbase/fleetbase-extensions-indexer | `db26b8add36a53345997fe6263ef5b6a151c712f` | AGPL-3.0-or-later | indexer de extensões (P3.0) |
 | `packages/valhalla` | https://github.com/fleetbase/valhalla | `e6c74f7b2f5ec4e9422e49877212903f9e23f00d` | AGPL-3.0-or-later | extensão de roteamento Valhalla |
 | `packages/vroom` | https://github.com/fleetbase/vroom | `e90892054b4c32ad7f453624e03bd32bd07f7b27` | AGPL-3.0-or-later | extensão de otimização VROOM |
 | `packages/ledger` | https://github.com/fleetbase/ledger | `d1e30f194250758d9f5f0388e726211f227b7368` | AGPL-3.0-or-later | extensão contábil/caixa (A-06) |
 
-Submódulos removidos do upstream em 2026-12-26 (fora do escopo P1 ou desligados
-por Z6): `ai`, `customer-portal`, `dev-engine`, `ember-core`, `ember-ui`,
-`fleetbase-extensions-indexer`, `pallet`, `registry-bridge`, `storefront`.
+Submódulos ainda removidos/desligados em P3.0 (fora do escopo ou hosted/registry/
+IA/portal): `ai`, `customer-portal`, `dev-engine`, `pallet`, `registry-bridge`,
+`storefront`. O console Ember e as dependências `ember-core`/`ember-ui`/
+`fleetbase-extensions-indexer` foram reincorporados em 2026-12-30 no pin
+upstream `fleetbase/fleetbase @ bf22d431…` (ver `UPSTREAM.md`).
 
 ### 2.1 Família Fleetbase em `api/composer.lock` (inclui transitivos)
 
@@ -100,8 +106,9 @@ Imagens de terceiros fixadas por digest nos arquivos do repositório
 | `mysql:8.4-oracle` | banco do staging | GPL-2.0 com Universal FOSS Exception | https://github.com/mysql/mysql-server/blob/8.4/LICENSE |
 | `valkey/valkey:8.1-alpine` | cache/fila do staging (compatível com Redis; substitui `redis:7.4`, RSALv2/SSPLv1) | BSD-3-Clause | https://github.com/valkey-io/valkey/blob/8.1/LICENSE |
 | `caddy:2.10-alpine` | ingress do staging | Apache-2.0 | https://github.com/caddyserver/caddy |
-| `node:22-alpine` | base do socket | MIT (Node.js) + Alpine | https://github.com/nodejs/node/blob/main/LICENSE |
-| `nginx:stable-alpine` | base do Dockerfile httpd (não usado no staging P1) | BSD-2-Clause | https://github.com/nginx/nginx/blob/master/LICENSE |
+| `node:22-alpine` | base do socket e do build do console | MIT (Node.js) + Alpine | https://github.com/nodejs/node/blob/main/LICENSE |
+| `nginx:stable-alpine` | base do Dockerfile httpd e da imagem do console | BSD-2-Clause | https://github.com/nginx/nginx/blob/master/LICENSE |
+| pnpm 11.0.9 (corepack) | instalação de dependências do console no build | MIT | https://github.com/pnpm/pnpm/blob/main/LICENSE |
 
 Pacotes de sistema Debian/Alpine instalados pelas imagens base e pelos
 `apt-get`/`apk` do Dockerfile mantêm as licenças de cada pacote (maioria
@@ -226,6 +233,63 @@ def npm_rows() -> tuple[list[str], int]:
     return rows, count
 
 
+CONSOLE_STATIC = """**Origem/pin:** `console/` derivado de `fleetbase/fleetbase @ bf22d4315b424a21f9eaea20916e96309162c832`
+(AGPL-3.0-or-later), com dependências fixadas por `console/pnpm-lock.yaml` (lockfile v9,
+`pnpm@11.0.9`) e inventário de licenças gerado a partir do lock em
+`console/licenses-inventory.json`.
+
+**Engines/módulos Fleetbase no console distribuído:** `@fleetbase/ember-core@0.5.2`,
+`@fleetbase/ember-ui@0.5.0`, `@fleetbase/fleetops-data@0.2.6`,
+`@fleetbase/fleetops-engine@0.8.1`, `@fleetbase/iam-engine@0.2.0`,
+`@fleetbase/ledger-engine@0.2.0`, `@fleetbase/valhalla-engine@0.2.0`,
+`@fleetbase/vroom-engine@0.2.0` e `@fleetbase/ember-accounting@0.0.1` (MIT),
+além de `@fleetbase/leaflet-routing-machine@3.2.17` (ISC). Os engines fora do escopo
+P3.0/P3-Fleet-Ops (`ai-engine`, `customer-portal-engine`, `dev-engine`, `pallet-engine`,
+`registry-bridge-engine`, `storefront-engine`) foram **podados** de `console/package.json`
+e do lock/build em 2026-12-30.
+
+**Fontes e ícones (atribuição obrigatória):**
+- **Inter** (`inter-ui@3.19.3`, fonte Inter): SIL Open Font License 1.1 (OFL-1.1),
+  Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter).
+  Licença: https://openfontlicense.org / https://github.com/rsms/inter/blob/master/LICENSE.txt
+- **Font Awesome Free** (`@fortawesome/free-solid-svg-icons@6.4.0` e
+  `@fortawesome/free-brands-svg-icons@6.4.0`): `(CC-BY-4.0 AND MIT)`.
+  Attribution: "Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com
+  License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1,
+  Code: MIT License) Copyright 2023 Fonticons, Inc."
+  Licenças: https://creativecommons.org/licenses/by/4.0/legalcode e
+  https://github.com/FortAwesome/Font-Awesome/blob/6.x/LICENSE.txt
+- O restante dos pacotes está listado abaixo com a licença declarada no registro npm;
+  textos integrais acompanham cada pacote em `node_modules/<pacote>` / no SBOM.
+
+**SBOM:** o job `console` do CI publica `console-dist-<sha>` e o job de imagens publica o
+CycloneDX `sbom-console.cyclonedx.json` com os componentes fixados no lock.
+
+### 6.1 Inventário de licenças do `console/pnpm-lock.yaml`
+
+| Pacote | Versão | Licença | Origem (npm) |
+|---|---|---|---|
+"""
+
+
+def console_summary() -> str:
+    lock_path = ROOT / "console/pnpm-lock.yaml"
+    inv_path = ROOT / "console/licenses-inventory.json"
+    if not lock_path.is_file() or not inv_path.is_file():
+        return "- `console/pnpm-lock.yaml` ou inventário ausente."
+    inv = json.loads(inv_path.read_text(encoding="utf-8"))
+    rows = []
+    for pkg in inv.get("packages", []):
+        rows.append(
+            f"| `{esc(pkg['name'])}` | {esc(str(pkg['version']))} | {esc(str(pkg['license']))} | {esc(str(pkg.get('source', '')))} |"
+        )
+    return (
+        CONSOLE_STATIC
+        + f"{len(rows)} pacotes fixados no lockfile (inclui build/dev; o que entra na imagem é o `dist` compilado e os pacotes de runtime).\n\n"
+        + "\n".join(rows)
+    )
+
+
 def build() -> str:
     c_rows, c_count, c_dev, resolved = composer_rows()
     n_rows, n_count = npm_rows()
@@ -236,7 +300,12 @@ def build() -> str:
     )
     resolution = RESOLUTION_SECTION.format(rows="\n".join(resolved) if resolved else "- Nenhum.")
     footer = STATIC_FOOTER.format(npm_count=n_count)
-    return header + "\n".join(c_rows) + "\n" + resolution + footer + "\n".join(n_rows) + "\n"
+    console = (
+        "\n## 6. Console Ember (P3.0) — lockfile PNPM e SBOM\n\n"
+        + console_summary()
+        + "\n"
+    )
+    return header + "\n".join(c_rows) + "\n" + resolution + footer + "\n".join(n_rows) + "\n" + console
 
 
 def main() -> int:

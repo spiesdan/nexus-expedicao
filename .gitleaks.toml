@@ -9,9 +9,10 @@ title = "nexus-expedicao gitleaks"
 useDefault = true
 
 [[allowlists]]
-description = "release-map publico + nomes de referencias sinteticas do catalogo QA G2"
+description = "release-map publico + nomes sinteticos do catalogo QA G2 + seletor de teste upstream do console (falso positivo de api key, sem segredo)"
 paths = [
   '''^release-map/''',
   '''^qa/expedicao-p1-g2/catalogo/fixtures-g2\.json$''',
   '''^qa/expedicao-p1-g2/catalogo/validar_suite_g2\.mjs$''',
+  '''^console/tests/integration/components/admin/pages/api-access-test\.js$''',
 ]

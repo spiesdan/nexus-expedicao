@@ -16,6 +16,7 @@ Valida:
 """
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -46,6 +47,18 @@ REQUIRED_PATHS = [
     "docker/Dockerfile",
     "socket/Dockerfile",
     "docker/httpd/Dockerfile",
+    "docker/console/Dockerfile",
+    "docker/console/nginx.conf",
+    "console/package.json",
+    "console/pnpm-lock.yaml",
+    "console/app/router.js",
+    "console/app/index.html",
+    "console/config/environment.js",
+    "console/scripts/sanitize-dist-hosts.mjs",
+    "console/licenses-inventory.json",
+    "console/fleetbase.config.json",
+    "console/public/favicon/site.webmanifest",
+    "scripts/ci/sbom-console.py",
     "compose/staging/docker-compose.yml",
     "compose/staging/.env.staging.example",
     "api/config/expedicao.php",
@@ -129,7 +142,7 @@ def check(root: Path) -> list[str]:
             errors.append(f"README cita {doc_ref}, que não existe")
 
     # Dockerfiles: FROM por digest (ou estágio alias) e downloads com checksum.
-    for rel in ("docker/Dockerfile", "socket/Dockerfile", "docker/httpd/Dockerfile"):
+    for rel in ("docker/Dockerfile", "socket/Dockerfile", "docker/httpd/Dockerfile", "docker/console/Dockerfile"):
         text = (root / rel).read_text(encoding="utf-8")
         for image in FROM_RE.findall(text):
             if image.startswith("base") or image in ("scheduler", "queue", "app"):
@@ -216,8 +229,63 @@ def check(root: Path) -> list[str]:
         if bad in security:
             errors.append(f"SECURITY.md contém marca/canal herdado: {bad}")
 
+    # P3.0: console Ember — rotas self-service/social desligadas, marca/hosted
+    # defaults removidos, CSP/headers estritos e imagem interna no compose.
+    console_router = (root / "console/app/router.js").read_text(encoding="utf-8")
+    for route in ("this.route('install'", "this.route('onboard'", "this.route('invite'", "this.route('oauth'"):
+        if route in console_router:
+            errors.append(f"console/app/router.js ainda expõe rota desligada: {route}")
+    console_index = (root / "console/app/index.html").read_text(encoding="utf-8")
+    if "Fleetbase Console" in console_index or "fleetbase-loader" in console_index:
+        errors.append("console/app/index.html ainda tem marca Fleetbase visível")
+    console_env = (root / "console/config/environment.js").read_text(encoding="utf-8")
+    for bad in ("flb-assets", "router.project-osrm.org", "api.fleetbase.io", "registry.fleetbase.io"):
+        if bad in console_env:
+            errors.append(f"console/config/environment.js ainda tem default hospedado: {bad}")
+    if not (root / "console/scripts/sanitize-dist-hosts.mjs").is_file():
+        errors.append("console/scripts/sanitize-dist-hosts.mjs ausente (limpeza de hosts hospedados herdados no dist)")
+    console_dockerfile = (root / "docker/console/Dockerfile").read_text(encoding="utf-8")
+    if "sanitize-dist-hosts.mjs" not in console_dockerfile:
+        errors.append("docker/console/Dockerfile não roda sanitize-dist-hosts.mjs antes da precompressão")
+    console_sanitize = (root / "console/scripts/sanitize-dist-hosts.mjs").read_text(encoding="utf-8")
+    for bad in ("fleetbase\\.io", "updates\\/status", "ember_simple_auth-session"):
+        if bad not in console_sanitize:
+            errors.append(f"console/scripts/sanitize-dist-hosts.mjs não cobre o padrão proibido: {bad}")
+    console_nginx = (root / "docker/console/nginx.conf").read_text(encoding="utf-8")
+    for token in (
+        "Content-Security-Policy",
+        "default-src 'self'",
+        "frame-ancestors 'none'",
+        "base-uri 'none'",
+        "script-src 'self'",
+        "X-Content-Type-Options",
+        "X-Frame-Options",
+        "Referrer-Policy",
+        "server_tokens off",
+    ):
+        if token not in console_nginx:
+            errors.append(f"docker/console/nginx.conf sem header/política: {token}")
+    if "unsafe-eval" in console_nginx:
+        errors.append("docker/console/nginx.conf contém unsafe-eval")
+    if "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in compose or "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in env_example:
+        errors.append("compose/env de staging sem a imagem interna do console (NEXUS_EXPEDICAO_CONSOLE_IMAGE)")
+
+    # JSON/manifest do console precisam ser JSON válido (não regredir com aviso
+    # em comentário "//" ou vírgula final).
+    console_dir = root / "console"
+    for path in sorted(console_dir.rglob("*")):
+        if not path.is_file() or path.suffix not in (".json", ".webmanifest"):
+            continue
+        if "node_modules" in path.parts or "dist" in path.parts:
+            continue
+        rel = path.relative_to(root).as_posix()
+        try:
+            json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel}: JSON/manifest inválido ({exc.msg} linha {exc.lineno})")
+
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
+    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "sanitize-dist-hosts.mjs", "sbom-console.py", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
         if needle not in workflow:
             errors.append(f"ci.yml não contém o gate/etapa esperada: {needle}")
     use_re = re.compile(r"^\s*uses:\s*([^\s@]+)@([0-9a-f]{40})\b", re.MULTILINE)
@@ -332,7 +400,19 @@ def self_test() -> int:
 
         must_fail("env-segredo-real", env_secret_real)
 
-    print("structure_gate self-test OK: cópia íntegra passa; 10 mutações proibidas reprovam.")
+        def json_config_bad(r: Path) -> None:
+            p = r / "console/fleetbase.config.json"
+            p.write_text('{"_modificacao": "x",}\n', encoding="utf-8")
+
+        must_fail("json-config-invalido", json_config_bad)
+
+        def manifest_bad(r: Path) -> None:
+            p = r / "console/public/favicon/site.webmanifest"
+            p.write_text('// comentário\n{"name": "Expedição"}\n', encoding="utf-8")
+
+        must_fail("manifest-com-comentario", manifest_bad)
+
+    print("structure_gate self-test OK: cópia íntegra passa; 12 mutações proibidas reprovam.")
     return 0
 
 
