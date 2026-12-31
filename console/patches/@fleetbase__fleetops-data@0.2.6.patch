@@ -1,0 +1,22 @@
+diff --git a/addon/models/service-rate.js b/addon/models/service-rate.js
+index 7348cc0..ec80151 100644
+--- a/addon/models/service-rate.js
++++ b/addon/models/service-rate.js
+@@ -294,7 +294,7 @@ export default class ServiceRate extends Model {
+         const nextPriority = existingFees.filter((fee) => fee.unit === 'multi_zone_distance').reduce((highest, fee) => Math.max(highest, Number(fee.priority) || 0), 0) + 10;
+ 
+         const newFee = store.createRecord('service-rate-fee', {
+-            label: 'Distance rule',
++            label: 'Regra de distância',
+             priority: nextPriority,
+             is_fallback: false,
+             distance_unit: 'km',
+@@ -315,7 +315,7 @@ export default class ServiceRate extends Model {
+         }
+ 
+         return this.addMultiZoneDistanceRule({
+-            label: 'Fallback distance',
++            label: 'Distância alternativa',
+             priority: 0,
+             is_fallback: true,
+         });

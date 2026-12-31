@@ -1320,7 +1320,7 @@ index dd2b815b176e13a9541ff666a9fdd3efc919b21d..d20644e1d4b95fd527cc474aaf2e0cb6
      @showOnlineIndicator={{@showOnlineIndicator}}
      @noPopover={{@noPopover}}
 diff --git a/addon/components/coordinates-input.hbs b/addon/components/coordinates-input.hbs
-index 3e0c7bdcb1d4d958740e2cf70468e2b4643acffc..3339af3f07eae0528de5988ff5bce7e7dc029935 100644
+index 3e0c7bdcb1d4d958740e2cf70468e2b4643acffc..a8fb723a7026c52c3f39b56f7187355d246271d5 100644
 --- a/addon/components/coordinates-input.hbs
 +++ b/addon/components/coordinates-input.hbs
 @@ -24,7 +24,7 @@
@@ -1341,7 +1341,7 @@ index 3e0c7bdcb1d4d958740e2cf70468e2b4643acffc..3339af3f07eae0528de5988ff5bce7e7
                  </div>
              </div>
              <div class="flex flex-col">
-@@ -65,9 +65,9 @@
+@@ -65,20 +65,20 @@
                          @type="text"
                          class="form-input mr-2"
                          @value={{this.lookupQuery}}
@@ -1353,6 +1353,19 @@ index 3e0c7bdcb1d4d958740e2cf70468e2b4643acffc..3339af3f07eae0528de5988ff5bce7e7
                      />
                      <Button
                          @wrapperClass="mr-2"
+                         @icon="search-location"
+                         @type="primary"
+                         @size="sm"
+-                        @text="Lookup"
++                        @text="Buscar"
+                         @onClick={{perform this.reverseLookup}}
+                         @isLoading={{this.reverseLookup.isRunning}}
+                     />
+-                    <Button @type="default" @iconPrefix="fas" @icon="times" @size="sm" @text="Done" @onClick={{dd.actions.close}} />
++                    <Button @type="default" @iconPrefix="fas" @icon="times" @size="sm" @text="Concluído" @onClick={{dd.actions.close}} />
+                 </div>
+             </div>
+         </dd.Content>
 diff --git a/addon/components/currency-select.hbs b/addon/components/currency-select.hbs
 index f4441803a929838c4f7f9d6bfb8ff94c0c92a41a..6e3f58cde64e94a715772257ff59661f7d6d2763 100644
 --- a/addon/components/currency-select.hbs
@@ -7646,10 +7659,10 @@ index be5ee16b2c03343ea0e2c27f99205a5c9151f930..45c0bdd9e78bebb390e43d250482effb
                          </button>
                      {{/if}}
 diff --git a/addon/components/signature-pad.js b/addon/components/signature-pad.js
-index efa126e6f716cc77aa547c278f71dcf8d5f6569c..f135b9036d2c0e4aaae08d41064e9300626a3b82 100644
+index efa126e6f716cc77aa547c278f71dcf8d5f6569c..30ce8957504acded1ff2c775f2f8385d7e30fa0c 100644
 --- a/addon/components/signature-pad.js
 +++ b/addon/components/signature-pad.js
-@@ -152,7 +152,7 @@ export default class SignaturePadComponent extends Component {
+@@ -152,27 +152,27 @@ export default class SignaturePadComponent extends Component {
      }
  
      get clearLabel() {
@@ -7658,7 +7671,13 @@ index efa126e6f716cc77aa547c278f71dcf8d5f6569c..f135b9036d2c0e4aaae08d41064e9300
      }
  
      get undoLabel() {
-@@ -164,15 +164,15 @@ export default class SignaturePadComponent extends Component {
+-        return this.args.undoLabel ?? 'Undo';
++        return this.args.undoLabel ?? 'Desfazer';
+     }
+ 
+     get doneLabel() {
+-        return this.args.doneLabel ?? 'Done';
++        return this.args.doneLabel ?? 'Concluído';
      }
  
      get placeholder() {
@@ -9710,7 +9729,7 @@ index 18ecf9c1626f6804de5bd47df6c1aa38c933abae..716fdca3ff97227808160dfe9349c08f
  
      get zoomPercent() {
 diff --git a/addon/components/template-builder/variable-picker.hbs b/addon/components/template-builder/variable-picker.hbs
-index 58519684546809a20a7d13ce4c8455a81481a2ad..65459f3dbae1af849c8e7fe58722486b7c6e01bd 100644
+index 58519684546809a20a7d13ce4c8455a81481a2ad..123becdb3ac7789788f98dd61887172181b323eb 100644
 --- a/addon/components/template-builder/variable-picker.hbs
 +++ b/addon/components/template-builder/variable-picker.hbs
 @@ -11,7 +11,7 @@
@@ -9816,7 +9835,7 @@ index 58519684546809a20a7d13ce4c8455a81481a2ad..65459f3dbae1af849c8e7fe58722486b
                          <div class="space-y-1 max-h-40 overflow-y-auto">
                              {{#each this.contextSchemas as |schema|}}
                                  {{#each schema.variables as |variable|}}
-@@ -193,7 +193,7 @@
+@@ -193,11 +193,11 @@
                  {{! Footer }}
                  <div class="flex items-center justify-end space-x-2 px-4 py-3 border-t border-gray-200 dark:border-gray-700">
                      <button type="button" class="px-3 py-1.5 text-xs text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded transition-colors" {{on "click" this.close}}>
@@ -9825,6 +9844,11 @@ index 58519684546809a20a7d13ce4c8455a81481a2ad..65459f3dbae1af849c8e7fe58722486b
                      </button>
                      <Button
                          @type="primary"
+-                        @text="Insert Formula"
++                        @text="Inserir fórmula"
+                         @icon="calculator"
+                         @size="xs"
+                         @disabled={{not this.formulaExpression}}
 diff --git a/addon/components/template-builder/variable-picker.js b/addon/components/template-builder/variable-picker.js
 index 50282c428b1766325d3096a1c8f56ac072a99fe3..a868cc2b45adc4433b9d81f14c74ec96868b51da 100644
 --- a/addon/components/template-builder/variable-picker.js
@@ -9866,7 +9890,7 @@ index 50282c428b1766325d3096a1c8f56ac072a99fe3..a868cc2b45adc4433b9d81f14c74ec96
      }
  
 diff --git a/addon/components/tip-tap-editor.hbs b/addon/components/tip-tap-editor.hbs
-index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..c5d3e536fe9239972108bd99c34b963d87f26960 100644
+index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..c2ca35e7c313a074ba14736b10cba002516a7245 100644
 --- a/addon/components/tip-tap-editor.hbs
 +++ b/addon/components/tip-tap-editor.hbs
 @@ -2,11 +2,11 @@
@@ -9884,7 +9908,25 @@ index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..c5d3e536fe9239972108bd99c34b963d
                  <div class="next-dd-menu" aria-labelledby="editor-format-menu">
                      {{#each this.formatControls as |formatControl|}}
                          <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd formatControl.fn)}}>
-@@ -52,7 +52,7 @@
+@@ -22,7 +22,7 @@
+             </DropdownButton>
+         </div>
+         <div class="tip-tap-editor-control-group">
+-            <DropdownButton @text="Heading" @icon="caret-down" @buttonClass="tip-tap-control-button" @renderInPlace={{true}} as |dd|>
++            <DropdownButton @text="Título" @icon="caret-down" @buttonClass="tip-tap-control-button" @renderInPlace={{true}} as |dd|>
+                 <div class="next-dd-menu" aria-labelledby="editor-format-menu">
+                     {{#each this.headingControls as |headingControl|}}
+                         <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd headingControl.fn headingControl.params)}}>
+@@ -36,7 +36,7 @@
+                     {{/each}}
+                 </div>
+             </DropdownButton>
+-            <DropdownButton @text="Font" @icon="caret-down" @buttonClass="tip-tap-control-button" @renderInPlace={{true}} as |dd|>
++            <DropdownButton @text="Fonte" @icon="caret-down" @buttonClass="tip-tap-control-button" @renderInPlace={{true}} as |dd|>
+                 <div class="next-dd-menu" aria-labelledby="editor-format-menu">
+                     {{#each this.fontFamilyControls as |fontFamilyControl|}}
+                         <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd fontFamilyControl.fn fontFamilyControl.params)}}>
+@@ -52,32 +52,32 @@
              </DropdownButton>
              <div class="tip-tap-colorpicker">
                  <Input @type="color" @value={{this.color}} {{did-insert this.setColorPickerNode}} {{on "change" this.fontColor}} class="tip-tap-colorpicker-input" />
@@ -9893,8 +9935,30 @@ index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..c5d3e536fe9239972108bd99c34b963d
              </div>
          </div>
          <div class="tip-tap-editor-control-group grouped-buttons">
-@@ -72,12 +72,12 @@
-             <Button class="tip-tap-control-button" @onClick={{this.strikethrough}} @icon="strikethrough" @helpText="Strikethrough" />
+-            <Button class="tip-tap-control-button" @onClick={{this.alignLeft}} @icon="align-left" @helpText="Align Left" />
+-            <Button class="tip-tap-control-button" @onClick={{this.alignCenter}} @icon="align-center" @helpText="Align Center" />
+-            <Button class="tip-tap-control-button" @onClick={{this.alignRight}} @icon="align-right" @helpText="Align Right" />
++            <Button class="tip-tap-control-button" @onClick={{this.alignLeft}} @icon="align-left" @helpText="Alinhar à esquerda" />
++            <Button class="tip-tap-control-button" @onClick={{this.alignCenter}} @icon="align-center" @helpText="Alinhar ao centro" />
++            <Button class="tip-tap-control-button" @onClick={{this.alignRight}} @icon="align-right" @helpText="Alinhar à direita" />
+         </div>
+         <div class="tip-tap-editor-control-group">
+-            <Button class="tip-tap-control-button" @onClick={{this.paragraph}} @icon="paragraph" @helpText="Paragraph" />
+-            <Button class="tip-tap-control-button" @onClick={{this.blockquote}} @icon="quote-left" @helpText="Blockquote" />
+-            <Button class="tip-tap-control-button" @onClick={{this.codeblock}} @icon="code" @helpText="Codeblock" />
+-            <Button class="tip-tap-control-button" @onClick={{this.horizontalRule}} @icon="minus" @helpText="Insert Horizontal Rule" />
++            <Button class="tip-tap-control-button" @onClick={{this.paragraph}} @icon="paragraph" @helpText="Parágrafo" />
++            <Button class="tip-tap-control-button" @onClick={{this.blockquote}} @icon="quote-left" @helpText="Citação" />
++            <Button class="tip-tap-control-button" @onClick={{this.codeblock}} @icon="code" @helpText="Bloco de código" />
++            <Button class="tip-tap-control-button" @onClick={{this.horizontalRule}} @icon="minus" @helpText="Inserir linha horizontal" />
+         </div>
+         <div class="tip-tap-editor-control-group">
+-            <Button class="tip-tap-control-button" @onClick={{this.bold}} @icon="bold" @helpText="Bold" />
+-            <Button class="tip-tap-control-button" @onClick={{this.italic}} @icon="italic" @helpText="Italic" />
+-            <Button class="tip-tap-control-button" @onClick={{this.strikethrough}} @icon="strikethrough" @helpText="Strikethrough" />
++            <Button class="tip-tap-control-button" @onClick={{this.bold}} @icon="bold" @helpText="Negrito" />
++            <Button class="tip-tap-control-button" @onClick={{this.italic}} @icon="italic" @helpText="Itálico" />
++            <Button class="tip-tap-control-button" @onClick={{this.strikethrough}} @icon="strikethrough" @helpText="Tachado" />
          </div>
          <div class="tip-tap-editor-control-group">
 -            <Button class="tip-tap-control-button" @onClick={{this.list}} @icon="list" @helpText="List" />
@@ -9910,7 +9974,7 @@ index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..c5d3e536fe9239972108bd99c34b963d
                  <div class="next-dd-menu" aria-labelledby="editor-format-menu">
                      {{#each this.tableControls as |tableControl|}}
                          {{#if tableControl.seperator}}
-@@ -108,7 +108,7 @@
+@@ -108,10 +108,10 @@
                      {{/if}}
                  </a>
                  <Attach::Tooltip @class="clean" @animation="scale" @placement={{or @tooltipPlacement "top"}}>
@@ -9918,21 +9982,49 @@ index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..c5d3e536fe9239972108bd99c34b963d
 +                    <InputInfo @text="Inserir imagem" />
                  </Attach::Tooltip>
              </FileUpload>
-             <Button class="tip-tap-control-button" @onClick={{this.insertYoutube}} @icon="youtube" @iconPrefix="fab" @helpText="Insert Youtube Video" />
+-            <Button class="tip-tap-control-button" @onClick={{this.insertYoutube}} @icon="youtube" @iconPrefix="fab" @helpText="Insert Youtube Video" />
++            <Button class="tip-tap-control-button" @onClick={{this.insertYoutube}} @icon="youtube" @iconPrefix="fab" @helpText="Inserir vídeo do YouTube" />
+         </div>
+     </div>
+     {{#unless this.editor}}
 diff --git a/addon/components/tip-tap-editor.js b/addon/components/tip-tap-editor.js
-index 606450dd37c81dd9ad4c7451497f176b1c7780af..c3f75a311edb8caa6e46711d44718622b5597045 100644
+index 606450dd37c81dd9ad4c7451497f176b1c7780af..2515619ee98117f2bb3283ac02d98c54c0e4ca6f 100644
 --- a/addon/components/tip-tap-editor.js
 +++ b/addon/components/tip-tap-editor.js
-@@ -26,7 +26,7 @@ export default class TipTapEditorComponent extends Component {
+@@ -26,18 +26,18 @@ export default class TipTapEditorComponent extends Component {
      @tracked file;
  
      formatControls = [
 -        { title: 'Bold', icon: 'bold', fn: this.bold },
+-        { title: 'Italic', icon: 'italic', fn: this.italic },
+-        { title: 'Underline', icon: 'underline', fn: this.underline },
+-        { title: 'Strikethrough', icon: 'strikethrough', fn: this.strikethrough },
+-        { title: 'Superscript', icon: 'superscript', fn: this.superscript },
+-        { title: 'Subscript', icon: 'subscript', fn: this.subscript },
 +        { title: 'Negrito', icon: 'bold', fn: this.bold },
-         { title: 'Italic', icon: 'italic', fn: this.italic },
-         { title: 'Underline', icon: 'underline', fn: this.underline },
-         { title: 'Strikethrough', icon: 'strikethrough', fn: this.strikethrough },
-@@ -49,15 +49,15 @@ export default class TipTapEditorComponent extends Component {
++        { title: 'Itálico', icon: 'italic', fn: this.italic },
++        { title: 'Sublinhado', icon: 'underline', fn: this.underline },
++        { title: 'Tachado', icon: 'strikethrough', fn: this.strikethrough },
++        { title: 'Sobrescrito', icon: 'superscript', fn: this.superscript },
++        { title: 'Subscrito', icon: 'subscript', fn: this.subscript },
+     ];
+ 
+     headingControls = [
+-        { title: 'Heading 1', icon: 'heading', fn: this.heading, params: { level: 1 } },
+-        { title: 'Heading 2', icon: 'heading', fn: this.heading, params: { level: 2 } },
+-        { title: 'Heading 3', icon: 'heading', fn: this.heading, params: { level: 3 } },
++        { title: 'Título 1', icon: 'heading', fn: this.heading, params: { level: 1 } },
++        { title: 'Título 2', icon: 'heading', fn: this.heading, params: { level: 2 } },
++        { title: 'Título 3', icon: 'heading', fn: this.heading, params: { level: 3 } },
+     ];
+ 
+     fontFamilyControls = [
+@@ -45,19 +45,19 @@ export default class TipTapEditorComponent extends Component {
+         { title: 'Comic Sans', icon: 'font', fn: this.fontFamily, params: { font: 'Comic Sans' } },
+         { title: 'Serif', icon: 'font', fn: this.fontFamily, params: { font: 'Serif' } },
+         { title: 'Monospace', icon: 'font', fn: this.fontFamily, params: { font: 'Monospace' } },
+-        { title: 'Unset', icon: 'text-slash', fn: this.unsetfontFamily, params: { font: null } },
++        { title: 'Padrão', icon: 'text-slash', fn: this.unsetfontFamily, params: { font: null } },
      ];
  
      tableControls = [
@@ -10591,10 +10683,10 @@ index c554943b72cddbd416ea6e790b7c04cc1660c9bf..0f622f495f002e71c2cf92fb1b97fb04
  }
  
 diff --git a/addon/utils/report-builder.js b/addon/utils/report-builder.js
-index 863c994c979e95113fcb4a88fc78d884ee073705..2cacb104af85a75d9e0d7c6149ae6ea2bbb816a4 100644
+index 863c994c979e95113fcb4a88fc78d884ee073705..fc207df4ee5c8e4c6196627b9040a9961fc6904f 100644
 --- a/addon/utils/report-builder.js
 +++ b/addon/utils/report-builder.js
-@@ -12,12 +12,12 @@ export const EMPTY_QUERY = Object.freeze({
+@@ -12,19 +12,19 @@ export const EMPTY_QUERY = Object.freeze({
  });
  
  export const AGGREGATE_FUNCTIONS = [
@@ -10613,6 +10705,36 @@ index 863c994c979e95113fcb4a88fc78d884ee073705..2cacb104af85a75d9e0d7c6149ae6ea2
  ];
  
  export const JOIN_TYPES = [
+-    { value: 'inner', label: 'Inner' },
+-    { value: 'left', label: 'Left' },
+-    { value: 'right', label: 'Right' },
+-    { value: 'full', label: 'Full' },
++    { value: 'inner', label: 'Interna' },
++    { value: 'left', label: 'Esquerda' },
++    { value: 'right', label: 'Direita' },
++    { value: 'full', label: 'Completa' },
+ ];
+ 
+ export const OPERATORS = [
+@@ -34,12 +34,12 @@ export const OPERATORS = [
+     { value: '>=', label: '>=' },
+     { value: '<', label: '<' },
+     { value: '<=', label: '<=' },
+-    { value: 'LIKE', label: 'LIKE' },
+-    { value: 'NOT LIKE', label: 'NOT LIKE' },
+-    { value: 'IN', label: 'IN' },
+-    { value: 'NOT IN', label: 'NOT IN' },
+-    { value: 'IS NULL', label: 'IS NULL' },
+-    { value: 'IS NOT NULL', label: 'IS NOT NULL' },
++    { value: 'LIKE', label: 'Contém' },
++    { value: 'NOT LIKE', label: 'Não contém' },
++    { value: 'IN', label: 'Em lista' },
++    { value: 'NOT IN', label: 'Fora da lista' },
++    { value: 'IS NULL', label: 'Vazio' },
++    { value: 'IS NOT NULL', label: 'Preenchido' },
+ ];
+ 
+ export function deepClone(obj) {
 diff --git a/addon/utils/report-widget-result.js b/addon/utils/report-widget-result.js
 index 0bf1011bceb87abf2937df65e5d8310d930536bf..48dd3b46a36d75d118bb0a857d830a4b9775692a 100644
 --- a/addon/utils/report-widget-result.js
@@ -10627,7 +10749,7 @@ index 0bf1011bceb87abf2937df65e5d8310d930536bf..48dd3b46a36d75d118bb0a857d830a4b
  
  export default mapReportExecution;
 diff --git a/addon/utils/resource-descriptors/core.js b/addon/utils/resource-descriptors/core.js
-index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..0b861bff071270a065ec7c330ff70d9c1d47dcc3 100644
+index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..61ecf58d8a4055fea465b6eb1dfcc031934f9e86 100644
 --- a/addon/utils/resource-descriptors/core.js
 +++ b/addon/utils/resource-descriptors/core.js
 @@ -116,11 +116,11 @@ export function buildCoreResourceDescriptors() {
@@ -10646,23 +10768,34 @@ index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..0b861bff071270a065ec7c330ff70d9c
                  { labelKey: 'resource-summary.facts.status', label: 'Status', value: first(user, 'status', 'session_status'), format: 'humanize' },
              ],
          },
-@@ -145,7 +145,7 @@ export function buildCoreResourceDescriptors() {
+@@ -139,14 +139,14 @@ export function buildCoreResourceDescriptors() {
+             facts: (company) => [
+                 {
+                     labelKey: 'resource-summary.facts.owner',
+-                    label: 'Owner',
++                    label: 'Responsável',
+                     related: relationValue(company, 'owner'),
+                     relatedType: 'user',
                      value: first(company, 'owner.name', 'owner_name'),
                  },
-                 { labelKey: 'resource-summary.facts.members', label: 'Members', value: count(company, 'users', 'users_count') },
+-                { labelKey: 'resource-summary.facts.members', label: 'Members', value: count(company, 'users', 'users_count') },
 -                { labelKey: 'resource-summary.facts.country', label: 'Country', value: first(company, 'country') },
+-                { labelKey: 'resource-summary.facts.timezone', label: 'Timezone', value: first(company, 'timezone') },
++                { labelKey: 'resource-summary.facts.members', label: 'Membros', value: count(company, 'users', 'users_count') },
 +                { labelKey: 'resource-summary.facts.country', label: 'País', value: first(company, 'country') },
-                 { labelKey: 'resource-summary.facts.timezone', label: 'Timezone', value: first(company, 'timezone') },
++                { labelKey: 'resource-summary.facts.timezone', label: 'Fuso horário', value: first(company, 'timezone') },
                  { labelKey: 'resource-summary.facts.status', label: 'Status', value: first(company, 'status'), format: 'humanize' },
              ],
+         },
 @@ -165,9 +165,9 @@ export function buildCoreResourceDescriptors() {
              image: () => ({ icon: 'users' }),
              selectDetails: (group) => [first(group, 'description')],
              facts: (group) => [
 -                { labelKey: 'resource-summary.facts.description', label: 'Description', value: first(group, 'description') },
-+                { labelKey: 'resource-summary.facts.description', label: 'Descrição', value: first(group, 'description') },
-                 { labelKey: 'resource-summary.facts.members', label: 'Members', value: count(group, 'users', 'users_count') },
+-                { labelKey: 'resource-summary.facts.members', label: 'Members', value: count(group, 'users', 'users_count') },
 -                { labelKey: 'resource-summary.facts.created', label: 'Created', value: get(group, 'created_at'), format: 'date' },
++                { labelKey: 'resource-summary.facts.description', label: 'Descrição', value: first(group, 'description') },
++                { labelKey: 'resource-summary.facts.members', label: 'Membros', value: count(group, 'users', 'users_count') },
 +                { labelKey: 'resource-summary.facts.created', label: 'Criado', value: get(group, 'created_at'), format: 'date' },
              ],
          },

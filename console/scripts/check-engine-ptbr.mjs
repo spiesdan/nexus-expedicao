@@ -302,6 +302,36 @@ export const KNOWN_VENDOR_ENGLISH = [
     '"Zoom in"',
     '"Zoom out"',
     '"Marker"',
+    // Rodada final (RQA/QA/Design): assinatura/coordenadas, query/report builder,
+    // service-rate (fleetops-data), descritores de recurso e editor rico.
+    '"Lookup"',
+    '"Undo"',
+    '"Done"',
+    'Distance rule',
+    'Fallback distance',
+    'label:"Owner"',
+    'label:"Timezone"',
+    'label:"Members"',
+    'label:"Inner"',
+    'label:"Left"',
+    'label:"Right"',
+    'label:"Full"',
+    'label:"LIKE"',
+    'label:"NOT LIKE"',
+    'label:"IN"',
+    'label:"NOT IN"',
+    'label:"IS NULL"',
+    'label:"IS NOT NULL"',
+    'Align Left',
+    'Align Center',
+    'Align Right',
+    'Insert Horizontal Rule',
+    'Insert Youtube Video',
+    'Heading 1',
+    'Strikethrough',
+    'Superscript',
+    'Underline',
+    'Italic',
 ];
 
 export const KNOWN_VENDOR_PATTERNS = [
@@ -368,6 +398,10 @@ export const KNOWN_LEDGER_ENGLISH = [
     '"Balanced"',
     '"Unbalanced"',
     'label:"Configuration"',
+    // Rodada final (QA/RQA): modal de reembolso e histórico de reembolsos.
+    'Customer Email',
+    'Customer Refund Link',
+    'Refunds ${',
 ];
 
 export const KNOWN_LEDGER_PATTERNS = [
@@ -383,6 +417,7 @@ export const KNOWN_LEDGER_PATTERNS = [
     /\bWallets by Owner Type\b/,
     /\bLatest journal entries\b/,
     /\bActivity in the period\b/,
+    /\bRefunds\s+\$\{/,
 ];
 
 /**
@@ -443,6 +478,8 @@ const JS_UI_ENGLISH_HINTS = new Set(
         'adapter error invalid backend responded geolocation supported not failed load sources signature scan qr code ' +
         'issue refund return provider credentials connections production aging ledger general created saved issued successfully ' +
         'deleted copied funds transferred added frozen unfrozen cancelled canceled pending completed failed warning success info server ' +
+        'lookup undo done inner left right full owner timezone distance fallback customer refund email member members ' +
+        'align insert horizontal heading unset paragraph blockquote codeblock bold italic underline strikethrough superscript subscript youtube rule ' +
         'the and you your to for of with this that these those from will can cannot could should would please select choose click view all new delete save cancel search filter ' +
         'conditions loading load failed failure unable error empty none not yes try again open close show hide edit editing create update remove add copy copied download uploading import export refresh back next previous details properties settings notification notifications message messages account accounts invoice invoices order orders driver drivers vehicle vehicles record records report reports field fields value values column columns row rows table tables list lists items file files image images attachment attachments password name title description type date time start end amount amounts payment payments number numbers default custom more less first last only here there where when what which who how why does did was were been being have has had are is it its invited queries models template received source variable variables attribute attributes jobs frozen manage test unnamed connected configured profitable loss net revenue wallet wallets warnings entries balanced unbalanced refundable remaining reference earlier deposit withdrawal transfer freeze unfreeze suspended ready missing review posted setup diagnostics overview today alerts billing mentions asset liability expense'
     ).split(' ')
@@ -516,6 +553,173 @@ export function englishJsUiCandidates(text, { allowLegal = false } = {}) {
         push(match[1] ?? match[2] ?? match[3] ?? '');
     }
     return found;
+}
+
+/**
+ * Atributos posicionais de templates Glimmer compilados: o payload traz
+ * `[["@name","@helpText"],["Customer Email","Usado ..."]]` (nomes e valores em
+ * arrays paralelos). A heurística de `key:"value"` não vê esse formato; aqui
+ * extraímos os valores string de atributos visíveis e deixamos a mesma régua
+ * de inglês (`isEnglishUiPhrase`) julgá-los, inclusive com exceção legal escopada.
+ */
+const COMPILED_ATTRIBUTE_KEYS = new Set([
+    '@text', '@name', '@label', '@title', '@placeholder', '@helpText', '@description',
+    '@aria-label', '@caption', '@emptyText', '@confirmText', '@declineText', '@acceptButtonText',
+]);
+
+function decodeJsStringToken(token) {
+    if (!token || token.length < 2) return null;
+    const quote = token[0];
+    if ((quote !== '"' && quote !== "'" && quote !== '`') || token[token.length - 1] !== quote) return null;
+    const inner = token.slice(1, -1);
+    if (inner.includes('${')) return null;
+    return inner.replace(/\\(["'\\/bfnrt]|u[0-9a-fA-F]{4})/g, (_, esc) => {
+        if (esc[0] === 'u') return String.fromCharCode(parseInt(esc.slice(1), 16));
+        return { n: '\n', r: '\r', t: '\t', b: '\b', f: '\f', '"': '"', "'": "'", '\\': '\\', '/': '/' }[esc] ?? esc;
+    });
+}
+
+function readArrayItems(text, start) {
+    const items = [];
+    let depth = 1;
+    let quote = null;
+    let itemStart = start;
+    for (let i = start; i < text.length && depth > 0; i += 1) {
+        const ch = text[i];
+        if (quote) {
+            if (ch === '\\') i += 1;
+            else if (ch === quote) quote = null;
+            continue;
+        }
+        if (ch === '"' || ch === "'" || ch === '`') {
+            quote = ch;
+            continue;
+        }
+        if (ch === '[' || ch === '{' || ch === '(') depth += 1;
+        else if (ch === ']' || ch === '}' || ch === ')') {
+            depth -= 1;
+            if (depth === 0) {
+                items.push(text.slice(itemStart, i).trim());
+                break;
+            }
+        } else if (ch === ',' && depth === 1) {
+            items.push(text.slice(itemStart, i).trim());
+            itemStart = i + 1;
+        }
+    }
+    return items;
+}
+
+export function compiledAttributeCandidates(text, { allowLegal = false } = {}) {
+    const found = [];
+    const seen = new Set();
+    const re = /\[((?:"@[A-Za-z][A-Za-z0-9-]*"|'@[A-Za-z][A-Za-z0-9-]*')(?:\s*,\s*(?:"@[A-Za-z][A-Za-z0-9-]*"|'@[A-Za-z][A-Za-z0-9-]*'))*)\]\s*,\s*\[/g;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+        const keys = [...match[1].matchAll(/["'](@[A-Za-z][A-Za-z0-9-]*)["']/g)].map((m) => m[1]);
+        const values = readArrayItems(text, re.lastIndex);
+        keys.forEach((key, index) => {
+            if (!COMPILED_ATTRIBUTE_KEYS.has(key)) return;
+            const decoded = decodeJsStringToken(values[index]);
+            if (!decoded) return;
+            const phrase = isEnglishUiPhrase(decoded, { allowLegal });
+            if (phrase && !seen.has(phrase)) {
+                seen.add(phrase);
+                found.push(phrase);
+            }
+        });
+    }
+    return found;
+}
+
+/** Contraste WCAG 2.x (4,5:1 para texto normal) usado na varredura de tokens do CSS. */
+export function contrastRatio(hexA, hexB) {
+    const parse = (hex) => {
+        const h = hex.trim().replace('#', '');
+        if (!/^(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(h)) return null;
+        const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+        const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+        const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    };
+    const la = parse(hexA);
+    const lb = parse(hexB);
+    if (la === null || lb === null) return null;
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * Varredura do CSS do console/selo legal no dist:
+ *  - o rodapé fixo `#nexus-legal-links` só é aceito com reserva do canvas
+ *    (`bottom: var(--nexus-legal-height)`), medida pelo observador em runtime;
+ *  - contraste AA: contador do view-switch sem opacidade, botão primário de
+ *    popover com `primary-fg` e atribuição do Leaflet com pastilha escura;
+ *  - tokens neutros da paleta (claro/escuro) têm que passar 4,5:1 nos pares
+ *    texto/fundo, texto suave/fundo e primária/primária-fg.
+ * Roda somente quando o dist tem CSS (fixtures sem CSS continuam válidas).
+ */
+export function scanLegalChromeCss(distDir) {
+    const files = walk(distDir).filter((file) => file.endsWith('.css'));
+    if (files.length === 0) return [];
+    const hits = [];
+    const css = files.map((file) => readFileSync(file, 'utf8')).join('\n');
+    const compact = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const has = (re) => re.test(compact);
+    const fail = (term) => hits.push({ file: 'css', term });
+
+    if (has(/#nexus-legal-links/) && !has(/body:has\(#nexus-legal-links\)\s*\.console-canvas\s*\{[^}]*bottom:\s*var\(--nexus-legal-height/)) {
+        fail('CSS selo legal: rodapé sem reserva do canvas (--nexus-legal-height)');
+    }
+    if (has(/#nexus-legal-links/) && !has(/--nexus-legal-height/)) {
+        fail('CSS selo legal: variável --nexus-legal-height ausente');
+    }
+    if (!has(/\.fb-view-switch-count\s*\{[^}]*opacity:\s*1(?:\.0+)?\s*;?/)) {
+        fail('CSS contraste: .fb-view-switch-count precisa opacity:1 (AA)');
+    }
+    if (!has(/\.resource-summary\s+\.resource-summary-button\.is-primary\s*\{[^}]*color:\s*var\(--fb-primary-fg\)/)) {
+        fail('CSS contraste: botão primário do popover precisa color:var(--fb-primary-fg)');
+    }
+    if (!has(/body\[data-theme=['"]?dark['"]?\]\s+\.leaflet-control-attribution\s*\{[^}]*background:/)) {
+        fail('CSS contraste: atribuição do Leaflet no tema escuro precisa fundo próprio');
+    }
+    if (!has(/body\[data-theme=['"]?dark['"]?\]\s+\.leaflet-control-attribution\s+a\s*\{[^}]*color:/)) {
+        fail('CSS contraste: links da atribuição do Leaflet no tema escuro precisam cor AA');
+    }
+
+    // Tokens neutros do fallback (marca.css): pares mínimos AA nos dois temas.
+    const readTokens = (re) => {
+        const match = compact.match(re);
+        const tokens = {};
+        if (!match) return tokens;
+        for (const decl of match[1].matchAll(/--fb-([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6})/g)) {
+            tokens[decl[1]] = decl[2];
+        }
+        return tokens;
+    };
+    const light = readTokens(/:root\s*,\s*\[data-theme=['"]?light['"]?\]\s*\{([^}]*)\}/);
+    const dark = readTokens(/\[data-theme=['"]?dark['"]?\]\s*\{([^}]*)\}/);
+    const pairs = [['text', 'surface'], ['muted', 'surface'], ['accent-fg', 'accent'], ['primary-fg', 'primary']];
+    for (const [themeName, tokens] of [['claro', light], ['escuro', dark]]) {
+        for (const [fg, bg] of pairs) {
+            if (!tokens[fg] || !tokens[bg]) continue;
+            const ratio = contrastRatio(tokens[fg], tokens[bg]);
+            if (ratio !== null && ratio < 4.5) {
+                fail(`CSS contraste ${themeName}: --fb-${fg} sobre --fb-${bg} = ${ratio.toFixed(2)}:1 (<4,5)`);
+            }
+        }
+    }
+
+    if (!files.length) return hits;
+    // O tema escuro em `<html data-theme=dark>` fixo ativava variantes `dark:` no
+    // tema claro; o serviço de tema precisa sincronizar `<html>` junto do `<body>`.
+    const vendors = files.length ? walk(distDir).filter((file) => /[\\/]vendor-.*\.js$/.test(file)) : [];
+    if (vendors.length > 0) {
+        const vendorText = vendors.map((file) => readFileSync(file, 'utf8')).join('\n');
+        if (!vendorText.includes('documentElement.dataset.theme')) {
+            fail('CSS tema: vendor sem sincronização de documentElement.dataset.theme (dark: vazando no claro)');
+        }
+    }
+    return hits;
 }
 
 /**
@@ -689,16 +893,23 @@ export function scanDist(distDir) {
         // é escopada por módulo (apenas segmentos legais do vendor).
         if (isVendor || isLedgerEngine || isFleetopsEngine) {
             for (const segment of segments) {
-                const allowLegal = isVendor && segment.legal;
+                // O módulo legal/atribuição do vendor mantém o literal upstream em inglês
+                // (decisão do CTO); fora dele a régua é implacável.
+                if (isVendor && segment.legal) continue;
+                const allowLegal = false;
                 for (const phrase of englishTextNodeCandidates(segment.text, { allowLegal })) {
                     hits.push({ file: rel, term: `heurística inglês: ${JSON.stringify(phrase)}` });
                 }
                 for (const phrase of englishJsUiCandidates(segment.text, { allowLegal })) {
                     hits.push({ file: rel, term: `heurística JS UI: ${JSON.stringify(phrase)}` });
                 }
+                for (const phrase of compiledAttributeCandidates(segment.text, { allowLegal })) {
+                    hits.push({ file: rel, term: `heurística atributo compilado: ${JSON.stringify(phrase)}` });
+                }
             }
         }
     }
+    hits.push(...scanLegalChromeCss(distDir));
     return { files: files.map((file) => relative(distDir, file)), hits };
 }
 

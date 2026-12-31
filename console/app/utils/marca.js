@@ -140,6 +140,43 @@ export function aplicarMarca(marca) {
     }
 }
 
+/**
+ * P3.2 — mede o rodapé legal (fixo no rodapé da janela) e publica `--nexus-legal-height`
+ * no `<html>`; o CSS encolhe o canvas (`.console-canvas`) na mesma altura, então a
+ * taskbar, o mapa e seus controles nunca ficam sob o rodapé em nenhuma largura.
+ */
+export function observarRodapeLegal() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+        return;
+    }
+    const medir = () => {
+        const rodape = document.getElementById('nexus-legal-links');
+        const visivel = rodape && typeof getComputedStyle === 'function' && getComputedStyle(rodape).display !== 'none';
+        const altura = visivel ? Math.round(rodape.getBoundingClientRect().height) : 0;
+        document.documentElement.style.setProperty('--nexus-legal-height', `${Math.max(altura, 0)}px`);
+    };
+    const iniciar = () => {
+        medir();
+        const rodape = document.getElementById('nexus-legal-links');
+        if (!rodape) {
+            return;
+        }
+        if (typeof ResizeObserver !== 'undefined') {
+            if (window.__nexusRodapeObserver) {
+                window.__nexusRodapeObserver.disconnect();
+            }
+            window.__nexusRodapeObserver = new ResizeObserver(medir);
+            window.__nexusRodapeObserver.observe(rodape);
+        }
+        window.addEventListener('resize', medir);
+    };
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciar, { once: true });
+    } else {
+        iniciar();
+    }
+}
+
 /** Aplica `window.__NEXUS_CONTEXT__.marca` quando o BFF entrega o contexto antes do boot. */
 export function aplicarMarcaDoContextoGlobal() {
     if (typeof window === 'undefined') {
@@ -149,4 +186,5 @@ export function aplicarMarcaDoContextoGlobal() {
     if (ctx && typeof ctx === 'object' && ctx.marca) {
         aplicarMarca(ctx.marca);
     }
+    observarRodapeLegal();
 }

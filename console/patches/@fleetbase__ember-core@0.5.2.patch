@@ -554,6 +554,18 @@ index c33aaaed1bed4a62281174307fa555a2d01ebc38..3a43faf877b5e066bd00dd8f3e46edbf
          // if loader node is open already just invalidate
          if (this.isLoaderNodeOpen === true) {
              return this.session.invalidate();
+diff --git a/addon/services/theme.js b/addon/services/theme.js
+index 82538533ed9e16f286f7447961243fdbc9345dbc..62b08463767885c8cb2d59b35540a62c4d960722 100644
+--- a/addon/services/theme.js
++++ b/addon/services/theme.js
+@@ -58,6 +58,7 @@ export default class ThemeService extends Service.extend(Evented) {
+      */
+     set activeTheme(theme) {
+         document.body.dataset.theme = theme;
++        document.documentElement.dataset.theme = theme;
+         this.currentTheme = theme;
+     }
+ 
 diff --git a/addon/services/workspace.js b/addon/services/workspace.js
 index 36bcab9faf00454d85cd9e4e04f753e4aff89ddc..c1c0ef0b8a82f0d39df0ceffbdf6f539baed6262 100644
 --- a/addon/services/workspace.js

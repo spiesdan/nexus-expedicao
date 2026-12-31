@@ -1094,7 +1094,7 @@ index 62964272787c9baa006f5267011c1c11a14480fb..1a589ed1a52a2c67f623c79b90484b91
  
      *runGatewayAction(action, successMessage) {
 diff --git a/addon/components/gateway/form.hbs b/addon/components/gateway/form.hbs
-index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..7e84a466e833d00035c4a864d085a869656b53ea 100644
+index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..24ac832683b62d4d1ae6a5159c96c6854bf01ca4 100644
 --- a/addon/components/gateway/form.hbs
 +++ b/addon/components/gateway/form.hbs
 @@ -22,8 +22,8 @@
@@ -1176,8 +1176,9 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..7e84a466e833d00035c4a864d085a869
 +                                <Input @value={{@resource.name}} @type="text" class="w-full form-input" placeholder="ex.: GNU Taler (ambiente de teste)" disabled={{cannot-write @resource}} />
                              </InputGroup>
  
-                             <InputGroup @name="Code">
+-                            <InputGroup @name="Code">
 -                                <Input @value={{@resource.code}} @type="text" class="w-full form-input" placeholder="e.g. taler_sandbox" disabled={{cannot-write @resource}} />
++                            <InputGroup @name="Código">
 +                                <Input @value={{@resource.code}} @type="text" class="w-full form-input" placeholder="ex.: taler_sandbox" disabled={{cannot-write @resource}} />
                              </InputGroup>
  
@@ -1845,7 +1846,7 @@ index f9d30e28a26e091fd19899041993a2136da22d69..557c50b538e83b65c8d0ecd12703597d
              </div>
  
 diff --git a/addon/components/invoice/form.hbs b/addon/components/invoice/form.hbs
-index 967f4d6c86f9da99e5f72a46f3e068b50904244c..5cf7ab5241d47804091c81aa77cf2688c3eb3d6b 100644
+index 967f4d6c86f9da99e5f72a46f3e068b50904244c..102e80c8345e36565cdb4a8ecff59909d8348b32 100644
 --- a/addon/components/invoice/form.hbs
 +++ b/addon/components/invoice/form.hbs
 @@ -5,16 +5,16 @@
@@ -1899,7 +1900,8 @@ index 967f4d6c86f9da99e5f72a46f3e068b50904244c..5cf7ab5241d47804091c81aa77cf2688
 +    <ContentPanel @title="Cliente" @open={{true}} @wrapperClass="bordered-top">
          <div class="grid grid-cols-1 gap-2 no-input-group-padding text-xs">
  
-             <InputGroup @name="Customer">
+-            <InputGroup @name="Customer">
++            <InputGroup @name="Cliente">
                  <ModelSelect
                      @modelName="customer"
                      @selectedModel={{@resource.customer}}
@@ -2224,7 +2226,7 @@ index cf08a944fce9848fbcd7ed086d42e53ee04e3381..46fc31f26e0811fe7670a3fd2682ee2d
              </div>
  
 diff --git a/addon/components/journal/form.hbs b/addon/components/journal/form.hbs
-index 3ebd67b09287af7cefe6489350c7ca5adb6df997..b53f45ebef61d0491afa89e7a90eed279f2861b6 100644
+index 3ebd67b09287af7cefe6489350c7ca5adb6df997..c90d4a819b9bd49ca3ef5dd00acf4a47cc3759a5 100644
 --- a/addon/components/journal/form.hbs
 +++ b/addon/components/journal/form.hbs
 @@ -1,28 +1,28 @@
@@ -2263,6 +2265,15 @@ index 3ebd67b09287af7cefe6489350c7ca5adb6df997..b53f45ebef61d0491afa89e7a90eed27
                          @triggerClass="form-select form-input"
                          @disabled={{cannot-write @resource}}
                          as |option|
+@@ -32,7 +32,7 @@
+                 </div>
+             </InputGroup>
+ 
+-            <InputGroup @name="Currency">
++            <InputGroup @name="Moeda">
+                 <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                     <PowerSelect
+                         @options={{array
 @@ -74,7 +74,7 @@
                          }}
                          @selected={{@resource.currency}}
@@ -2504,7 +2515,7 @@ index 2488adffcb102672c4278224cfabebb82329a803..b7024244c94628c0bc295e008ae37ac1
      }
  
 diff --git a/addon/components/modals/refund-history.hbs b/addon/components/modals/refund-history.hbs
-index ea3d4fc00aec0a868e79da4803734e797cade93b..d2079c057a4d6016cf11f6fbcbb839cc79b2a8fc 100644
+index ea3d4fc00aec0a868e79da4803734e797cade93b..c6e18bd24619f12797706e6b3ddbf176c713a0e5 100644
 --- a/addon/components/modals/refund-history.hbs
 +++ b/addon/components/modals/refund-history.hbs
 @@ -1,8 +1,8 @@
@@ -2513,7 +2524,7 @@ index ea3d4fc00aec0a868e79da4803734e797cade93b..d2079c057a4d6016cf11f6fbcbb839cc
          {{#if this.hasRefunds}}
 -            <InputGroup @name="Customer Email" @helpText="Used when sending a refund URI from the rows below.">
 -                <Input @value={{this.email}} @type="email" class="form-input w-full" placeholder="customer@example.com" {{on "input" this.setEmail}} />
-+            <InputGroup @name="Customer Email" @helpText="Usado ao enviar uma URI de reembolso pelas linhas abaixo.">
++            <InputGroup @name="E-mail do cliente" @helpText="Usado ao enviar uma URI de reembolso pelas linhas abaixo.">
 +                <Input @value={{this.email}} @type="email" class="form-input w-full" placeholder="cliente@exemplo.com" {{on "input" this.setEmail}} />
              </InputGroup>
  
@@ -2565,7 +2576,7 @@ index ea3d4fc00aec0a868e79da4803734e797cade93b..d2079c057a4d6016cf11f6fbcbb839cc
          {{/if}}
      </div>
 diff --git a/addon/components/modals/refund-result.hbs b/addon/components/modals/refund-result.hbs
-index e098a34798893bcb7b2fa9fa45f57133a1305a75..1e5eb0841010eff29a7a3bfffcaf13655cf98239 100644
+index e098a34798893bcb7b2fa9fa45f57133a1305a75..f53666c279832183bdd4b0badbc1e3083829cbbb 100644
 --- a/addon/components/modals/refund-result.hbs
 +++ b/addon/components/modals/refund-result.hbs
 @@ -5,7 +5,7 @@
@@ -2573,7 +2584,7 @@ index e098a34798893bcb7b2fa9fa45f57133a1305a75..1e5eb0841010eff29a7a3bfffcaf1365
          </div>
  
 -        <InputGroup @name="Customer Refund Link" @helpText="Send this Fleetbase link to the customer. It opens a Taler wallet handoff page.">
-+        <InputGroup @name="Customer Refund Link" @helpText="Envie este link ao cliente. Ele abre uma página de repasse para a carteira Taler.">
++        <InputGroup @name="Link de reembolso do cliente" @helpText="Envie este link ao cliente. Ele abre uma página de repasse para a carteira Taler.">
              <div class="flex min-w-0 items-center justify-between gap-3 rounded-md border ledger-line ledger-surface px-3 py-2">
                  <ClickToCopy @value={{@options.refundUrl}} class="min-w-0 flex-1">
                      <a href={{@options.refundUrl}} target="_blank" rel="noopener noreferrer" class="block truncate font-mono text-xs ledger-accent hover:underline">
@@ -2603,7 +2614,7 @@ index e098a34798893bcb7b2fa9fa45f57133a1305a75..1e5eb0841010eff29a7a3bfffcaf1365
          {{/if}}
  
 -        <InputGroup @name="Customer Email" @helpText="Defaults to the invoice customer email when available.">
-+        <InputGroup @name="Customer Email" @helpText="Usa o e-mail do cliente da fatura quando disponível.">
++        <InputGroup @name="E-mail do cliente" @helpText="Usa o e-mail do cliente da fatura quando disponível.">
              <div class="flex items-center gap-2">
 -                <Input @value={{this.email}} @type="email" class="form-input w-full" placeholder="customer@example.com" {{on "input" this.setEmail}} />
 -                <Button class="whitespace-nowrap" @icon="paper-plane" @text="Send Email" @size="sm" @type="default" @onClick={{this.sendRefundUri}} />
@@ -3625,7 +3636,7 @@ index 5140d3634b47f5bce7f7840b868e714a3f9b0100..8243a3286045e401eb78376b8de4b0c4
              </div>
  
 diff --git a/addon/components/transaction/form.hbs b/addon/components/transaction/form.hbs
-index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..78853c3324f0fec5cb8a1a9c72bfedee2388b26b 100644
+index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..d7decc6b246762128004a5f9e1fd7f4b3e3bd057 100644
 --- a/addon/components/transaction/form.hbs
 +++ b/addon/components/transaction/form.hbs
 @@ -1,20 +1,20 @@
@@ -3671,6 +3682,15 @@ index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..78853c3324f0fec5cb8a1a9c72bfedee
                          @triggerClass="form-select form-input"
                          @disabled={{cannot-write @resource}}
                          as |option|
+@@ -56,7 +56,7 @@
+                 </div>
+             </InputGroup>
+ 
+-            <InputGroup @name="Currency">
++            <InputGroup @name="Moeda">
+                 <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                     <PowerSelect
+                         @options={{array
 @@ -98,7 +98,7 @@
                          }}
                          @selected={{@resource.currency}}
@@ -3891,7 +3911,7 @@ index 924418e58e92a9d7a952917fe1ece1637767e37e..60f9a251536006342afe20ec780d4f88
              </div>
  
 diff --git a/addon/components/wallet/form.hbs b/addon/components/wallet/form.hbs
-index 663a712f8b9be6066d9631986e85826565eb4291..5f0f21b7d0e8018f6c77d93775eb538672b01393 100644
+index 663a712f8b9be6066d9631986e85826565eb4291..310818c9601cc9c426890403047f9fc440f44954 100644
 --- a/addon/components/wallet/form.hbs
 +++ b/addon/components/wallet/form.hbs
 @@ -1,24 +1,24 @@
@@ -3925,6 +3945,15 @@ index 663a712f8b9be6066d9631986e85826565eb4291..5f0f21b7d0e8018f6c77d93775eb5386
                          @triggerClass="form-select form-input"
                          @disabled={{cannot-write @resource}}
                          as |option|
+@@ -28,7 +28,7 @@
+                 </div>
+             </InputGroup>
+ 
+-            <InputGroup @name="Currency">
++            <InputGroup @name="Moeda">
+                 <div class="fleetbase-model-select fleetbase-power-select ember-model-select">
+                     <PowerSelect
+                         @options={{array
 @@ -70,7 +70,7 @@
                          }}
                          @selected={{@resource.currency}}
@@ -3951,8 +3980,9 @@ index 663a712f8b9be6066d9631986e85826565eb4291..5f0f21b7d0e8018f6c77d93775eb5386
 +                Proprietário
              </div>
  
-             <InputGroup @name="Owner UUID" @wrapperClass="col-span-2">
+-            <InputGroup @name="Owner UUID" @wrapperClass="col-span-2">
 -                <Input @value={{@resource.owner_uuid}} @type="text" class="w-full form-input" placeholder="Owner UUID" disabled={{cannot-write @resource}} />
++            <InputGroup @name="UUID do proprietário" @wrapperClass="col-span-2">
 +                <Input @value={{@resource.owner_uuid}} @type="text" class="w-full form-input" placeholder="UUID do titular" disabled={{cannot-write @resource}} />
              </InputGroup>
  
@@ -5161,7 +5191,7 @@ index 86423d3e0a2c135a5a4565e0d09ae2560e547f1f..b72781193b17b81ce1825ca5983f2def
                          fn: this.invoiceActions.previewInvoice,
                          permission: 'ledger view invoice',
 diff --git a/addon/controllers/billing/invoices/index/details.js b/addon/controllers/billing/invoices/index/details.js
-index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..bfde9b29fb66fad502f13ddf20357cfdeba89f9b 100644
+index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..14f9fc9a352b2ebce4077645232102d30d8b4e07 100644
 --- a/addon/controllers/billing/invoices/index/details.js
 +++ b/addon/controllers/billing/invoices/index/details.js
 @@ -21,8 +21,8 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
@@ -5305,11 +5335,13 @@ index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..bfde9b29fb66fad502f13ddf20357cfd
                      await invoice.reload();
                      this.hostRouter.refresh();
                      confirmationModal.done();
-@@ -332,7 +332,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+@@ -331,8 +331,8 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+             this.refundRows = result.refunds ?? [];
  
              this.modalsManager.show('modals/refund-history', {
-                 title: `Refunds ${invoice.number}`,
+-                title: `Refunds ${invoice.number}`,
 -                acceptButtonText: 'Done',
++                title: `Reembolsos ${invoice.number}`,
 +                acceptButtonText: 'Feito',
                  acceptButtonIcon: 'check',
                  refunds: this.refundRows,

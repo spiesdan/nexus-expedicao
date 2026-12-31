@@ -315,3 +315,30 @@
 body.ember-application[class*='auth-'] #nexus-legal-links {
     display: none;
 }
+
+/* P3.2 — o rodapé legal é fixo, mas o canvas termina acima dele (altura medida por
+   `observarRodapeLegal` em app/utils/marca.js): taskbar, mapa e controles ficam
+   visíveis e clicáveis em qualquer largura, sem sobreposição. */
+body:has(#nexus-legal-links) .console-canvas {
+    bottom: var(--nexus-legal-height, 45px);
+    height: auto;
+}
+
+/* Contador do seletor de visões: sem opacidade para manter contraste AA (≥4,5:1) com a primária da org. */
+.fb-view-switch-count {
+    opacity: 1;
+}
+
+/* Botão primário de popover (Resource::Summary): fundo usa a primária da org; o texto segue o contrato `primary-fg`. */
+.resource-summary .resource-summary-button.is-primary {
+    color: var(--fb-primary-fg);
+}
+
+/* Atribuição do Leaflet no tema escuro: pastilha escura + texto/links da paleta (AA). */
+body[data-theme='dark'] .leaflet-control-attribution {
+    background: rgba(23, 23, 23, 0.86) !important;
+    color: #a1a1a1 !important;
+}
+body[data-theme='dark'] .leaflet-control-attribution a {
+    color: #e5e5e5 !important;
+}

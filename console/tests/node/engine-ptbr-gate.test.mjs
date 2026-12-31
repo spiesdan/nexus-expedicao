@@ -16,6 +16,8 @@ import {
     KNOWN_VENDOR_ENGLISH,
     KNOWN_VENDOR_PATTERNS,
     bundleFiles,
+    compiledAttributeCandidates,
+    contrastRatio,
     englishJsUiCandidates,
     englishTextNodeCandidates,
     scanDist,
@@ -543,6 +545,119 @@ test('CLI do gate sai rc=0 no bundle limpo e rc≠0 com literal residual', () =>
         const dirty = spawnSync(process.execPath, [script, dist.root], { encoding: 'utf8' });
         assert.notEqual(dirty.status, 0, 'gate precisa retornar rc≠0 com literal residual');
         assert.match(dirty.stderr, /All records/);
+    } finally {
+        dist.cleanup();
+    }
+});
+
+
+test('o gate falha para os resíduos finais de vendor/ledger e para atributos posicionais compilados', () => {
+    const dist = fixtureDist();
+    try {
+        const ledgerDir = join(dist.root, 'engines-dist', '@fleetbase', 'ledger-engine', 'assets');
+        mkdirSync(ledgerDir, { recursive: true });
+        const vendorResiduals = [
+            'get undoLabel(){return this.args.undoLabel??"Undo"} get doneLabel(){return this.args.doneLabel??"Done"}',
+            '[8,[39,9],null,[["@wrapperClass","@icon","@type","@size","@text","@onClick","@isLoading"],["mr-2","search-location","primary","sm","Lookup",[28,[37,10],[[30,0,["reverseLookup"]]],null],[30,0,["reverseLookup","isRunning"]]]]',
+            '[8,[39,3],null,[["@type","@iconPrefix","@icon","@size","@text","@onClick"],["default","fas","times","sm","Done",null]]]',
+            'const J=[{value:"inner",label:"Inner"},{value:"left",label:"Left"},{value:"right",label:"Right"},{value:"full",label:"Full"}];',
+            'const O=[{value:"LIKE",label:"LIKE"},{value:"NOT LIKE",label:"NOT LIKE"},{value:"IN",label:"IN"},{value:"NOT IN",label:"NOT IN"},{value:"IS NULL",label:"IS NULL"},{value:"IS NOT NULL",label:"IS NOT NULL"}];',
+            'const F=[{label:"Distance rule"},{label:"Fallback distance"}];',
+            'const D=[{label:"Owner"},{label:"Timezone"},{label:"Members"}];',
+            'const T=[{title:"Italic"},{title:"Underline"},{title:"Strikethrough"},{title:"Superscript"},{title:"Subscript"},{title:"Heading 1"},{title:"Unset"}];',
+            '[8,[39,2],null,[["@onClick","@icon","@helpText"],["","align-left","Align Left"]]]',
+            '[8,[39,2],null,[["@onClick","@icon","@helpText"],["","minus","Insert Horizontal Rule"]]]',
+            '[8,[39,2],null,[["@onClick","@icon","@helpText"],["","youtube","Insert Youtube Video"]]]',
+        ];
+        writeFileSync(dist.mainVendor, vendorResiduals.join('\n'));
+        writeFileSync(
+            join(ledgerDir, 'engine-ledger.js'),
+            [
+                '[8,[39,2],null,[["@name","@helpText"],["Customer Email","Usado ao enviar uma URI de reembolso pelas linhas abaixo."]]]',
+                '[8,[39,2],null,[["@name","@helpText"],["Customer Refund Link","Envie este link ao cliente."]]]',
+                'title:`Refunds ${invoice.number}`',
+                'const ok={label:"E-mail do cliente",title:"Reembolsos"};',
+            ].join('\n')
+        );
+        const hits = scanDist(dist.root).hits;
+        const found = hits.map((hit) => hit.term).join('\n');
+        for (const expected of [
+            '"Lookup"', '"Undo"', '"Done"', 'Distance rule', 'Fallback distance',
+            'label:"Owner"', 'label:"Timezone"', 'label:"Members"',
+            'label:"Inner"', 'label:"Left"', 'label:"Right"', 'label:"Full"',
+            'label:"LIKE"', 'label:"NOT LIKE"', 'label:"IN"', 'label:"NOT IN"', 'label:"IS NULL"', 'label:"IS NOT NULL"',
+            'Align Left', 'Insert Horizontal Rule', 'Insert Youtube Video', 'Italic', 'Strikethrough',
+            'Customer Email', 'Customer Refund Link', 'Refunds ${',
+            'heurística atributo compilado: "Lookup"',
+            'heurística atributo compilado: "Done"',
+            'heurística atributo compilado: "Customer Email"',
+            'heurística atributo compilado: "Customer Refund Link"',
+        ]) {
+            assert.ok(found.includes(expected), `gate deve detectar ${expected}:\n${found}`);
+        }
+        assert.ok(!hits.some((hit) => hit.term.includes('E-mail do cliente')));
+        assert.ok(!hits.some((hit) => hit.term.includes('Reembolsos')));
+        // Atributos posicionais extraídos diretamente (par nome/valor).
+        assert.deepEqual(
+            compiledAttributeCandidates('[8,[39,2],null,[["@name","@helpText"],["Customer Email","Usado ao enviar."]]]'),
+            ['Customer Email']
+        );
+        assert.deepEqual(
+            compiledAttributeCandidates('[8,[39,2],null,[["@name","@helpText"],["E-mail do cliente","Usado ao enviar."]]]'),
+            []
+        );
+        // CLI prova rc≠0 antes do rc=0 no mesmo fixture.
+        const script = fileURLToPath(new URL('../../scripts/check-engine-ptbr.mjs', import.meta.url));
+        const dirty = spawnSync(process.execPath, [script, dist.root], { encoding: 'utf8' });
+        assert.notEqual(dirty.status, 0, dirty.stdout + dirty.stderr);
+        writeFileSync(dist.mainVendor, 'const ok={label:"Hoje"}; const theme=document.documentElement.dataset.theme;');
+        writeFileSync(join(ledgerDir, 'engine-ledger.js'), 'const ok={label:"Reembolsos",title:"Financeiro"};');
+        const clean = spawnSync(process.execPath, [script, dist.root], { encoding: 'utf8' });
+        assert.equal(clean.status, 0, clean.stderr);
+    } finally {
+        dist.cleanup();
+    }
+});
+
+test('gate varre o CSS do selo legal: reserva do canvas, contraste AA e tema sincronizado', () => {
+    const dist = fixtureDist();
+    try {
+        const cssPath = join(dist.root, 'assets', 'console-abc123.css');
+        const goodCss = `
+            :root,[data-theme=light]{--fb-surface:#ffffff;--fb-text:#0a0a0a;--fb-muted:#525252;--fb-accent:#171717;--fb-accent-fg:#fafafa;--fb-primary:#171717;--fb-primary-fg:#fafafa}
+            [data-theme=dark]{--fb-surface:#171717;--fb-text:#fafafa;--fb-muted:#a1a1a1;--fb-accent:#e5e5e5;--fb-accent-fg:#171717;--fb-primary:#e5e5e5;--fb-primary-fg:#171717}
+            #nexus-legal-links{position:fixed;right:0;bottom:0;left:0;z-index:40}
+            body:has(#nexus-legal-links) .console-canvas{bottom:var(--nexus-legal-height,45px);height:auto}
+            .fb-view-switch-count{opacity:1}
+            .resource-summary .resource-summary-button.is-primary{color:var(--fb-primary-fg)}
+            body[data-theme='dark'] .leaflet-control-attribution{background:rgba(23,23,23,.86)!important;color:#a1a1a1!important}
+            body[data-theme='dark'] .leaflet-control-attribution a{color:#e5e5e5!important}
+        `;
+        writeFileSync(cssPath, goodCss);
+        writeFileSync(dist.mainVendor, 'const sync=document.documentElement.dataset.theme; const ok={label:"Hoje"};');
+        writeFileSync(dist.engine, 'const ok="Tudo em português";');
+        assert.deepEqual(scanDist(dist.root).hits, []);
+
+        // Sem a reserva do canvas (rodapé fixo cobrindo a taskbar) reprova.
+        writeFileSync(cssPath, goodCss.replace('body:has(#nexus-legal-links) .console-canvas{bottom:var(--nexus-legal-height,45px);height:auto}', ''));
+        assert.ok(scanDist(dist.root).hits.some((hit) => hit.term.includes('rodapé sem reserva do canvas')));
+        // Contraste: contador com opacidade antiga e botão primário sem primary-fg reprovam.
+        writeFileSync(cssPath, goodCss.replace('.fb-view-switch-count{opacity:1}', '.fb-view-switch-count{opacity:.85}').replace('color:var(--fb-primary-fg)', 'color:#fff'));
+        const badHits = scanDist(dist.root).hits.map((hit) => hit.term).join('\n');
+        assert.match(badHits, /fb-view-switch-count precisa opacity:1/);
+        assert.match(badHits, /botão primário do popover precisa color:var\(--fb-primary-fg\)/);
+        // Atribuição Leaflet escura sem regras próprias reprova.
+        writeFileSync(cssPath, goodCss.replace(/body\[data-theme='dark'\] \.leaflet-control-attribution[^}]+\}/g, ''));
+        assert.ok(scanDist(dist.root).hits.some((hit) => hit.term.includes('atribuição do Leaflet no tema escuro')));
+        // Paleta com contraste insuficiente reprova (ex.: texto #e5e7eb no claro).
+        writeFileSync(cssPath, goodCss.replace('--fb-text:#0a0a0a', '--fb-text:#e5e7eb'));
+        const contrastHit = scanDist(dist.root).hits.find((hit) => hit.term.includes('CSS contraste claro: --fb-text sobre --fb-surface'));
+        assert.ok(contrastHit, 'gate deve reprovar token de texto com contraste <4,5:1');
+        assert.ok(contrastRatio('#ffffff', '#0f766e') > 4.5);
+        // Tema sem sincronização de <html> reprova (dark: vazando no claro).
+        writeFileSync(cssPath, goodCss);
+        writeFileSync(dist.mainVendor, 'const ok={label:"Hoje"};');
+        assert.ok(scanDist(dist.root).hits.some((hit) => hit.term.includes('documentElement.dataset.theme')));
     } finally {
         dist.cleanup();
     }
