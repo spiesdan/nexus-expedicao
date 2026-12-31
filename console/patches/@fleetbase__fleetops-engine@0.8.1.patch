@@ -12450,14 +12450,14 @@ index 33a61f664154361f3e8f7f3ed020c27d9966fe0b..77341947055ada05f9c29ecd3047b2ae
                  </div>
              </InfoBlock>
 diff --git a/addon/components/settings/sample-data.hbs b/addon/components/settings/sample-data.hbs
-index 278ef05d8fe98b5747d3eccd5d35981a6a05e564..b565543eafdb98996e9a023da5b59c35dbffb7f6 100644
+index 278ef05d8fe98b5747d3eccd5d35981a6a05e564..76917cd6c4683bd02f0297a81137b362367f17db 100644
 --- a/addon/components/settings/sample-data.hbs
 +++ b/addon/components/settings/sample-data.hbs
 @@ -1,31 +1,31 @@
 -<Settings::Section @title="Sample data" @badge={{if this.sampleData.added "On"}} data-test-settings-sample-data>
 -    <Settings::Row @label="What it is" @sub="A small fleet that moves on the map, so you can see how Fleetbase works before your own drivers start." />
 +<Settings::Section @title="Dados de amostra" @badge={{if this.sampleData.added "Ligado"}} data-test-settings-sample-data>
-+    <Settings::Row @label="O que é isso" @sub="Uma pequena frota que se move no mapa, para que você possa ver como o Fleetbase funciona antes que seus próprios motoristas comecem." />
++    <Settings::Row @label="O que é isso" @sub="Uma pequena frota que se move no mapa, para que você possa ver como a Expedição funciona antes que seus próprios motoristas comecem." />
      {{#each this.rows as |row|}}
          <Settings::Row @label={{row.label}} @sub={{row.sub}} @indent={{true}}>
              <span class="fb-settings-muted">{{row.value}}</span>
