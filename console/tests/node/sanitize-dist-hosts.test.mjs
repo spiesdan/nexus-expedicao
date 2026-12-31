@@ -93,3 +93,64 @@ test('integrity vazio fica intocado e asset ausente reprova', () => {
         rmSync(dist, { recursive: true, force: true });
     }
 });
+
+
+test('sanitize traduz mensagens de UI de bibliotecas embutidas no vendor', () => {
+    const dist = mkdtempSync(join(tmpdir(), 'nexus-sanitize-libs-'));
+    try {
+        mkdirSync(join(dist, 'assets'), { recursive: true });
+        const vendor = [
+            'const a = { errors: [{ title: "Adapter Error" }] };',
+            'const b = { title: "The backend responded with an error" };',
+            'const c = { title: "Invalid Error" };',
+            'const d = "Geolocation not supported.";',
+        ].join('\n');
+        writeFileSync(join(dist, 'assets/vendor-lib.js'), vendor);
+        writeFileSync(join(dist, 'index.html'), '<!DOCTYPE html><html><body></body></html>');
+
+        const result = sanitizeDistHosts(dist);
+        const after = readFileSync(join(dist, 'assets/vendor-lib.js'), 'utf8');
+        assert.ok(result.replacements >= 4);
+        assert.match(after, /"Erro do adaptador"/);
+        assert.match(after, /"O servidor respondeu com um erro"/);
+        assert.match(after, /"Erro inválido"/);
+        assert.match(after, /"Geolocalização não suportada\."/);
+        for (const banned of ['Adapter Error', 'The backend responded with an error', 'Invalid Error', 'Geolocation not supported.']) {
+            assert.ok(!after.includes(banned), `não pode sobrar ${banned}`);
+        }
+    } finally {
+        rmSync(dist, { recursive: true, force: true });
+    }
+});
+
+
+test('sanitize protege bloco legal oficial e atribuição sem vazar isenção de host', () => {
+    const dist = mkdtempSync(join(tmpdir(), 'nexus-sanitize-legal-'));
+    try {
+        mkdirSync(join(dist, 'assets'), { recursive: true });
+        const legalChunk = [
+            'define("@fleetbase/ember-ui/components/modals/fleetbase-legal-notice",function(){return {',
+            'logo:"https://fleetbase.io/images/filled-icon.png",',
+            'licensing:"https://www.fleetbase.io/licensing",',
+            'commercial:"https://www.fleetbase.io/licensing/commercial",',
+            'source:"https://github.com/fleetbase/fleetbase",',
+            'license:"https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md",',
+            'text:"Fleetbase Pte. Ltd. — GNU Affero General Public License v3.0"}});',
+        ].join('');
+        const attributionChunk = 'define("@fleetbase/ember-ui/components/fleetbase-attribution",function(){return {text:"Powered by Fleetbase",url:"https://www.fleetbase.io"}});';
+        const outside = 'define("other",function(){return "https://leak.fleetbase.io/outside";});';
+        writeFileSync(join(dist, 'assets/vendor-old.js'), legalChunk + attributionChunk + outside);
+        writeFileSync(join(dist, 'index.html'), '<!DOCTYPE html><html><body></body></html>');
+
+        const result = sanitizeDistHosts(dist);
+        const after = readFileSync(join(dist, 'assets/vendor-old.js'), 'utf8');
+        assert.deepEqual(result.remaining, []);
+        assert.ok(after.includes(legalChunk), 'bloco legal deve ficar literal (Fleetbase/links oficiais preservados)');
+        assert.ok(after.includes('Powered by Fleetbase'), 'crédito de atribuição deve preservar Fleetbase');
+        assert.ok(!after.includes('https://www.fleetbase.io"'), 'host fora do bloco legal não pode ser isento');
+        assert.ok(after.includes('https://expedicao.invalid/outside'), 'fleetbase.io fora do bloco legal deve ser sanitizado');
+        assert.ok(after.includes('url:"https://expedicao.invalid"'), 'link de atribuição fora do bloco legal deve ser sanitizado');
+    } finally {
+        rmSync(dist, { recursive: true, force: true });
+    }
+});

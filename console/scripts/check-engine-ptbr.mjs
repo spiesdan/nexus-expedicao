@@ -268,14 +268,10 @@ export const KNOWN_VENDOR_ENGLISH = [
     'You are not in this conversation.',
     'Re-verify your email address and click Send to continue.',
     'Configure the report and press the execute button to preview the results.',
-    'Open source and commercial licensing',
-    'Open Source License',
-    'No Warranty',
     'New Chat',
     'Search Input',
     'Canvas Settings',
     'Organization settings',
-    'Powered by',
     'Click to reveal',
     'Create Chat',
     'Loading contacts',
@@ -291,6 +287,11 @@ export const KNOWN_VENDOR_ENGLISH = [
     '"Import"',
     '"Attach"',
     '"File Size"',
+    '"Adapter Error"',
+    '"The backend responded with an error"',
+    '"Invalid Error"',
+    '"Geolocation not supported."',
+    'Failed to load data sources',
 ];
 
 export const KNOWN_VENDOR_PATTERNS = [
@@ -384,9 +385,10 @@ const ENGLISH_HINT_WORDS = new Set(
 const ENGLISH_STRONG_SINGLE = new Set(
     'cancel delete save close open search loading loading… refresh download upload import export submit continue apply clear remove edit create update add copy view select confirm yes no none'.split(' ')
 );
+const LEGAL_LITERAL_EXCEPTION = /GNU Affero General Public License|Commercial License|commercial license|No Warranty|distributed without warranty|View licensing options|View commercial license|View source code|View AGPL license|Powered by|Open Source License|commercial licensing/i;
 const PORTUGUESE_DIACRITICS = /[ãõáéíóúâêôàçÃÕÁÉÍÓÚÂÊÔÀÇ]/;
 const PORTUGUESE_WORDS = new Set(
-    'não você seu sua seus suas para com uma um pelo pela que quando onde está estão foi será serão são mais menos todos todas nenhum nenhuma este esta estes estas isso isto já também sem sobre entre até depois antes criar adicionar salvar cancelar excluir editar buscar selecionar selecione abrir fechar enviar mostrar ocultar carregando erro falha sucesso fatura faturas conta contas cliente pedido pedidos motorista motoristas veículo valor valores relatório arquivo campo campos senha chave chaves copiar baixar importar exportar atualizar configurações conversa mensagens usuário usuários contato contatos histórico anexo anexos modelo modelos camada camadas função função função fórmulas consulta consultas coluna colunas linha linhas ordenação condição condições título títulos descrição descrições ação ações aplicar limpar padrão personalizar personalizado prévia próximos próximo anterior conteúdo primeiro últimos última direção crescente decrescente ordem classificação agrupamento agrupar junções junção licenciamento aberto aberta ativos passivos despesas receita provedor provedores'.split(' ')
+    'não você seu sua seus suas para com uma um pelo pela que quando onde está estão foi será serão são mais menos todos todas nenhum nenhuma este esta estes estas isso isto já também sem sobre entre até depois antes criar adicionar salvar cancelar excluir editar buscar selecionar selecione abrir fechar enviar mostrar ocultar carregando erro falha sucesso fatura faturas conta contas cliente pedido pedidos motorista motoristas veículo valor valores relatório arquivo campo campos senha chave chaves copiar baixar importar exportar atualizar configurações conversa mensagens usuário usuários contato contatos histórico anexo anexos modelo modelos camada camadas função função função fórmulas consulta consultas coluna colunas linha linhas ordenação condição condições título títulos descrição descrições ação ações aplicar limpar padrão personalizar personalizado prévia próximos próximo anterior conteúdo primeiro últimos última direção crescente decrescente ordem classificação agrupamento agrupar junções junção licenciamento aberto aberta ativos passivos despesas receita provedor provedores no'.split(' ')
 );
 
 export function englishTextNodeCandidates(text) {
@@ -406,6 +408,8 @@ export function englishTextNodeCandidates(text) {
         if (/[{}]/.test(phrase)) continue;
         if (/^__.*__$/.test(phrase)) continue;
         if (/open source/i.test(phrase)) continue;
+        if (/\bback[- ]end\b/i.test(phrase)) continue;
+        if (LEGAL_LITERAL_EXCEPTION.test(phrase)) continue;
         if (PORTUGUESE_DIACRITICS.test(phrase)) continue;
         const words = (phrase.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? []);
         if (words.length === 0) continue;
@@ -416,6 +420,89 @@ export function englishTextNodeCandidates(text) {
         if (seen.has(phrase)) continue;
         seen.add(phrase);
         found.push(phrase);
+    }
+    return found;
+}
+
+
+const JS_UI_ENGLISH_HINTS = new Set(
+    (
+        'active inactive suspended asset liability expense ready missing review posted setup diagnostics live company user today earlier alerts billing mentions overview ' +
+        'alerts deposits withdraw deposit withdrawal transfer freeze unfreeze cash other credit debit bank card ' +
+        'adapter error invalid backend responded geolocation supported not failed load sources signature scan qr code ' +
+        'issue refund return provider credentials connections production aging ledger general created saved issued successfully ' +
+        'deleted copied funds transferred added frozen unfrozen cancelled canceled pending completed failed warning success info server ' +
+        'the and you your to for of with this that these those from will can cannot could should would please select choose click view all new delete save cancel search filter ' +
+        'conditions loading load failed failure unable error empty none not yes try again open close show hide edit editing create update remove add copy copied download uploading import export refresh back next previous details properties settings notification notifications message messages account accounts invoice invoices order orders driver drivers vehicle vehicles record records report reports field fields value values column columns row rows table tables list lists items file files image images attachment attachments password name title description type date time start end amount amounts payment payments number numbers default custom more less first last only here there where when what which who how why does did was were been being have has had are is it its invited queries models template received source variable variables attribute attributes jobs frozen manage test unnamed connected configured profitable loss net revenue wallet wallets warnings entries balanced unbalanced refundable remaining reference earlier deposit withdrawal transfer freeze unfreeze suspended ready missing review posted setup diagnostics overview today alerts billing mentions asset liability expense'
+    ).split(' ')
+);
+const JS_UI_KEYS = [
+    'label', 'title', 'name', 'description', 'text', 'message', 'body', 'placeholder', 'helpText', 'acceptButtonText',
+    'declineButtonText', 'confirmTitle', 'confirmBody', 'caption', 'expectedResult', 'filterLabel', 'emptyTitle', 'emptyDescription',
+    'aria-label', '@tip', 'tip', '@helpText', '@placeholder', '@title', '@label', '@text', '@description',
+];
+const JS_UI_KEY_RE = new RegExp(
+    `(?:^|[,{(;\\s])(["']?)(?:${JS_UI_KEYS.join('|')})\\1\\s*:\\s*(?:"((?:[^"\\\\]|\\\\.)*)"|'((?:[^'\\\\]|\\\\.)*)'|\`((?:[^\`\\\\]|\\\\.)*)\`)`,
+    'g'
+);
+const JS_UI_NOTIFY_RE = /(?:notifications|notify)\.(?:error|warning|success|info|alert|serverError)\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`)/g;
+const JS_UI_CLASS_RE = /\b(fb-|ledger-|flex|inline|grid|block|hidden|relative|absolute|w-|h-|px-|py-|pt-|pb-|mt-|mb-|ml-|mr-|gap-|text-|bg-|border-|rounded|shadow|items-|justify-|space-|overflow|font-|leading-|uppercase|truncate|whitespace|cursor-|transition|opacity|z-|md:|lg:|xl:|hover:|dark:|focus:|group|min-w|max-w|object-|tracking-|select-|pointer-|modal-|btn-)/;
+
+function isEnglishUiPhrase(raw) {
+    let value = raw.replace(/\\n/g, ' ').replace(/\\t/g, ' ').replace(/\s+/g, ' ').trim();
+    if (value.length < 2 || value.length > 220) return null;
+    if (/[{}]/.test(value)) return null;
+    if (/open source/i.test(value)) return null;
+    if (LEGAL_LITERAL_EXCEPTION.test(value)) return null;
+    if (PORTUGUESE_DIACRITICS.test(value)) return null;
+    if (JS_UI_CLASS_RE.test(value)) return null;
+    if (/https?:\/\//.test(value) || value.includes('::') || value.includes('{{')) return null;
+    if (value.startsWith('.')) return null;
+    const words = value.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? [];
+    if (words.length === 0) return null;
+    if (value === value.toUpperCase() && !/[a-z]/.test(value)) return null;
+    const JS_UI_TECHNICAL_NAMES = /^(?:Belongs To|Has Many|Times New Roman|Courier New|Open Sans|Arial|Helvetica|Georgia|Inter|Roboto|Bosnia and Herzegovina|Bosnia and Herzegovina convertible mark|West African Economic and Monetary Union|New Zealand Dollar|Democratic Republic of the Congo|New Israeli Shekel ₪|Romania, New Leu|New Taiwan Dollar|New Turkish Lira|Trinidad and Tobago|Trinidad and Tobago Dollar)$/;
+    if (JS_UI_TECHNICAL_NAMES.test(value)) return null;
+    if (/\bback[- ]end\b/i.test(value)) return null;
+    if (words.some((word) => PORTUGUESE_WORDS.has(word))) return null;
+    const hits = words.filter((word) => JS_UI_ENGLISH_HINTS.has(word));
+    if (hits.length === 0) return null;
+    if (words.length === 1) {
+        // Só palavras únicas tipicamente visíveis (capitalizadas) e não técnicas;
+        // também aceita contagens visíveis como "1 warning".
+        const capitalizedSingle = /^[A-Z][a-zA-Z]+$/.test(value);
+        const countedSingle = /\d/.test(value) && JS_UI_ENGLISH_HINTS.has(words[0]);
+        if (!capitalizedSingle && !countedSingle) return null;
+        if (!JS_UI_ENGLISH_HINTS.has(words[0])) return null;
+    }
+    if (/^[a-z0-9_.:/@\-#]+$/.test(value)) return null;
+    return value;
+}
+
+/**
+ * Heurística B-04 (QA/RQA 32ffc3f5): literais JS de UI fora das listas fechadas,
+ * como `label:"Alerts"`, `title:"Adapter Error"`, `acceptButtonText:"Transfer"`,
+ * `message:...`, `description:...`, `placeholder:...` e chamadas
+ * `notifications.error("...")`. Cobre vendor, ledger e engine.
+ */
+export function englishJsUiCandidates(text) {
+    const found = [];
+    const seen = new Set();
+    const push = (raw) => {
+        if (typeof raw !== 'string') return;
+        const phrase = isEnglishUiPhrase(raw);
+        if (!phrase || seen.has(phrase)) return;
+        seen.add(phrase);
+        found.push(phrase);
+    };
+    let match;
+    JS_UI_KEY_RE.lastIndex = 0;
+    while ((match = JS_UI_KEY_RE.exec(text)) !== null) {
+        push(match[2] ?? match[3] ?? match[4] ?? '');
+    }
+    JS_UI_NOTIFY_RE.lastIndex = 0;
+    while ((match = JS_UI_NOTIFY_RE.exec(text)) !== null) {
+        push(match[1] ?? match[2] ?? match[3] ?? '');
     }
     return found;
 }
@@ -550,13 +637,16 @@ export function scanDist(distDir) {
                 hits.push({ file: rel, term: `padrão ${String(pattern)} → ${match[0]}` });
             }
         }
-        // B-04: heurística de nós de texto fora das listas fechadas, restrita a
-        // vendor e ledger-engine (as telas admin/oauth/org do console são superfícies
-        // bloqueadas por escopo — ver parecer RQA 907f8216; o console segue coberto
-        // por KNOWN_CONSOLE_ENGLISH).
-        if (isVendor || isLedgerEngine) {
+        // B-04: heurística de nós de texto e literais JS de UI fora das listas
+        // fechadas, restrita a vendor/ledger/engine (as telas admin/oauth/org do
+        // console são superfícies bloqueadas por escopo — ver parecer RQA 907f8216;
+        // o console segue coberto por KNOWN_CONSOLE_ENGLISH e pelo teste de boot).
+        if (isVendor || isLedgerEngine || isFleetopsEngine) {
             for (const phrase of englishTextNodeCandidates(text)) {
                 hits.push({ file: rel, term: `heurística inglês: ${JSON.stringify(phrase)}` });
+            }
+            for (const phrase of englishJsUiCandidates(text)) {
+                hits.push({ file: rel, term: `heurística JS UI: ${JSON.stringify(phrase)}` });
             }
         }
     }

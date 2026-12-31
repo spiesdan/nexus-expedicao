@@ -24,6 +24,19 @@ index f6469f3d6d626cc850bd18553161e47a9a14ed4f..17f315e54d3748757292d1b799427f1d
                  const errorCode = getWithDefault(response, 'code');
  
                  return Promise.reject(new AuthenticationError(errorMessage, errorCode));
+diff --git a/addon/library/subject-custom-fields.js b/addon/library/subject-custom-fields.js
+index 5e97705d9477ed6cfcfe999795ede56c05de912e..db0d03d4ebbce5efc6088acb12ec29104e22344b 100644
+--- a/addon/library/subject-custom-fields.js
++++ b/addon/library/subject-custom-fields.js
+@@ -195,7 +195,7 @@ export default class SubjectCustomFields {
+             if (!this.#isPresentForType(value, valueType)) {
+                 missing.push({ field: cf, fieldId, group });
+ 
+-                const msg = customMessage?.(cf, value) ?? `${cf.label ?? cf.name ?? 'This field'} is required.`;
++                const msg = customMessage?.(cf, value) ?? `${cf.label ?? cf.name ?? 'Este campo'} é obrigatório.`;
+ 
+                 errors.set(fieldId, msg);
+ 
 diff --git a/addon/services/context-bar.js b/addon/services/context-bar.js
 index 0e4b32b6897a8b4c03384151a4af546bc9b66fd3..652d0d7216abed61c37d81a41363f58e4c4560d2 100644
 --- a/addon/services/context-bar.js
@@ -105,7 +118,7 @@ index 0e4b32b6897a8b4c03384151a4af546bc9b66fd3..652d0d7216abed61c37d81a41363f58e
              }
  
 diff --git a/addon/services/crud.js b/addon/services/crud.js
-index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe15403227cf4 100644
+index b83a84c0dd82f4dc947e72b000183e29b22232d6..78dbae1880ce864d3fbc82d7cfd87ccd337853ca 100644
 --- a/addon/services/crud.js
 +++ b/addon/services/crud.js
 @@ -20,6 +20,22 @@ function displayModelName(model, options) {
@@ -153,7 +166,7 @@ index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe154
  
          if (typeof options.resolveModelName === 'function') {
              selected = selected.map((model) => {
-@@ -138,8 +154,8 @@ export default class CrudService extends Service {
+@@ -138,11 +154,12 @@ export default class CrudService extends Service {
          }
  
          this.modalsManager.show(modalTemplate, {
@@ -164,7 +177,11 @@ index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe154
              args: ['selected'],
              modelNamePath: 'name',
              verb,
-@@ -221,8 +237,8 @@ export default class CrudService extends Service {
++            verbLabel: actionVerbLabel(verb),
+             selected,
+             count,
+             modelName,
+@@ -221,8 +238,8 @@ export default class CrudService extends Service {
          const exportEndpoint = options?.exportEndpoint ?? options?.actionPath ?? `${modelEndpoint}/export`;
  
          this.modalsManager.show('modals/export-form', {
@@ -175,7 +192,7 @@ index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe154
              modalClass: 'modal-sm',
              format: 'xlsx',
              formatOptions: ['csv', 'xlsx', 'xls', 'html', 'pdf'],
-@@ -259,7 +275,7 @@ export default class CrudService extends Service {
+@@ -259,7 +276,7 @@ export default class CrudService extends Service {
                      })
                      .catch((error) => {
                          modal.stopLoading();
@@ -184,7 +201,7 @@ index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe154
                      });
              },
              ...options,
-@@ -295,18 +311,18 @@ export default class CrudService extends Service {
+@@ -295,18 +312,18 @@ export default class CrudService extends Service {
          };
  
          this.modalsManager.show('modals/import-form', {
@@ -209,7 +226,7 @@ index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe154
                  { name: '', valuePath: '', key: 'delete' },
              ],
              acceptedFileTypes: ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
-@@ -345,18 +361,18 @@ export default class CrudService extends Service {
+@@ -345,18 +362,18 @@ export default class CrudService extends Service {
                  };
  
                  if (!uploadQueue.length) {
@@ -232,7 +249,7 @@ index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe154
  
                  const files = uploadedFiles.map((file) => file.id);
 diff --git a/addon/services/current-user.js b/addon/services/current-user.js
-index 840f2ce69fe2fd5a4331391f0dc05c7d9e5c7ffb..750e51b78903805100826e519678ca1f38bd4462 100644
+index 840f2ce69fe2fd5a4331391f0dc05c7d9e5c7ffb..06cb6d87263cee540ee6c54b04e888ed9d957163 100644
 --- a/addon/services/current-user.js
 +++ b/addon/services/current-user.js
 @@ -129,7 +129,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
@@ -244,6 +261,15 @@ index 840f2ce69fe2fd5a4331391f0dc05c7d9e5c7ffb..750e51b78903805100826e519678ca1f
          if (!this.session.isAuthenticated) {
              throw NoUserAuthenticatedError;
          }
+@@ -160,7 +160,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
+ 
+             return user;
+         } catch (error) {
+-            debug(`Error loading current user : ${error.message}`);
++            debug(`Erro ao carregar o usuário atual: ${error.message}`);
+             throw error;
+         }
+     }
 @@ -227,7 +227,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
          // lookupUserIp absorbs its own failures and hands back a fallback rather than
          // rejecting, so the result, not an exception, says the location is unknown.
@@ -254,7 +280,7 @@ index 840f2ce69fe2fd5a4331391f0dc05c7d9e5c7ffb..750e51b78903805100826e519678ca1f
  
          this.whoisData = whois;
 diff --git a/addon/services/custom-fields-registry.js b/addon/services/custom-fields-registry.js
-index 37b4ac3e635cf718288551b7ce902538ae6dbf21..337fe48126dc3e4bc69c411c68fff98f5ae410d7 100644
+index 37b4ac3e635cf718288551b7ce902538ae6dbf21..e088c199c2825ed36693cd65ce4b5e3891ae018e 100644
 --- a/addon/services/custom-fields-registry.js
 +++ b/addon/services/custom-fields-registry.js
 @@ -28,7 +28,7 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
@@ -263,6 +289,15 @@ index 37b4ac3e635cf718288551b7ce902538ae6dbf21..337fe48126dc3e4bc69c411c68fff98f
                  content: 'custom-field/form',
 -                title: 'Create a new custom field',
 +                title: 'Criar um novo campo personalizado',
+                 panelContentClass: 'py-2 px-4',
+                 useDefaultSaveTask: true,
+                 customField,
+@@ -44,7 +44,7 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             saveOptions = { ...(options?.saveOptions ?? {}), ...saveOptions };
+             return this.resourceContextPanel.open({
+                 content: 'custom-field/form',
+-                title: `Edit: ${customField.label}`,
++                title: `Editar: ${customField.label}`,
                  panelContentClass: 'py-2 px-4',
                  useDefaultSaveTask: true,
                  customField,
@@ -277,11 +312,13 @@ index 37b4ac3e635cf718288551b7ce902538ae6dbf21..337fe48126dc3e4bc69c411c68fff98f
                  component: 'custom-field/form',
                  confirm: (modal) => this.modalTask.perform(modal, 'saveTask', customField, { refresh: true, ...saveOptions }),
                  ...options,
-@@ -73,7 +73,7 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+@@ -72,8 +72,8 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             saveOptions = { ...(options?.saveOptions ?? {}), ...saveOptions };
              return this.modalsManager.show('modals/resource', {
                  resource: customField,
-                 title: `Edit custom field: ${customField.label}`,
+-                title: `Edit custom field: ${customField.label}`,
 -                acceptButtonText: 'Save Changes',
++                title: `Editar campo personalizado: ${customField.label}`,
 +                acceptButtonText: 'Salvar alterações',
                  saveButtonIcon: 'save',
                  component: 'custom-field/form',
@@ -375,7 +412,7 @@ index 303e2098fd84968143ba868f14191ea13de4130c..63826b20599ce4434ff58398ba8effbe
              const errors = getWithDefault(error, 'errors');
              const errorMessage = getWithDefault(errors, '0', fallbackMessage);
 diff --git a/addon/services/report-actions.js b/addon/services/report-actions.js
-index b5e1de372c49f832295a6ef1c430071c616e7b12..0167bfae2fe855f51bf4664790a2d1a775ce79a4 100644
+index b5e1de372c49f832295a6ef1c430071c616e7b12..5198a8d759d953137d475ab996b900e5d44cfe6d 100644
 --- a/addon/services/report-actions.js
 +++ b/addon/services/report-actions.js
 @@ -13,7 +13,7 @@ export default class ReportActionsService extends ResourceActionService {
@@ -387,6 +424,24 @@ index b5e1de372c49f832295a6ef1c430071c616e7b12..0167bfae2fe855f51bf4664790a2d1a7
                  panelContentClass: 'px-4',
                  saveOptions: {
                      callback: this.refresh,
+@@ -25,7 +25,7 @@ export default class ReportActionsService extends ResourceActionService {
+         edit: (report, options = {}) => {
+             return this.resourceContextPanel.open({
+                 content: 'report/form',
+-                title: `Edit: ${report.name}`,
++                title: `Editar: ${report.name}`,
+                 panelContentClass: 'px-4',
+                 report,
+                 ...options,
+@@ -36,7 +36,7 @@ export default class ReportActionsService extends ResourceActionService {
+                 report,
+                 tabs: [
+                     {
+-                        label: 'Overview',
++                        label: 'Visão geral',
+                         component: 'report/details',
+                         contentClass: 'p-4',
+                     },
 @@ -51,8 +51,8 @@ export default class ReportActionsService extends ResourceActionService {
              const report = this.createNewInstance(attributes);
              return this.modalsManager.show('modals/resource', {
@@ -398,11 +453,13 @@ index b5e1de372c49f832295a6ef1c430071c616e7b12..0167bfae2fe855f51bf4664790a2d1a7
                  component: 'report/form',
                  confirm: (modal) => this.modalTask.perform(modal, 'saveTask', report, { refresh: true, ...saveOptions }),
                  ...options,
-@@ -62,7 +62,7 @@ export default class ReportActionsService extends ResourceActionService {
+@@ -61,8 +61,8 @@ export default class ReportActionsService extends ResourceActionService {
+         edit: (report, options = {}, saveOptions = {}) => {
              return this.modalsManager.show('modals/resource', {
                  resource: report,
-                 title: `Edit: ${report.name}`,
+-                title: `Edit: ${report.name}`,
 -                acceptButtonText: 'Save Changes',
++                title: `Editar: ${report.name}`,
 +                acceptButtonText: 'Salvar alterações',
                  saveButtonIcon: 'save',
                  component: 'report/form',
@@ -420,8 +477,21 @@ index a4ac5b2071b35016b40d58c6e9135193102b9b79..90b29810a064e84cb90193bf5b3b0e5d
  
          return `${baseAssetUrl}/${importTemplatePath}/${importTemplateName}`;
      }
+diff --git a/addon/services/sandbox.js b/addon/services/sandbox.js
+index 1db5b80017d1b07ab51da41ecfce033f174542f9..1be49fdea5571cbdf19cbd0b679c265b025938e4 100644
+--- a/addon/services/sandbox.js
++++ b/addon/services/sandbox.js
+@@ -94,7 +94,7 @@ export default class SandboxService extends Service {
+         yield this.router?.refresh();
+ 
+         if (next && this.hasNoTestKey) {
+-            this.notifications.info('Test mode is on. This organization has no test API key yet; create one in Developers → API keys to send test data through the API.');
++            this.notifications.info('O modo de teste está ativado. Esta organização ainda não tem uma chave de API de teste; crie uma em Desenvolvedores → Chaves de API para enviar dados de teste pela API.');
+         }
+ 
+         return next;
 diff --git a/addon/services/session.js b/addon/services/session.js
-index c33aaaed1bed4a62281174307fa555a2d01ebc38..6a8b2af6d2ec04d1509910d36cd4ad9d5e106054 100644
+index c33aaaed1bed4a62281174307fa555a2d01ebc38..3a43faf877b5e066bd00dd8f3e46edbf4f1bba7c 100644
 --- a/addon/services/session.js
 +++ b/addon/services/session.js
 @@ -15,7 +15,7 @@ import bootReport, { waitToRetry } from '../utils/boot-report';
@@ -433,6 +503,15 @@ index c33aaaed1bed4a62281174307fa555a2d01ebc38..6a8b2af6d2ec04d1509910d36cd4ad9d
  
  /**
   * Whether a failed request means the server could not answer (network failure, timeout,
+@@ -139,7 +139,7 @@ export default class SessionService extends SimpleAuthSessionService {
+             return;
+         }
+ 
+-        const loaderNode = this.showLoader('Starting session...');
++        const loaderNode = this.showLoader('Iniciando sessão...');
+         const removeLoaderNode = () => {
+             later(
+                 this,
 @@ -203,12 +203,12 @@ export default class SessionService extends SimpleAuthSessionService {
              const user = await this.currentUser.load();
  
@@ -466,6 +545,15 @@ index c33aaaed1bed4a62281174307fa555a2d01ebc38..6a8b2af6d2ec04d1509910d36cd4ad9d
          }
  
          return user;
+@@ -321,7 +321,7 @@ export default class SessionService extends SimpleAuthSessionService {
+      * @param {String} loadingMessage
+      * @return {Promise}
+      */
+-    invalidateWithLoader(loadingMessage = 'Ending session...') {
++    invalidateWithLoader(loadingMessage = 'Encerrando sessão...') {
+         // if loader node is open already just invalidate
+         if (this.isLoaderNodeOpen === true) {
+             return this.session.invalidate();
 diff --git a/addon/services/workspace.js b/addon/services/workspace.js
 index 36bcab9faf00454d85cd9e4e04f753e4aff89ddc..c1c0ef0b8a82f0d39df0ceffbdf6f539baed6262 100644
 --- a/addon/services/workspace.js
@@ -492,3 +580,44 @@ index dc44a2368e87d9fd9966de523611b274981d111d..7ca3d3cc7675636e58275614333667e5
      }
  
      if (typeof cors === 'undefined') {
+diff --git a/addon/utils/download.js b/addon/utils/download.js
+index 342c7ad13cfecea10fe84a1cae807d49b938fa34..cf3dc91147b37ca1e596435d8386dcfa65a63273 100644
+--- a/addon/utils/download.js
++++ b/addon/utils/download.js
+@@ -127,7 +127,7 @@ export default function download(data, strFileName, strMimeType) {
+             if (!window.open(url)) {
+                 // popup blocked, offer direct download:
+                 /* istanbul ignore if -- covering this would navigate the page away, taking the test run with it */
+-                if (confirm('Displaying New Document\n\nUse Save As... to download, then click back to return to this page.')) {
++                if (confirm('Exibindo novo documento.\n\nUse Salvar como... para baixar e depois volte para esta página.')) {
+                     location.href = url;
+                 }
+             }
+diff --git a/addon/utils/get-current-nested-controller.js b/addon/utils/get-current-nested-controller.js
+index a678c152f6a9830121898a5ed7542064a214fa61..adc3670d723e512f179b6427e77e69b586d77cc0 100644
+--- a/addon/utils/get-current-nested-controller.js
++++ b/addon/utils/get-current-nested-controller.js
+@@ -4,7 +4,7 @@ export default function getCurrentNestedController(owner, fullRouteName) {
+     if (!owner || !fullRouteName) return null;
+ 
+     // strip engine mount prefix once
+-    const mount = owner.mountPoint; // e.g. "console.fleet-ops"
++    const mount = owner.mountPoint; // ex.: "console.fleet-ops"
+     let local = fullRouteName;
+     if (mount && local.startsWith(mount + '.')) {
+         local = local.slice(mount.length + 1);
+diff --git a/addon/utils/get-pod-methods.js b/addon/utils/get-pod-methods.js
+index 69f7cdc0197c1ed73294fd377dd81ab8997ecaeb..a404248a09eb28c6a22e67240029797d1bf8e051 100644
+--- a/addon/utils/get-pod-methods.js
++++ b/addon/utils/get-pod-methods.js
+@@ -1,7 +1,7 @@
+ export default function getPodMethods() {
+     return [
+-        { name: 'None', value: null },
+-        { name: 'QR Code Scan', value: 'scan' },
+-        { name: 'Signature', value: 'signature' },
++        { name: 'Nenhum', value: null },
++        { name: 'Leitura de código QR', value: 'scan' },
++        { name: 'Assinatura', value: 'signature' },
+     ];
+ }

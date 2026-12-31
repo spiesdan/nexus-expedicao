@@ -14,6 +14,7 @@ import {
     KNOWN_VENDOR_ENGLISH,
     KNOWN_VENDOR_PATTERNS,
     bundleFiles,
+    englishJsUiCandidates,
     englishTextNodeCandidates,
     scanDist,
     stripTranslationCatalogs,
@@ -288,7 +289,6 @@ test('o gate falha para os resíduos vendor da rodada 907f8216 (hunks parciais, 
             'You are not in this conversation.',
             'Re-verify your email address and click Send to continue.',
             'Configure the report and press the execute button to preview the results.',
-            'Open source and commercial licensing',
             'New Chat',
             'Search Input',
             'Canvas Settings',
@@ -313,7 +313,6 @@ test('o gate falha para os resíduos vendor da rodada 907f8216 (hunks parciais, 
             'You are not in this conversation.',
             'Re-verify your email address and click Send to continue.',
             'Configure the report and press the execute button to preview the results.',
-            'Open source and commercial licensing',
             'New Chat',
             'Search Input',
             'Canvas Settings',
@@ -375,19 +374,20 @@ test('o gate falha para ledger-engine com famílias e fallbacks JS próprios', (
     }
 });
 
-test('heurística fora da lista fecha B-04 e ignora catálogo de tradução e pt-BR', () => {
+test('heurística fora da lista fecha B-04 e ignora catálogo de tradução, pt-BR e literal legal', () => {
     const dist = fixtureDist();
     try {
         const catalog = 'e.default=[["ar-ae",{}],["en-us",{"x":"The page could not be loaded"}]];';
         const nodes = 'const t=[1,"The widget could not load"]; const u=[1,"Não foi possível carregar o widget."]; const v=[1,"Tudo certo aqui"];';
         assert.deepEqual(englishTextNodeCandidates(stripTranslationCatalogs(catalog + nodes)), ['The widget could not load']);
+        assert.deepEqual(englishTextNodeCandidates(stripTranslationCatalogs('e.default=[["ar-ae",{}]]; const l=[1,"Open source and commercial licensing"];')), []);
         writeFileSync(dist.mainVendor, catalog + nodes);
         writeFileSync(dist.engine, '[1,"The engine widget could not load"]');
         const hits = scanDist(dist.root).hits;
         assert.ok(hits.some((hit) => hit.file.includes('vendor-') && hit.term.includes('heurística inglês: "The widget could not load"')));
         assert.ok(!hits.some((hit) => hit.term.includes('The page could not be loaded')), 'catálogo en-us não pode gerar falso positivo');
         assert.ok(!hits.some((hit) => hit.term.includes('Não foi possível')), 'pt-BR não pode gerar falso positivo');
-        assert.ok(!hits.some((hit) => hit.term.includes('engine widget')), 'heurística é restrita a vendor/console/ledger');
+        assert.ok(hits.some((hit) => hit.term.includes('heurística inglês: "The engine widget could not load"') && hit.file.endsWith('engine-abc123.js')), 'heurística também cobre o fleetops-engine');
     } finally {
         dist.cleanup();
     }
@@ -409,4 +409,59 @@ test('helper format-date-fns aplica patch sem TDZ e formata em pt-BR', async () 
     const out = formatDateFns([new Date(2026, 11, 31), 'PPP'], {});
     assert.match(out, /31 de dezembro de 2026/);
     assert.equal(formatDateFns([null, 'PPP'], { fallback: '—' }), '—');
+});
+
+
+test('englishJsUiCandidates cobre literais JS de UI (vendor/ledger) fora de [1,"…"] e ignora pt-BR/legal', () => {
+    const text = `
+        const vendor = { label: "Alerts", title: "Adapter Error", body: "Once this custom field is deleted it will not be recoverable and you will lose all data assosciated.", "aria-label": "Decline the invitation from Acme" };
+        const filters = [{ label: 'Billing' }, { label: 'Mentions' }, { label: 'Today' }, { label: 'Earlier' }, { label: 'Overview' }];
+        const ledger = { label: "Asset", title: "Suspended", acceptButtonText: "Transfer", message: "Refund issued successfully.", description: "Checks whether Ledger can authenticate against Taler with the stored credentials." };
+        const status = { label: "Active", value: "active" }; const pay = { label: "Bank Transfer", value: "bank_transfer" };
+        notifications.error("Failed to load data sources");
+        notifications.success("Refund URI copied.");
+        const pt = { label: "Hoje", title: "Visão geral", body: "Depois de excluído, este campo não poderá ser recuperado." };
+        const legal = { label: "Open source and commercial licensing" };
+        const code = { name: "foo", value: "asset", label: "html-class" };
+    `;
+    const found = englishJsUiCandidates(text);
+    for (const term of [
+        'Alerts', 'Adapter Error', 'Once this custom field is deleted', 'Decline the invitation from Acme',
+        'Billing', 'Mentions', 'Today', 'Earlier', 'Overview', 'Asset', 'Suspended', 'Transfer', 'Refund issued successfully.',
+        'Checks whether Ledger can authenticate', 'Active', 'Bank Transfer', 'Failed to load data sources', 'Refund URI copied.',
+    ]) {
+        assert.ok(found.some((phrase) => phrase.includes(term)), `heurística JS deve detectar ${JSON.stringify(term)} (achou ${JSON.stringify(found)})`);
+    }
+    for (const ignored of ['Hoje', 'Visão geral', 'Open source and commercial licensing']) {
+        assert.ok(!found.some((phrase) => phrase.includes(ignored)), `não deve apontar ${JSON.stringify(ignored)}`);
+    }
+});
+
+test('o gate falha para literais JS de UI em vendor, ledger e engine com heurística JS', () => {
+    const dist = fixtureDist();
+    try {
+        const ledgerDir = join(dist.root, 'engines-dist', '@fleetbase', 'ledger-engine', 'assets');
+        mkdirSync(ledgerDir, { recursive: true });
+        writeFileSync(
+            dist.mainVendor,
+            'const a={label:"Alerts",title:"Adapter Error"}; notifications.error("Failed to load data sources"); const ok={label:"Hoje"};'
+        );
+        writeFileSync(
+            join(ledgerDir, 'engine-ledger.js'),
+            'const b={label:"Asset",acceptButtonText:"Transfer"}; const c={label:"Active"}; notifications.success("Refund URI copied."); const ok={label:"Ativo"};'
+        );
+        writeFileSync(dist.engine, 'const d={label:"Suspended"}; notifications.warning("1 warning");');
+        const hits = scanDist(dist.root).hits.filter((hit) => hit.term.startsWith('heurística JS UI:'));
+        const found = hits.map((hit) => hit.term).join('\n');
+        for (const expected of ['Alerts', 'Adapter Error', 'Failed to load data sources', 'Asset', 'Transfer', 'Active', 'Refund URI copied.', 'Suspended', '1 warning']) {
+            assert.ok(found.includes(expected), `gate deve detectar (JS UI) ${JSON.stringify(expected)}:\n${found}`);
+        }
+        assert.ok(!found.includes('Hoje'));
+        assert.ok(!found.includes('Ativo'));
+        assert.ok(hits.some((hit) => hit.file.includes('vendor-')));
+        assert.ok(hits.some((hit) => hit.file.includes('ledger-engine')));
+        assert.ok(hits.some((hit) => hit.file.includes('fleetops-engine')));
+    } finally {
+        dist.cleanup();
+    }
 });

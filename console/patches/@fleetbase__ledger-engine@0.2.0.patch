@@ -324,7 +324,7 @@ index 19b31f13cd1a5055a4a1227a371ef39f712627ee..f204c6f68b4ec1047b3afd86a5d690f5
                      </div>
                  </div>
 diff --git a/addon/components/customer-invoice.js b/addon/components/customer-invoice.js
-index b11fc96d69ce959d7feb91c9676a4c598ab67aeb..f668faddac7f8055bec19f3c4617ad7ef32e9cd9 100644
+index b11fc96d69ce959d7feb91c9676a4c598ab67aeb..5dbb876cfced4a0b34f4c11132fde5cc1bc5ca46 100644
 --- a/addon/components/customer-invoice.js
 +++ b/addon/components/customer-invoice.js
 @@ -155,14 +155,14 @@ export default class CustomerInvoiceComponent extends Component {
@@ -367,7 +367,7 @@ index b11fc96d69ce959d7feb91c9676a4c598ab67aeb..f668faddac7f8055bec19f3c4617ad7e
  
          if (!this.selectedGatewayId) {
 -            this.error = 'Online payment is not available for this invoice.';
-+            this.error = 'Pagamento online não está disponível para esta fatura.';
++            this.error = 'Pagamento on-line não está disponível para esta fatura.';
              return;
          }
  
@@ -473,7 +473,7 @@ index 5f88b74e5fbd7adc03bf1d22851db6d59aa1ce7e..bbcb0efaf227137a8dbc1d95c177531a
                      </div>
                  </div>
 diff --git a/addon/components/customer-taler-refund.js b/addon/components/customer-taler-refund.js
-index 712256adb5bd4669b82ed0936adba2faf3bec3da..0b5f35122d3f0db43d03adf576254e269ee02084 100644
+index 712256adb5bd4669b82ed0936adba2faf3bec3da..d545f70deae11e0db08436c870139510c08c2d53 100644
 --- a/addon/components/customer-taler-refund.js
 +++ b/addon/components/customer-taler-refund.js
 @@ -50,7 +50,7 @@ export default class CustomerTalerRefundComponent extends Component {
@@ -494,6 +494,15 @@ index 712256adb5bd4669b82ed0936adba2faf3bec3da..0b5f35122d3f0db43d03adf576254e26
          }
      }
  
+@@ -70,7 +70,7 @@ export default class CustomerTalerRefundComponent extends Component {
+         }
+ 
+         navigator.clipboard?.writeText(this.talerRefundUri);
+-        this.notifications.success('Refund URI copied.');
++        this.notifications.success('URI de reembolso copiada.');
+     }
+ 
+     installTalerSupportMeta() {
 diff --git a/addon/components/driver-cash/overview.js b/addon/components/driver-cash/overview.js
 index 8fc4d54115977fbcb326431df30eb22e11745126..0c0908138593c77d749d5eb831b965244805631e 100644
 --- a/addon/components/driver-cash/overview.js
@@ -508,7 +517,7 @@ index 8fc4d54115977fbcb326431df30eb22e11745126..0c0908138593c77d749d5eb831b96524
          }
          const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
 diff --git a/addon/components/gateway/catalog-card.hbs b/addon/components/gateway/catalog-card.hbs
-index 0523b8c8863a342b17a0a21b748f7a1fbd8cb365..85e1a42c71a61230cc2aa4d9249b2be0568fdc4a 100644
+index 0523b8c8863a342b17a0a21b748f7a1fbd8cb365..a41748c9f880ebc8746f5c6beba254f0844800af 100644
 --- a/addon/components/gateway/catalog-card.hbs
 +++ b/addon/components/gateway/catalog-card.hbs
 @@ -14,7 +14,7 @@
@@ -516,7 +525,7 @@ index 0523b8c8863a342b17a0a21b748f7a1fbd8cb365..85e1a42c71a61230cc2aa4d9249b2be0
              </div>
          </div>
 -        <Badge @status={{if @driver.connected "success" "info"}} @hideStatusDot={{true}}>{{if @driver.connected "Connected" "Available"}}</Badge>
-+        <Badge @status={{if @driver.connected "success" "info"}} @hideStatusDot={{true}}>{{if @driver.connected "Conectado" "Available"}}</Badge>
++        <Badge @status={{if @driver.connected "success" "info"}} @hideStatusDot={{true}}>{{if @driver.connected "Conectado" "Disponível"}}</Badge>
      </div>
  
      <p class="mt-3 line-clamp-2 text-xs leading-5 ledger-muted">{{@driver.description}}</p>
@@ -691,7 +700,7 @@ index e63033b9df7339d262941dae201d08d875ae4350..5765d7a46457a7c5cc743a32dac52f21
          </section>
      {{/if}}
 diff --git a/addon/components/gateway/details.js b/addon/components/gateway/details.js
-index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b0bd19168 100644
+index 62964272787c9baa006f5267011c1c11a14480fb..1a589ed1a52a2c67f623c79b90484b9185edaa6e 100644
 --- a/addon/components/gateway/details.js
 +++ b/addon/components/gateway/details.js
 @@ -47,7 +47,7 @@ export default class GatewayDetailsComponent extends Component {
@@ -737,8 +746,9 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
          return [
              {
 -                label: 'Connection',
+-                value: this.args.resource?.status === 'active' ? 'Ready' : 'Inactive',
 +                label: 'Conexão',
-                 value: this.args.resource?.status === 'active' ? 'Ready' : 'Inactive',
++                value: this.args.resource?.status === 'active' ? 'Pronto' : 'Inativo',
                  status: this.args.resource?.status === 'active' ? 'ready' : 'inactive',
                  icon: 'plug',
 -                caption: this.args.resource?.status === 'active' ? 'Available on invoices' : 'Not used at checkout',
@@ -747,8 +757,9 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
              },
              {
 -                label: 'Environment',
+-                value: this.args.resource?.environment === 'live' ? 'Live' : 'Sandbox',
 +                label: 'Ambiente',
-                 value: this.args.resource?.environment === 'live' ? 'Live' : 'Sandbox',
++                value: this.args.resource?.environment === 'live' ? 'Produção' : 'Ambiente de teste',
                  status: this.args.resource?.environment ?? 'unknown',
                  icon: 'server',
 -                caption: this.args.resource?.environment === 'live' ? 'Production payments' : 'Testing and sandbox use',
@@ -761,7 +772,8 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
 +                value: this.webhookStatus === 'configured' ? 'Configurado' : 'Pendente de configuração',
                  status: this.webhookStatus === 'configured' ? 'configured' : 'needs setup',
                  icon: 'link',
-                 caption: this.webhookStatus === 'configured' ? 'Provider callback ready' : 'Registration needed',
+-                caption: this.webhookStatus === 'configured' ? 'Provider callback ready' : 'Registration needed',
++                caption: this.webhookStatus === 'configured' ? 'Callback do provedor pronto' : 'Registro necessário',
                  accentClass: this.webhookStatus === 'configured' ? 'ledger-gateway-kpi-accent-green' : 'ledger-gateway-kpi-accent-amber',
              },
              {
@@ -786,8 +798,9 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
              },
              {
 -                label: 'Mode',
+-                value: this.args.resource?.environment === 'live' ? 'Live' : 'Sandbox',
 +                label: 'Modo',
-                 value: this.args.resource?.environment === 'live' ? 'Live' : 'Sandbox',
++                value: this.args.resource?.environment === 'live' ? 'Produção' : 'Ambiente de teste',
                  icon: this.args.resource?.environment === 'live' ? 'bolt' : 'flask',
              },
              {
@@ -812,7 +825,7 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
 -                label: 'Payment',
 -                value: this.lastPaymentAt ? 'Seen' : 'No payment yet',
 +                label: 'Pagamento',
-+                value: this.lastPaymentAt ? 'Seen' : 'Nenhum pagamento ainda',
++                value: this.lastPaymentAt ? 'Visualizado' : 'Nenhum pagamento ainda',
                  date: this.lastPaymentAt,
                  icon: 'money-bill-transfer',
                  status: this.lastPaymentAt ? 'success' : 'default',
@@ -862,7 +875,14 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
                  value: this.args.resource?.createdAt ?? this.args.resource?.created_at,
                  date: true,
              },
-@@ -282,21 +282,21 @@ export default class GatewayDetailsComponent extends Component {
+@@ -276,27 +276,27 @@ export default class GatewayDetailsComponent extends Component {
+     get setupRoutingRows() {
+         return [
+             {
+-                label: 'Return URL',
++                label: 'URL de retorno',
+                 value: this.args.resource?.return_url,
+                 mono: true,
                  copyable: true,
              },
              {
@@ -888,11 +908,13 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
                          : null,
                  mono: true,
                  copyable: true,
-@@ -314,7 +314,7 @@ export default class GatewayDetailsComponent extends Component {
+@@ -313,8 +313,8 @@ export default class GatewayDetailsComponent extends Component {
+ 
          return [
              {
-                 label: 'Provider credentials',
+-                label: 'Provider credentials',
 -                value: 'Stored encrypted and hidden',
++                label: 'Credenciais do provedor',
 +                value: 'Armazenado criptografado e oculto',
              },
          ];
@@ -934,7 +956,7 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
 -                label: 'Test order',
 -                value: this.lastTestOrderId ? `Last order ${this.lastTestOrderId}` : 'No test order has been created.',
 +                label: 'Pedido de teste',
-+                value: this.lastTestOrderId ? `Last order ${this.lastTestOrderId}` : 'Nenhum pedido de teste foi criado.',
++                value: this.lastTestOrderId ? `Último pedido ${this.lastTestOrderId}` : 'Nenhum pedido de teste foi criado.',
                  date: this.lastTestOrderAt,
                  status: this.lastTestOrderId ? 'success' : 'warning',
              },
@@ -943,26 +965,32 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
              {
                  key: 'test-credentials',
 -                title: 'Test Credentials',
-+                title: 'Testar credenciais',
-                 description: `Checks whether Ledger can authenticate against ${provider} with the stored credentials.`,
+-                description: `Checks whether Ledger can authenticate against ${provider} with the stored credentials.`,
 -                expectedResult: 'Updates credential status and last checked time.',
++                title: 'Testar credenciais',
++                description: `Verifica se o Ledger consegue autenticar em ${provider} com as credenciais armazenadas.`,
 +                expectedResult: 'Atualiza o status das credenciais e a data da última verificação.',
                  icon: this.testCredentials.isRunning ? 'spinner' : 'check-circle',
                  isLoading: this.testCredentials.isRunning,
                  task: this.testCredentials,
-@@ -387,9 +387,9 @@ export default class GatewayDetailsComponent extends Component {
+@@ -387,35 +387,35 @@ export default class GatewayDetailsComponent extends Component {
              },
              {
                  key: 'register-webhook',
 -                title: 'Register Webhook',
-+                title: 'Registrar webhook',
-                 description: `Creates or updates the ${provider} webhook so payment events route back to this exact gateway.`,
+-                description: `Creates or updates the ${provider} webhook so payment events route back to this exact gateway.`,
 -                expectedResult: 'Stores the registered webhook URL and routing payload.',
++                title: 'Registrar webhook',
++                description: `Cria ou atualiza o webhook de ${provider} para que eventos de pagamento retornem a este gateway.`,
 +                expectedResult: 'Armazena a URL de webhook registrada e o payload de roteamento.',
                  icon: this.registerWebhook.isRunning ? 'spinner' : 'link',
                  isLoading: this.registerWebhook.isRunning,
                  task: this.registerWebhook,
-@@ -399,9 +399,9 @@ export default class GatewayDetailsComponent extends Component {
+                 confirm: true,
+-                confirmTitle: `Register ${provider} webhook?`,
+-                confirmBody: `Ledger will create or update the webhook at ${provider} for this gateway.`,
++                confirmTitle: `Registrar webhook de ${provider}?`,
++                confirmBody: `O Ledger criará ou atualizará o webhook em ${provider} para este gateway.`,
              },
              {
                  key: 'create-test-order',
@@ -975,17 +1003,25 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
                  icon: this.createTestOrder.isRunning ? 'spinner' : 'flask',
                  isLoading: this.createTestOrder.isRunning,
                  task: this.createTestOrder,
-@@ -413,8 +413,8 @@ export default class GatewayDetailsComponent extends Component {
+                 confirm: true,
+-                confirmTitle: `Create ${provider} test order?`,
+-                confirmBody: `Ledger will create a test order at ${provider}. No customer invoice is changed.`,
++                confirmTitle: `Criar pedido de teste de ${provider}?`,
++                confirmBody: `O Ledger criará um pedido de teste em ${provider}. Nenhuma fatura de cliente é alterada.`,
+             },
+         ]
              .filter((diagnosticAction) => supported.includes(diagnosticAction.key))
              .concat({
                  key: 'refresh',
 -                title: 'Refresh Diagnostics',
 -                description: 'Reloads the latest credential, webhook, payment, refund, and settlement diagnostic data from Ledger.',
+-                expectedResult: 'No provider mutation; refreshes this screen only.',
 +                title: 'Atualizar diagnósticos',
 +                description: 'Recarrega do Ledger os dados de diagnóstico mais recentes de credenciais, webhook, pagamento, reembolso e liquidação.',
-                 expectedResult: 'No provider mutation; refreshes this screen only.',
++                expectedResult: 'Nenhuma alteração no provedor; atualiza apenas esta tela.',
                  icon: this.loadDiagnostics.isRunning ? 'spinner' : 'rotate',
                  isLoading: this.loadDiagnostics.isRunning,
+                 task: this.loadDiagnostics,
 @@ -428,18 +428,18 @@ export default class GatewayDetailsComponent extends Component {
              ...this.diagnosticActions.filter((diagnosticAction) => diagnosticAction.key !== 'refresh'),
              {
@@ -1020,6 +1056,27 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
              date: record?.created_at ?? record?.createdAt ?? fallbackDate,
              reference: record?.gateway_reference_id ?? record?.id,
          };
+@@ -475,17 +475,17 @@ export default class GatewayDetailsComponent extends Component {
+ 
+     @task({ drop: true })
+     *testCredentials() {
+-        yield* this.runGatewayAction('test-credentials', `${this.driverLabel} credentials accepted.`);
++        yield* this.runGatewayAction('test-credentials', `Credenciais de ${this.driverLabel} aceitas.`);
+     }
+ 
+     @task({ drop: true })
+     *createTestOrder() {
+-        yield* this.runGatewayAction('create-test-order', `${this.driverLabel} test order created.`);
++        yield* this.runGatewayAction('create-test-order', `Pedido de teste de ${this.driverLabel} criado.`);
+     }
+ 
+     @task({ drop: true })
+     *registerWebhook() {
+-        yield* this.runGatewayAction('register-webhook', `${this.driverLabel} webhook registered.`);
++        yield* this.runGatewayAction('register-webhook', `Webhook de ${this.driverLabel} registrado.`);
+     }
+ 
+     @action runDiagnosticAction(diagnosticAction) {
 @@ -513,12 +513,12 @@ export default class GatewayDetailsComponent extends Component {
          const url = this.args.resource?.system_webhook_url;
  
@@ -1037,7 +1094,7 @@ index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b
  
      *runGatewayAction(action, successMessage) {
 diff --git a/addon/components/gateway/form.hbs b/addon/components/gateway/form.hbs
-index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..93406c24023dcea40d9e7478db6590ecb09a973e 100644
+index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..7e84a466e833d00035c4a864d085a869656b53ea 100644
 --- a/addon/components/gateway/form.hbs
 +++ b/addon/components/gateway/form.hbs
 @@ -22,8 +22,8 @@
@@ -1098,7 +1155,7 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..93406c24023dcea40d9e7478db6590ec
  
                      {{#if this.selectedDriver}}
 -                        <aside class="rounded-md border ledger-line ledger-surface p-4 shadow-sm" aria-label="Selected gateway driver">
-+                        <aside class="rounded-md border ledger-line ledger-surface p-4 shadow-sm" aria-label="Driver do gateway selecionado">
++                        <aside class="rounded-md border ledger-line ledger-surface p-4 shadow-sm" aria-label="Provedor do gateway selecionado">
                              <div class="flex items-start gap-3">
                                  <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md ledger-accent-subtle ledger-accent">
                                      <FaIcon @icon={{this.selectedDriverIcon}} />
@@ -1116,7 +1173,7 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..93406c24023dcea40d9e7478db6590ec
 -                            <InputGroup @name="Gateway name">
 -                                <Input @value={{@resource.name}} @type="text" class="w-full form-input" placeholder="e.g. GNU Taler Sandbox" disabled={{cannot-write @resource}} />
 +                            <InputGroup @name="Nome do gateway">
-+                                <Input @value={{@resource.name}} @type="text" class="w-full form-input" placeholder="ex.: GNU Taler Sandbox" disabled={{cannot-write @resource}} />
++                                <Input @value={{@resource.name}} @type="text" class="w-full form-input" placeholder="ex.: GNU Taler (ambiente de teste)" disabled={{cannot-write @resource}} />
                              </InputGroup>
  
                              <InputGroup @name="Code">
@@ -1149,7 +1206,7 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..93406c24023dcea40d9e7478db6590ec
  
 -                            <InputGroup @name="Return URL" @helpText="The URL the customer is redirected to after payment." @wrapperClass="lg:col-span-2">
 -                                <Input @value={{@resource.return_url}} @type="url" class="w-full form-input" placeholder="https://yourapp.com/payment/success" disabled={{cannot-write @resource}} />
-+                            <InputGroup @name="Return URL" @helpText="A URL para onde o cliente é redirecionado após o pagamento." @wrapperClass="lg:col-span-2">
++                            <InputGroup @name="URL de retorno" @helpText="A URL para onde o cliente é redirecionado após o pagamento." @wrapperClass="lg:col-span-2">
 +                                <Input @value={{@resource.return_url}} @type="url" class="w-full form-input" placeholder="https://seuapp.com/pagamento/sucesso" disabled={{cannot-write @resource}} />
                              </InputGroup>
  
@@ -1184,13 +1241,15 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..93406c24023dcea40d9e7478db6590ec
                          <div class="mt-3 space-y-2 text-xs">
                              <div class="flex items-center justify-between gap-3 rounded-md border ledger-line p-2">
 -                                <span class="ledger-muted">Driver selected</span>
+-                                <Badge @status={{if @resource.driver "success" "warning"}} @hideStatusDot={{true}}>{{if @resource.driver "Ready" "Missing"}}</Badge>
 +                                <span class="ledger-muted">Provedor selecionado</span>
-                                 <Badge @status={{if @resource.driver "success" "warning"}} @hideStatusDot={{true}}>{{if @resource.driver "Ready" "Missing"}}</Badge>
++                                <Badge @status={{if @resource.driver "success" "warning"}} @hideStatusDot={{true}}>{{if @resource.driver "Pronto" "Pendente"}}</Badge>
                              </div>
                              <div class="flex items-center justify-between gap-3 rounded-md border ledger-line p-2">
 -                                <span class="ledger-muted">Credentials</span>
+-                                <Badge @status={{if this.hasRequiredConfig "success" "warning"}} @hideStatusDot={{true}}>{{if this.hasRequiredConfig "Ready" "Review"}}</Badge>
 +                                <span class="ledger-muted">Credenciais</span>
-                                 <Badge @status={{if this.hasRequiredConfig "success" "warning"}} @hideStatusDot={{true}}>{{if this.hasRequiredConfig "Ready" "Review"}}</Badge>
++                                <Badge @status={{if this.hasRequiredConfig "success" "warning"}} @hideStatusDot={{true}}>{{if this.hasRequiredConfig "Pronto" "Revisar"}}</Badge>
                              </div>
                              <div class="flex items-center justify-between gap-3 rounded-md border ledger-line p-2">
 -                                <span class="ledger-muted">Environment</span>
@@ -1265,7 +1324,7 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..93406c24023dcea40d9e7478db6590ec
      </div>
  </div>
 diff --git a/addon/components/gateway/form.js b/addon/components/gateway/form.js
-index a1c08af101e8a536fd1b3ba048bcf918ab800892..2c5d4552644dc2a11f16eb98a40d75464770d89c 100644
+index a1c08af101e8a536fd1b3ba048bcf918ab800892..ce064bc72a061d4675085b67e3e2df23ea648886 100644
 --- a/addon/components/gateway/form.js
 +++ b/addon/components/gateway/form.js
 @@ -22,13 +22,13 @@ export default class GatewayFormComponent extends Component {
@@ -1274,9 +1333,10 @@ index a1c08af101e8a536fd1b3ba048bcf918ab800892..2c5d4552644dc2a11f16eb98a40d7546
          const steps = [
 -            { icon: 'key', label: 'Credentials', complete: this.hasRequiredConfig },
 -            { icon: 'route', label: 'Routing', complete: Boolean(this.args.resource?.environment && this.args.resource?.status) },
+-            { icon: 'circle-check', label: 'Review', complete: Boolean(this.args.resource?.name && this.args.resource?.driver) },
 +            { icon: 'key', label: 'Credenciais', complete: this.hasRequiredConfig },
 +            { icon: 'route', label: 'Roteamento', complete: Boolean(this.args.resource?.environment && this.args.resource?.status) },
-             { icon: 'circle-check', label: 'Review', complete: Boolean(this.args.resource?.name && this.args.resource?.driver) },
++            { icon: 'circle-check', label: 'Revisar', complete: Boolean(this.args.resource?.name && this.args.resource?.driver) },
          ];
  
          if (this.canSelectDriver) {
@@ -1328,15 +1388,6 @@ index a1c08af101e8a536fd1b3ba048bcf918ab800892..2c5d4552644dc2a11f16eb98a40d7546
          }
      }
  
-@@ -180,7 +180,7 @@ export default class GatewayFormComponent extends Component {
-         }
- 
-         if (!resource.code || resource.code === previousDriver?.code) {
--            resource.set?.('code', driver.code);
-+            resource.set?.('código', driver.code);
-         }
- 
-         if (this.shouldReplaceWebhookUrl(resource.webhook_url, previousDriver, driver)) {
 @@ -224,7 +224,7 @@ export default class GatewayFormComponent extends Component {
  
      @task *testCredentials() {
@@ -1387,7 +1438,7 @@ index a1c08af101e8a536fd1b3ba048bcf918ab800892..2c5d4552644dc2a11f16eb98a40d7546
      }
  
 diff --git a/addon/components/gateway/hub.hbs b/addon/components/gateway/hub.hbs
-index c8fc021ee2b4db76c0de13708d7e33e3424e24e9..31c91b25703ac06bad31cd734050a2a43cb7ddba 100644
+index c8fc021ee2b4db76c0de13708d7e33e3424e24e9..6e8164ecfa173425eafcbd5c0512e3dd62119b80 100644
 --- a/addon/components/gateway/hub.hbs
 +++ b/addon/components/gateway/hub.hbs
 @@ -4,16 +4,16 @@
@@ -1435,7 +1486,7 @@ index c8fc021ee2b4db76c0de13708d7e33e3424e24e9..31c91b25703ac06bad31cd734050a2a4
 -                        <h2 class="text-sm font-bold ledger-ink">Supported Gateways</h2>
 -                        <p class="text-xs leading-5 ledger-muted">Connect supported gateway drivers or manage existing configured accounts.</p>
 +                        <h2 class="text-sm font-bold ledger-ink">Gateways compatíveis</h2>
-+                        <p class="text-xs leading-5 ledger-muted">Conecte drivers de gateway compatíveis ou gerencie contas já configuradas.</p>
++                        <p class="text-xs leading-5 ledger-muted">Conecte provedores de gateway compatíveis ou gerencie contas já configuradas.</p>
                      </div>
                      {{#if @summaryLoading}}
 -                        <div class="flex items-center gap-2 text-xs ledger-muted"><Spinner /> Loading gateway status</div>
@@ -1444,7 +1495,7 @@ index c8fc021ee2b4db76c0de13708d7e33e3424e24e9..31c91b25703ac06bad31cd734050a2a4
                  </div>
  
 diff --git a/addon/components/gateway/hub.js b/addon/components/gateway/hub.js
-index d507267f61bf8b9b15b6a556b8673b3d311205ab..d80516a19074b5f342917653175317c6603be55d 100644
+index d507267f61bf8b9b15b6a556b8673b3d311205ab..ee8768814e97bc07af3594c137e64af6207d1c11 100644
 --- a/addon/components/gateway/hub.js
 +++ b/addon/components/gateway/hub.js
 @@ -7,26 +7,26 @@ const DRIVER_COPY = {
@@ -1465,12 +1516,13 @@ index d507267f61bf8b9b15b6a556b8673b3d311205ab..d80516a19074b5f342917653175317c6
 +        description: 'Processamento de cartão e carteira digital com confirmação por webhook e suporte a reembolsos.',
      },
      cash: {
-         name: 'Cash',
+-        name: 'Cash',
++        name: 'Dinheiro',
          icon: 'money-bill-wave',
 -        type: 'Manual payment',
 -        description: 'Record offline or in-person payments without external webhook provisioning.',
 +        type: 'Pagamento manual',
-+        description: 'Registre pagamentos offline ou presenciais sem provisionamento de webhook externo.',
++        description: 'Registre pagamentos off-line ou presenciais sem provisionamento de webhook externo.',
      },
      qpay: {
          name: 'QPay',
@@ -1482,16 +1534,25 @@ index d507267f61bf8b9b15b6a556b8673b3d311205ab..d80516a19074b5f342917653175317c6
      },
  };
  
-@@ -89,7 +89,7 @@ export default class GatewayHubComponent extends Component {
+@@ -87,30 +87,30 @@ export default class GatewayHubComponent extends Component {
+     get statusTiles() {
+         return [
              {
-                 label: 'Active gateways',
+-                label: 'Active gateways',
++                label: 'Gateways ativos',
                  value: this.summary.active_gateways ?? 0,
 -                caption: 'Ready to collect payments',
 +                caption: 'Pronto para receber pagamentos',
                  icon: 'plug',
                  accentClass: Number(this.summary.active_gateways ?? 0) > 0 ? 'ledger-gateway-kpi-accent-green' : 'ledger-gateway-kpi-accent-blue',
              },
-@@ -101,16 +101,16 @@ export default class GatewayHubComponent extends Component {
+             {
+-                label: 'Live ready',
++                label: 'Produção pronta',
+                 value: this.summary.live_gateways ?? 0,
+-                caption: 'Production connections',
++                caption: 'Conexões de produção',
+                 icon: 'bolt',
                  accentClass: Number(this.summary.live_gateways ?? 0) > 0 ? 'ledger-gateway-kpi-accent-blue' : 'ledger-gateway-kpi-accent-slate',
              },
              {
@@ -1499,12 +1560,13 @@ index d507267f61bf8b9b15b6a556b8673b3d311205ab..d80516a19074b5f342917653175317c6
 +                label: 'Problemas de webhook',
                  value: this.warningCount,
 -                caption: this.warningCount > 0 ? 'Need provisioning review' : 'No open warnings',
-+                caption: this.warningCount > 0 ? 'Need provisioning review' : 'Sem avisos em aberto',
++                caption: this.warningCount > 0 ? 'Precisa revisar provisionamento' : 'Sem avisos em aberto',
                  icon: 'link',
                  accentClass: this.warningCount > 0 ? 'ledger-gateway-kpi-accent-amber' : 'ledger-gateway-kpi-accent-green',
              },
              {
-                 label: 'Sandbox',
+-                label: 'Sandbox',
++                label: 'Ambiente de teste',
                  value: this.summary.sandbox_gateways ?? 0,
 -                caption: 'Testing connections',
 +                caption: 'Testando conexões',
@@ -1545,7 +1607,7 @@ index 635833a1b64135f529abd8b9da7384aeceb380cc..f9823a73ae60f3477164543ac230c542
                  {{/each}}
              </tbody>
 diff --git a/addon/components/invoice/details.hbs b/addon/components/invoice/details.hbs
-index f9d30e28a26e091fd19899041993a2136da22d69..11014c14005a3ffdc77ab90a46f046b10e36c159 100644
+index f9d30e28a26e091fd19899041993a2136da22d69..557c50b538e83b65c8d0ecd12703597de36eb032 100644
 --- a/addon/components/invoice/details.hbs
 +++ b/addon/components/invoice/details.hbs
 @@ -5,11 +5,11 @@
@@ -1562,7 +1624,14 @@ index f9d30e28a26e091fd19899041993a2136da22d69..11014c14005a3ffdc77ab90a46f046b1
                  <div class="field-value font-mono">{{n-a @resource.number}}</div>
              </div>
  
-@@ -23,28 +23,28 @@
+@@ -17,34 +17,34 @@
+                 <div class="field-name">Status</div>
+                 <div class="field-value">
+                     <Badge @status={{@resource.status}} @color={{@resource.statusBadgeColor}}>
+-                        {{humanize @resource.status}}
++                        {{smart-humanize @resource.status}}
+                     </Badge>
+                 </div>
              </div>
  
              <div class="field-info-container">
@@ -1901,7 +1970,7 @@ index 967f4d6c86f9da99e5f72a46f3e068b50904244c..5cf7ab5241d47804091c81aa77cf2688
  
          </div>
 diff --git a/addon/components/invoice/form.js b/addon/components/invoice/form.js
-index 278b8f55f8b3d072f7f1e1755fd92fa060ebc568..c74c5a951ff80ab42c9fbdd061b4db99c20b8941 100644
+index 278b8f55f8b3d072f7f1e1755fd92fa060ebc568..9b753754257fab15fa2c7aaa662d4bcc815e4b61 100644
 --- a/addon/components/invoice/form.js
 +++ b/addon/components/invoice/form.js
 @@ -54,7 +54,7 @@ export default class InvoiceFormComponent extends Component {
@@ -1909,7 +1978,7 @@ index 278b8f55f8b3d072f7f1e1755fd92fa060ebc568..c74c5a951ff80ab42c9fbdd061b4db99
          const invalid = items.filter((item) => !item.description?.trim());
          if (invalid.length) {
 -            const err = new Error(invalid.length === 1 ? 'One line item is missing a description.' : `${invalid.length} line items are missing a description.`);
-+            const err = new Error(invalid.length === 1 ? 'Um item está sem descrição.' : `${invalid.length} line items are missing a description.`);
++            const err = new Error(invalid.length === 1 ? 'Um item está sem descrição.' : `${invalid.length} itens estão sem descrição.`);
              err.errors = [err.message];
              throw err;
          }
@@ -1975,9 +2044,18 @@ index 8f575fe04d594d6c3dfde67b65e3770452687c00..c577e25a82c92cdb7bdc2267eb84f053
          </div>
      {{/unless}}
 diff --git a/addon/components/invoice/panel-header.hbs b/addon/components/invoice/panel-header.hbs
-index 9f8874dd5eb2d9eeabb902f73b671477022d9a3a..e7087b0fa7c6ddfee175ef796677b7046c36c4f4 100644
+index 9f8874dd5eb2d9eeabb902f73b671477022d9a3a..65d1787fbef5807c0041fa3ad3c0a7f2e71dc30c 100644
 --- a/addon/components/invoice/panel-header.hbs
 +++ b/addon/components/invoice/panel-header.hbs
+@@ -7,7 +7,7 @@
+                     <span class="text-sm ledger-muted">{{@resource.customerName}}</span>
+                 {{/if}}
+                 <Badge @status={{@resource.status}} @color={{@resource.statusBadgeColor}}>
+-                    {{humanize @resource.status}}
++                    {{smart-humanize @resource.status}}
+                 </Badge>
+             </div>
+         </div>
 @@ -32,7 +32,7 @@
                              Due
                              {{@resource.dueDate}}
@@ -2016,7 +2094,7 @@ index db5bc50cafe402184b5cd160d03f545c98e65d78..6bf79960ed6c68c0a0d00d26ca0ac5af
          return invoice.reminded_at ? this.intl.t('invoice.todo.reminded', { date: shortDate(invoice.reminded_at) }) : this.intl.t('invoice.todo.never-reminded');
      }
 diff --git a/addon/components/journal/details.hbs b/addon/components/journal/details.hbs
-index cf08a944fce9848fbcd7ed086d42e53ee04e3381..b1c7a33b630d2ce8456aeed9bb6a4ac078d999e6 100644
+index cf08a944fce9848fbcd7ed086d42e53ee04e3381..46fc31f26e0811fe7670a3fd2682ee2d7d5fcb0f 100644
 --- a/addon/components/journal/details.hbs
 +++ b/addon/components/journal/details.hbs
 @@ -1,47 +1,47 @@
@@ -2039,8 +2117,9 @@ index cf08a944fce9848fbcd7ed086d42e53ee04e3381..b1c7a33b630d2ce8456aeed9bb6a4ac0
  
              <div class="field-info-container">
 -                <div class="field-name">Type</div>
+-                <div class="field-value">{{n-a (humanize @resource.type)}}</div>
 +                <div class="field-name">Tipo</div>
-                 <div class="field-value">{{n-a (humanize @resource.type)}}</div>
++                <div class="field-value">{{n-a (smart-humanize @resource.type)}}</div>
              </div>
  
              <div class="field-info-container">
@@ -2283,12 +2362,15 @@ index 3ebd67b09287af7cefe6489350c7ca5adb6df997..b53f45ebef61d0491afa89e7a90eed27
                  />
              </InputGroup>
 diff --git a/addon/components/journal/panel-header.hbs b/addon/components/journal/panel-header.hbs
-index df73435d3fe144263c866181d3f82118b634ed17..bf72241605e3058a0c38aab8b0883a02a14b3392 100644
+index df73435d3fe144263c866181d3f82118b634ed17..f06bb2fb4841a5dc9c0b288af161948578967580 100644
 --- a/addon/components/journal/panel-header.hbs
 +++ b/addon/components/journal/panel-header.hbs
-@@ -5,7 +5,7 @@
+@@ -3,9 +3,9 @@
+         <div class="flex flex-col">
+             <h1 class="ledger-ink font-semibold text-lg">{{n-a @resource.number}}</h1>
              <div class="flex flex-row items-center space-x-2 mt-0.5">
-                 <Badge @status="info" @hideStatusDot={{true}}>{{titleize (humanize @resource.type)}}</Badge>
+-                <Badge @status="info" @hideStatusDot={{true}}>{{titleize (humanize @resource.type)}}</Badge>
++                <Badge @status="info" @hideStatusDot={{true}}>{{titleize (smart-humanize @resource.type)}}</Badge>
                  {{#if @resource.is_system_entry}}
 -                    <Badge @color="blue">System</Badge>
 +                    <Badge @color="blue">Sistema</Badge>
@@ -2422,7 +2504,7 @@ index 2488adffcb102672c4278224cfabebb82329a803..b7024244c94628c0bc295e008ae37ac1
      }
  
 diff --git a/addon/components/modals/refund-history.hbs b/addon/components/modals/refund-history.hbs
-index ea3d4fc00aec0a868e79da4803734e797cade93b..3ba50341bc6f921104d4629ac2ab06f89756e52c 100644
+index ea3d4fc00aec0a868e79da4803734e797cade93b..d2079c057a4d6016cf11f6fbcbb839cc79b2a8fc 100644
 --- a/addon/components/modals/refund-history.hbs
 +++ b/addon/components/modals/refund-history.hbs
 @@ -1,8 +1,8 @@
@@ -2436,15 +2518,18 @@ index ea3d4fc00aec0a868e79da4803734e797cade93b..3ba50341bc6f921104d4629ac2ab06f8
              </InputGroup>
  
              <div class="space-y-3">
-@@ -24,7 +24,7 @@
+@@ -24,9 +24,9 @@
                                  </div>
                              </div>
                              <div class="flex flex-shrink-0 items-center gap-2">
 -                                <Button class="whitespace-nowrap" @icon="rotate" @text="Verify Status" @size="xs" @type="default" @onClick={{fn this.verifyRefundStatus refund}} />
 +                                <Button class="whitespace-nowrap" @icon="rotate" @text="Verificar status" @size="xs" @type="default" @onClick={{fn this.verifyRefundStatus refund}} />
                                  {{#if refund.refund_url}}
-                                     <Button class="whitespace-nowrap" @icon="paper-plane" @text="Send Email" @size="xs" @type="default" @onClick={{fn this.sendRefundUri refund}} />
+-                                    <Button class="whitespace-nowrap" @icon="paper-plane" @text="Send Email" @size="xs" @type="default" @onClick={{fn this.sendRefundUri refund}} />
++                                    <Button class="whitespace-nowrap" @icon="paper-plane" @text="Enviar e-mail" @size="xs" @type="default" @onClick={{fn this.sendRefundUri refund}} />
                                  {{/if}}
+                             </div>
+                         </div>
 @@ -39,7 +39,7 @@
                                      </a>
                                  </ClickToCopy>
@@ -2480,7 +2565,7 @@ index ea3d4fc00aec0a868e79da4803734e797cade93b..3ba50341bc6f921104d4629ac2ab06f8
          {{/if}}
      </div>
 diff --git a/addon/components/modals/refund-result.hbs b/addon/components/modals/refund-result.hbs
-index e098a34798893bcb7b2fa9fa45f57133a1305a75..66168ac811bf64ab5132b8be0d18c24f60ded36b 100644
+index e098a34798893bcb7b2fa9fa45f57133a1305a75..1e5eb0841010eff29a7a3bfffcaf13655cf98239 100644
 --- a/addon/components/modals/refund-result.hbs
 +++ b/addon/components/modals/refund-result.hbs
 @@ -5,7 +5,7 @@
@@ -2521,8 +2606,9 @@ index e098a34798893bcb7b2fa9fa45f57133a1305a75..66168ac811bf64ab5132b8be0d18c24f
 +        <InputGroup @name="Customer Email" @helpText="Usa o e-mail do cliente da fatura quando disponível.">
              <div class="flex items-center gap-2">
 -                <Input @value={{this.email}} @type="email" class="form-input w-full" placeholder="customer@example.com" {{on "input" this.setEmail}} />
+-                <Button class="whitespace-nowrap" @icon="paper-plane" @text="Send Email" @size="sm" @type="default" @onClick={{this.sendRefundUri}} />
 +                <Input @value={{this.email}} @type="email" class="form-input w-full" placeholder="cliente@exemplo.com" {{on "input" this.setEmail}} />
-                 <Button class="whitespace-nowrap" @icon="paper-plane" @text="Send Email" @size="sm" @type="default" @onClick={{this.sendRefundUri}} />
++                <Button class="whitespace-nowrap" @icon="paper-plane" @text="Enviar e-mail" @size="sm" @type="default" @onClick={{this.sendRefundUri}} />
              </div>
          </InputGroup>
  
@@ -2546,10 +2632,16 @@ index e098a34798893bcb7b2fa9fa45f57133a1305a75..66168ac811bf64ab5132b8be0d18c24f
          </div>
      </div>
 diff --git a/addon/components/modals/refund-result.js b/addon/components/modals/refund-result.js
-index 14d3580de85a0b0a99a514b5d2f54130ca24c7f8..b1d6a8a7e0f22678b844aaba95e2780fbff33f2d 100644
+index 14d3580de85a0b0a99a514b5d2f54130ca24c7f8..b16532be8f0c6725c95010e79d2ebe5a2457edb1 100644
 --- a/addon/components/modals/refund-result.js
 +++ b/addon/components/modals/refund-result.js
-@@ -15,10 +15,10 @@ export default class ModalsRefundResultComponent extends Component {
+@@ -10,15 +10,15 @@ export default class ModalsRefundResultComponent extends Component {
+     }
+ 
+     get statusTitle() {
+-        return this.isCompleted ? 'Refund completed' : 'Refund URI issued';
++        return this.isCompleted ? 'Reembolso concluído' : 'URI de reembolso emitida';
+     }
  
      get statusMessage() {
          if (this.isCompleted) {
@@ -2664,7 +2756,7 @@ index fcb8094d59a258930d62463a8709691911936ab5..89ef622980f7a1d2ed198c4983e160c9
          {{/let}}
      </div>
 diff --git a/addon/components/order-invoice.hbs b/addon/components/order-invoice.hbs
-index fe7161b7e746dad8e716c324e6d8ec281c9f1425..04a65044c4db51b87753b08954d691eda4baf949 100644
+index fe7161b7e746dad8e716c324e6d8ec281c9f1425..8b762de226f68037cf8e3b1606368a35bb2b8446 100644
 --- a/addon/components/order-invoice.hbs
 +++ b/addon/components/order-invoice.hbs
 @@ -10,8 +10,8 @@
@@ -2678,7 +2770,15 @@ index fe7161b7e746dad8e716c324e6d8ec281c9f1425..04a65044c4db51b87753b08954d691ed
          </div>
  
          {{! ── INVOICE PANEL ───────────────────────────────────────────────────────── }}
-@@ -32,19 +32,19 @@
+@@ -25,26 +25,26 @@
+                     {{this.invoice.number}}
+                 </span>
+                 <Badge @status={{this.invoice.status}} @color={{this.invoice.statusBadgeColor}} class="capitalize text-[10px]">
+-                    {{humanize this.invoice.status}}
++                    {{smart-humanize this.invoice.status}}
+                 </Badge>
+             </div>
+             <div class="flex items-center gap-2">
                  {{#if this.invoiceUrl}}
                      <a href={{this.invoiceUrl}} target="_blank" rel="noopener noreferrer" class="text-xs ledger-accent hover:underline flex items-center gap-1">
                          <FaIcon @icon="arrow-up-right-from-square" class="text-[10px]" />
@@ -2702,7 +2802,14 @@ index fe7161b7e746dad8e716c324e6d8ec281c9f1425..04a65044c4db51b87753b08954d691ed
                      <div class="field-value font-mono">{{n-a this.invoice.number}}</div>
                  </div>
  
-@@ -58,28 +58,28 @@
+@@ -52,34 +52,34 @@
+                     <div class="field-name">Status</div>
+                     <div class="field-value">
+                         <Badge @status={{this.invoice.status}} @color={{this.invoice.statusBadgeColor}}>
+-                            {{humanize this.invoice.status}}
++                            {{smart-humanize this.invoice.status}}
+                         </Badge>
+                     </div>
                  </div>
  
                  <div class="field-info-container">
@@ -3028,10 +3135,10 @@ index 8ccd7e80e5c865ceffd2754e06da6578baf9ebad..df22a27bb06466febed3e263277a308e
              {{yield}}
          {{/if}}
 diff --git a/addon/components/report/frame.js b/addon/components/report/frame.js
-index 7c837b509ffbf3b2756aff23ce5c627a89ba0b61..ff4f4ce102cdf38b1bf71f0e93d06b7e6c7106ea 100644
+index 7c837b509ffbf3b2756aff23ce5c627a89ba0b61..071dd134617ca57bb2457ee9070feab3f6ea4d48 100644
 --- a/addon/components/report/frame.js
 +++ b/addon/components/report/frame.js
-@@ -2,12 +2,12 @@ import Component from '@glimmer/component';
+@@ -2,13 +2,13 @@ import Component from '@glimmer/component';
  
  /** The statements and books one report window moves between (H6). */
  export const REPORT_TABS = [
@@ -3039,16 +3146,19 @@ index 7c837b509ffbf3b2756aff23ce5c627a89ba0b61..ff4f4ce102cdf38b1bf71f0e93d06b7e
 -    { route: 'reports.balance-sheet', label: 'Balance sheet' },
 -    { route: 'reports.cash-flow', label: 'Cash flow' },
 -    { route: 'reports.trial-balance', label: 'Trial balance' },
+-    { route: 'reports.ar-aging', label: 'AR aging' },
+-    { route: 'reports.wallet-summary', label: 'Wallets' },
+-    { route: 'accounting.general-ledger', label: 'General ledger' },
 +    { route: 'reports.income-statement', label: 'Resultado do exercício' },
 +    { route: 'reports.balance-sheet', label: 'Balanço patrimonial' },
 +    { route: 'reports.cash-flow', label: 'Fluxo de caixa' },
 +    { route: 'reports.trial-balance', label: 'Balancete' },
-     { route: 'reports.ar-aging', label: 'AR aging' },
--    { route: 'reports.wallet-summary', label: 'Wallets' },
++    { route: 'reports.ar-aging', label: 'Envelhecimento a receber' },
 +    { route: 'reports.wallet-summary', label: 'Carteiras' },
-     { route: 'accounting.general-ledger', label: 'General ledger' },
++    { route: 'accounting.general-ledger', label: 'Livro razão' },
  ];
  
+ /**
 diff --git a/addon/components/report/income-statement.hbs b/addon/components/report/income-statement.hbs
 index 2332317be1f73c2f30125ae22b8e198f7bea4132..d2a254fb162c21a9e1c9f058c4f9dad1ed08fb6d 100644
 --- a/addon/components/report/income-statement.hbs
@@ -3214,7 +3324,7 @@ index f09a314a5aada10397575f6b581348dd6e05629c..2ce3af781271e55b679934cd53b26e34
              </div>
              {{#each this.rows as |row|}}
 diff --git a/addon/components/report/statement.js b/addon/components/report/statement.js
-index 9746918781de96b6954c5ac20c067d87dfcaf1a3..ad020f7d81bac92187afcfee9e3a47fa4eb47f0e 100644
+index 9746918781de96b6954c5ac20c067d87dfcaf1a3..f33e04e8fbc95627046ca0e6d4f90e5831ebb56e 100644
 --- a/addon/components/report/statement.js
 +++ b/addon/components/report/statement.js
 @@ -7,7 +7,7 @@ import { presetRange, comparisonRange, percentChange, formatChange, rangeLabel }
@@ -3226,12 +3336,14 @@ index 9746918781de96b6954c5ac20c067d87dfcaf1a3..ad020f7d81bac92187afcfee9e3a47fa
  
  const amountOf = (item) => Number(item?.amount ?? item?.balance ?? 0);
  const keyOf = (item) => item?.code || item?.id || item?.name;
-@@ -39,8 +39,8 @@ export function profitAndLossRows(current, previous = null) {
+@@ -38,9 +38,9 @@ export function profitAndLossRows(current, previous = null) {
+         rows.push({ ...line(`Total ${title.toLowerCase()}`, null, Number(total ?? 0), previous ? Number(previousTotal ?? 0) : null, kind), kind: 'subtotal' });
      };
  
-     section('Income', current?.revenues ?? current?.revenue, previous?.revenues ?? previous?.revenue, current?.total_revenue, previous?.total_revenue, 'income');
+-    section('Income', current?.revenues ?? current?.revenue, previous?.revenues ?? previous?.revenue, current?.total_revenue, previous?.total_revenue, 'income');
 -    section('Expenses', current?.expenses, previous?.expenses, current?.total_expenses, previous?.total_expenses, 'expense');
 -    rows.push({ ...line('Net income', null, Number(current?.net_income ?? 0), previous ? Number(previous?.net_income ?? 0) : null, 'income'), kind: 'total' });
++    section('Receitas', current?.revenues ?? current?.revenue, previous?.revenues ?? previous?.revenue, current?.total_revenue, previous?.total_revenue, 'income');
 +    section('Despesas', current?.expenses, previous?.expenses, current?.total_expenses, previous?.total_expenses, 'expense');
 +    rows.push({ ...line('Resultado líquido', null, Number(current?.net_income ?? 0), previous ? Number(previous?.net_income ?? 0) : null, 'income'), kind: 'total' });
  
@@ -3250,6 +3362,19 @@ index 0e74eb1dc6b2820880c8678582248f2f2aafef97..856b75bb597fcecbc9316f2572c25dca
   * invoice was sent to, with the reason as its tooltip. The rows of a page ask
   * for their status together, in one request.
   */
+diff --git a/addon/components/table/cell/gateway-provider.js b/addon/components/table/cell/gateway-provider.js
+index 97b7ef0a8f9bf966cdd0ddf6fe7c0c1cddfd9c9a..c72130eda8563c3852b1037fcd569c1ee3f84a06 100644
+--- a/addon/components/table/cell/gateway-provider.js
++++ b/addon/components/table/cell/gateway-provider.js
+@@ -19,7 +19,7 @@ export default class TableCellGatewayProviderComponent extends Component {
+ 
+     get subtitle() {
+         const driver = this.gateway?.driver_label ?? this.gateway?.driver;
+-        const environment = this.gateway?.environment;
++        const environment = this.gateway?.environment_label ?? this.gateway?.environment;
+ 
+         return [driver, environment].filter(Boolean).join(' / ');
+     }
 diff --git a/addon/components/table/cell/invoice-due.hbs b/addon/components/table/cell/invoice-due.hbs
 index ad437ff8c7da2ba87f08d0125c1ae322e6c8dcbe..64e506699e61900a45f6934843254d9586e28c10 100644
 --- a/addon/components/table/cell/invoice-due.hbs
@@ -3641,8 +3766,24 @@ index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..78853c3324f0fec5cb8a1a9c72bfedee
              </InputGroup>
  
              <RegistryYield @registry="ledger:component:transaction:form:details" as |RegistryComponent|>
+diff --git a/addon/components/transaction/panel-header.hbs b/addon/components/transaction/panel-header.hbs
+index 38a87b1bef546e27abe8f7ff4b743c3b0d16d4e6..b939c26f07a9956ee78ab189896856b51c989af6 100644
+--- a/addon/components/transaction/panel-header.hbs
++++ b/addon/components/transaction/panel-header.hbs
+@@ -3,9 +3,9 @@
+         <div class="flex flex-col">
+             <h1 class="ledger-ink font-semibold text-lg">{{n-a @resource.public_id}}</h1>
+             <div class="flex flex-row items-center space-x-2 mt-0.5">
+-                <Badge @status={{@resource.status}}>{{humanize @resource.status}}</Badge>
++                <Badge @status={{@resource.status}}>{{smart-humanize @resource.status}}</Badge>
+                 {{#if @resource.type}}
+-                    <Badge @status="info" @hideStatusDot={{true}}>{{humanize @resource.type}}</Badge>
++                    <Badge @status="info" @hideStatusDot={{true}}>{{smart-humanize @resource.type}}</Badge>
+                 {{/if}}
+             </div>
+         </div>
 diff --git a/addon/components/wallet/details.hbs b/addon/components/wallet/details.hbs
-index 924418e58e92a9d7a952917fe1ece1637767e37e..09da8b63f76413af1a44ffa20471acff598c6971 100644
+index 924418e58e92a9d7a952917fe1ece1637767e37e..60f9a251536006342afe20ec780d4f884591f005 100644
 --- a/addon/components/wallet/details.hbs
 +++ b/addon/components/wallet/details.hbs
 @@ -1,24 +1,24 @@
@@ -3665,8 +3806,9 @@ index 924418e58e92a9d7a952917fe1ece1637767e37e..09da8b63f76413af1a44ffa20471acff
  
              <div class="field-info-container">
 -                <div class="field-name">Type</div>
+-                <div class="field-value">{{n-a (humanize @resource.type)}}</div>
 +                <div class="field-name">Tipo</div>
-                 <div class="field-value">{{n-a (humanize @resource.type)}}</div>
++                <div class="field-value">{{n-a (smart-humanize @resource.type)}}</div>
              </div>
  
              <div class="field-info-container">
@@ -3709,8 +3851,9 @@ index 924418e58e92a9d7a952917fe1ece1637767e37e..09da8b63f76413af1a44ffa20471acff
  
              <div class="field-info-container">
 -                <div class="field-name">Owner Type</div>
+-                <div class="field-value">{{n-a (humanize @resource.type)}}</div>
 +                <div class="field-name">Tipo de titular</div>
-                 <div class="field-value">{{n-a (humanize @resource.type)}}</div>
++                <div class="field-value">{{n-a (smart-humanize @resource.type)}}</div>
              </div>
  
              {{! Show email/phone only for user-type wallets }}
@@ -3996,10 +4139,17 @@ index c93445f111e10401afadf4deaa25177d9b2097d3..cb22e08c8c670a65a5e0917f917b1b0d
      </div>
  </div>
 diff --git a/addon/components/widget/cash-flow-summary.js b/addon/components/widget/cash-flow-summary.js
-index 363d766ea19356e70098ec0fbeee5eb100714ded..5d664a3bfcb4fa6a8460fabba3c4bb2a4a82344d 100644
+index 363d766ea19356e70098ec0fbeee5eb100714ded..3dab151505e4354d9311269e1c61c3990f0d7308 100644
 --- a/addon/components/widget/cash-flow-summary.js
 +++ b/addon/components/widget/cash-flow-summary.js
-@@ -28,7 +28,7 @@ export default class WidgetCashFlowSummaryComponent extends Component {
+@@ -22,13 +22,13 @@ export default class WidgetCashFlowSummaryComponent extends Component {
+     }
+ 
+     get labels() {
+-        return ['Operating', 'Financing', 'Investing'];
++        return ['Operacional', 'Financiamento', 'Investimento'];
+     }
+ 
      get datasets() {
          return [
              {
@@ -4396,48 +4546,37 @@ index 00ba60bf7f04bb5a78ac0a19e50bccaa8ae048d0..5efc3bed62f76df359aa71387a0c00b4
      }
  
 diff --git a/addon/controllers/accounting/accounts/index.js b/addon/controllers/accounting/accounts/index.js
-index 04f886f2f686c315268da6239b685259ba311fcc..e6d56e445100a77051d432e0aa25f9ef01742500 100644
+index 04f886f2f686c315268da6239b685259ba311fcc..8814d75a1637022ae16d9d431cae7bd5a7ee7e4f 100644
 --- a/addon/controllers/accounting/accounts/index.js
 +++ b/addon/controllers/accounting/accounts/index.js
-@@ -10,7 +10,7 @@ export default class AccountingAccountsIndexController extends Controller {
-     @tracked queryParams = this.accountActions.queryParamsFor(['page', 'limit', 'sort', 'query', 'type', 'status', 'currency']);
-     @tracked page = 1;
-     @tracked limit = 30;
--    @tracked sort = 'code';
-+    @tracked sort = 'código';
-     @tracked query = null;
-     @tracked type = null;
-     @tracked status = null;
-@@ -63,15 +63,15 @@ export default class AccountingAccountsIndexController extends Controller {
-                 filterComponent: 'filter/string',
-             },
-             {
--                id: 'code',
-+                id: 'código',
-                 label: this.intl.t('column.code'),
--                valuePath: 'code',
-+                valuePath: 'código',
-                 cellComponent: 'table/cell/anchor',
-                 action: this.accountActions.transition.view,
-                 resizable: true,
-                 sortable: true,
-                 filterable: true,
--                filterParam: 'code',
-+                filterParam: 'código',
-                 filterComponent: 'filter/string',
-             },
-             {
-@@ -89,8 +89,8 @@ export default class AccountingAccountsIndexController extends Controller {
+@@ -87,11 +87,11 @@ export default class AccountingAccountsIndexController extends Controller {
+                 filterOptionLabel: 'label',
+                 filterOptionValue: 'value',
                  filterOptions: [
-                     { label: 'Asset', value: 'asset' },
-                     { label: 'Liability', value: 'liability' },
+-                    { label: 'Asset', value: 'asset' },
+-                    { label: 'Liability', value: 'liability' },
 -                    { label: 'Equity', value: 'equity' },
 -                    { label: 'Revenue', value: 'revenue' },
+-                    { label: 'Expense', value: 'expense' },
++                    { label: 'Ativo', value: 'asset' },
++                    { label: 'Passivo', value: 'liability' },
 +                    { label: 'Patrimônio líquido', value: 'equity' },
 +                    { label: 'Receita', value: 'revenue' },
-                     { label: 'Expense', value: 'expense' },
++                    { label: 'Despesa', value: 'expense' },
                  ],
              },
+             {
+@@ -123,8 +123,8 @@ export default class AccountingAccountsIndexController extends Controller {
+                 filterParam: 'status',
+                 filterComponent: 'filter/select',
+                 filterOptions: [
+-                    { label: 'Active', value: 'active' },
+-                    { label: 'Inactive', value: 'inactive' },
++                    { label: 'Ativo', value: 'active' },
++                    { label: 'Inativo', value: 'inactive' },
+                 ],
+             },
+         ];
 diff --git a/addon/controllers/accounting/accounts/index/details.js b/addon/controllers/accounting/accounts/index/details.js
 index 43bd9f277df5af343520dc6f605707bbd2276706..e7793b3ab54cb93f4e68796373b6a57952414747 100644
 --- a/addon/controllers/accounting/accounts/index/details.js
@@ -4489,52 +4628,68 @@ index 6d3ff5251a2b938d2f733192c58a27ad9131a3cd..b101726007ea50034fbdfe49c48faabc
                  })
              );
 diff --git a/addon/controllers/accounting/general-ledger.js b/addon/controllers/accounting/general-ledger.js
-index 26f9dcac668fa0660a02b35d2a3c1e1565f62413..f1fa0f178cba56b74e66e06f0ce63b0f2301b46c 100644
+index 26f9dcac668fa0660a02b35d2a3c1e1565f62413..a52f5bb01fdad9ab08887474660dae75bb1d9220 100644
 --- a/addon/controllers/accounting/general-ledger.js
 +++ b/addon/controllers/accounting/general-ledger.js
-@@ -7,11 +7,11 @@ import { task } from 'ember-concurrency';
+@@ -7,12 +7,12 @@ import { task } from 'ember-concurrency';
  import { shellState } from '@fleetbase/ember-ui/services/shell';
  
  const ACCOUNT_TYPES = [
 -    { label: 'All Types', value: null },
-+    { label: 'Todos os tipos', value: null },
-     { label: 'Asset', value: 'asset' },
-     { label: 'Liability', value: 'liability' },
+-    { label: 'Asset', value: 'asset' },
+-    { label: 'Liability', value: 'liability' },
 -    { label: 'Equity', value: 'equity' },
 -    { label: 'Revenue', value: 'revenue' },
+-    { label: 'Expense', value: 'expense' },
++    { label: 'Todos os tipos', value: null },
++    { label: 'Ativo', value: 'asset' },
++    { label: 'Passivo', value: 'liability' },
 +    { label: 'Patrimônio líquido', value: 'equity' },
 +    { label: 'Receita', value: 'revenue' },
-     { label: 'Expense', value: 'expense' },
++    { label: 'Despesa', value: 'expense' },
  ];
  
+ export default class AccountingGeneralLedgerController extends Controller {
 diff --git a/addon/controllers/accounting/journal/index.js b/addon/controllers/accounting/journal/index.js
-index b426d30f145b624ba518021cd5022c41b607b87e..3653949fabd6536a75820bcf96fac722908debf1 100644
+index b426d30f145b624ba518021cd5022c41b607b87e..fa8b8536f6a3296935b28702a00ac68b4d3009d0 100644
 --- a/addon/controllers/accounting/journal/index.js
 +++ b/addon/controllers/accounting/journal/index.js
-@@ -81,8 +81,8 @@ export default class AccountingJournalIndexController extends Controller {
+@@ -80,13 +80,13 @@ export default class AccountingJournalIndexController extends Controller {
+                 filterOptionLabel: 'label',
                  filterOptionValue: 'value',
                  filterOptions: [
-                     { label: 'General', value: 'general' },
+-                    { label: 'General', value: 'general' },
 -                    { label: 'Payment', value: 'payment' },
 -                    { label: 'Refund', value: 'refund' },
+-                    { label: 'Adjustment', value: 'adjustment' },
+-                    { label: 'Deposit', value: 'deposit' },
+-                    { label: 'Withdrawal', value: 'withdrawal' },
+-                    { label: 'Transfer', value: 'transfer' },
++                    { label: 'Geral', value: 'general' },
 +                    { label: 'Pagamento', value: 'payment' },
 +                    { label: 'Reembolso', value: 'refund' },
-                     { label: 'Adjustment', value: 'adjustment' },
-                     { label: 'Deposit', value: 'deposit' },
-                     { label: 'Withdrawal', value: 'withdrawal' },
-@@ -103,8 +103,8 @@ export default class AccountingJournalIndexController extends Controller {
++                    { label: 'Ajuste', value: 'adjustment' },
++                    { label: 'Depósito', value: 'deposit' },
++                    { label: 'Saque', value: 'withdrawal' },
++                    { label: 'Transferência', value: 'transfer' },
+                 ],
+             },
+             {
+@@ -102,9 +102,9 @@ export default class AccountingJournalIndexController extends Controller {
+                 filterOptionLabel: 'label',
                  filterOptionValue: 'value',
                  filterOptions: [
-                     { label: 'Posted', value: 'posted' },
+-                    { label: 'Posted', value: 'posted' },
 -                    { label: 'Draft', value: 'draft' },
 -                    { label: 'Voided', value: 'voided' },
++                    { label: 'Lançado', value: 'posted' },
 +                    { label: 'Rascunho', value: 'draft' },
 +                    { label: 'Anulado', value: 'voided' },
                  ],
              },
              {
 diff --git a/addon/controllers/accounting/journal/index/details.js b/addon/controllers/accounting/journal/index/details.js
-index de7891f2375ef531cb025ab730e374019b93fb20..ebfb4717031af14dc0e5d4d9eba869efab3fcf83 100644
+index de7891f2375ef531cb025ab730e374019b93fb20..c05a9ec04c1c77ae23b0827e159303ecbbb9b00f 100644
 --- a/addon/controllers/accounting/journal/index/details.js
 +++ b/addon/controllers/accounting/journal/index/details.js
 @@ -15,7 +15,7 @@ export default class AccountingJournalIndexDetailsController extends Controller
@@ -4559,7 +4714,7 @@ index de7891f2375ef531cb025ab730e374019b93fb20..ebfb4717031af14dc0e5d4d9eba869ef
                  onClick: this.deleteEntry,
              },
          ];
-@@ -38,8 +38,8 @@ export default class AccountingJournalIndexDetailsController extends Controller
+@@ -38,14 +38,14 @@ export default class AccountingJournalIndexDetailsController extends Controller
      @action async deleteEntry() {
          const entry = this.model;
          this.modalsManager.confirm({
@@ -4570,6 +4725,13 @@ index de7891f2375ef531cb025ab730e374019b93fb20..ebfb4717031af14dc0e5d4d9eba869ef
              confirm: async (modal) => {
                  modal.startLoading();
                  try {
+                     await entry.destroyRecord();
+                     this.events.trackResourceDeleted(entry);
+-                    this.notifications.success('Journal entry deleted.');
++                    this.notifications.success('Lançamento contábil excluído.');
+                     this.hostRouter.transitionTo('accounting.journal.index');
+                     modal.done();
+                 } catch (error) {
 diff --git a/addon/controllers/accounting/journal/index/edit.js b/addon/controllers/accounting/journal/index/edit.js
 index c93efd9638c44e41298324d5dbe7157b37a2e6f0..a19e6c90288ed33c19c4e9b43f597e0b55688522 100644
 --- a/addon/controllers/accounting/journal/index/edit.js
@@ -4850,8 +5012,20 @@ index a476f9e976a94f1900de2eb3ff97d2ef6c118ab5..f3a5fe297c98cfead6901c15185e535d
                          icon: 'calculator',
                          route: 'console.ledger.settings.accounting',
                          keywords: ['journal automation', 'posting', 'accounts'],
+diff --git a/addon/controllers/billing/invoice-templates/index.js b/addon/controllers/billing/invoice-templates/index.js
+index b26a3bff0e1651446e628bfe32a3232e6823fd9e..b23121e01d227aee8fc12bc95e1e4890bc9d4c28 100644
+--- a/addon/controllers/billing/invoice-templates/index.js
++++ b/addon/controllers/billing/invoice-templates/index.js
+@@ -72,6 +72,7 @@ export default class BillingInvoiceTemplatesIndexController extends Controller {
+                 id: 'orientation',
+                 label: this.intl.t('column.orientation'),
+                 valuePath: 'orientation',
++                humanize: true,
+                 resizable: true,
+                 sortable: true,
+             },
 diff --git a/addon/controllers/billing/invoice-templates/index/edit.js b/addon/controllers/billing/invoice-templates/index/edit.js
-index 5f341058040016d637f6d782c83f5b6258d78833..6b1aad8d40ef1292d41f45d7a7006ef8cf5aa1a0 100644
+index 5f341058040016d637f6d782c83f5b6258d78833..40c1a0cf60437a56a361d527619bf13390dd0a8f 100644
 --- a/addon/controllers/billing/invoice-templates/index/edit.js
 +++ b/addon/controllers/billing/invoice-templates/index/edit.js
 @@ -33,7 +33,7 @@ export default class BillingInvoiceTemplatesIndexEditController extends Controll
@@ -4863,8 +5037,17 @@ index 5f341058040016d637f6d782c83f5b6258d78833..6b1aad8d40ef1292d41f45d7a7006ef8
              acceptButtonText: this.intl.t('common.continue'),
              confirm: async () => {
                  template.rollbackAttributes();
+@@ -68,7 +68,7 @@ export default class BillingInvoiceTemplatesIndexEditController extends Controll
+             const saved = this.store.push(this.store.normalize('template', response.template ?? response));
+             this.events.trackResourceUpdated(saved);
+ 
+-            this.notifications.success(`Invoice template "${template.name}" saved.`);
++            this.notifications.success(`Modelo de fatura "${template.name}" salvo.`);
+         } catch (err) {
+             this.notifications.serverError(err);
+         }
 diff --git a/addon/controllers/billing/invoice-templates/index/new.js b/addon/controllers/billing/invoice-templates/index/new.js
-index ddd97ed404c11fc86bd9987eb0ab8a08dce8dff7..1772abb5b22b1e42131336ffe02d6b0bec937bf5 100644
+index ddd97ed404c11fc86bd9987eb0ab8a08dce8dff7..8f07ada3e82fb596e8119a9ab4860cc2c8b1e71f 100644
 --- a/addon/controllers/billing/invoice-templates/index/new.js
 +++ b/addon/controllers/billing/invoice-templates/index/new.js
 @@ -26,7 +26,7 @@ export default class BillingInvoiceTemplatesIndexNewController extends Controlle
@@ -4885,6 +5068,15 @@ index ddd97ed404c11fc86bd9987eb0ab8a08dce8dff7..1772abb5b22b1e42131336ffe02d6b0b
              acceptButtonText: this.intl.t('common.continue'),
              confirm: async () => {
                  if (template?.isNew) {
+@@ -77,7 +77,7 @@ export default class BillingInvoiceTemplatesIndexNewController extends Controlle
+             const saved = this.store.push(this.store.normalize('template', response.template ?? response));
+             this.events.trackResourceCreated(saved);
+ 
+-            this.notifications.success(`Invoice template "${saved.name}" created successfully.`);
++            this.notifications.success(`Modelo de fatura "${saved.name}" criado com sucesso.`);
+             yield this.hostRouter.transitionTo('console.ledger.billing.invoice-templates.index');
+         } catch (err) {
+             this.notifications.serverError(err);
 diff --git a/addon/controllers/billing/invoices/index.js b/addon/controllers/billing/invoices/index.js
 index 86423d3e0a2c135a5a4565e0d09ae2560e547f1f..b72781193b17b81ce1825ca5983f2def3552e261 100644
 --- a/addon/controllers/billing/invoices/index.js
@@ -4969,7 +5161,7 @@ index 86423d3e0a2c135a5a4565e0d09ae2560e547f1f..b72781193b17b81ce1825ca5983f2def
                          fn: this.invoiceActions.previewInvoice,
                          permission: 'ledger view invoice',
 diff --git a/addon/controllers/billing/invoices/index/details.js b/addon/controllers/billing/invoices/index/details.js
-index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..3cf14979e3534ee319c3f01673d51643702eba1b 100644
+index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..bfde9b29fb66fad502f13ddf20357cfdeba89f9b 100644
 --- a/addon/controllers/billing/invoices/index/details.js
 +++ b/addon/controllers/billing/invoices/index/details.js
 @@ -21,8 +21,8 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
@@ -5030,6 +5222,15 @@ index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..3cf14979e3534ee319c3f01673d51643
                  icon: 'receipt',
                  fn: () => this.viewRefunds(),
              });
+@@ -119,7 +119,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+         if (this.canIssueRefund) {
+             dropdownItems.push({
+                 id: 'issue-refund',
+-                text: 'Issue Refund',
++                text: 'Emitir reembolso',
+                 icon: 'undo',
+                 class: 'text-red-500 hover:text-red-700',
+                 fn: () => this.issueRefund(),
 @@ -215,7 +215,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
              const result = await this.loadRefundOptions(invoice);
              this.refundRows = result.refunds ?? [];
@@ -5039,7 +5240,7 @@ index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..3cf14979e3534ee319c3f01673d51643
                  const driver = option.gateway?.driver ? ` (${option.gateway.driver})` : '';
  
                  return {
-@@ -225,7 +225,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+@@ -225,14 +225,14 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
              });
  
              if (refundOptions.length === 0) {
@@ -5048,6 +5249,15 @@ index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..3cf14979e3534ee319c3f01673d51643
                  return;
              }
  
+             const selectedOption = refundOptions[0];
+             const options = {
+-                title: `Issue Refund ${invoice.number}`,
+-                acceptButtonText: 'Issue Refund',
++                title: `Emitir reembolso ${invoice.number}`,
++                acceptButtonText: 'Emitir reembolso',
+                 acceptButtonIcon: 'undo',
+                 acceptButtonScheme: 'danger',
+                 invoice,
 @@ -246,17 +246,17 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
                      const selected = refundOptions.find((option) => option.gateway_transaction_id === options.selectedGatewayTransactionId);
  
@@ -5069,7 +5279,7 @@ index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..3cf14979e3534ee319c3f01673d51643
                          return;
                      }
  
-@@ -272,8 +272,8 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+@@ -272,12 +272,12 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
  
      confirmRefund(invoice, options, selected, refundModal) {
          const amountLabel = `${options.amount} ${selected.currency ?? options.summary?.currency ?? invoice.currency}`;
@@ -5079,7 +5289,22 @@ index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..3cf14979e3534ee319c3f01673d51643
 +        const talerNote = selected.requires_customer_action ? 'O GNU Taler pode retornar uma URI de reembolso que deve ser compartilhada com a carteira do cliente.' : '';
  
          this.modalsManager.confirm({
-             title: `Confirm Refund ${invoice.number}`,
+-            title: `Confirm Refund ${invoice.number}`,
+-            body: `Issue a ${amountLabel} refund through ${gatewayLabel}? This will create a gateway refund and Ledger reversal.${talerNote}`,
++            title: `Confirmar reembolso ${invoice.number}`,
++            body: `Emitir um reembolso de ${amountLabel} por ${gatewayLabel}? Isso criará um reembolso no gateway e uma reversão no Livro razão.${talerNote}`,
+             confirm: async (confirmationModal) => {
+                 confirmationModal.startLoading();
+ 
+@@ -286,7 +286,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+                     const responseData = response.data ?? {};
+                     const refundUrl = response.refund?.refund_url ?? responseData.refund_url ?? responseData.taler_refund_uri;
+ 
+-                    this.notifications.success('Refund issued successfully.');
++                    this.notifications.success('Reembolso emitido com sucesso.');
+                     await invoice.reload();
+                     this.hostRouter.refresh();
+                     confirmationModal.done();
 @@ -332,7 +332,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
  
              this.modalsManager.show('modals/refund-history', {
@@ -5089,11 +5314,13 @@ index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..3cf14979e3534ee319c3f01673d51643
                  acceptButtonIcon: 'check',
                  refunds: this.refundRows,
                  customerEmail: invoice.customerEmail,
-@@ -348,7 +348,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+@@ -347,8 +347,8 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+ 
      showRefundResult(response, refundUrl) {
          this.modalsManager.show('modals/refund-result', {
-             title: 'Refund Issued',
+-            title: 'Refund Issued',
 -            acceptButtonText: 'Done',
++            title: 'Reembolso emitido',
 +            acceptButtonText: 'Feito',
              acceptButtonIcon: 'check',
              refundUrl,
@@ -5125,6 +5352,15 @@ index 1f0e7f6a47de7ba5d6633d3573c8df0a026baf99..3cf14979e3534ee319c3f01673d51643
              return;
          }
  
+@@ -405,7 +405,7 @@ export default class BillingInvoicesIndexDetailsController extends Controller {
+                 this.hostRouter.refresh();
+             }
+ 
+-            this.notifications.success(response?.result?.message ?? 'Refund status verified.');
++            this.notifications.success(response?.result?.message ?? 'Status do reembolso verificado.');
+         } catch (error) {
+             this.notifications.serverError(error);
+         }
 diff --git a/addon/controllers/billing/invoices/index/edit.js b/addon/controllers/billing/invoices/index/edit.js
 index 387dc24a768c2aaedecb20af1ea8b641c0d62d77..2fd50cbeaa0bb03d28636a1e14bee46498ca5088 100644
 --- a/addon/controllers/billing/invoices/index/edit.js
@@ -5195,7 +5431,7 @@ index 8720d6b23cd7f53da09ddecd1635834ef97911f3..4002b9dd450f4b980d93867dfe9ffc98
  
      get actionButtons() {
 diff --git a/addon/controllers/payments/gateways/details.js b/addon/controllers/payments/gateways/details.js
-index f608ca758fff1c66e44f3b95d33c92a1c868d7f2..35a7fc9d88ee6c0a458043eb48058e17e41dafff 100644
+index f608ca758fff1c66e44f3b95d33c92a1c868d7f2..57448767699f26657ecd4e4465323ed50698d1d2 100644
 --- a/addon/controllers/payments/gateways/details.js
 +++ b/addon/controllers/payments/gateways/details.js
 @@ -18,10 +18,10 @@ export default class PaymentsGatewaysDetailsController extends Controller {
@@ -5203,10 +5439,12 @@ index f608ca758fff1c66e44f3b95d33c92a1c868d7f2..35a7fc9d88ee6c0a458043eb48058e17
  
          return [
 -            { label: 'Overview', route: 'payments.gateways.details.index' },
-+            { label: 'Visão geral', route: 'payments.gateways.details.index' },
-             { label: 'Setup', route: 'payments.gateways.details.setup' },
-             { label: 'Diagnostics', route: 'payments.gateways.details.diagnostics' },
+-            { label: 'Setup', route: 'payments.gateways.details.setup' },
+-            { label: 'Diagnostics', route: 'payments.gateways.details.diagnostics' },
 -            { label: 'Transactions', route: 'payments.gateways.details.webhooks' },
++            { label: 'Visão geral', route: 'payments.gateways.details.index' },
++            { label: 'Configuração', route: 'payments.gateways.details.setup' },
++            { label: 'Diagnósticos', route: 'payments.gateways.details.diagnostics' },
 +            { label: 'Transações', route: 'payments.gateways.details.webhooks' },
              ...this.registeredTabs,
          ].map((tab) => ({
@@ -5228,11 +5466,22 @@ index f608ca758fff1c66e44f3b95d33c92a1c868d7f2..35a7fc9d88ee6c0a458043eb48058e17
                  onClick: this.deleteGateway,
              },
          ];
-@@ -88,13 +88,13 @@ export default class PaymentsGatewaysDetailsController extends Controller {
+@@ -76,7 +76,7 @@ export default class PaymentsGatewaysDetailsController extends Controller {
+     }
+ 
+     get statusLabel() {
+-        return this.model?.status === 'active' ? 'Active' : 'Inactive';
++        return this.model?.status === 'active' ? 'Ativo' : 'Inativo';
+     }
+ 
+     @action editGateway() {
+@@ -87,14 +87,14 @@ export default class PaymentsGatewaysDetailsController extends Controller {
+     @action async deleteGateway() {
          const gateway = this.model;
          this.modalsManager.confirm({
-             title: `Delete Gateway ${gateway.name}?`,
+-            title: `Delete Gateway ${gateway.name}?`,
 -            body: 'This action cannot be undone.',
++            title: `Excluir gateway ${gateway.name}?`,
 +            body: 'Esta ação não pode ser desfeita.',
              confirm: async (modal) => {
                  modal.startLoading();
@@ -5267,34 +5516,29 @@ index 02f33f3c6b26a5cbcbb67477feaa5ec0a219e061..d6b7c472a03b5cdea5bc6e9b0d0c3fbc
              confirm: async () => {
                  gateway.rollbackAttributes();
 diff --git a/addon/controllers/payments/gateways/index.js b/addon/controllers/payments/gateways/index.js
-index 41e2f97c24cb2ae34edd4d28c9a9e9c1782041a5..c1829e8dc64307cb2758fec5fec82ca453f08ca3 100644
+index 41e2f97c24cb2ae34edd4d28c9a9e9c1782041a5..677492c74514b47228506ff1fe7904937ba2bedf 100644
 --- a/addon/controllers/payments/gateways/index.js
 +++ b/addon/controllers/payments/gateways/index.js
-@@ -10,7 +10,7 @@ export default class PaymentsGatewaysIndexController extends Controller {
-     @service fetch;
-     @service notifications;
- 
--    @tracked queryParams = this.gatewayActions.queryParamsFor(['page', 'limit', 'sort', 'query', 'public_id', 'name', 'code', 'driver', 'environment', 'status', 'created_at', 'updated_at']);
-+    @tracked queryParams = this.gatewayActions.queryParamsFor(['page', 'limit', 'sort', 'query', 'public_id', 'name', 'código', 'driver', 'environment', 'status', 'created_at', 'updated_at']);
-     @tracked page = 1;
-     @tracked limit = 30;
-     @tracked sort = '-created_at';
-@@ -158,14 +158,14 @@ export default class PaymentsGatewaysIndexController extends Controller {
-                     filterComponent: 'filter/string',
+@@ -110,8 +110,8 @@ export default class PaymentsGatewaysIndexController extends Controller {
+                     filterOptionLabel: 'label',
+                     filterOptionValue: 'value',
+                     filterOptions: [
+-                        { label: 'Live', value: 'live' },
+-                        { label: 'Sandbox', value: 'sandbox' },
++                        { label: 'Produção', value: 'live' },
++                        { label: 'Ambiente de teste', value: 'sandbox' },
+                     ],
                  },
                  {
--                    id: 'code',
-+                    id: 'código',
-                     label: this.intl.t('column.code'),
--                    valuePath: 'code',
-+                    valuePath: 'código',
-                     hidden: true,
-                     resizable: true,
-                     sortable: true,
-                     filterable: true,
--                    filterParam: 'code',
-+                    filterParam: 'código',
-                     filterComponent: 'filter/string',
+@@ -128,8 +128,8 @@ export default class PaymentsGatewaysIndexController extends Controller {
+                     filterOptionLabel: 'label',
+                     filterOptionValue: 'value',
+                     filterOptions: [
+-                        { label: 'Active', value: 'active' },
+-                        { label: 'Inactive', value: 'inactive' },
++                        { label: 'Ativo', value: 'active' },
++                        { label: 'Inativo', value: 'inactive' },
+                     ],
                  },
                  {
 diff --git a/addon/controllers/payments/gateways/new.js b/addon/controllers/payments/gateways/new.js
@@ -5311,7 +5555,7 @@ index e84ac85948dee80ca3e2534f36ccc3bef2053204..e2ec2f4c9021be86b731c514de2098cb
                  })
              );
 diff --git a/addon/controllers/payments/transactions/index.js b/addon/controllers/payments/transactions/index.js
-index 0deff15eb9137a08a04a92ea69566bc0254ccc95..b4cb4d6e29ddc024b0b4f37f01961bf533030600 100644
+index 0deff15eb9137a08a04a92ea69566bc0254ccc95..36781d57e148ff31c12fb82b65fa5726fe3e81a0 100644
 --- a/addon/controllers/payments/transactions/index.js
 +++ b/addon/controllers/payments/transactions/index.js
 @@ -127,8 +127,8 @@ export default class PaymentsTransactionsIndexController extends Controller {
@@ -5334,18 +5578,21 @@ index 0deff15eb9137a08a04a92ea69566bc0254ccc95..b4cb4d6e29ddc024b0b4f37f01961bf5
                  valuePath: 'settlement_status',
                  cellComponent: 'table/cell/status',
                  hidden: true,
-@@ -233,9 +233,9 @@ export default class PaymentsTransactionsIndexController extends Controller {
+@@ -233,10 +233,10 @@ export default class PaymentsTransactionsIndexController extends Controller {
                  filterOptionLabel: 'label',
                  filterOptionValue: 'value',
                  filterOptions: [
 -                    { label: 'Card', value: 'card' },
-+                    { label: 'Cartão', value: 'card' },
-                     { label: 'Bank Transfer', value: 'bank_transfer' },
+-                    { label: 'Bank Transfer', value: 'bank_transfer' },
 -                    { label: 'Wallet', value: 'wallet' },
+-                    { label: 'Cash', value: 'cash' },
++                    { label: 'Cartão', value: 'card' },
++                    { label: 'Transferência bancária', value: 'bank_transfer' },
 +                    { label: 'Carteira', value: 'wallet' },
-                     { label: 'Cash', value: 'cash' },
++                    { label: 'Dinheiro', value: 'cash' },
                  ],
              },
+             {
 diff --git a/addon/controllers/payments/transactions/index/details.js b/addon/controllers/payments/transactions/index/details.js
 index adb5ec46155355c6b59d29185bb89b4e68d33257..42393830fe0b43ba56f6e1d1a95fa7f4b870d795 100644
 --- a/addon/controllers/payments/transactions/index/details.js
@@ -5360,40 +5607,52 @@ index adb5ec46155355c6b59d29185bb89b4e68d33257..42393830fe0b43ba56f6e1d1a95fa7f4
          ];
      }
 diff --git a/addon/controllers/payments/wallets/index.js b/addon/controllers/payments/wallets/index.js
-index 865e8ee54306f8a9ed7a94742f3f0b931611c8f3..a8dacafc0df42afdf5d3e80113328a9717be86dd 100644
+index 865e8ee54306f8a9ed7a94742f3f0b931611c8f3..3e0b61422708b48cde3954876655b72dea271015 100644
 --- a/addon/controllers/payments/wallets/index.js
 +++ b/addon/controllers/payments/wallets/index.js
-@@ -109,8 +109,8 @@ export default class PaymentsWalletsIndexController extends Controller {
+@@ -108,10 +108,10 @@ export default class PaymentsWalletsIndexController extends Controller {
+                 filterOptionLabel: 'label',
                  filterOptionValue: 'value',
                  filterOptions: [
-                     { label: 'Company', value: 'company' },
+-                    { label: 'Company', value: 'company' },
 -                    { label: 'Driver', value: 'driver' },
 -                    { label: 'Customer', value: 'customer' },
+-                    { label: 'User', value: 'user' },
++                    { label: 'Empresa', value: 'company' },
 +                    { label: 'Motorista', value: 'driver' },
 +                    { label: 'Cliente', value: 'customer' },
-                     { label: 'User', value: 'user' },
++                    { label: 'Usuário', value: 'user' },
                  ],
              },
-@@ -152,7 +152,7 @@ export default class PaymentsWalletsIndexController extends Controller {
+             {
+@@ -150,10 +150,10 @@ export default class PaymentsWalletsIndexController extends Controller {
+                 filterOptionLabel: 'label',
+                 filterOptionValue: 'value',
                  filterOptions: [
-                     { label: 'Active', value: 'active' },
-                     { label: 'Inactive', value: 'inactive' },
+-                    { label: 'Active', value: 'active' },
+-                    { label: 'Inactive', value: 'inactive' },
 -                    { label: 'Frozen', value: 'frozen' },
+-                    { label: 'Suspended', value: 'suspended' },
++                    { label: 'Ativo', value: 'active' },
++                    { label: 'Inativo', value: 'inactive' },
 +                    { label: 'Congelado', value: 'frozen' },
-                     { label: 'Suspended', value: 'suspended' },
++                    { label: 'Suspenso', value: 'suspended' },
                  ],
              },
-@@ -206,7 +206,7 @@ export default class PaymentsWalletsIndexController extends Controller {
+             {
+@@ -206,8 +206,8 @@ export default class PaymentsWalletsIndexController extends Controller {
                  filterOptionLabel: 'label',
                  filterOptionValue: 'value',
                  filterOptions: [
 -                    { label: 'Yes', value: 'true' },
+-                    { label: 'No', value: 'false' },
 +                    { label: 'Sim', value: 'true' },
-                     { label: 'No', value: 'false' },
++                    { label: 'Não', value: 'false' },
                  ],
              },
+             {
 diff --git a/addon/controllers/payments/wallets/index/details.js b/addon/controllers/payments/wallets/index/details.js
-index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..4a3e63acf6f2ce333499a3310c7cc1ab21d7af60 100644
+index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..bfd97cbd751ed698610c1d3664f1fe5c2fdf1486 100644
 --- a/addon/controllers/payments/wallets/index/details.js
 +++ b/addon/controllers/payments/wallets/index/details.js
 @@ -12,8 +12,8 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
@@ -5414,10 +5673,11 @@ index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..4a3e63acf6f2ce333499a3310c7cc1ab
 -            { id: 'top-up-wallet', label: 'Add Funds', icon: 'plus-circle', type: 'primary', helpText: 'Add funds to this wallet balance.', onClick: this.topUpWallet },
 -            { id: 'transfer-funds', label: 'Transfer', icon: 'exchange-alt', helpText: 'Transfer funds from this wallet to another wallet.', onClick: this.transferFunds },
 +            { id: 'top-up-wallet', label: 'Adicionar fundos', icon: 'plus-circle', type: 'primary', helpText: 'Adicionar fundos a esta carteira.', onClick: this.topUpWallet },
-+            { id: 'transfer-funds', label: 'Transfer', icon: 'exchange-alt', helpText: 'Transferir fundos desta carteira para outra carteira.', onClick: this.transferFunds },
++            { id: 'transfer-funds', label: 'Transferir', icon: 'exchange-alt', helpText: 'Transferir fundos desta carteira para outra carteira.', onClick: this.transferFunds },
              {
                  id: 'toggle-freeze',
-                 label: frozen ? 'Unfreeze' : 'Freeze',
+-                label: frozen ? 'Unfreeze' : 'Freeze',
++                label: frozen ? 'Descongelar' : 'Congelar',
                  icon: frozen ? 'unlock' : 'lock',
                  type: frozen ? 'default' : 'danger',
 -                helpText: frozen ? 'Unfreeze this wallet to allow debits.' : 'Freeze this wallet to block all debits.',
@@ -5425,38 +5685,59 @@ index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..4a3e63acf6f2ce333499a3310c7cc1ab
                  onClick: frozen ? this.unfreezeWallet : this.freezeWallet,
              },
          ];
-@@ -41,8 +41,8 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+@@ -40,16 +40,16 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+         const wallet = this.model;
  
          this.modalsManager.confirm({
-             title: `Freeze ${wallet.name}?`,
+-            title: `Freeze ${wallet.name}?`,
 -            body: 'Freezing this wallet will block all debit transactions. Credits will still be accepted. You can unfreeze it at any time.',
 -            acceptButtonText: 'Freeze Wallet',
++            title: `Congelar ${wallet.name}?`,
 +            body: 'Congelar esta carteira bloqueará todas as transações de débito. Créditos continuarão sendo aceitos. Você pode descongelá-la a qualquer momento.',
 +            acceptButtonText: 'Congelar carteira',
              acceptButtonIcon: 'lock',
              acceptButtonScheme: 'danger',
              confirm: async (modal) => {
-@@ -65,8 +65,8 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+                 modal.startLoading();
+                 try {
+                     await this.fetch.post(`wallets/${wallet.id}/freeze`, {}, { namespace: 'ledger/int/v1' });
+-                    this.notifications.success(`${wallet.name} has been frozen.`);
++                    this.notifications.success(`${wallet.name} foi congelada.`);
+                     await wallet.reload();
+                     modal.done();
+                 } catch (error) {
+@@ -64,15 +64,15 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+         const wallet = this.model;
  
          this.modalsManager.confirm({
-             title: `Unfreeze ${wallet.name}?`,
+-            title: `Unfreeze ${wallet.name}?`,
 -            body: 'Unfreezing this wallet will restore normal operation and allow debit transactions.',
 -            acceptButtonText: 'Unfreeze Wallet',
++            title: `Descongelar ${wallet.name}?`,
 +            body: 'Descongelar esta carteira restaurará a operação normal e permitirá transações de débito.',
 +            acceptButtonText: 'Descongelar carteira',
              acceptButtonIcon: 'unlock',
              confirm: async (modal) => {
                  modal.startLoading();
-@@ -88,7 +88,7 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+                 try {
+                     await this.fetch.post(`wallets/${wallet.id}/unfreeze`, {}, { namespace: 'ledger/int/v1' });
+-                    this.notifications.success(`${wallet.name} has been unfrozen.`);
++                    this.notifications.success(`${wallet.name} foi descongelada.`);
+                     await wallet.reload();
+                     modal.done();
+                 } catch (error) {
+@@ -87,8 +87,8 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+         const wallet = this.model;
  
          const options = {
-             title: `Add Funds — ${wallet.name}`,
+-            title: `Add Funds — ${wallet.name}`,
 -            acceptButtonText: 'Add Funds',
++            title: `Adicionar fundos — ${wallet.name}`,
 +            acceptButtonText: 'Adicionar fundos',
              acceptButtonIcon: 'plus-circle',
              wallet,
              amount: 0,
-@@ -101,12 +101,12 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+@@ -101,13 +101,13 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
              },
              confirm: async (modal) => {
                  if (!options.amount || options.amount <= 0) {
@@ -5467,10 +5748,23 @@ index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..4a3e63acf6f2ce333499a3310c7cc1ab
                  modal.startLoading();
                  try {
 -                    await this.fetch.post(`wallets/${wallet.id}/credit`, { amount: options.amount, description: options.description || 'Manual top-up' }, { namespace: 'ledger/int/v1' });
+-                    this.notifications.success(`Funds added to ${wallet.name}.`);
 +                    await this.fetch.post(`wallets/${wallet.id}/credit`, { amount: options.amount, description: options.description || 'Recarga manual' }, { namespace: 'ledger/int/v1' });
-                     this.notifications.success(`Funds added to ${wallet.name}.`);
++                    this.notifications.success(`Fundos adicionados a ${wallet.name}.`);
                      await wallet.reload();
                      modal.done();
+                 } catch (error) {
+@@ -124,8 +124,8 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+         const wallet = this.model;
+ 
+         const options = {
+-            title: `Transfer Funds — ${wallet.name}`,
+-            acceptButtonText: 'Transfer',
++            title: `Transferir fundos — ${wallet.name}`,
++            acceptButtonText: 'Transferir',
+             acceptButtonIcon: 'exchange-alt',
+             wallet,
+             toWallet: null,
 @@ -142,15 +142,15 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
              },
              confirm: async (modal) => {
@@ -5490,7 +5784,7 @@ index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..4a3e63acf6f2ce333499a3310c7cc1ab
                      return;
                  }
                  modal.startLoading();
-@@ -160,7 +160,7 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+@@ -160,11 +160,11 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
                          {
                              to_wallet_uuid: options.toWallet.id,
                              amount: options.amount,
@@ -5499,6 +5793,11 @@ index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..4a3e63acf6f2ce333499a3310c7cc1ab
                          },
                          { namespace: 'ledger/int/v1' }
                      );
+-                    this.notifications.success(`Funds transferred to ${options.toWallet.name}.`);
++                    this.notifications.success(`Fundos transferidos para ${options.toWallet.name}.`);
+                     await wallet.reload();
+                     modal.done();
+                 } catch (error) {
 diff --git a/addon/controllers/payments/wallets/index/edit.js b/addon/controllers/payments/wallets/index/edit.js
 index b9ed655478382432fb07f80a05ac433ac16af4a7..3b8d175a1ca2bc3847935644300dbad90ab4d41e 100644
 --- a/addon/controllers/payments/wallets/index/edit.js
@@ -5554,9 +5853,40 @@ index 719ace7fd6de5a43f928a6409eeee20da6af197f..610fd94009271cc886197802bad55fe7
  
      @task *loadReport() {
 diff --git a/addon/controllers/settings/accounting.js b/addon/controllers/settings/accounting.js
-index 9fa8ac867a51d8e5c54edcb61b4bd2dca9556776..761e7c588af505c6149a1adddaf2ae3a60ee62ea 100644
+index 9fa8ac867a51d8e5c54edcb61b4bd2dca9556776..25d6f767527f6e1130baa665e5351a5fc45e3186 100644
 --- a/addon/controllers/settings/accounting.js
 +++ b/addon/controllers/settings/accounting.js
+@@ -30,18 +30,18 @@ export default class SettingsAccountingController extends Controller {
+     currencies = getCurrency();
+ 
+     fiscalYearMonthOptions = [
+-        { label: 'January', value: 1 },
+-        { label: 'February', value: 2 },
+-        { label: 'March', value: 3 },
+-        { label: 'April', value: 4 },
+-        { label: 'May', value: 5 },
+-        { label: 'June', value: 6 },
+-        { label: 'July', value: 7 },
+-        { label: 'August', value: 8 },
+-        { label: 'September', value: 9 },
+-        { label: 'October', value: 10 },
+-        { label: 'November', value: 11 },
+-        { label: 'December', value: 12 },
++        { label: 'Janeiro', value: 1 },
++        { label: 'Fevereiro', value: 2 },
++        { label: 'Março', value: 3 },
++        { label: 'Abril', value: 4 },
++        { label: 'Maio', value: 5 },
++        { label: 'Junho', value: 6 },
++        { label: 'Julho', value: 7 },
++        { label: 'Agosto', value: 8 },
++        { label: 'Setembro', value: 9 },
++        { label: 'Outubro', value: 10 },
++        { label: 'Novembro', value: 11 },
++        { label: 'Dezembro', value: 12 },
+     ];
+ 
+     constructor() {
 @@ -133,7 +133,7 @@ export default class SettingsAccountingController extends Controller {
                  },
                  { namespace: 'ledger/int/v1' }
@@ -5567,7 +5897,7 @@ index 9fa8ac867a51d8e5c54edcb61b4bd2dca9556776..761e7c588af505c6149a1adddaf2ae3a
              this.notifications.serverError(error);
          }
 diff --git a/addon/controllers/settings/gateways/index.js b/addon/controllers/settings/gateways/index.js
-index b7a0baf929c630cb114a65fe7c2d12dc2aa1642e..0ddec030155bf3ba5de62f9141ec8c2137a4986d 100644
+index b7a0baf929c630cb114a65fe7c2d12dc2aa1642e..ec37afbbd9664e116b7231ec637f8b908e169656 100644
 --- a/addon/controllers/settings/gateways/index.js
 +++ b/addon/controllers/settings/gateways/index.js
 @@ -15,14 +15,14 @@ export default class SettingsGatewaysIndexController extends Controller {
@@ -5594,8 +5924,9 @@ index b7a0baf929c630cb114a65fe7c2d12dc2aa1642e..0ddec030155bf3ba5de62f9141ec8c21
      @action async deleteGateway(gateway) {
          this.modalsManager.confirm({
 -            title: 'Remove Payment Gateway?',
+-            body: `This will remove "${gateway.name}". Any active integrations using this gateway will stop working.`,
 +            title: 'Remover gateway de pagamento?',
-             body: `This will remove "${gateway.name}". Any active integrations using this gateway will stop working.`,
++            body: `Isso removerá "${gateway.name}". Quaisquer integrações ativas que usam este gateway deixarão de funcionar.`,
              confirm: async (modal) => {
                  modal.startLoading();
                  try {
@@ -5606,7 +5937,7 @@ index b7a0baf929c630cb114a65fe7c2d12dc2aa1642e..0ddec030155bf3ba5de62f9141ec8c21
                      modal.done();
                  } catch (error) {
 diff --git a/addon/controllers/settings/gateways/index/details.js b/addon/controllers/settings/gateways/index/details.js
-index 9c7b41649e4bdf41d0458a33673944fc2c3a2b50..931af23017601184e4b7c9a6c99d3aaefd6c0291 100644
+index 9c7b41649e4bdf41d0458a33673944fc2c3a2b50..385c17c924ee46df219e5d982a727161b278d847 100644
 --- a/addon/controllers/settings/gateways/index/details.js
 +++ b/addon/controllers/settings/gateways/index/details.js
 @@ -11,14 +11,14 @@ export default class SettingsGatewaysIndexDetailsController extends Controller {
@@ -5632,8 +5963,9 @@ index 9c7b41649e4bdf41d0458a33673944fc2c3a2b50..931af23017601184e4b7c9a6c99d3aae
      @action async deleteGateway() {
          this.modalsManager.confirm({
 -            title: 'Remove Payment Gateway?',
+-            body: `This will remove "${this.model.name}". Any active integrations using this gateway will stop working.`,
 +            title: 'Remover gateway de pagamento?',
-             body: `This will remove "${this.model.name}". Any active integrations using this gateway will stop working.`,
++            body: `Isso removerá "${this.model.name}". Quaisquer integrações ativas que usam este gateway deixarão de funcionar.`,
              confirm: async (modal) => {
                  modal.startLoading();
                  try {
@@ -5748,10 +6080,10 @@ index 1996f2703e6e32ffbcecc5676456d28b5d53605f..fced12ece327eaf90c9df17af3b1c243
          } catch (error) {
              this.notifications.serverError(error);
 diff --git a/addon/controllers/wallets/index/details.js b/addon/controllers/wallets/index/details.js
-index a2fa3d4d0e24dc39d1dd09ae77877c9c9905ed42..319f9844a9d3f19ef36f74f2afc407c9f59196ad 100644
+index a2fa3d4d0e24dc39d1dd09ae77877c9c9905ed42..3757fb47969b6e2645b0de4d19bc66e602dd8517 100644
 --- a/addon/controllers/wallets/index/details.js
 +++ b/addon/controllers/wallets/index/details.js
-@@ -10,8 +10,8 @@ export default class WalletsIndexDetailsController extends Controller {
+@@ -10,21 +10,21 @@ export default class WalletsIndexDetailsController extends Controller {
  
      get tabs() {
          return [
@@ -5762,6 +6094,23 @@ index a2fa3d4d0e24dc39d1dd09ae77877c9c9905ed42..319f9844a9d3f19ef36f74f2afc407c9
          ];
      }
  
+     get actionButtons() {
+         const wallet = this.model;
+         const buttons = [
+-            { label: 'Deposit', icon: 'arrow-down', type: 'success', onClick: this.depositFunds },
+-            { label: 'Withdraw', icon: 'arrow-up', type: 'default', onClick: this.withdrawFunds },
++            { label: 'Depositar', icon: 'arrow-down', type: 'success', onClick: this.depositFunds },
++            { label: 'Sacar', icon: 'arrow-up', type: 'default', onClick: this.withdrawFunds },
+         ];
+         if (wallet?.is_frozen) {
+-            buttons.push({ label: 'Unfreeze', icon: 'unlock', type: 'primary', onClick: this.unfreezeWallet });
++            buttons.push({ label: 'Descongelar', icon: 'unlock', type: 'primary', onClick: this.unfreezeWallet });
+         } else {
+-            buttons.push({ label: 'Freeze', icon: 'lock', type: 'danger', onClick: this.freezeWallet });
++            buttons.push({ label: 'Congelar', icon: 'lock', type: 'danger', onClick: this.freezeWallet });
+         }
+         return buttons;
+     }
 @@ -40,7 +40,7 @@ export default class WalletsIndexDetailsController extends Controller {
      @action async freezeWallet() {
          try {
@@ -5781,9 +6130,100 @@ index a2fa3d4d0e24dc39d1dd09ae77877c9c9905ed42..319f9844a9d3f19ef36f74f2afc407c9
          } catch (error) {
              this.notifications.serverError(error);
 diff --git a/addon/extension.js b/addon/extension.js
-index 267222e8c7ff52d002b98e0cb468f396d70cbe88..e31089c6e555547d53bd0a48049e0488215da431 100644
+index 267222e8c7ff52d002b98e0cb468f396d70cbe88..3c1cb06ff14137a8308adf30d65a630175f508c1 100644
 --- a/addon/extension.js
 +++ b/addon/extension.js
+@@ -20,63 +20,63 @@ import { MenuItem, Widget, ExtensionComponent } from '@fleetbase/ember-core/cont
+ export const LEDGER_PAGE_SECTIONS = [
+     {
+         slug: 'overview',
+-        title: 'common.overview',
++        title: 'Visão geral',
+         icon: 'chart-simple',
+-        items: [['menu.dashboard', 'chart-simple', 'home']],
++        items: [['Painel', 'chart-simple', 'home']],
+     },
+     {
+         slug: 'billing',
+-        title: 'menu.billing',
++        title: 'Faturamento',
+         icon: 'file-invoice-dollar',
+         items: [
+-            ['menu.invoices', 'file-invoice-dollar', 'billing.invoices'],
+-            ['resource.invoice-templates', 'file-code', 'billing.invoice-templates'],
++            ['Faturas', 'file-invoice-dollar', 'billing.invoices'],
++            ['Modelos de fatura', 'file-code', 'billing.invoice-templates'],
+         ],
+     },
+     {
+         slug: 'payments',
+-        title: 'menu.payments',
++        title: 'Pagamentos',
+         icon: 'money-bill-transfer',
+         items: [
+-            ['common.transactions', 'money-bill-transfer', 'payments.transactions'],
+-            ['menu.wallets', 'wallet', 'payments.wallets'],
+-            ['driver-cash.title', 'money-bill-wave', 'payments.driver-cash'],
+-            ['driver-cash.desk-title', 'cash-register', 'payments.cash-desk'],
+-            ['menu.gateways', 'credit-card', 'payments.gateways'],
++            ['Transações', 'money-bill-transfer', 'payments.transactions'],
++            ['Carteiras', 'wallet', 'payments.wallets'],
++            ['Dinheiro do motorista', 'money-bill-wave', 'payments.driver-cash'],
++            ['Caixa', 'cash-register', 'payments.cash-desk'],
++            ['Gateways', 'credit-card', 'payments.gateways'],
+         ],
+     },
+     {
+         slug: 'accounting',
+-        title: 'menu.accounting',
++        title: 'Contabilidade',
+         icon: 'calculator',
+         items: [
+-            ['menu.chart-of-accounts', 'sitemap', 'accounting.accounts'],
+-            ['menu.journal-entries', 'book', 'accounting.journal'],
+-            ['menu.general-ledger', 'scroll', 'accounting.general-ledger'],
++            ['Plano de contas', 'sitemap', 'accounting.accounts'],
++            ['Lançamentos contábeis', 'book', 'accounting.journal'],
++            ['Livro razão', 'scroll', 'accounting.general-ledger'],
+         ],
+     },
+     {
+         slug: 'reports',
+-        title: 'menu.reports',
++        title: 'Relatórios',
+         icon: 'chart-line',
+         items: [
+-            ['menu.income-statement', 'chart-line', 'reports.income-statement'],
+-            ['menu.balance-sheet', 'scale-balanced', 'reports.balance-sheet'],
+-            ['menu.trial-balance', 'list-check', 'reports.trial-balance'],
+-            ['menu.cash-flow', 'water', 'reports.cash-flow'],
+-            ['menu.ar-aging', 'clock', 'reports.ar-aging'],
+-            ['menu.wallet-summary', 'wallet', 'reports.wallet-summary'],
++            ['Demonstração do resultado', 'chart-line', 'reports.income-statement'],
++            ['Balanço patrimonial', 'scale-balanced', 'reports.balance-sheet'],
++            ['Balancete', 'list-check', 'reports.trial-balance'],
++            ['Fluxo de caixa', 'water', 'reports.cash-flow'],
++            ['Envelhecimento a receber', 'clock', 'reports.ar-aging'],
++            ['Resumo de carteiras', 'wallet', 'reports.wallet-summary'],
+         ],
+     },
+     {
+         slug: 'settings',
+-        title: 'menu.settings',
++        title: 'Configurações',
+         icon: 'gear',
+         items: [
+-            ['menu.invoices', 'file-invoice', 'settings.invoice', null, 'menu.billing'],
+-            ['menu.payments', 'cash-register', 'settings.payment', null, 'menu.billing'],
+-            ['menu.accounting', 'calculator', 'settings.accounting', null, 'menu.accounting'],
+-            ['accounting-sync.title', 'rotate', 'settings.accounting-sync', 'ledger view accounting-sync', 'menu.accounting'],
++            ['Faturas', 'file-invoice', 'settings.invoice', null, 'Faturamento'],
++            ['Pagamentos', 'cash-register', 'settings.payment', null, 'Faturamento'],
++            ['Contabilidade', 'calculator', 'settings.accounting', null, 'Contabilidade'],
++            ['Sincronização contábil', 'rotate', 'settings.accounting-sync', 'ledger view accounting-sync', 'Contabilidade'],
+         ],
+     },
+ ];
 @@ -211,7 +211,7 @@ export function registerLedgerInCustomers(menuService, registryService, lookup =
      menuService.registerMenuItem(
          'fleet-ops:component:customer:details',
@@ -6203,23 +6643,54 @@ index 5cde35c2b1c8d644b32147c9ee4f3be16b209140..7203cc8a5f56b957103182319c0c7b4b
              icon: 'wallet',
          },
 diff --git a/addon/models/ledger-gateway.js b/addon/models/ledger-gateway.js
-index 00d6bfb29d4ceeebabc430118cfbb5bb5fd334a3..d96048cfd935c69f6dd33df45b6b53dc1e7404a2 100644
+index 00d6bfb29d4ceeebabc430118cfbb5bb5fd334a3..8ad4c3ffb67132feabd22848b2b60010f691f0ae 100644
 --- a/addon/models/ledger-gateway.js
 +++ b/addon/models/ledger-gateway.js
-@@ -27,7 +27,7 @@ export default class LedgerGatewayModel extends Model {
+@@ -22,13 +22,19 @@ export default class LedgerGatewayModel extends Model {
+     @attr('date') updated_at;
+ 
+     @computed('status') get status_label() {
+-        const labels = { active: 'Active', inactive: 'Inactive' };
+-        return labels[this.status] ?? this.status ?? 'Unknown';
++        const labels = { active: 'Ativo', inactive: 'Inativo' };
++        return labels[this.status] ?? this.status ?? 'Desconhecido';
      }
  
      @computed('driver') get driver_label() {
 -        if (!this.driver) return 'N/A';
+-        return this.driver.charAt(0).toUpperCase() + this.driver.slice(1);
 +        if (!this.driver) return 'N/D';
-         return this.driver.charAt(0).toUpperCase() + this.driver.slice(1);
++        const labels = { taler: 'Taler', stripe: 'Stripe', cash: 'Dinheiro', qpay: 'QPay' };
++        return labels[this.driver] ?? this.driver.charAt(0).toUpperCase() + this.driver.slice(1);
++    }
++
++    @computed('environment') get environment_label() {
++        const labels = { live: 'Produção', production: 'Produção', sandbox: 'Ambiente de teste', test: 'Teste' };
++        return labels[this.environment] ?? this.environment ?? null;
      }
  
+     @computed('created_at') get createdAtAgo() {
+diff --git a/addon/models/ledger-invoice-item.js b/addon/models/ledger-invoice-item.js
+index 319e448a292735e61e9412f08c42e64e0f2ed618..9837cfe97bc0f2be300a2c33edfb7ce386f7b0be 100644
+--- a/addon/models/ledger-invoice-item.js
++++ b/addon/models/ledger-invoice-item.js
+@@ -24,9 +24,9 @@ export default class LedgerInvoiceItemModel extends Model {
+     @attr('string') order_uuid; // the order it is for, on an invoice that bills several
+     @attr('string') description;
+     @attr('number') quantity;
+-    @attr('string') unit_price; // integer cents as string, e.g. "20000"
++    @attr('string') unit_price; // integer cents as string, ex.: "20000"
+     @attr('string') amount; // integer cents as string (server-computed)
+-    @attr('number') tax_rate; // percentage, e.g. 10 = 10%
++    @attr('number') tax_rate; // percentage, ex.: 10 = 10%
+     @attr('string') tax_amount; // integer cents as string (server-computed)
+     @attr('raw') meta;
+     @attr('date') created_at;
 diff --git a/addon/models/ledger-journal.js b/addon/models/ledger-journal.js
-index f7884a009206aeafd571c7c49efb5ba166224080..08bd4de463951c1e28d41d2f92d5377bd45d36d5 100644
+index f7884a009206aeafd571c7c49efb5ba166224080..97a66aa0993aa6dbca670beb3cc27c23e79deb09 100644
 --- a/addon/models/ledger-journal.js
 +++ b/addon/models/ledger-journal.js
-@@ -24,7 +24,7 @@ export default class LedgerJournalModel extends Model {
+@@ -24,20 +24,20 @@ export default class LedgerJournalModel extends Model {
      @attr('date') updated_at;
  
      get entry_source() {
@@ -6228,13 +6699,22 @@ index f7884a009206aeafd571c7c49efb5ba166224080..08bd4de463951c1e28d41d2f92d5377b
      }
  
      get type_label() {
-@@ -35,9 +35,9 @@ export default class LedgerJournalModel extends Model {
-             closing: 'Closing',
-             reversing: 'Reversing',
-             opening: 'Opening',
+         const labels = {
+-            general: 'General',
+-            standard: 'Standard',
+-            adjusting: 'Adjusting',
+-            closing: 'Closing',
+-            reversing: 'Reversing',
+-            opening: 'Opening',
 -            wallet_transfer: 'Wallet Transfer',
 -            wallet_deposit: 'Wallet Deposit',
 -            wallet_withdrawal: 'Wallet Withdrawal',
++            general: 'Geral',
++            standard: 'Padrão',
++            adjusting: 'Ajuste',
++            closing: 'Encerramento',
++            reversing: 'Estorno',
++            opening: 'Abertura',
 +            wallet_transfer: 'Transferência entre carteiras',
 +            wallet_deposit: 'Depósito em carteira',
 +            wallet_withdrawal: 'Saque da carteira',
@@ -6242,7 +6722,7 @@ index f7884a009206aeafd571c7c49efb5ba166224080..08bd4de463951c1e28d41d2f92d5377b
          return labels[this.type] ?? this.type ?? null;
      }
 diff --git a/addon/models/ledger-wallet.js b/addon/models/ledger-wallet.js
-index e6669a625951de81ff5e4f9e98ee7ffd0b78a1d9..bd88ddb0897badbfd3603dc88381a1b19eda32b1 100644
+index e6669a625951de81ff5e4f9e98ee7ffd0b78a1d9..955bda7cd7f05e06166bde9527365437ab53b76f 100644
 --- a/addon/models/ledger-wallet.js
 +++ b/addon/models/ledger-wallet.js
 @@ -47,7 +47,7 @@ export default class LedgerWalletModel extends Model {
@@ -6250,36 +6730,10 @@ index e6669a625951de81ff5e4f9e98ee7ffd0b78a1d9..bd88ddb0897badbfd3603dc88381a1b1
  
      @computed('is_frozen') get is_frozen_label() {
 -        return this.is_frozen ? 'Yes' : 'No';
-+        return this.is_frozen ? 'Sim' : 'No';
++        return this.is_frozen ? 'Sim' : 'Não';
      }
  
      // ── Timestamp helpers ──────────────────────────────────────────────────
-diff --git a/addon/routes/accounting/accounts/index/edit.js b/addon/routes/accounting/accounts/index/edit.js
-index 3e9f0ea87bf075da3032d1f174002f4c667a9ea8..350672b71efcc0c1914bbbe481392bcee9d46172 100644
---- a/addon/routes/accounting/accounts/index/edit.js
-+++ b/addon/routes/accounting/accounts/index/edit.js
-@@ -11,7 +11,7 @@ export default class AccountingAccountsIndexEditRoute extends Route {
- 
-     @action error(error) {
-         this.notifications.serverError(error);
--        if (typeof error.message === 'string' && error.message.endsWith('not found')) {
-+        if (typeof error.message === 'string' && error.message.endsWith('não encontrado')) {
-             return this.hostRouter.transitionTo('console.ledger.accounting.accounts.index');
-         }
-     }
-diff --git a/addon/routes/accounting/journal/index/edit.js b/addon/routes/accounting/journal/index/edit.js
-index a19aadd74b5ad1931bd032a7840558079ece62d5..93e32f8ec9f3818c7d3f2d16fb7829eb074496ee 100644
---- a/addon/routes/accounting/journal/index/edit.js
-+++ b/addon/routes/accounting/journal/index/edit.js
-@@ -11,7 +11,7 @@ export default class AccountingJournalIndexEditRoute extends Route {
- 
-     @action error(error) {
-         this.notifications.serverError(error);
--        if (typeof error.message === 'string' && error.message.endsWith('not found')) {
-+        if (typeof error.message === 'string' && error.message.endsWith('não encontrado')) {
-             return this.hostRouter.transitionTo('console.ledger.accounting.journal.index');
-         }
-     }
 diff --git a/addon/routes/billing/invoice-templates/index/new.js b/addon/routes/billing/invoice-templates/index/new.js
 index de8309cb19336de5e45db0fc44a97219662ab4ee..7bd3f14fb64ab4d57abb1b9bd9317d419f2b77de 100644
 --- a/addon/routes/billing/invoice-templates/index/new.js
@@ -6293,45 +6747,6 @@ index de8309cb19336de5e45db0fc44a97219662ab4ee..7bd3f14fb64ab4d57abb1b9bd9317d41
                      orientation: 'portrait',
                      unit: 'mm',
                      width: 210,
-diff --git a/addon/routes/billing/invoices/index/edit.js b/addon/routes/billing/invoices/index/edit.js
-index 358b91aaa9322f20b45c2b3682eb99f756b250d9..99cf6ab2142868fb0184b92fd132ef7abffe51f2 100644
---- a/addon/routes/billing/invoices/index/edit.js
-+++ b/addon/routes/billing/invoices/index/edit.js
-@@ -12,7 +12,7 @@ export default class BillingInvoicesIndexEditRoute extends Route {
- 
-     @action error(error) {
-         this.notifications.serverError(error);
--        if (typeof error.message === 'string' && error.message.endsWith('not found')) {
-+        if (typeof error.message === 'string' && error.message.endsWith('não encontrado')) {
-             return this.hostRouter.transitionTo('console.ledger.billing.invoices.index');
-         }
-     }
-diff --git a/addon/routes/payments/gateways/edit.js b/addon/routes/payments/gateways/edit.js
-index 286a64c524633f4c47418690d21cb36cbbbe2344..4bc6f0e18c2fbbc7c7bd5bcddfa0861dba630be2 100644
---- a/addon/routes/payments/gateways/edit.js
-+++ b/addon/routes/payments/gateways/edit.js
-@@ -11,7 +11,7 @@ export default class PaymentsGatewaysEditRoute extends Route {
- 
-     @action error(error) {
-         this.notifications.serverError(error);
--        if (typeof error.message === 'string' && error.message.endsWith('not found')) {
-+        if (typeof error.message === 'string' && error.message.endsWith('não encontrado')) {
-             return this.hostRouter.transitionTo('console.ledger.payments.gateways.index');
-         }
-     }
-diff --git a/addon/routes/payments/wallets/index/edit.js b/addon/routes/payments/wallets/index/edit.js
-index 6b74bbbc709fe76695abde7ebb611153550bb779..469ec075efa80bdc148486e9b99169d52bc2272b 100644
---- a/addon/routes/payments/wallets/index/edit.js
-+++ b/addon/routes/payments/wallets/index/edit.js
-@@ -11,7 +11,7 @@ export default class PaymentsWalletsIndexEditRoute extends Route {
- 
-     @action error(error) {
-         this.notifications.serverError(error);
--        if (typeof error.message === 'string' && error.message.endsWith('not found')) {
-+        if (typeof error.message === 'string' && error.message.endsWith('não encontrado')) {
-             return this.hostRouter.transitionTo('console.ledger.payments.wallets.index');
-         }
-     }
 diff --git a/addon/services/accounting-sync.js b/addon/services/accounting-sync.js
 index 0cb267d4c73ff519077246b41272837c013c56aa..b3950fe9b54b14fe655a56eb4ba4d3050446c844 100644
 --- a/addon/services/accounting-sync.js
@@ -6364,9 +6779,29 @@ index 0cb267d4c73ff519077246b41272837c013c56aa..b3950fe9b54b14fe655a56eb4ba4d305
       * is connected; the column and "View in …" follow in `syncInvoiceViews`.
       */
 diff --git a/addon/services/invoice-actions.js b/addon/services/invoice-actions.js
-index a4af482e44ceed96d3c4ccf61da6e9f89f49566a..3bedf3967bd37887672b9c08739a201a8b1b07fc 100644
+index a4af482e44ceed96d3c4ccf61da6e9f89f49566a..469b185616124b9ace3120bb46a9811fd63f983b 100644
 --- a/addon/services/invoice-actions.js
 +++ b/addon/services/invoice-actions.js
+@@ -20,14 +20,14 @@ const errorText = (error, fallback) => (Array.isArray(error?.errors) ? error.err
+  * registered a payment method of its own.
+  */
+ export const DEFAULT_PAYMENT_METHODS = [
+-    { label: 'Bank Transfer', value: 'bank_transfer' },
+-    { label: 'Cash', value: 'cash' },
++    { label: 'Transferência bancária', value: 'bank_transfer' },
++    { label: 'Dinheiro', value: 'cash' },
+     { label: 'Cheque', value: 'cheque' },
+-    { label: 'Credit Card', value: 'credit_card' },
+-    { label: 'Debit Card', value: 'debit_card' },
++    { label: 'Cartão de crédito', value: 'credit_card' },
++    { label: 'Cartão de débito', value: 'debit_card' },
+     { label: 'PayPal', value: 'paypal' },
+     { label: 'Stripe', value: 'stripe' },
+-    { label: 'Other', value: 'other' },
++    { label: 'Outro', value: 'other' },
+ ];
+ 
+ export default class InvoiceActionsService extends ResourceActionService {
 @@ -217,7 +217,7 @@ export default class InvoiceActionsService extends ResourceActionService {
              },
              confirm: async (modal) => {
@@ -6376,15 +6811,6 @@ index a4af482e44ceed96d3c4ccf61da6e9f89f49566a..3bedf3967bd37887672b9c08739a201a
                      return;
                  }
                  if (Number(modalOptions.amount) > Number(invoice.balance ?? 0)) {
-@@ -407,7 +407,7 @@ export default class InvoiceActionsService extends ResourceActionService {
-         return this.modalsManager.confirm({
-             title: t(isReminders ? 'remind-title' : 'send-title', { count: waiting.length }),
-             body: [
--                names.length ? t('to', { customers: this.intl.formatList(names) }) : null,
-+                names.length ? t('até', { customers: this.intl.formatList(names) }) : null,
-                 waiting.length < invoices.length ? t('left-out', { count: invoices.length - waiting.length }) : null,
-             ]
-                 .filter(Boolean)
 diff --git a/addon/services/ledger-dashboard.js b/addon/services/ledger-dashboard.js
 index 22dde227feccdc4b75fa3f15307871a2235778a9..11ba9c768ef3a0334275b988cf93413a54936e93 100644
 --- a/addon/services/ledger-dashboard.js
@@ -6685,7 +7111,7 @@ index f793c20af2032da6abcc4b252c446cf7f738f87c..38c7bde6effb75ab557213b95f568c8a
          @isSaving={{this.save.isRunning}}
          @onCancel={{this.cancel}}
 diff --git a/addon/templates/payments/gateways/new.hbs b/addon/templates/payments/gateways/new.hbs
-index e636110f7cb8681209f3455682485768f87906db..c4b27d592eba9feff0964eba05a04097faccbbb1 100644
+index e636110f7cb8681209f3455682485768f87906db..05c4953ca1388524491a0a6a168f5af06316fa21 100644
 --- a/addon/templates/payments/gateways/new.hbs
 +++ b/addon/templates/payments/gateways/new.hbs
 @@ -2,11 +2,11 @@
@@ -6704,11 +7130,13 @@ index e636110f7cb8681209f3455682485768f87906db..c4b27d592eba9feff0964eba05a04097
          </div>
      </section>
  
-@@ -15,7 +15,7 @@
+@@ -14,8 +14,8 @@
+         @controller={{this}}
          @resource={{this.gateway}}
          @initialDriverCode={{this.driver}}
-         @saveLabel="Create Gateway"
+-        @saveLabel="Create Gateway"
 -        @footerHelp="After saving, open diagnostics to test credentials, register webhooks, and create a test order."
++        @saveLabel="Criar gateway"
 +        @footerHelp="Após salvar, abra os diagnósticos para testar credenciais, registrar webhooks e criar um pedido de teste."
          @isSaving={{this.save.isRunning}}
          @onCancel={{this.cancel}}
@@ -6958,7 +7386,7 @@ index bc9af0e080c0038972289f773c26bdaa05a02fb5..793d8736e6588ece969dc95ed57e2260
              {{/if}}
          </div>
 diff --git a/addon/templates/reports/cash-flow.hbs b/addon/templates/reports/cash-flow.hbs
-index bbf3b6456edd95726613910bd2000fd75dddcd5c..28a41f3689ceab919449e1c90d53dd9e6e868037 100644
+index bbf3b6456edd95726613910bd2000fd75dddcd5c..115c8927a58fa4aaf7df6c7826124fbbdfcad2b5 100644
 --- a/addon/templates/reports/cash-flow.hbs
 +++ b/addon/templates/reports/cash-flow.hbs
 @@ -5,10 +5,10 @@
@@ -6975,7 +7403,13 @@ index bbf3b6456edd95726613910bd2000fd75dddcd5c..28a41f3689ceab919449e1c90d53dd9e
                      </div>
                      {{#each
                          (array
-@@ -26,25 +26,25 @@
+@@ -21,30 +21,30 @@
+                         <div role="row" class="ledger-statement-row is-section"><span role="rowheader">{{section.label}}</span></div>
+                         {{#each section.items as |item|}}
+                             <div role="row" class="ledger-statement-row is-line">
+-                                <span role="rowheader" class="ledger-statement-account is-capitalized">{{humanize item.type}}{{#if item.count}}
++                                <span role="rowheader" class="ledger-statement-account is-capitalized">{{smart-humanize item.type}}{{#if item.count}}
+                                         <span class="ledger-statement-code">{{item.count}}</span>{{/if}}</span>
                                  <span role="cell" class="is-amount {{if (lt item.net 0) 'is-bad'}}">{{format-currency item.net (or item.currency this.companyCurrency)}}</span>
                              </div>
                          {{else}}

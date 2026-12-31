@@ -48,6 +48,13 @@ const REPLACEMENTS = [
     [/updates\/check/gi, 'nexus/atualizacoes-desativado'],
     [/ember_simple_auth-session/gi, 'nexus_sessao_efemera'],
     [/\bFleetbase\b/g, 'Expedicao'],
+    // P3.2/B-03 (RQA/QA 32ffc3f5): mensagens de UI em inglês embutidas em libs upstream
+    // (Ember Data / Leaflet) que aparecem no vendor do console.
+    [/"Adapter Error"/g, '"Erro do adaptador"'],
+    [/"The backend responded with an error"/g, '"O servidor respondeu com um erro"'],
+    [/"Invalid Error"/g, '"Erro inválido"'],
+    [/"Geolocation not supported\."/g, '"Geolocalização não suportada."'],
+    [/"Geolocation error: "/g, '"Erro de geolocalização: "'],
 ];
 
 // Frases legais aprovadas (AC-08) que citam o fornecedor por nome. A troca geral
@@ -61,6 +68,67 @@ export const LEGAL_PROTECTED = [
 ];
 
 const LEGAL_PLACEHOLDER = (index) => `__NEXUS_LEGAL_KEEP_${index}__`;
+const LEGAL_BLOCK_TOKEN = (index) => `__NEXUS_LEGAL_BLOCK_${index}__`;
+
+// CTO 31/12: o bloco legal do ember-ui e o crédito de atribuição ficam no literal
+// upstream em inglês, protegidos do brand swap. A isenção de host vale só para o
+// bloco legal; qualquer outro fleetbase.io fora dele continua sendo sanitizado.
+function protectLegalModules(text) {
+    if (!text.includes('fleetbase-legal-notice') && !text.includes('fleetbase-attribution')) {
+        return { text, restore: (value) => value, maskForScan: (value) => value };
+    }
+    const starts = [];
+    const re = /\bdefine\("/g;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+        starts.push(match.index);
+    }
+    const blocks = [];
+    const tokens = [];
+    let out = '';
+    let cursor = 0;
+    starts.forEach((start, index) => {
+        const end = index + 1 < starts.length ? starts[index + 1] : text.length;
+        const head = text.slice(start, Math.min(start + 240, end));
+        if (!/fleetbase-(?:legal-notice|attribution)/.test(head)) return;
+        const raw = text.slice(start, end);
+        const isLegalNotice = head.includes('fleetbase-legal-notice');
+        out += text.slice(cursor, start) + LEGAL_BLOCK_TOKEN(tokens.length);
+        tokens.push({ token: LEGAL_BLOCK_TOKEN(tokens.length), raw, isLegalNotice });
+        blocks.push({ raw, isLegalNotice });
+        cursor = end;
+    });
+    if (tokens.length === 0) {
+        return { text, restore: (value) => value, maskForScan: (value) => value };
+    }
+    out += text.slice(cursor);
+    const restore = (value) => {
+        let next = value;
+        for (const entry of tokens) {
+            let replacement = entry.raw;
+            if (!entry.isLegalNotice) {
+                // Crédito de atribuição: preserva o nome Fleetbase, mas sanitiza hosts.
+                let chunk = maskLegalText(replacement);
+                for (const [pattern, hostReplacement] of REPLACEMENTS) {
+                    if (pattern.source === '\\bFleetbase\\b') continue;
+                    chunk = chunk.replace(pattern, () => hostReplacement);
+                }
+                replacement = unmaskLegalText(chunk);
+            }
+            next = next.split(entry.token).join(replacement);
+        }
+        return next;
+    };
+    const maskForScan = (value) => {
+        let next = value;
+        for (const entry of tokens) {
+            const replacement = entry.isLegalNotice ? entry.raw : '';
+            next = next.split(replacement).join('');
+        }
+        return next;
+    };
+    return { text: out, restore, maskForScan };
+}
 
 function maskLegalText(text) {
     let next = text;
@@ -179,7 +247,8 @@ export function sanitizeDistHosts(dist) {
 
     for (const file of walk(dist)) {
         const original = readFileSync(file, 'utf8');
-        let next = maskLegalText(original);
+        const protectedModules = protectLegalModules(original);
+        let next = maskLegalText(protectedModules.text);
         for (const [pattern, replacement] of REPLACEMENTS) {
             next = next.replace(pattern, () => {
                 replacements += 1;
@@ -187,14 +256,16 @@ export function sanitizeDistHosts(dist) {
             });
         }
         next = unmaskLegalText(next);
+        next = protectedModules.restore(next);
         if (next !== original) {
             writeFileSync(file, next);
             filesChanged += 1;
         }
-        const match = next.match(FORBIDDEN);
+        const scanText = protectedModules.maskForScan(next);
+        const match = scanText.match(FORBIDDEN);
         if (match) {
             const idx = match.index;
-            const excerpt = next.slice(Math.max(0, idx - 60), idx + 120).replace(/\s+/g, ' ');
+            const excerpt = scanText.slice(Math.max(0, idx - 60), idx + 120).replace(/\s+/g, ' ');
             remaining.push(`${relative(dist, file)} :: ...${excerpt}...`);
         }
     }

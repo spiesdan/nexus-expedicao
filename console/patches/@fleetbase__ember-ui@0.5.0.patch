@@ -172,7 +172,7 @@ index c3f5c60491ac7fd42e930258723f74ac13929e86..d1e338f9c6ea47afb77f9cf439b6bf94
              {{/if}}
          </div>
 diff --git a/addon/components/activity-log.js b/addon/components/activity-log.js
-index ab33d2c3e44fc2ab9d30e5a253fb31cb8a4a12d3..605dc5af83c1cd8beb512b17d68091f9854e1190 100644
+index ab33d2c3e44fc2ab9d30e5a253fb31cb8a4a12d3..ca87402ff932f99887acadda4951a15f538cc7dd 100644
 --- a/addon/components/activity-log.js
 +++ b/addon/components/activity-log.js
 @@ -117,14 +117,14 @@ export default class ActivityLogComponent extends Component {
@@ -192,6 +192,39 @@ index ab33d2c3e44fc2ab9d30e5a253fb31cb8a4a12d3..605dc5af83c1cd8beb512b17d68091f9
                  avatarUrl: causer?.avatar_url ?? null,
                  initial: this.#initial(actorName),
                  raw: causer,
+@@ -133,7 +133,7 @@ export default class ActivityLogComponent extends Component {
+             causer,
+             verb,
+             event,
+-            eventLabel: capitalize(event || 'updated'),
++            eventLabel: capitalize(event === 'created' ? 'Criado' : event === 'deleted' ? 'Excluído' : event === 'restored' ? 'Restaurado' : 'Atualizado'),
+             badge,
+             subjectTypeLabel,
+             objectLabel,
+@@ -178,17 +178,17 @@ export default class ActivityLogComponent extends Component {
+     // The only caller is :114, which always passes all four.
+     #eventToVerb(event, description, /* istanbul ignore next */ changeCount = 0, /* istanbul ignore next */ showSubjectContext = false) {
+         if (description && typeof description === 'string') return description;
+-        if (showSubjectContext && event === 'updated') return 'updated';
+-        if (changeCount > 0 && (!event || event === 'updated')) return 'changed';
++        if (showSubjectContext && event === 'updated') return 'atualizou';
++        if (changeCount > 0 && (!event || event === 'updated')) return 'alterou';
+         switch (event) {
+             case 'created':
+-                return 'created';
++                return 'criou';
+             case 'deleted':
+-                return 'deleted';
++                return 'excluiu';
+             case 'restored':
+-                return 'restored';
++                return 'restaurou';
+             default:
+-                return 'updated';
++                return 'atualizou';
+         }
+     }
+ 
 @@ -196,13 +196,13 @@ export default class ActivityLogComponent extends Component {
          // Tailwind classes set to feel like Fleetbase pills
          switch (event) {
@@ -227,7 +260,7 @@ index ab33d2c3e44fc2ab9d30e5a253fb31cb8a4a12d3..605dc5af83c1cd8beb512b17d68091f9
      }
  
      #shouldShowSubjectContext() {
-@@ -309,7 +309,7 @@ export default class ActivityLogComponent extends Component {
+@@ -309,12 +309,12 @@ export default class ActivityLogComponent extends Component {
          if (!typeLabel) return null;
  
          const subjectDisplay = this.#subjectDisplay(activity?.subject);
@@ -236,6 +269,12 @@ index ab33d2c3e44fc2ab9d30e5a253fb31cb8a4a12d3..605dc5af83c1cd8beb512b17d68091f9
          const displaySuffix = hasDisplay ? ` (${subjectDisplay})` : '';
          const article = this.#indefiniteArticle(typeLabel);
  
+         if (event === 'created') {
+-            return `a new ${typeLabel}${displaySuffix}`;
++            return `um novo ${typeLabel}${displaySuffix}`;
+         }
+ 
+         return `${article} ${typeLabel}${displaySuffix}`;
 diff --git a/addon/components/array-input.hbs b/addon/components/array-input.hbs
 index 395eaa924ef89c5566b4fbe1965515c95f1e86b5..ab44e1f9b51c1819da968d57f5aceb1a0f02c9b4 100644
 --- a/addon/components/array-input.hbs
@@ -450,7 +489,7 @@ index 3a256e5bb789fb88e0681a1837a895c8464bdb9e..51f0281788e5695f445f082c5c8dfd22
                          {{/each}}
                      {{/if}}
 diff --git a/addon/components/chat-tray.js b/addon/components/chat-tray.js
-index f655cb7d359550cb3262c104cdb42e11c1922777..b41990c2a3f2a917adf10cacc4a3e5ac08b4bd5e 100644
+index f655cb7d359550cb3262c104cdb42e11c1922777..637adb67170b251cc5c9a896bd9691f5dbb08074 100644
 --- a/addon/components/chat-tray.js
 +++ b/addon/components/chat-tray.js
 @@ -160,7 +160,7 @@ export default class ChatTrayComponent extends Component {
@@ -462,11 +501,13 @@ index f655cb7d359550cb3262c104cdb42e11c1922777..b41990c2a3f2a917adf10cacc4a3e5ac
      }
  
      listenAllChatChannels(channels) {
-@@ -385,7 +385,7 @@ export default class ChatTrayComponent extends Component {
+@@ -384,8 +384,8 @@ export default class ChatTrayComponent extends Component {
+ 
      @action removeChannel(chatChannelRecord) {
          this.modalsManager.confirm({
-             title: `Are you sure you wish to end this chat (${chatChannelRecord.title})?`,
+-            title: `Are you sure you wish to end this chat (${chatChannelRecord.title})?`,
 -            body: 'Once this chat is ended, it will no longer be accessible for anyone.',
++            title: `Tem certeza de que deseja encerrar esta conversa (${chatChannelRecord.title})?`,
 +            body: 'Quando esta conversa for encerrada, ninguém mais poderá acessá-la.',
              confirm: (modal) => {
                  modal.startLoading();
@@ -715,7 +756,7 @@ index d10c5bfccec13f4dfbd30caf312ea075942fcf31..5f6d12b51fd357bb14457e44077a2850
  {{/if}}
 \ No newline at end of file
 diff --git a/addon/components/chat-tray/conversation.js b/addon/components/chat-tray/conversation.js
-index e06e3cb381976a5b4a357a8c69a64feb984faa96..5742fb9f0e4c1d9db1459e9902f69be956cdc2eb 100644
+index e06e3cb381976a5b4a357a8c69a64feb984faa96..0c440f53dd8c39a37bd2c3bab2db80a4ff74b432 100644
 --- a/addon/components/chat-tray/conversation.js
 +++ b/addon/components/chat-tray/conversation.js
 @@ -23,7 +23,7 @@ export default class ChatTrayConversationComponent extends ChatWindowComponent {
@@ -727,8 +768,22 @@ index e06e3cb381976a5b4a357a8c69a64feb984faa96..5742fb9f0e4c1d9db1459e9902f69be9
      }
  
      get initials() {
+@@ -37,11 +37,11 @@ export default class ChatTrayConversationComponent extends ChatWindowComponent {
+     get subtitle() {
+         const count = this.channel?.participants?.length ?? /* istanbul ignore next */ 0;
+         const online = this.others.filter((participant) => participant.is_online).length;
+-        return [`${count} ${count === 1 ? 'participant' : 'participants'}`, online ? `${online} online` : null].filter(Boolean).join(' · ');
++        return [`${count} ${count === 1 ? 'participante' : 'participantes'}`, online ? `${online} on-line` : null].filter(Boolean).join(' · ');
+     }
+ 
+     get placeholder() {
+-        return `Message ${this.title}`;
++        return `Mensagem para ${this.title}`;
+     }
+ 
+     @action updateMessage(event) {
 diff --git a/addon/components/chat-tray/inbox-panel.hbs b/addon/components/chat-tray/inbox-panel.hbs
-index 5c8ee76eac15363594be007a84bc20153d254ce9..10c46c4bd7f43db73b477526d509bd93fe0d9ff8 100644
+index 5c8ee76eac15363594be007a84bc20153d254ce9..e60420f592573b3208750dda7151ea94589039ba 100644
 --- a/addon/components/chat-tray/inbox-panel.hbs
 +++ b/addon/components/chat-tray/inbox-panel.hbs
 @@ -1,12 +1,12 @@
@@ -736,8 +791,9 @@ index 5c8ee76eac15363594be007a84bc20153d254ce9..10c46c4bd7f43db73b477526d509bd93
      <header class="chat-inbox-panel-header">
          <div class="chat-inbox-panel-title">
 -            <h2>Messages</h2>
+-            <span>{{pluralize @unreadCount "unread conversation"}}</span>
 +            <h2>Mensagens</h2>
-             <span>{{pluralize @unreadCount "unread conversation"}}</span>
++            <span>{{if (eq @unreadCount 1) "1 conversa não lida" (concat @unreadCount " conversas não lidas")}}</span>
          </div>
          <div class="chat-inbox-panel-actions">
 -            <Button @type="primary" @icon="plus" @text="New Chat" @size="xs" @onClick={{@startChat}} />
@@ -808,7 +864,7 @@ index b3e10a81f0e4568781f417ea49d2e73d807d4d4e..30727298af5edb109969dc5993171460
              <div class="chat-window-submit-container">
                  <Button
 diff --git a/addon/components/chat-window.js b/addon/components/chat-window.js
-index db96b75b176d75cc17488eadba935e95cb36bc18..6483977814227424b09410c06c884f524099ac34 100644
+index db96b75b176d75cc17488eadba935e95cb36bc18..7a0ffaebdcce421cc1da0c0b1fa5372c0eeb49e3 100644
 --- a/addon/components/chat-window.js
 +++ b/addon/components/chat-window.js
 @@ -168,10 +168,10 @@ export default class ChatWindowComponent extends Component {
@@ -816,7 +872,7 @@ index db96b75b176d75cc17488eadba935e95cb36bc18..6483977814227424b09410c06c884f52
          const isRemovingSelf = participant.id === this.sender.id;
          this.modalsManager.confirm({
 -            title: isRemovingSelf ? 'Are you sure you would like to leave this chat?' : `Are you sure you wish to remove this participant (${participant.name}) from the chat?`,
-+            title: isRemovingSelf ? 'Tem certeza de que deseja sair desta conversa?' : `Are you sure you wish to remove this participant (${participant.name}) from the chat?`,
++            title: isRemovingSelf ? 'Tem certeza de que deseja sair desta conversa?' : `Tem certeza de que deseja remover este participante (${participant.name}) da conversa?`,
              body: isRemovingSelf
 -                ? 'Once you leave this chat you will not be able to access this chat unless you are added as a participant again'
 -                : 'Proceeding remove this participant from the chat.',
@@ -1609,9 +1665,18 @@ index 23122c5dfaa8d7bad3a428d7bce0399c08f9bc40..0116e4c788aa59c7d8f99c4960071346
          </div>
      </aside>
 diff --git a/addon/components/custom-fields-manager.js b/addon/components/custom-fields-manager.js
-index c208b92be85c1589c86e25533d0c9e0c66e140f6..bc41da7a1e29a108206d3aae4d6aa717896bbf38 100644
+index c208b92be85c1589c86e25533d0c9e0c66e140f6..d315c8d45c8b7dc2eb907f18a44cce498fd2c140 100644
 --- a/addon/components/custom-fields-manager.js
 +++ b/addon/components/custom-fields-manager.js
+@@ -45,7 +45,7 @@ export default class CustomFieldsManagerComponent extends Component {
+ 
+     /** Whose form the preview draws: "New vehicle". */
+     get previewFor() {
+-        return `New ${String(this.currentSubject?.label ?? '').toLowerCase()}`;
++        return `Novo ${String(this.currentSubject?.label ?? '').toLowerCase()}`;
+     }
+ 
+     /** The records list: every subject, with how many fields it has once loaded. */
 @@ -209,7 +209,7 @@ export default class CustomFieldsManagerComponent extends Component {
          });
  
@@ -1648,9 +1713,10 @@ index c208b92be85c1589c86e25533d0c9e0c66e140f6..bc41da7a1e29a108206d3aae4d6aa717
      @action deleteCustomField(customField, subject) {
          this.modalsManager.confirm({
 -            title: 'Delete this custom field?',
-+            title: 'Excluir este campo personalizado?',
-             body: 'Once this custom field is deleted it will not be recoverable and you will lose all data assosciated.',
+-            body: 'Once this custom field is deleted it will not be recoverable and you will lose all data assosciated.',
 -            acceptButtonText: 'Delete',
++            title: 'Excluir este campo personalizado?',
++            body: 'Depois de excluído, este campo personalizado não poderá ser recuperado e você perderá todos os dados associados.',
 +            acceptButtonText: 'Excluir',
              confirm: async (modal) => {
                  modal.startLoading();
@@ -2232,34 +2298,6 @@ index f7cf0c413a7ad403882a8fc7f9285672bef30324..75e347bac99f0d956c6463e634101f1e
          }
      }
  
-diff --git a/addon/components/fleetbase-attribution.hbs b/addon/components/fleetbase-attribution.hbs
-index fd18a53372a5d945a5ce671d275428bf22ac2543..4102067e1f21d6b7ca507c339c7be1908d5c1b6f 100644
---- a/addon/components/fleetbase-attribution.hbs
-+++ b/addon/components/fleetbase-attribution.hbs
-@@ -1,7 +1,7 @@
- {{#unless this.disabled}}
-     <div class="fleetbase-attribution-notice fleetbase-attribution-notice--{{or @placement 'standalone'}}" ...attributes>
-         <a href={{this.licensingUrl}} target="_blank" rel="noopener noreferrer" class="fleetbase-attribution-link">
--            {{#if @showPoweredBy}}Powered by {{/if}}Fleetbase
-+            {{#if @showPoweredBy}}Desenvolvido por {{/if}}Fleetbase
-         </a>
-         {{#if this.appVersion}}
-             <span class="fleetbase-attribution-version">{{this.appVersion}}</span>
-diff --git a/addon/components/fleetbase-attribution.js b/addon/components/fleetbase-attribution.js
-index 5eb535e14a0373f04238c249f28094726b421ae6..9108b19eb24dbb0fe109685ac4de5ff291f6e53f 100644
---- a/addon/components/fleetbase-attribution.js
-+++ b/addon/components/fleetbase-attribution.js
-@@ -18,8 +18,8 @@ export default class FleetbaseAttributionComponent extends Component {
- 
-     @action openLegalNotice() {
-         this.modalsManager.show('modals/fleetbase-legal-notice', {
--            title: 'Fleetbase Legal Notices',
--            acceptButtonText: 'Done',
-+            title: 'Avisos legais',
-+            acceptButtonText: 'Concluído',
-             acceptButtonIcon: 'check',
-             hideDeclineButton: true,
-             modalClass: 'modal-md fleetbase-legal-notice-modal',
 diff --git a/addon/components/kanban/column.hbs b/addon/components/kanban/column.hbs
 index 410feba0e6a523c83f619ceca812918856231141..d552324eeaead247acdaf2df1f9deda347408d1a 100644
 --- a/addon/components/kanban/column.hbs
@@ -2422,7 +2460,7 @@ index 4d284ba4c798f732859fe47470fc637a69cbda16..d7ac2ce4aedd4a547e09b4ab42c99f78
  </div>
 \ No newline at end of file
 diff --git a/addon/components/layout/canvas/settings-bar.js b/addon/components/layout/canvas/settings-bar.js
-index c4eaa84d185c3e484accd901e1bb27caae82c2c2..0f0add84af632a659650f24ac197c26ca74fcd41 100644
+index c4eaa84d185c3e484accd901e1bb27caae82c2c2..e6774502bab4afd9c3d777de7d7b02747dde35a0 100644
 --- a/addon/components/layout/canvas/settings-bar.js
 +++ b/addon/components/layout/canvas/settings-bar.js
 @@ -59,7 +59,7 @@ export default class LayoutCanvasSettingsBarComponent extends Component {
@@ -2430,7 +2468,7 @@ index c4eaa84d185c3e484accd901e1bb27caae82c2c2..0f0add84af632a659650f24ac197c26c
  
      get label() {
 -        return this.count === 1 ? '1 unsaved change' : `${this.count} unsaved changes`;
-+        return this.count === 1 ? '1 alteração não salva' : `${this.count} unsaved changes`;
++        return this.count === 1 ? '1 alteração não salva' : `${this.count} alterações não salvas`;
      }
  
      get controller() {
@@ -3099,15 +3137,17 @@ index b3bc6d750e5c198d466ae29c19443a734120c22d..3c21cf22582e0a750e257590c6a87479
  </div>
 \ No newline at end of file
 diff --git a/addon/components/layout/error-state.js b/addon/components/layout/error-state.js
-index dfad158b6839904b8d42f9cf2125d5b86b7e566b..aab02b5fb61c0a3f0317e6bdccfbdf88a9aafd09 100644
+index dfad158b6839904b8d42f9cf2125d5b86b7e566b..4d71050f3d7fb3bd1dae754cfb7aac3fe89b8bcb 100644
 --- a/addon/components/layout/error-state.js
 +++ b/addon/components/layout/error-state.js
-@@ -57,14 +57,14 @@ export default class LayoutErrorStateComponent extends Component {
+@@ -56,15 +56,15 @@ export default class LayoutErrorStateComponent extends Component {
+     }
  
      get title() {
-         if (this.isNotFound) return `We couldn’t find that ${this.args.resource ?? 'page'}`;
+-        if (this.isNotFound) return `We couldn’t find that ${this.args.resource ?? 'page'}`;
 -        if (this.isMaintenance) return 'Fleetbase is being upgraded';
 -        return `${this.args.module ?? 'This page'} couldn’t load`;
++        if (this.isNotFound) return `Não encontramos esse ${this.args.resource ?? 'página'}`;
 +        if (this.isMaintenance) return 'O sistema está sendo atualizado';
 +        return `${this.args.module ?? 'Esta página'} não pôde ser carregada`;
      }
@@ -3122,15 +3162,17 @@ index dfad158b6839904b8d42f9cf2125d5b86b7e566b..aab02b5fb61c0a3f0317e6bdccfbdf88
      }
  
      get workspace() {
-@@ -77,7 +77,7 @@ export default class LayoutErrorStateComponent extends Component {
+@@ -77,8 +77,8 @@ export default class LayoutErrorStateComponent extends Component {
      }
  
      get details() {
 -        const message = this.args.error?.message ?? String(this.args.error ?? 'Unknown error');
+-        return `Error ID ${this.id} · ${this.time} · ${this.status ?? 'no status'} · ${window.location.pathname}\n${message}`;
 +        const message = this.args.error?.message ?? String(this.args.error ?? 'Erro desconhecido');
-         return `Error ID ${this.id} · ${this.time} · ${this.status ?? 'no status'} · ${window.location.pathname}\n${message}`;
++        return `ID do erro ${this.id} · ${this.time} · ${this.status ?? 'sem status'} · ${window.location.pathname}\n${message}`;
      }
  
+     @action closeTab() {
 diff --git a/addon/components/layout/header.js b/addon/components/layout/header.js
 index 98f8bbb3899edf295e4747e20f7ba8d9ddfb472e..7930f570d81898853ddd3a2cc510e5437f5ce0a5 100644
 --- a/addon/components/layout/header.js
@@ -3638,14 +3680,14 @@ index 626515ec961071e133ea71ec4dae9f979ba174a6..738a6edfd292b91c3c283de54ee62168
  
      get roleName() {
 diff --git a/addon/components/layout/notification-panel.hbs b/addon/components/layout/notification-panel.hbs
-index a096280e9f898b363dff4dbf6907391189796f04..815922f55876860e2d9cc1e5ca4cc073d5cd1089 100644
+index a096280e9f898b363dff4dbf6907391189796f04..8a1b63b7fa842970b0ec4d0354461abbf532d243 100644
 --- a/addon/components/layout/notification-panel.hbs
 +++ b/addon/components/layout/notification-panel.hbs
 @@ -1,6 +1,6 @@
  <Layout::ChromeMenu
      class="fb-notification-panel"
 -    @ariaLabel={{if this.unreadCount (concat "Notifications, " this.unreadCount " unread") "Notifications"}}
-+    @ariaLabel={{if this.unreadCount (concat "Notificações, " this.unreadCount " unread") "Notificações"}}
++    @ariaLabel={{if this.unreadCount (concat "Notificações, " this.unreadCount " não lidas") "Notificações"}}
      @align="right"
      @triggerClass="fb-top-bar-icon-button fb-notification-panel-trigger"
      ...attributes
@@ -3720,39 +3762,60 @@ index a096280e9f898b363dff4dbf6907391189796f04..815922f55876860e2d9cc1e5ca4cc073
          </div>
      </:panel>
 diff --git a/addon/components/layout/notification-panel.js b/addon/components/layout/notification-panel.js
-index 6e8c1f406d085c60abd112e4b3cf01703fd3deb4..8291954cbd062405e53e5dde7544e88c02de0a9a 100644
+index 6e8c1f406d085c60abd112e4b3cf01703fd3deb4..9da1ae6da53df262d98d401717b28f50d88d7a1f 100644
 --- a/addon/components/layout/notification-panel.js
 +++ b/addon/components/layout/notification-panel.js
-@@ -7,9 +7,9 @@ import NotificationTrayComponent from '../notification-tray';
+@@ -7,11 +7,11 @@ import NotificationTrayComponent from '../notification-tray';
  
  /** The panel's filter chips, in order. `all` lists everything. */
  export const NOTIFICATION_FILTERS = Object.freeze([
 -    { id: 'all', label: 'All' },
-+    { id: 'all', label: 'Todas' },
-     { id: 'alert', label: 'Alerts' },
+-    { id: 'alert', label: 'Alerts' },
 -    { id: 'order', label: 'Orders' },
+-    { id: 'billing', label: 'Billing' },
+-    { id: 'mention', label: 'Mentions' },
++    { id: 'all', label: 'Todas' },
++    { id: 'alert', label: 'Alertas' },
 +    { id: 'order', label: 'Pedidos' },
-     { id: 'billing', label: 'Billing' },
-     { id: 'mention', label: 'Mentions' },
++    { id: 'billing', label: 'Faturamento' },
++    { id: 'mention', label: 'Menções' },
  ]);
-@@ -109,7 +109,7 @@ export default class LayoutNotificationPanelComponent extends NotificationTrayCo
+ 
+ /** How many recent notifications the panel loads. */
+@@ -25,7 +25,7 @@ const CATEGORY_PATTERNS = [
+ ];
+ 
+ /** Module names as the console spells them, keyed by the PHP namespace or type prefix. */
+-const MODULE_NAMES = { fleetops: 'Fleet-Ops', 'fleet-ops': 'Fleet-Ops', iam: 'IAM', registrybridge: 'Extensions' };
++const MODULE_NAMES = { fleetops: 'Expedição', 'fleet-ops': 'Expedição', ledger: 'Financeiro', iam: 'IAM', registrybridge: 'Extensões' };
+ 
+ /**
+  * What a notification is about: `alert`, `billing`, `mention`, `order` or
+@@ -109,9 +109,9 @@ export default class LayoutNotificationPanelComponent extends NotificationTrayCo
                      notification,
                      id: notification.id,
                      category,
 -                    title: notification.data?.subject ?? notification.data?.title ?? 'Notification',
 +                    title: notification.data?.subject ?? notification.data?.title ?? 'Notificação',
                      message: notification.data?.message ?? notification.data?.body ?? null,
-                     meta: [module, createdAt ? `${formatDistanceToNowStrict(createdAt)} ago` : null].filter(Boolean).join(' · '),
+-                    meta: [module, createdAt ? `${formatDistanceToNowStrict(createdAt)} ago` : null].filter(Boolean).join(' · '),
++                    meta: [module, createdAt ? `${formatDistanceToNowStrict(createdAt)} atrás` : null].filter(Boolean).join(' · '),
                      glyph: tile.glyph ?? (module ?? '•').charAt(0),
-@@ -126,7 +126,7 @@ export default class LayoutNotificationPanelComponent extends NotificationTrayCo
+                     tone: tile.tone,
+                     unread: notification.unread,
+@@ -126,9 +126,9 @@ export default class LayoutNotificationPanelComponent extends NotificationTrayCo
      get groups() {
          const rows = this.rows;
          return [
 -            { id: 'action', label: 'Needs action', rows: rows.filter((row) => row.needsAction) },
+-            { id: 'today', label: 'Today', rows: rows.filter((row) => !row.needsAction && row.isToday) },
+-            { id: 'earlier', label: 'Earlier', rows: rows.filter((row) => !row.needsAction && !row.isToday) },
 +            { id: 'action', label: 'Precisa de ação', rows: rows.filter((row) => row.needsAction) },
-             { id: 'today', label: 'Today', rows: rows.filter((row) => !row.needsAction && row.isToday) },
-             { id: 'earlier', label: 'Earlier', rows: rows.filter((row) => !row.needsAction && !row.isToday) },
++            { id: 'today', label: 'Hoje', rows: rows.filter((row) => !row.needsAction && row.isToday) },
++            { id: 'earlier', label: 'Anteriores', rows: rows.filter((row) => !row.needsAction && !row.isToday) },
          ].filter((group) => group.rows.length);
+     }
+ 
 @@ -236,7 +236,7 @@ export default class LayoutNotificationPanelComponent extends NotificationTrayCo
      @action openAsTab(menu) {
          menu.close();
@@ -3763,7 +3826,7 @@ index 6e8c1f406d085c60abd112e4b3cf01703fd3deb4..8291954cbd062405e53e5dde7544e88c
              this.router.transitionTo('console.notifications');
          }
 diff --git a/addon/components/layout/org-invitation.hbs b/addon/components/layout/org-invitation.hbs
-index 5e85a9e9bd9773918713fa51b4a12ce79f257ff4..69b9f205d180acd8a4b3f3ec975261fa6fea7b64 100644
+index 5e85a9e9bd9773918713fa51b4a12ce79f257ff4..7a9ce7f53292ba8e76ee894f9a6941901bc7a499 100644
 --- a/addon/components/layout/org-invitation.hbs
 +++ b/addon/components/layout/org-invitation.hbs
 @@ -4,24 +4,24 @@
@@ -3786,7 +3849,7 @@ index 5e85a9e9bd9773918713fa51b4a12ce79f257ff4..69b9f205d180acd8a4b3f3ec975261fa
 -        <Button @size="xs" @type="primary" @text="Join" @disabled={{@isBusy}} @onClick={{fn (or @onJoin (noop)) @invitation}} />
 -        <button type="button" class="fb-org-invitation-decline" aria-label="Decline the invitation from {{@invitation.organization.name}}" title="Decline" disabled={{@isBusy}} {{on "click" (fn (or @onDecline (noop)) @invitation)}}><FaIcon
 +        <Button @size="xs" @type="primary" @text="Entrar" @disabled={{@isBusy}} @onClick={{fn (or @onJoin (noop)) @invitation}} />
-+        <button type="button" class="fb-org-invitation-decline" aria-label="Decline the invitation from {{@invitation.organization.name}}" title="Recusar" disabled={{@isBusy}} {{on "click" (fn (or @onDecline (noop)) @invitation)}}><FaIcon
++        <button type="button" class="fb-org-invitation-decline" aria-label="Recusar o convite de {{@invitation.organization.name}}" title="Recusar" disabled={{@isBusy}} {{on "click" (fn (or @onDecline (noop)) @invitation)}}><FaIcon
                  @icon="xmark"
                  @size="sm"
                  aria-hidden="true"
@@ -4503,7 +4566,7 @@ index d91327269113d67792374aaea55c8eb800ba45a4..d7a9c7f1d60bd899d739e6a56dbc4bf1
              </div>
          </:panel>
 diff --git a/addon/components/layout/top-bar.js b/addon/components/layout/top-bar.js
-index 7b64e62a1b682120a1517e107d465236798f72cb..d09bcf28fb728970fda3c82bbba7d93896525a2d 100644
+index 7b64e62a1b682120a1517e107d465236798f72cb..4b26e68c146b9dded5c3319cdd5a2f2cfe140aab 100644
 --- a/addon/components/layout/top-bar.js
 +++ b/addon/components/layout/top-bar.js
 @@ -9,9 +9,9 @@ import { activateItem, activeLock, initials, isOpenUnderLock, modifierKeyLabel }
@@ -4555,6 +4618,15 @@ index 7b64e62a1b682120a1517e107d465236798f72cb..d09bcf28fb728970fda3c82bbba7d938
          if (name === 'viewChangelog') {
              this.whatsNewOpen = true;
              return;
+@@ -339,7 +339,7 @@ export default class LayoutTopBarComponent extends Component {
+     @action async declineInvitation(invitation) {
+         try {
+             await this.memberships.decline(invitation);
+-            this.notifications.success(`Invitation from ${invitation.organization.name} declined`);
++            this.notifications.success(`Convite de ${invitation.organization.name} recusado`);
+         } catch (error) {
+             this.notifications.serverError(error);
+         }
 @@ -373,7 +373,7 @@ export default class LayoutTopBarComponent extends Component {
  
      @action openDocs(menu) {
@@ -4886,6 +4958,19 @@ index 8288797f45302a51d69a0561a66bebd75193e731..f7ee09114762f5819afe7cb7fb7a96a0
          {{/if}}
      </div>
  {{/if}}
+diff --git a/addon/components/library-state.js b/addon/components/library-state.js
+index 7fdbc285f7d6bda87039088e1b9d381b576b6037..a42c3d95e29e0cc8f61335bec9bfd16a10b17ee6 100644
+--- a/addon/components/library-state.js
++++ b/addon/components/library-state.js
+@@ -30,7 +30,7 @@ export default class LibraryStateComponent extends Component {
+     }
+ 
+     get title() {
+-        return `${this.args.library.label} couldn’t load`;
++        return `Não foi possível carregar ${this.args.library.label}`;
+     }
+ 
+     /** Trying again did not help: the file may be gone, after an update of Fleetbase. */
 diff --git a/addon/components/metadata-editor.hbs b/addon/components/metadata-editor.hbs
 index 2525871e2573d6da183f25483a1330b061075c3e..fcca5485ae09cca92efeffdd0885fd9e4b2be19d 100644
 --- a/addon/components/metadata-editor.hbs
@@ -5196,7 +5281,7 @@ index d35a96cb28855efddcff79763460980983d6ea35..fd95fd9f1d77881a601fa744cbfa926e
      <div class="flb--modal-choices">
          {{#each @options.promptOptions as |option index|}}
 diff --git a/addon/components/modals/bulk-action-model.hbs b/addon/components/modals/bulk-action-model.hbs
-index 124be9aba4cd0b2f86b9ccaa54d7e5405679201e..efc25448f8a84c9c3fae6ec53c7eed2347291719 100644
+index 124be9aba4cd0b2f86b9ccaa54d7e5405679201e..d847e3e4514d9478d68b24b5b0bf32230661771a 100644
 --- a/addon/components/modals/bulk-action-model.hbs
 +++ b/addon/components/modals/bulk-action-model.hbs
 @@ -16,9 +16,8 @@
@@ -5204,13 +5289,14 @@ index 124be9aba4cd0b2f86b9ccaa54d7e5405679201e..efc25448f8a84c9c3fae6ec53c7eed23
                          {{@options.subtitle}}
                      {{else}}
 -                        Are you sure you want to
-+                        Tem certeza de que deseja
-                         {{@options.verb}}
+-                        {{@options.verb}}
 -                        these
++                        Tem certeza de que deseja
++                        {{@options.verbLabel}}
                          {{pluralize @options.modelName}}?
                      {{/if}}
                  </h3>
-@@ -27,9 +26,9 @@
+@@ -27,10 +26,10 @@
                          {{#if @options.message}}
                              {{@options.message}}
                          {{else}}
@@ -5218,10 +5304,12 @@ index 124be9aba4cd0b2f86b9ccaa54d7e5405679201e..efc25448f8a84c9c3fae6ec53c7eed23
 +                            Você selecionou
                              {{pluralize @options.count @options.modelName}}
 -                            for
+-                            {{@options.verb}}.
 +                            para
-                             {{@options.verb}}.
++                            {{@options.verbLabel}}.
                          {{/if}}
                      </p>
+                 </div>
 diff --git a/addon/components/modals/bulk-delete-model.hbs b/addon/components/modals/bulk-delete-model.hbs
 index 7be29929187c59f1bfbecb67d4ef99d6056e08d5..568729eba44c5bb79fad4565a3528bb508499624 100644
 --- a/addon/components/modals/bulk-delete-model.hbs
@@ -5419,7 +5507,7 @@ index fd0b6273c090947ebe1a773d075800c13fa58279..92e4fc5412b30040084c186f4d5b0b61
          </form>
      {{/if}}
 diff --git a/addon/components/modals/create-or-join-org.js b/addon/components/modals/create-or-join-org.js
-index d964013723f7814522d3e8a4fd0ae2e6245f6ba2..41f3cb01f274c49803342d66f90bdfdf09bd2491 100644
+index d964013723f7814522d3e8a4fd0ae2e6245f6ba2..4c9e87b5b124dc59adc2b422a74bec1afa1d49a6 100644
 --- a/addon/components/modals/create-or-join-org.js
 +++ b/addon/components/modals/create-or-join-org.js
 @@ -5,9 +5,9 @@ import { inject as service } from '@ember/service';
@@ -5444,6 +5532,17 @@ index d964013723f7814522d3e8a4fd0ae2e6245f6ba2..41f3cb01f274c49803342d66f90bdfdf
   * joining one with the code from an email. Joining or creating opens the
   * organization at once.
   *
+@@ -96,8 +96,8 @@ export default class ModalsCreateOrJoinOrgComponent extends Component {
+         if (!this.country) {
+             return null;
+         }
+-        const settled = [this.currency, this.timezone && `${timezoneCity(this.timezone)} time`].filter(Boolean);
+-        return settled.length ? `Sets ${settled.join(' and ')}.` : null;
++        const settled = [this.currency, this.timezone && `${timezoneCity(this.timezone)} (horário)`].filter(Boolean);
++        return settled.length ? `Define ${settled.join(' e ')}.` : null;
+     }
+ 
+     @action go(step) {
 @@ -173,7 +173,7 @@ export default class ModalsCreateOrJoinOrgComponent extends Component {
      @task *find(event) {
          event?.preventDefault?.();
@@ -5462,6 +5561,15 @@ index d964013723f7814522d3e8a4fd0ae2e6245f6ba2..41f3cb01f274c49803342d66f90bdfdf
          }
      }
  
+@@ -198,7 +198,7 @@ export default class ModalsCreateOrJoinOrgComponent extends Component {
+     @task *decline(invitation) {
+         try {
+             yield this.organizations.decline(invitation);
+-            this.notifications.success(`Invitation from ${invitation.organization.name} declined`);
++            this.notifications.success(`Convite de ${invitation.organization.name} recusado`);
+         } catch (error) {
+             this.notifications.serverError(error);
+         }
 @@ -208,12 +208,12 @@ export default class ModalsCreateOrJoinOrgComponent extends Component {
          event?.preventDefault?.();
          const name = this.name.trim();
@@ -5583,76 +5691,19 @@ index f43fc2af8618a768d4bdf85c1ec3f31eef81ebc1..78b1e97e58363e017c7e2cde298dfa13
              </div>
          </InputGroup>
      </div>
-diff --git a/addon/components/modals/fleetbase-legal-notice.hbs b/addon/components/modals/fleetbase-legal-notice.hbs
-index 624048125f0cfd296e114fdbcbc6450a4ec0bb59..6ece5b2c4af69fbdfe6fa60c27c0bbe854f19905 100644
---- a/addon/components/modals/fleetbase-legal-notice.hbs
-+++ b/addon/components/modals/fleetbase-legal-notice.hbs
-@@ -11,50 +11,49 @@
-                 />
-                 <div>
-                     <h3>Fleetbase</h3>
--                    <p>Open source and commercial licensing</p>
-+                    <p>Licenciamento open source e comercial</p>
-                 </div>
-             </div>
-             <span>Copyright © {{format-date-fns (now) "yyyy"}} Fleetbase Pte. Ltd.</span>
-         </div>
- 
-         <div class="fleetbase-legal-notice-section">
--            <h4>Open Source License</h4>
-+            <h4>Licença open source</h4>
-             <p>
--                Fleetbase is licensed under the GNU Affero General Public License v3.0 or later, unless you have a separate commercial license from Fleetbase.
-+                O Fleetbase é licenciado sob a GNU Affero General Public License v3.0 ou posterior, salvo se você tiver uma licença comercial separada do Fleetbase.
-             </p>
-         </div>
- 
-         <div class="fleetbase-legal-notice-section">
--            <h4>No Warranty</h4>
-+            <h4>Sem garantia</h4>
-             <p>
--                This program is distributed without warranty. You may convey and modify it under the terms of the AGPL-3.0-or-later.
-+                Este programa é distribuído sem garantia. Você pode distribuir e modificar conforme os termos da AGPL-3.0-or-later.
-             </p>
-         </div>
- 
-         <div class="fleetbase-legal-notice-section">
--            <h4>Commercial License</h4>
-+            <h4>Licença comercial</h4>
-             <p>
--                Need to keep proprietary modifications private, build a SaaS product, or white-label Fleetbase? A Fleetbase Commercial License removes AGPL copyleft obligations for covered
--                commercial use.
-+                Precisa manter modificações proprietárias privadas, criar um produto SaaS ou aplicar white-label ao Fleetbase? A licença comercial do Fleetbase remove as obrigações de copyleft da AGPL para uso comercial coberto.
-             </p>
-         </div>
- 
-         <div class="fleetbase-legal-notice-links">
-             <a href="https://www.fleetbase.io/licensing" target="_blank" rel="noopener noreferrer">
-                 <FaIcon @icon="arrow-up-right-from-square" class="fleetbase-legal-notice-link-icon" />
--                <span>View licensing options</span>
-+                <span>Ver opções de licenciamento</span>
-             </a>
-             <a href="https://www.fleetbase.io/licensing/commercial" target="_blank" rel="noopener noreferrer">
-                 <FaIcon @icon="arrow-up-right-from-square" class="fleetbase-legal-notice-link-icon" />
--                <span>View commercial license</span>
-+                <span>Ver licença comercial</span>
-             </a>
-             <a href="https://github.com/fleetbase/fleetbase" target="_blank" rel="noopener noreferrer">
-                 <FaIcon @icon="arrow-up-right-from-square" class="fleetbase-legal-notice-link-icon" />
--                <span>View source code</span>
-+                <span>Ver código-fonte</span>
-             </a>
-             <a href="https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md" target="_blank" rel="noopener noreferrer">
-                 <FaIcon @icon="arrow-up-right-from-square" class="fleetbase-legal-notice-link-icon" />
--                <span>View AGPL license</span>
-+                <span>Ver licença AGPL</span>
-             </a>
-         </div>
-     </div>
 diff --git a/addon/components/modals/import-form.hbs b/addon/components/modals/import-form.hbs
-index 49afd9349df06c60a7dfdaefdbb435d17dd7dd77..6f2307fffb8728bc3f725409c642c8506c41660c 100644
+index 49afd9349df06c60a7dfdaefdbb435d17dd7dd77..8eed153574b2c6d06086fcf45ff18a119ab20742 100644
 --- a/addon/components/modals/import-form.hbs
 +++ b/addon/components/modals/import-form.hbs
+@@ -26,7 +26,7 @@
+                     {{else if queue.files.length}}
+                         <div class="my-2">
+                             <FaIcon @icon="file-import" class="text-indigo-500 mr-2" />
+-                            {{pluralize queue.files.length "spreadsheet"}}
++                            {{pluralize queue.files.length "planilha"}}
+                             {{t "component.import-modal.ready-upload"}}
+                         </div>
+                         <div class="my-2">({{queue.progress}}%)</div>
 @@ -104,7 +104,7 @@
  
          {{#if @options.onImportTemplate}}
@@ -6030,6 +6081,28 @@ index d4b23a722a08b880b70e97de16a8bfda761e30a5..04e0c173001a051e9009d9a8de017723
              </div>
          </div>
      {{else}}
+diff --git a/addon/components/model-select.js b/addon/components/model-select.js
+index 0eb096310c683865c7c9c2d37d38db3d57d497f4..dfff0dbae4a386aa867d01e9c4281b7a8a389b75 100644
+--- a/addon/components/model-select.js
++++ b/addon/components/model-select.js
+@@ -142,7 +142,7 @@ export default class ModelSelectComponent extends Component {
+     }
+ 
+     get noMatchesMessage() {
+-        return this.args.noMatchesMessage ?? (this.canCreateNew ? `No ${this.args.createLabel} with this name` : undefined);
++        return this.args.noMatchesMessage ?? (this.canCreateNew ? `Nenhum ${this.args.createLabel} com este nome` : undefined);
+     }
+ 
+     @tracked _options;
+@@ -218,7 +218,7 @@ export default class ModelSelectComponent extends Component {
+             // under the key `undefined` while the row renders `{{get model @optionLabel}}`.
+             /* istanbul ignore next -- nothing in the addon passes labelProperty, and a suggestion
+                row is rendered with {{get model @optionLabel}}, so optionLabel is always present */
+-            createOption[this.args.optionLabel ?? this.args.labelProperty] = this.args.buildSuggestion ? this.args.buildSuggestion(term) : `Add "${term}"...`;
++            createOption[this.args.optionLabel ?? this.args.labelProperty] = this.args.buildSuggestion ? this.args.buildSuggestion(term) : `Adicionar "${term}"...`;
+             this._options = A([createOption]);
+         }
+ 
 diff --git a/addon/components/model-select/create.hbs b/addon/components/model-select/create.hbs
 index 3efbfdf35c0d8a9bf8bb8c30bd7cba04e182f84f..be92545163776807aeded214f20f132ba9370509 100644
 --- a/addon/components/model-select/create.hbs
@@ -6514,7 +6587,7 @@ index 5e8664fe7758bdcb6e4fd06b9f8b24203a79948a..78adcbef1060562b61ffca7dc3fe3a9f
                  </div>
              </div>
 diff --git a/addon/components/query-builder/conditions.js b/addon/components/query-builder/conditions.js
-index eca1d9d6c4a6f396e6dfe28660d1c96f044cb37f..36e08623d5ca193b2a0385a049bb7b6fab6c63bd 100644
+index eca1d9d6c4a6f396e6dfe28660d1c96f044cb37f..2e757a9bddcbbb4c786be14cdef394f86be03bff 100644
 --- a/addon/components/query-builder/conditions.js
 +++ b/addon/components/query-builder/conditions.js
 @@ -90,8 +90,8 @@ export default class QueryBuilderConditionsComponent extends Component {
@@ -6528,13 +6601,26 @@ index eca1d9d6c4a6f396e6dfe28660d1c96f044cb37f..36e08623d5ca193b2a0385a049bb7b6f
  
          const totalConditions = this.conditionGroups.reduce((total, group) => total + group.conditions.length, 0);
          const groupCount = this.conditionGroups.filter((group) => group.isNested).length;
-@@ -116,38 +116,38 @@ export default class QueryBuilderConditionsComponent extends Component {
+@@ -106,8 +106,8 @@ export default class QueryBuilderConditionsComponent extends Component {
+ 
+     get booleanOptions() {
+         return [
+-            { value: true, label: 'True' },
+-            { value: false, label: 'False' },
++            { value: true, label: 'Verdadeiro' },
++            { value: false, label: 'Falso' },
+         ];
+     }
+ 
+@@ -115,39 +115,39 @@ export default class QueryBuilderConditionsComponent extends Component {
+         if (!field) return [];
  
          const baseOperators = [
-             { value: '=', label: 'equals', icon: 'equals' },
+-            { value: '=', label: 'equals', icon: 'equals' },
 -            { value: '!=', label: 'not equals', icon: 'not-equal' },
 -            { value: 'is_null', label: 'is empty', icon: 'ban' },
 -            { value: 'is_not_null', label: 'is not empty', icon: 'check' },
++            { value: '=', label: 'igual', icon: 'equals' },
 +            { value: '!=', label: 'diferente de', icon: 'not-equal' },
 +            { value: 'is_null', label: 'está vazio', icon: 'ban' },
 +            { value: 'is_not_null', label: 'não está vazio', icon: 'check' },
@@ -6556,30 +6642,36 @@ index eca1d9d6c4a6f396e6dfe28660d1c96f044cb37f..36e08623d5ca193b2a0385a049bb7b6f
          ];
  
          const numberOperators = [
-             { value: '>', label: 'greater than', icon: 'greater-than' },
-             { value: '<', label: 'less than', icon: 'less-than' },
+-            { value: '>', label: 'greater than', icon: 'greater-than' },
+-            { value: '<', label: 'less than', icon: 'less-than' },
 -            { value: '>=', label: 'greater than or equal', icon: 'greater-than-equal' },
 -            { value: '<=', label: 'less than or equal', icon: 'less-than-equal' },
-+            { value: '>=', label: 'maior ou igual', icon: 'greater-than-equal' },
-+            { value: '<=', label: 'menor ou igual', icon: 'less-than-equal' },
-             { value: 'between', label: 'between', icon: 'arrows-left-right' },
+-            { value: 'between', label: 'between', icon: 'arrows-left-right' },
 -            { value: 'not_between', label: 'not between', icon: 'arrows-left-right-slash' },
 -            { value: 'in', label: 'is one of', icon: 'list' },
 -            { value: 'not_in', label: 'is not one of', icon: 'list-slash' },
++            { value: '>', label: 'maior que', icon: 'greater-than' },
++            { value: '<', label: 'menor que', icon: 'less-than' },
++            { value: '>=', label: 'maior ou igual', icon: 'greater-than-equal' },
++            { value: '<=', label: 'menor ou igual', icon: 'less-than-equal' },
++            { value: 'between', label: 'entre', icon: 'arrows-left-right' },
 +            { value: 'not_between', label: 'não está entre', icon: 'arrows-left-right-slash' },
 +            { value: 'in', label: 'é um de', icon: 'list' },
 +            { value: 'not_in', label: 'não é um de', icon: 'list-slash' },
          ];
  
          const dateOperators = [
-             { value: '>', label: 'after', icon: 'calendar-plus' },
-             { value: '<', label: 'before', icon: 'calendar-minus' },
+-            { value: '>', label: 'after', icon: 'calendar-plus' },
+-            { value: '<', label: 'before', icon: 'calendar-minus' },
 -            { value: '>=', label: 'on or after', icon: 'calendar-check' },
 -            { value: '<=', label: 'on or before', icon: 'calendar-xmark' },
+-            { value: 'between', label: 'between dates', icon: 'calendar-range' },
+-            { value: 'not_between', label: 'not between dates', icon: 'calendar-range-slash' },
++            { value: '>', label: 'depois de', icon: 'calendar-plus' },
++            { value: '<', label: 'antes de', icon: 'calendar-minus' },
 +            { value: '>=', label: 'em ou após', icon: 'calendar-check' },
 +            { value: '<=', label: 'em ou antes', icon: 'calendar-xmark' },
-             { value: 'between', label: 'between dates', icon: 'calendar-range' },
--            { value: 'not_between', label: 'not between dates', icon: 'calendar-range-slash' },
++            { value: 'between', label: 'entre datas', icon: 'calendar-range' },
 +            { value: 'not_between', label: 'não está entre as datas', icon: 'calendar-range-slash' },
          ];
  
@@ -7166,7 +7258,7 @@ index 805e699df9d874b3248215b5e866ab3de72d9d4e..6e753143e050103a44633ab51e31ecc3
                              </div>
                          </div>
 diff --git a/addon/components/report-builder.js b/addon/components/report-builder.js
-index f24753dcec0637def56d0797f52f903884079186..acc8c310b72afb18e4721110f3c4592978eb4ff7 100644
+index f24753dcec0637def56d0797f52f903884079186..194b1ab4f4c475b4e1575be275caf55f8f55c2ff 100644
 --- a/addon/components/report-builder.js
 +++ b/addon/components/report-builder.js
 @@ -29,7 +29,7 @@ export default class ReportBuilderComponent extends Component {
@@ -7178,6 +7270,15 @@ index f24753dcec0637def56d0797f52f903884079186..acc8c310b72afb18e4721110f3c45929
              icon: 'table',
          },
      ];
+@@ -51,7 +51,7 @@ export default class ReportBuilderComponent extends Component {
+             );
+             this.tables = isArray(this.schema.tables) ? this.schema.tables : [];
+         } catch (e) {
+-            this.notifications.error('Failed to load data sources');
++            this.notifications.error('Falha ao carregar as fontes de dados');
+         }
+     }
+ 
 diff --git a/addon/components/report-builder/condition-value.hbs b/addon/components/report-builder/condition-value.hbs
 index a28dac2ca02c3e668d5f1892766083c68636045c..0cff965a948a87debf4f3d9bf5540d1b3c0ebf0b 100644
 --- a/addon/components/report-builder/condition-value.hbs
@@ -7338,11 +7439,24 @@ index f80dc94ce6dd1724c2fee3630a3f695f6cb2f025..e9dd27c4c1bba2af3b14cb24bd3e0fcb
                      </div>
                  </div>
              </div>
+diff --git a/addon/components/resource-context-panel.js b/addon/components/resource-context-panel.js
+index 4d1a82059197b963b8c984fbeb66e9f779db1d82..1cca5569a023e06f6aecc432a58538bee5792f13 100644
+--- a/addon/components/resource-context-panel.js
++++ b/addon/components/resource-context-panel.js
+@@ -234,7 +234,7 @@ export default class ResourceContextPanelComponent extends Component {
+ 
+         try {
+             const result = yield resource.save();
+-            this.notifications.success(`${this.getResourceName(resource)} ${isNew ? 'created' : 'updated'} successfully.`);
++            this.notifications.success(`${this.getResourceName(resource)} ${isNew ? 'criado' : 'atualizado'} com sucesso.`);
+ 
+             /* istanbul ignore else -- see above: the overlay is always named */
+             if (overlayId) {
 diff --git a/addon/components/resource/summary.js b/addon/components/resource/summary.js
-index 9fe418fd0c40afc3e4220c63e128dd061f3665c9..6266a7f8248867c75717a5ddd71ff7394319aafa 100644
+index 9fe418fd0c40afc3e4220c63e128dd061f3665c9..1fdaf9e8d12e9be0715763ed99cf80870241145d 100644
 --- a/addon/components/resource/summary.js
 +++ b/addon/components/resource/summary.js
-@@ -156,7 +156,7 @@ export default class ResourceSummaryComponent extends Component {
+@@ -156,23 +156,23 @@ export default class ResourceSummaryComponent extends Component {
      }
  
      get viewLabel() {
@@ -7351,7 +7465,8 @@ index 9fe418fd0c40afc3e4220c63e128dd061f3665c9..6266a7f8248867c75717a5ddd71ff739
      }
  
      get onlineLabel() {
-@@ -164,15 +164,15 @@ export default class ResourceSummaryComponent extends Component {
+-        return this.online ? (this.translate('resource-summary.online') ?? 'Online') : (this.translate('resource-summary.offline') ?? 'Offline');
++        return this.online ? (this.translate('resource-summary.online') ?? 'On-line') : (this.translate('resource-summary.offline') ?? 'Off-line');
      }
  
      get closeLabel() {
@@ -7491,7 +7606,7 @@ index be5ee16b2c03343ea0e2c27f99205a5c9151f930..45c0bdd9e78bebb390e43d250482effb
                          </button>
                      {{/if}}
 diff --git a/addon/components/signature-pad.js b/addon/components/signature-pad.js
-index efa126e6f716cc77aa547c278f71dcf8d5f6569c..bd7e49ca1a39942ce9f243717b4a13d916a87709 100644
+index efa126e6f716cc77aa547c278f71dcf8d5f6569c..f135b9036d2c0e4aaae08d41064e9300626a3b82 100644
 --- a/addon/components/signature-pad.js
 +++ b/addon/components/signature-pad.js
 @@ -152,7 +152,7 @@ export default class SignaturePadComponent extends Component {
@@ -7503,7 +7618,7 @@ index efa126e6f716cc77aa547c278f71dcf8d5f6569c..bd7e49ca1a39942ce9f243717b4a13d9
      }
  
      get undoLabel() {
-@@ -164,11 +164,11 @@ export default class SignaturePadComponent extends Component {
+@@ -164,15 +164,15 @@ export default class SignaturePadComponent extends Component {
      }
  
      get placeholder() {
@@ -7517,6 +7632,11 @@ index efa126e6f716cc77aa547c278f71dcf8d5f6569c..bd7e49ca1a39942ce9f243717b4a13d9
      }
  
      get alt() {
+-        return this.args.alt ?? 'Signature';
++        return this.args.alt ?? 'Assinatura';
+     }
+ 
+     get showPlaceholder() {
 diff --git a/addon/components/tab-navigation.hbs b/addon/components/tab-navigation.hbs
 index 8bf5d143dc506f477af92c322906e0ad1c1fa82d..6f1ab779822601815e23854ff60e6b3cc1bc1b18 100644
 --- a/addon/components/tab-navigation.hbs
@@ -7576,6 +7696,23 @@ index e21722fb0b8d3fb982d4e9e8b8ef2501b6533951..8d3b0fe391663aeeacbb0daf68679a49
                                      {{#if @emptyStateDescription}}
                                          <div class="next-table-empty-state-description">{{@emptyStateDescription}}</div>
                                      {{/if}}
+diff --git a/addon/components/table/cell/base.hbs b/addon/components/table/cell/base.hbs
+index 23e3b19c94c206168ef0fb791002d457757257c3..846b5f34d5f2b170a0bf247de736774545f6fb33 100644
+--- a/addon/components/table/cell/base.hbs
++++ b/addon/components/table/cell/base.hbs
+@@ -3,7 +3,11 @@
+         {{#if (has-block)}}
+             {{yield}}
+         {{else}}
+-            {{#if @column.humanize}}
++            {{#if (eq @value true)}}
++                Sim
++            {{else if (eq @value false)}}
++                Não
++            {{else if @column.humanize}}
+                 {{smart-humanize (or @value "-")}}
+             {{else}}
+                 {{or @value "-"}}
 diff --git a/addon/components/table/cell/driver-name.hbs b/addon/components/table/cell/driver-name.hbs
 index 63a12f02a752911d36db918498d30af41a1f62be..dc649a9d1c7c9f24ededcb7912c3cd4bd85cfb0e 100644
 --- a/addon/components/table/cell/driver-name.hbs
@@ -8016,9 +8153,18 @@ index 620ab01993ea08f2d96707569b32ab31b1798ac1..317fef81e6186d26a64f6f5b5483fad6
                          <span class="ml-0.5 px-1 py-0 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs leading-4">{{this.queries.length}}</span>
                      {{/if}}
 diff --git a/addon/components/template-builder.js b/addon/components/template-builder.js
-index e25031259eb138977bfeb5a3ab3af585ee323969..c1130518651eabb6e91b15a7c43350e93586353a 100644
+index e25031259eb138977bfeb5a3ab3af585ee323969..da98c2693cd5ca4ecb577e143063d0570413c66e 100644
 --- a/addon/components/template-builder.js
 +++ b/addon/components/template-builder.js
+@@ -165,7 +165,7 @@ export default class TemplateBuilderComponent extends Component {
+ 
+         const queriesSchema = {
+             namespace: '__queries__',
+-            label: 'Queries',
++            label: 'Consultas',
+             icon: 'database',
+             variables: this.queries.map((q) => ({
+                 path: q.variable_name,
 @@ -575,7 +575,7 @@ export default class TemplateBuilderComponent extends Component {
  
      _defaultsForType(type) {
@@ -8051,7 +8197,7 @@ index 6766427309605ea9739c326437ae8c8659b67574..bf7df7e26a56ad03e8a03b33934a35e5
                      </tbody>
                  {{/if}}
 diff --git a/addon/components/template-builder/element-renderer.js b/addon/components/template-builder/element-renderer.js
-index 7550eafcc9b0bebdd036209a60ed259d6d0c4f18..7216c3f6ba86626fd543c4cba7d8f8e8f871a1a0 100644
+index 7550eafcc9b0bebdd036209a60ed259d6d0c4f18..37417deae14e6dd1fe7c90e54309c466765fe54a 100644
 --- a/addon/components/template-builder/element-renderer.js
 +++ b/addon/components/template-builder/element-renderer.js
 @@ -255,15 +255,15 @@ export default class TemplateBuilderElementRendererComponent extends Component {
@@ -8111,11 +8257,11 @@ index 7550eafcc9b0bebdd036209a60ed259d6d0c4f18..7216c3f6ba86626fd543c4cba7d8f8e8
          const el = this.args.element;
          if (el.data_source_mode === 'variable') {
 -            return el.data_source ? `Rows from ${el.data_source}` : 'Rows from a variable';
-+            return el.data_source ? `Rows from ${el.data_source}` : 'Linhas de uma variável';
++            return el.data_source ? `Linhas de ${el.data_source}` : 'Linhas de uma variável';
          }
          if (el.data_source_mode === 'query') {
 -            return el.query_endpoint ? `Rows from ${el.query_endpoint}` : 'Rows from a query';
-+            return el.query_endpoint ? `Rows from ${el.query_endpoint}` : 'Linhas de uma consulta';
++            return el.query_endpoint ? `Linhas de ${el.query_endpoint}` : 'Linhas de uma consulta';
          }
          return null;
      }
@@ -8900,7 +9046,7 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..ec89d2a3b7928b40d24cbff8ff8b82b6
          </div>
      {{/if}}
 diff --git a/addon/components/template-builder/properties-panel.js b/addon/components/template-builder/properties-panel.js
-index c5be18e29860e8ecdd0dd266892428f64d348ae3..de388a7c1f0f20ef6583297425d26cefa47d079f 100644
+index c5be18e29860e8ecdd0dd266892428f64d348ae3..1d4bcc45be883d5cd5ddefa1d84e83ddcbef1bf8 100644
 --- a/addon/components/template-builder/properties-panel.js
 +++ b/addon/components/template-builder/properties-panel.js
 @@ -28,10 +28,10 @@ function normalizeEndpoint(raw) {
@@ -8916,29 +9062,33 @@ index c5be18e29860e8ecdd0dd266892428f64d348ae3..de388a7c1f0f20ef6583297425d26cef
      }
      return null;
  }
-@@ -61,11 +61,11 @@ function resolveResponsePath(body, path) {
+@@ -61,20 +61,20 @@ function resolveResponsePath(body, path) {
  
      for (const segment of segments) {
          if (cursor === null || typeof cursor !== 'object') {
 -            const at = walked.length ? `"${walked.join('.')}"` : 'the response body';
+-            return { error: `Response path "${full}" did not resolve — ${at} is ${describeValue(cursor)}, not an object.` };
 +            const at = walked.length ? `"${walked.join('.')}"` : 'o corpo da resposta';
-             return { error: `Response path "${full}" did not resolve — ${at} is ${describeValue(cursor)}, not an object.` };
++            return { error: `O caminho de resposta "${full}" não foi resolvido — ${at} é ${describeValue(cursor)}, não um objeto.` };
          }
          if (!(segment in cursor)) {
 -            const at = walked.length ? ` under "${walked.join('.')}"` : ' in the response';
+-            return { error: `Response path "${full}" did not resolve — there is no "${segment}"${at}.` };
 +            const at = walked.length ? ` under "${walked.join('.')}"` : ' na resposta';
-             return { error: `Response path "${full}" did not resolve — there is no "${segment}"${at}.` };
++            return { error: `O caminho de resposta "${full}" não foi resolvido — não existe "${segment}"${at}.` };
          }
          cursor = cursor[segment];
-@@ -73,7 +73,7 @@ function resolveResponsePath(body, path) {
+         walked.push(segment);
      }
  
      if (!Array.isArray(cursor)) {
 -        const at = full ? `at "${full}"` : 'in the response';
+-        return { error: `Expected an array of rows ${at}, got ${describeValue(cursor)}.` };
 +        const at = full ? `at "${full}"` : 'na resposta';
-         return { error: `Expected an array of rows ${at}, got ${describeValue(cursor)}.` };
++        return { error: `Esperava um array de linhas ${at}, mas veio ${describeValue(cursor)}.` };
      }
  
+     return { rows: cursor };
 @@ -246,13 +246,13 @@ export default class TemplateBuilderPropertiesPanelComponent extends Component {
  
      get fontWeightOptions() {
@@ -8994,6 +9144,15 @@ index c5be18e29860e8ecdd0dd266892428f64d348ae3..de388a7c1f0f20ef6583297425d26cef
              this.queryTest = { uuid, error: message, result: null };
          } finally {
              this.isTestingQuery = false;
+@@ -622,7 +622,7 @@ export default class TemplateBuilderPropertiesPanelComponent extends Component {
+             this.uploadedImageFilename = null;
+             /* istanbul ignore else -- notifications is an injected service, so it is always present */
+             if (this.notifications) {
+-                this.notifications.error(`Image upload failed: ${err.message}`);
++                this.notifications.error(`Falha no envio da imagem: ${err.message}`);
+             }
+         }
+     }
 @@ -637,8 +637,8 @@ export default class TemplateBuilderPropertiesPanelComponent extends Component {
  
      get shapeOptions() {
@@ -9315,7 +9474,7 @@ index 1cbaee78ee424de95d700f0ed4a81d816651df07..f18f04b0e6dea4e0827cd97b39c4d227
                          @size="xs"
                          @onClick={{this.save}}
 diff --git a/addon/components/template-builder/query-form.js b/addon/components/template-builder/query-form.js
-index e8511f36483782786cd810095384e0399554b9a1..7209b38cfafb0c48fa36f1cb91935ee9f0290efb 100644
+index e8511f36483782786cd810095384e0399554b9a1..8f2874d34dd3d70476bc3bccf4df6aa65272063f 100644
 --- a/addon/components/template-builder/query-form.js
 +++ b/addon/components/template-builder/query-form.js
 @@ -113,15 +113,15 @@ export default class TemplateBuilderQueryFormComponent extends Component {
@@ -9343,35 +9502,34 @@ index e8511f36483782786cd810095384e0399554b9a1..7209b38cfafb0c48fa36f1cb91935ee9
          ];
      }
  
-@@ -131,12 +131,12 @@ export default class TemplateBuilderQueryFormComponent extends Component {
+@@ -145,18 +145,18 @@ export default class TemplateBuilderQueryFormComponent extends Component {
  
-     /**
-      * Returns true when the condition operator requires a value input.
--     * Operators "null" and "not null" are unary — no value field is needed.
-+     * Operators "null" and "não nulo" are unary — no value field is needed.
-      * Used in the template to replace the {{#unless (or ...)}} pattern that
-      * violates the simple-unless lint rule.
-      */
-     showConditionValue(operator) {
--        return operator !== 'null' && operator !== 'not null';
-+        return operator !== 'null' && operator !== 'não nulo';
-     }
- 
-     // -------------------------------------------------------------------------
-@@ -152,11 +152,11 @@ export default class TemplateBuilderQueryFormComponent extends Component {
-             { value: '<', label: '< less than' },
-             { value: '<=', label: '≤ less or equal' },
-             { value: 'like', label: '~ contains' },
+     get conditionOperators() {
+         return [
+-            { value: '=', label: '= equals' },
+-            { value: '!=', label: '≠ not equals' },
+-            { value: '>', label: '> greater than' },
+-            { value: '>=', label: '≥ greater or equal' },
+-            { value: '<', label: '< less than' },
+-            { value: '<=', label: '≤ less or equal' },
+-            { value: 'like', label: '~ contains' },
 -            { value: 'not like', label: '!~ not contains' },
 -            { value: 'in', label: 'in list' },
 -            { value: 'not in', label: 'not in list' },
 -            { value: 'null', label: 'is null' },
 -            { value: 'not null', label: 'is not null' },
-+            { value: 'não como', label: '!~ not contains' },
++            { value: '=', label: '= igual' },
++            { value: '!=', label: '≠ diferente' },
++            { value: '>', label: '> maior que' },
++            { value: '>=', label: '≥ maior ou igual' },
++            { value: '<', label: '< menor que' },
++            { value: '<=', label: '≤ menor ou igual' },
++            { value: 'like', label: '~ contém' },
++            { value: 'not like', label: '!~ não contém' },
 +            { value: 'in', label: 'na lista' },
-+            { value: 'não em', label: 'não está na lista' },
++            { value: 'not in', label: 'não está na lista' },
 +            { value: 'null', label: 'é nulo' },
-+            { value: 'não nulo', label: 'não é nulo' },
++            { value: 'not null', label: 'não é nulo' },
          ];
      }
  
@@ -9628,7 +9786,7 @@ index 58519684546809a20a7d13ce4c8455a81481a2ad..65459f3dbae1af849c8e7fe58722486b
                      <Button
                          @type="primary"
 diff --git a/addon/components/template-builder/variable-picker.js b/addon/components/template-builder/variable-picker.js
-index 50282c428b1766325d3096a1c8f56ac072a99fe3..45ccc8f79c5971078c42f41f2340718746dabb7f 100644
+index 50282c428b1766325d3096a1c8f56ac072a99fe3..a868cc2b45adc4433b9d81f14c74ec96868b51da 100644
 --- a/addon/components/template-builder/variable-picker.js
 +++ b/addon/components/template-builder/variable-picker.js
 @@ -122,7 +122,7 @@ export default class TemplateBuilderVariablePickerComponent extends Component {
@@ -9655,12 +9813,12 @@ index 50282c428b1766325d3096a1c8f56ac072a99fe3..45ccc8f79c5971078c42f41f23407187
 -            { path: 'today', label: "Today's Date", type: 'date', example: '2025-03-03' },
 -            { path: 'year', label: 'Current Year', type: 'number', example: '2025' },
 +            { path: 'company.name', label: 'Nome da empresa', type: 'string', example: 'Acme Logistics' },
-+            { path: 'company.email', label: 'E-mail da empresa', type: 'string', example: 'hello@acme.com' },
++            { path: 'company.email', label: 'E-mail da empresa', type: 'string', example: 'contato@empresa.com.br' },
 +            { path: 'company.phone', label: 'Telefone da empresa', type: 'string', example: '+1 555 0100' },
-+            { path: 'company.address', label: 'Endereço da empresa', type: 'string', example: '123 Main St' },
++            { path: 'company.address', label: 'Endereço da empresa', type: 'string', example: 'Rua Principal, 123' },
 +            { path: 'company.logo', label: 'URL do logotipo da empresa', type: 'url', example: 'https://...' },
-+            { path: 'user.name', label: 'Usuário atual', type: 'string', example: 'John Doe' },
-+            { path: 'user.email', label: 'E-mail do usuário', type: 'string', example: 'john@acme.com' },
++            { path: 'user.name', label: 'Usuário atual', type: 'string', example: 'João Silva' },
++            { path: 'user.email', label: 'E-mail do usuário', type: 'string', example: 'joao@empresa.com.br' },
 +            { path: 'now', label: 'Data e hora atuais', type: 'datetime', example: '2025-03-03 14:00' },
 +            { path: 'today', label: "Data de hoje", type: 'date', example: '2025-03-03' },
 +            { path: 'year', label: 'Ano atual', type: 'number', example: '2025' },
@@ -9862,6 +10020,19 @@ index bb544832e8ab6b91b05057ab0f8f17656d088a3c..8acef6a7d92288897b6eaea19d37be1b
      @subtitle={{this.subtitle}}
      @showOnlineIndicator={{this.showOnlineIndicator}}
      @online={{this.online}}
+diff --git a/addon/components/user/pill.js b/addon/components/user/pill.js
+index 68813c0a19d5424f6c6336bb30e4d077c2dde4a5..6324ab98b7597eb39f2d6f839a9349363932d152 100644
+--- a/addon/components/user/pill.js
++++ b/addon/components/user/pill.js
+@@ -20,7 +20,7 @@ export default class UserPillComponent extends Component {
+ 
+         const email = get(this.resource ?? {}, 'email');
+ 
+-        return email ?? (this.resource ? 'No email' : '-');
++        return email ?? (this.resource ? 'Sem e-mail' : '-');
+     }
+ 
+     get showOnlineIndicator() {
 diff --git a/addon/components/widget/report.hbs b/addon/components/widget/report.hbs
 index 832fb7d46b1449d25532ee490844f2933e06f8ed..ed97c896bcfa802c8004c41b7c315c3dd6c2992c 100644
 --- a/addon/components/widget/report.hbs
@@ -9974,17 +10145,22 @@ index 258530310a576413315e95b697eed1d99e747932..6236859d8a7e1d4a1d71c6cda3a9ce71
              iconPrefix: 'fas',
              permission,
 diff --git a/addon/helpers/format-date-fns.js b/addon/helpers/format-date-fns.js
-index 8abfa0184ada0ab793bc6755d9c8beedbcc136c0..29b66ff65bd41577ff24a36ef176f63746b4887b 100644
+index 8abfa0184ada0ab793bc6755d9c8beedbcc136c0..5efe9c717f261fa16bd4a599a15b3bff0fbd5fbf 100644
 --- a/addon/helpers/format-date-fns.js
 +++ b/addon/helpers/format-date-fns.js
-@@ -1,5 +1,6 @@
+@@ -1,16 +1,18 @@
  import { helper } from '@ember/component/helper';
  import { parse, parseISO, format, isValid } from 'date-fns';
 +import ptBR from 'date-fns/locale/pt-BR';
  
  /* istanbul ignore next -- Glimmer always passes both the positional and named arguments to a
     helper, so this parameter default can never be reached from a template. */
-@@ -11,6 +12,7 @@ export default helper(function formatDateFns([input, fmt], hash = {}) {
+ export default helper(function formatDateFns([input, fmt], hash = {}) {
+     const formatString = typeof fmt === 'string' && fmt.length ? fmt : 'yyyy-MM-dd HH:mm';
+     const {
+-        inputFormat, // e.g. "yyyy-MM-dd HH:mm"
++        inputFormat, // ex.: "yyyy-MM-dd HH:mm"
+         locale, // a date-fns locale object
          fallback = '', // shown when parsing fails
          unix = false, // force numeric to be seconds since epoch
      } = hash;
@@ -10124,6 +10300,19 @@ index dcf426c350cdd0ecd43438595892c2ea4f7a4d35..cb90d1a863017db917a7087ed2cfef0a
      }
  
      /**
+diff --git a/addon/services/organizations.js b/addon/services/organizations.js
+index 33440da08408e39ec8b3905737255edf0ab9e7da..32f5410bdbda6b87f4caf2a3f66774e9da7a7b39 100644
+--- a/addon/services/organizations.js
++++ b/addon/services/organizations.js
+@@ -142,7 +142,7 @@ export default class OrganizationsService extends Service {
+         }
+ 
+         if (name) {
+-            next(this, () => this.notifications.success(`You are in ${name}`));
++            next(this, () => this.notifications.success(`Você está em ${name}`));
+         }
+     }
+ }
 diff --git a/addon/services/template-builder.js b/addon/services/template-builder.js
 index de404e19f7f509637b08ca4a3df8158a93bd5cb2..6fb9977d60659ba0c33fe69734abd1cb91fe100d 100644
 --- a/addon/services/template-builder.js
@@ -10142,9 +10331,22 @@ index de404e19f7f509637b08ca4a3df8158a93bd5cb2..6fb9977d60659ba0c33fe69734abd1cb
   *   }
   *   export default { initialize };
 diff --git a/addon/utils/comment-list.js b/addon/utils/comment-list.js
-index e07fbbe5105806de44ea3c403ca2f513fb08bd39..2e63021c276c936a87a4a6bafcba75bfa1a7a770 100644
+index e07fbbe5105806de44ea3c403ca2f513fb08bd39..80aac9d3980cb60e24bd7e7ce8b963110af708eb 100644
 --- a/addon/utils/comment-list.js
 +++ b/addon/utils/comment-list.js
+@@ -20,10 +20,10 @@ export function commentTime(value, now = new Date()) {
+     }
+     const minutes = differenceInMinutes(now, at);
+     if (minutes < 1) {
+-        return 'just now';
++        return 'agora mesmo';
+     }
+     if (minutes < 60) {
+-        return `${minutes} min ago`;
++        return `${minutes} min atrás`;
+     }
+     return isSameDay(at, now) ? format(at, 'HH:mm') : format(at, isSameYear(at, now) ? 'd MMM, HH:mm' : 'd MMM yyyy, HH:mm');
+ }
 @@ -31,10 +31,10 @@ export function commentTime(value, now = new Date()) {
  export function commentDay(value, now = new Date()) {
      const at = timeOf(value);
@@ -10168,7 +10370,7 @@ index e07fbbe5105806de44ea3c403ca2f513fb08bd39..2e63021c276c936a87a4a6bafcba75bf
  
  export function isEdited(comment) {
 diff --git a/addon/utils/filter-query.js b/addon/utils/filter-query.js
-index 974c0076dee3edf51f8f2c1354b2d471452815dc..7d436c308decbd520bf6f2ca657b9781d25e78ee 100644
+index 974c0076dee3edf51f8f2c1354b2d471452815dc..9cff52b2a4911e20a16190aeebd6275326b013d6 100644
 --- a/addon/utils/filter-query.js
 +++ b/addon/utils/filter-query.js
 @@ -22,21 +22,21 @@ import { format } from 'date-fns';
@@ -10190,12 +10392,12 @@ index 974c0076dee3edf51f8f2c1354b2d471452815dc..7d436c308decbd520bf6f2ca657b9781
 -    'starts-with': { id: 'starts-with', label: 'starts with', suffix: '_like' },
 -    'is-empty': { id: 'is-empty', label: 'is empty', suffix: '_isNull', valueless: true },
 -    'is-not-empty': { id: 'is-not-empty', label: 'is not empty', suffix: '_isNotNull', valueless: true },
-+    is: { id: 'é', label: 'é', suffix: '' },
++    is: { id: 'is', label: 'é', suffix: '' },
 +    matches: { id: 'matches', label: 'corresponde', suffix: '' },
 +    'any-of': { id: 'any-of', label: 'é qualquer um de', suffix: '' },
 +    within: { id: 'within', label: 'está dentro de', suffix: '' },
 +    between: { id: 'between', label: 'está entre', suffix: '' },
-+    not: { id: 'não', label: 'não é', suffix: '_not' },
++    not: { id: 'not', label: 'não é', suffix: '_not' },
 +    in: { id: 'in', label: 'é qualquer um de', suffix: '_in' },
 +    'not-in': { id: 'not-in', label: 'não é nenhum de', suffix: '_notIn' },
 +    gt: { id: 'gt', label: 'é maior que', suffix: '_gt' },
@@ -10208,15 +10410,6 @@ index 974c0076dee3edf51f8f2c1354b2d471452815dc..7d436c308decbd520bf6f2ca657b9781
  });
  
  /** The default operator for each built-in filter component. */
-@@ -90,7 +90,7 @@ export function defaultOperatorOf(column) {
-         return { ...own, suffix: '' };
-     }
- 
--    const id = DEFAULT_OPERATOR_BY_COMPONENT[column?.filterComponent] ?? 'is';
-+    const id = DEFAULT_OPERATOR_BY_COMPONENT[column?.filterComponent] ?? 'é';
-     return OPERATORS[id];
- }
- 
 diff --git a/addon/utils/format-date.js b/addon/utils/format-date.js
 index 219aec8ef82546522f54989b0064168f932a9637..60c8080bc04b763ce05abca31d941498da0fb496 100644
 --- a/addon/utils/format-date.js
@@ -10255,6 +10448,19 @@ index 7a2aebb74650229347578c4852649c1a7f789a30..0759cc475c303fd76c5fbee3b5a3e997
  export default function getCurrency(code, options = {}) {
      const includeHidden = options.includeHidden === true;
      const availableCurrencies = includeHidden ? currencies : currencies.filter((currency) => !currency.hidden);
+diff --git a/addon/utils/is-image-file.js b/addon/utils/is-image-file.js
+index 5c020cb93907cdf13333a598e00f00eec91eed32..2ebc194f15cff4e2563575518ff9947930a39bfe 100644
+--- a/addon/utils/is-image-file.js
++++ b/addon/utils/is-image-file.js
+@@ -3,7 +3,7 @@ export default function isImageFile(file) {
+ 
+     // MIME (most reliable if provided)
+     const mime = (file.content_type || file.type || '').toLowerCase();
+-    if (mime.startsWith('image/')) return true; // e.g., "image/png"
++    if (mime.startsWith('image/')) return true; // ex.: "image/png"
+     // Some services mislabel images as octet-stream; fall through if so.
+ 
+     // data: URL (base64 inline)
 diff --git a/addon/utils/keyboard-shortcuts.js b/addon/utils/keyboard-shortcuts.js
 index 8333efb14c9c16ebf0867ac5f1f52361d34668e0..05ce33a84a412894365f089c19e20847f06883a4 100644
 --- a/addon/utils/keyboard-shortcuts.js
@@ -10381,22 +10587,34 @@ index 0bf1011bceb87abf2937df65e5d8310d930536bf..48dd3b46a36d75d118bb0a857d830a4b
  
  export default mapReportExecution;
 diff --git a/addon/utils/resource-descriptors/core.js b/addon/utils/resource-descriptors/core.js
-index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..6ec8441ad3cd15d6909b4c00a196a4d95575530c 100644
+index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..0b861bff071270a065ec7c330ff70d9c1d47dcc3 100644
 --- a/addon/utils/resource-descriptors/core.js
 +++ b/addon/utils/resource-descriptors/core.js
-@@ -117,10 +117,10 @@ export function buildCoreResourceDescriptors() {
+@@ -116,11 +116,11 @@ export function buildCoreResourceDescriptors() {
+             status: (user) => first(user, 'status', 'session_status'),
              selectDetails: (user) => [first(user, 'email'), first(user, 'phone')],
              facts: (user) => [
-                 { labelKey: 'resource-summary.facts.email', label: 'Email', value: first(user, 'email') },
+-                { labelKey: 'resource-summary.facts.email', label: 'Email', value: first(user, 'email') },
 -                { labelKey: 'resource-summary.facts.phone', label: 'Phone', value: first(user, 'phone') },
++                { labelKey: 'resource-summary.facts.email', label: 'E-mail', value: first(user, 'email') },
 +                { labelKey: 'resource-summary.facts.phone', label: 'Telefone', value: first(user, 'phone') },
                  { labelKey: 'resource-summary.facts.role', label: 'Role', value: first(user, 'role_name', 'role.name', 'type') },
-                 { labelKey: 'resource-summary.facts.company', label: 'Company', value: first(user, 'company_name', 'company.name') },
+-                { labelKey: 'resource-summary.facts.company', label: 'Company', value: first(user, 'company_name', 'company.name') },
 -                { labelKey: 'resource-summary.facts.last-seen', label: 'Last seen', value: get(user, 'last_seen_at') ?? get(user, 'last_login') ?? get(user, 'created_at'), format: 'date' },
++                { labelKey: 'resource-summary.facts.company', label: 'Empresa', value: first(user, 'company_name', 'company.name') },
 +                { labelKey: 'resource-summary.facts.last-seen', label: 'Visto por último', value: get(user, 'last_seen_at') ?? get(user, 'last_login') ?? get(user, 'created_at'), format: 'date' },
                  { labelKey: 'resource-summary.facts.status', label: 'Status', value: first(user, 'status', 'session_status'), format: 'humanize' },
              ],
          },
+@@ -145,7 +145,7 @@ export function buildCoreResourceDescriptors() {
+                     value: first(company, 'owner.name', 'owner_name'),
+                 },
+                 { labelKey: 'resource-summary.facts.members', label: 'Members', value: count(company, 'users', 'users_count') },
+-                { labelKey: 'resource-summary.facts.country', label: 'Country', value: first(company, 'country') },
++                { labelKey: 'resource-summary.facts.country', label: 'País', value: first(company, 'country') },
+                 { labelKey: 'resource-summary.facts.timezone', label: 'Timezone', value: first(company, 'timezone') },
+                 { labelKey: 'resource-summary.facts.status', label: 'Status', value: first(company, 'status'), format: 'humanize' },
+             ],
 @@ -165,9 +165,9 @@ export function buildCoreResourceDescriptors() {
              image: () => ({ icon: 'users' }),
              selectDetails: (group) => [first(group, 'description')],
@@ -10423,8 +10641,9 @@ index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..6ec8441ad3cd15d6909b4c00a196a4d9
              selectDetails: (file) => [first(file, 'content_type', 'type'), typeof get(file, 'file_size') === 'number' ? get(file, 'file_size') : null].filter(present),
              facts: (file) => [
 -                { labelKey: 'resource-summary.facts.type', label: 'Type', value: first(file, 'content_type', 'type') },
+-                { labelKey: 'resource-summary.facts.size', label: 'Size', value: get(file, 'file_size'), format: 'bytes' },
 +                { labelKey: 'resource-summary.facts.type', label: 'Tipo', value: first(file, 'content_type', 'type') },
-                 { labelKey: 'resource-summary.facts.size', label: 'Size', value: get(file, 'file_size'), format: 'bytes' },
++                { labelKey: 'resource-summary.facts.size', label: 'Tamanho', value: get(file, 'file_size'), format: 'bytes' },
                  {
                      labelKey: 'resource-summary.facts.uploader',
 -                    label: 'Uploaded by',
@@ -10502,10 +10721,10 @@ index 7ba1cd18a20fc2230b1209a2cd5109e5182aec22..29c25c42f5577266978d6607e952e3ed
          'vat',
 diff --git a/addon/utils/status-labels.js b/addon/utils/status-labels.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..cae25a748b9ee05be69c96f3e1f4c435e1ad543e
+index 0000000000000000000000000000000000000000..2d17d52fcce609b34f40d1b9807f38681c6c7b81
 --- /dev/null
 +++ b/addon/utils/status-labels.js
-@@ -0,0 +1,54 @@
+@@ -0,0 +1,114 @@
 +/**
 + * Rótulos PT-BR para códigos de status/tipo exibidos em selos e células humanizadas.
 + * O console Nexus opera em pt-BR; códigos desconhecidos seguem o comportamento antigo.
@@ -10554,6 +10773,66 @@ index 0000000000000000000000000000000000000000..cae25a748b9ee05be69c96f3e1f4c435
 +    sold: 'Vendido',
 +    stolen: 'Roubado',
 +    retired: 'Aposentado',
++    asset: 'Ativo',
++    liability: 'Passivo',
++    equity: 'Patrimônio líquido',
++    revenue: 'Receita',
++    expense: 'Despesa',
++    posted: 'Lançado',
++    voided: 'Anulado',
++    frozen: 'Congelado',
++    suspended: 'Suspenso',
++    general: 'Geral',
++    standard: 'Padrão',
++    adjustment: 'Ajuste',
++    adjusting: 'Ajuste',
++    closing: 'Encerramento',
++    reversing: 'Estorno',
++    opening: 'Abertura',
++    payment: 'Pagamento',
++    refund: 'Reembolso',
++    deposit: 'Depósito',
++    withdrawal: 'Saque',
++    transfer: 'Transferência',
++    wallet_transfer: 'Transferência entre carteiras',
++    wallet_deposit: 'Depósito em carteira',
++    wallet_withdrawal: 'Saque da carteira',
++    invoice_payment: 'Pagamento de fatura',
++    invoice_refund: 'Reembolso de fatura',
++    wallet_credit: 'Crédito em carteira',
++    wallet_debit: 'Débito em carteira',
++    payout: 'Repasse',
++    fee: 'Tarifa',
++    credit: 'Crédito',
++    debit: 'Débito',
++    card: 'Cartão',
++    bank_transfer: 'Transferência bancária',
++    cash: 'Dinheiro',
++    credit_card: 'Cartão de crédito',
++    debit_card: 'Cartão de débito',
++    other: 'Outro',
++    company: 'Empresa',
++    driver: 'Motorista',
++    customer: 'Cliente',
++    user: 'Usuário',
++    company_wallet: 'Carteira da empresa',
++    driver_wallet: 'Carteira do motorista',
++    customer_wallet: 'Carteira do cliente',
++    user_wallet: 'Carteira do usuário',
++    taler: 'Taler',
++    stripe: 'Stripe',
++    qpay: 'QPay',
++    production: 'Produção',
++    live: 'Produção',
++    sandbox: 'Ambiente de teste',
++    test: 'Teste',
++    queued: 'Na fila',
++    running: 'Importando',
++    matched: 'Correspondido',
++    unmatched: 'Não conciliado',
++    ignored: 'Ignorado',
++    portrait: 'Retrato',
++    landscape: 'Paisagem',
 +};
 +
 +export function localizedStatus(value) {
