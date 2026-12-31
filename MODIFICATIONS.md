@@ -28,19 +28,27 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   Também os 5 toasts de controllers ativos (`notifications.js`, `settings/index.js`, `settings/notifications.js`,
   `account/index.js`, `settings/auth.js`) e `settings.map.map-section-help` ("widget Mapa da frota ao vivo").
 - Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
-  registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): traduz os
-  literais ingleses hardcoded nas telas ativas do engine (257 `.hbs`/1.878 literais visíveis + 185 strings
-  em branches `{{if ...}}`), o toast do controller `settings/notifications.js`
-  ("Configurações de notificação salvas com sucesso.") e os textos visíveis hardcoded de `addon/extension.js`:
-  nomes/descrições/categorias dos widgets (ex.: "Live Fleet Map" → "Mapa da frota ao vivo"), título do
-  registro inicial ("Pedidos · Mapa"), descrição do menu de cabeçalho, os 10 atalhos (títulos e descrições),
-  título/descrição/rótulos de configurações/palavras-chave do app do motorista, itens de menu
-  "Rastrear pedido"/"Rastrear"/"Rastreamento da empresa"/"Inspeção" e os rótulos de grupo do flyout
-  (Painel/Operações/Motoristas/Aplicativos/Organização/Dados); nenhum nome de rota/atalho/ícone/chave i18n é alterado.
-  Cobre os 195 literais/80 `.hbs` apontados pelo Design UX, o toast do engine e os resíduos V-02 apontados pelo
-  RQA; gerado por `pnpm patch`/`pnpm patch-commit`. Os blocos `{{!-- ... --}}` comentados de
-  `components/customer/order-form.hbs` e `components/modals/order-route-form.hbs` foram restaurados ao original
-  (`@disabled`, `@permission="fleet-ops create order"`), eliminando o achado O4 do parecer de Segurança.
+  registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): tradução PT-BR dos
+  textos visíveis hardcoded do engine, sem tocar identificadores de código. Cobre:
+  (a) 250 `.hbs` (literais visíveis e branches `{{if ...}}`) — mantendo intactos `@name` de `FileUpload`/`UploadButton`
+  (fila de upload: `files`, `photos`/`Photos`, `serviceQuote`, `contact-photo`, `order-details-files`, `order-update-proof`,
+  `orchestrator-import`, `orchestrator-import-sheet`, `issue-files`), `name` de inputs radio (`fleetops-late-fit`,
+  `tp-channel`, `vehicle-papers-kind-ends`, `vehicle-papers-kind-needed`) e os comentários `{{!-- ... --}}` originais
+  (`@disabled`/`@permission="fleet-ops create order"` em `customer/order-form.hbs` e `modals/order-route-form.hbs`);
+  (b) 304 `.js` do engine — toasts/notificações (`notifications.*`/`notify.*`), títulos, rótulos, descrições,
+  placeholders, mensagens de estado vazio/erro e ações de modais (`title`, `label`, `description`, `text`, `message`,
+  `hint`, `helpText`, `placeholder`, `acceptButtonText`, `declineButtonText`, `primaryText`, `secondaryText`,
+  `filterLabel`, `filterComponentPlaceholder`, `body`, `error` etc.) e listas/opções visíveis (`fleet-ops-options.js`:
+  `label`/`description` de tipos/status/habilidades, preservando `value`); inclui `addon/extension.js` (widgets, menu de
+  cabeçalho, atalhos, itens de menu, rótulos do flyout) e `addon/controllers/settings/notifications.js`;
+  (c) correções de tradução D-03: "Play" → "Reproduzir", "Fall back to Google" → "Usar Google como alternativa",
+  placeholder de endereço PT-BR ("Av. Paulista, 1000, São Paulo"), "History" → "Histórico", "Spend" → "Gastos",
+  "Assignee" → "Responsável", "Trim" → "Acabamento", "Class" → "Classe", "Earliest/Latest" → "Mais cedo/Mais tarde",
+  "Request timeout" → "Tempo limite da solicitação", "Lookup Order" → "Consultar pedido", "Review" → "Revisar/Revisão",
+  "Order" (coluna) → "Pedido".
+  Nenhum nome de rota/atalho/ícone/chave i18n/valor de opção/permissão é alterado; parâmetros `@for`/`@accept`/`@permission`
+  preservados. Cobre os 195 literais/80 `.hbs`, o toast do engine, os 210 literais/86 `.js` apontados pelo Design/RQA
+  (D-02) e os achados D-01/D-03; gerado por `pnpm patch`/`pnpm patch-commit`.
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
