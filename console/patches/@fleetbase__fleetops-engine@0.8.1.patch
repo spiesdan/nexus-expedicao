@@ -10836,15 +10836,17 @@ index 5b9b73f096edf70e69359d3a09c3dd5b5a4bcfef..c4133e15e2cbe5d91dd5872e1c871cc9
          <ModelSelect
 diff --git a/addon/components/nexus-p41/panel.hbs b/addon/components/nexus-p41/panel.hbs
 new file mode 100644
-index 0000000000000000000000000000000000000000..2cdd1e607be09fabbc054d775479318d1d624e7c
+index 0000000000000000000000000000000000000000..2a41642d1bf7b13c5a4864bc1dec76dea15e331a
 --- /dev/null
 +++ b/addon/components/nexus-p41/panel.hbs
-@@ -0,0 +1,767 @@
+@@ -0,0 +1,773 @@
 +{{! P4.1 UI/F2 — 7 complementos da Expedição enxertados no fluxo do console (AD-P4.1-02..08). }}
 +<section
 +    class="nexus-p41"
 +    data-test-nexus-p41={{this.contexto}}
 +    aria-label="Complementos da Expedição"
++    {{did-insert this.prepararDialogHost}}
++    {{will-destroy this.limparDialogHost}}
 +    {{did-update this.carregar @manifestId}}
 +    {{did-update this.carregar @order.id}}
 +>
@@ -11485,6 +11487,8 @@ index 0000000000000000000000000000000000000000..2cdd1e607be09fabbc054d775479318d
 +        </section>
 +    {{/if}}
 +
++    {{#if this.dialogHost}}
++        {{#in-element this.dialogHost insertBefore=null}}
 +    {{#if this.dialogoConciliarAberto}}
 +        <div class="nexus-p41-modal-backdrop" role="presentation">
 +            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-conciliar-title" tabindex="-1" data-test-p41-dialogo-conciliar {{did-insert this.focarModal}} {{on "keydown" this.tratarTecladoModal}}>
@@ -11606,13 +11610,15 @@ index 0000000000000000000000000000000000000000..2cdd1e607be09fabbc054d775479318d
 +            </div>
 +        </div>
 +    {{/if}}
++        {{/in-element}}
++    {{/if}}
 +</section>
 diff --git a/addon/components/nexus-p41/panel.js b/addon/components/nexus-p41/panel.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..3da881df7290cf250f973d6365cfb1313248cf73
+index 0000000000000000000000000000000000000000..5b62574803e7ca7c98d836dcd29b8aa3389f9a7a
 --- /dev/null
 +++ b/addon/components/nexus-p41/panel.js
-@@ -0,0 +1,1154 @@
+@@ -0,0 +1,1176 @@
 +/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.1 UI/F2). */
 +import Component from '@glimmer/component';
 +import { tracked } from '@glimmer/tracking';
@@ -11720,6 +11726,8 @@ index 0000000000000000000000000000000000000000..3da881df7290cf250f973d6365cfb131
 +    @tracked conciliacao = null;
 +    @tracked mapasFalhos = {};
 +    @tracked gatilhoFoco = null;
++    @tracked dialogHost = null;
++    _dialogHost = null;
 +    @tracked confirmacoesForm = {};
 +    @tracked errosConfirmacao = {};
 +    @tracked erroConciliacao = null;
@@ -12618,6 +12626,26 @@ index 0000000000000000000000000000000000000000..3da881df7290cf250f973d6365cfb131
 +                primeiro.focus();
 +            }
 +        });
++    }
++
++    @action
++    prepararDialogHost() {
++        if (typeof document === 'undefined') return;
++        if (!this._dialogHost || !this._dialogHost.isConnected) {
++            const host = document.createElement('div');
++            host.className = 'nexus-p41-dialog-host';
++            host.setAttribute('data-test-p41-dialog-host', '');
++            document.body.appendChild(host);
++            this._dialogHost = host;
++        }
++        this.dialogHost = this._dialogHost;
++    }
++
++    @action
++    limparDialogHost() {
++        if (this._dialogHost?.parentNode) this._dialogHost.parentNode.removeChild(this._dialogHost);
++        this._dialogHost = null;
++        this.dialogHost = null;
 +    }
 +
 +    @action

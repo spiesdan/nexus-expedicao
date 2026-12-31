@@ -611,10 +611,16 @@
     height: 72px;
 }
 
+.nexus-p41-dialog-host,
+.nexus-p41-modal-backdrop,
+.nexus-p41-modal-backdrop * {
+    box-sizing: border-box;
+}
+
 .nexus-p41-modal-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 90;
+    z-index: 1060;
     display: flex;
     align-items: center;
     justify-content: center;

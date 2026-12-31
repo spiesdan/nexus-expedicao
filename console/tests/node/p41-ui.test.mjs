@@ -224,6 +224,10 @@ test('correções de Design: busca sem contradição, fallback em erro de imagem
     assert.match(panelSource, /devolverFoco\(\)[\s\S]{0,260}this\.gatilhoFoco/);
     assert.match(hbs, /this\.tratarTecladoModal/);
     assert.doesNotMatch(panelSource, /this\.fecharComEsc/);
+    assert.match(hbs, /\{\{did-insert this\.prepararDialogHost\}\}/);
+    assert.match(hbs, /\{\{#in-element this\.dialogHost insertBefore=null\}\}/);
+    assert.match(panelSource, /prepararDialogHost\(\)/);
+    assert.match(panelSource, /limparDialogHost\(\)/);
 });
 
 test('rotas F1/F2 do BFF: leitura paralela por bloco, ordem e cabeçalhos de mutação', async () => {
