@@ -3187,7 +3187,7 @@ index dfad158b6839904b8d42f9cf2125d5b86b7e566b..4d71050f3d7fb3bd1dae754cfb7aac3f
  
      @action closeTab() {
 diff --git a/addon/components/layout/header.js b/addon/components/layout/header.js
-index 98f8bbb3899edf295e4747e20f7ba8d9ddfb472e..7930f570d81898853ddd3a2cc510e5437f5ce0a5 100644
+index 98f8bbb3899edf295e4747e20f7ba8d9ddfb472e..cbe3ed375ad5af958a70c1fe7d33382df81d65ed 100644
 --- a/addon/components/layout/header.js
 +++ b/addon/components/layout/header.js
 @@ -91,19 +91,19 @@ export default class LayoutHeaderComponent extends Component {
@@ -3274,21 +3274,20 @@ index 98f8bbb3899edf295e4747e20f7ba8d9ddfb472e..7930f570d81898853ddd3a2cc510e543
              });
          }
  
-@@ -240,7 +240,7 @@ export default class LayoutHeaderComponent extends Component {
+@@ -240,23 +240,15 @@ export default class LayoutHeaderComponent extends Component {
                  id: 'discord',
                  href: 'https://discord.gg/MJQgxHwN',
                  target: '_discord',
 -                text: 'Join Discord Community',
-+                text: 'Entrar na comunidade Discord',
-                 icon: 'arrow-up-right-from-square',
-             },
-             {
-@@ -248,15 +248,15 @@ export default class LayoutHeaderComponent extends Component {
-                 wrapperClass: 'support-user-nav-item',
-                 href: 'https://github.com/fleetbase/fleetbase/issues',
-                 target: '_support',
+-                icon: 'arrow-up-right-from-square',
+-            },
+-            {
+-                id: 'support-user-nav-item',
+-                wrapperClass: 'support-user-nav-item',
+-                href: 'https://github.com/fleetbase/fleetbase/issues',
+-                target: '_support',
 -                text: 'Help & Support',
-+                text: 'Ajuda e suporte',
++                text: 'Entrar na comunidade Discord',
                  icon: 'arrow-up-right-from-square',
              },
              {
@@ -3302,7 +3301,7 @@ index 98f8bbb3899edf295e4747e20f7ba8d9ddfb472e..7930f570d81898853ddd3a2cc510e543
              },
          ];
  
-@@ -290,7 +290,7 @@ export default class LayoutHeaderComponent extends Component {
+@@ -290,7 +282,7 @@ export default class LayoutHeaderComponent extends Component {
              },
              {
                  href: 'javascript:;',
@@ -4691,7 +4690,7 @@ index b3182b41f265dc604957bc4871a71333ce3f7965..0e85da5c5b8b604174276541f01aadd1
  
  const NEXT_KEYS = ['ArrowRight', 'ArrowDown'];
 diff --git a/addon/components/layout/whats-new.hbs b/addon/components/layout/whats-new.hbs
-index a237839748c954bbdcd2acddceac34cf05af16b3..d416f77f642c9440b91e9e94763a804b6df3adbd 100644
+index a237839748c954bbdcd2acddceac34cf05af16b3..f9611d766cdf008621e09ffaa58a92adb9105dc8 100644
 --- a/addon/components/layout/whats-new.hbs
 +++ b/addon/components/layout/whats-new.hbs
 @@ -15,11 +15,11 @@
@@ -4708,62 +4707,105 @@ index a237839748c954bbdcd2acddceac34cf05af16b3..d416f77f642c9440b91e9e94763a804b
                  </header>
                  <div class="fb-whats-new-body">
                      {{#if this.isLoading}}
-@@ -38,16 +38,16 @@
+@@ -38,16 +38,12 @@
                                  </span>
                              </div>
                          {{else}}
 -                            <p class="fb-whats-new-status" data-test-whats-new-error>This release has no highlights. The full changelog is on GitHub.</p>
-+                            <p class="fb-whats-new-status" data-test-whats-new-error>Esta versão não tem destaques. O registro completo de alterações está no GitHub.</p>
++                            <p class="fb-whats-new-status" data-test-whats-new-error>Esta versão não tem destaques. O histórico de versões remoto está desativado nesta instalação.</p>
                          {{/each}}
                      {{/if}}
                  </div>
                  <footer class="fb-whats-new-footer">
-                     <a href={{or this.release.url this.changelogUrl}} target="_blank" rel="noopener noreferrer" class="fb-whats-new-link" data-test-whats-new-changelog>
+-                    <a href={{or this.release.url this.changelogUrl}} target="_blank" rel="noopener noreferrer" class="fb-whats-new-link" data-test-whats-new-changelog>
 -                        Full changelog
-+                        Registro completo de alterações
-                         <FaIcon @icon="arrow-up-right-from-square" />
-                     </a>
+-                        <FaIcon @icon="arrow-up-right-from-square" />
+-                    </a>
 -                    <button type="button" class="fb-whats-new-done" data-test-whats-new-done {{on "click" this.close}}>Got it</button>
 +                    <button type="button" class="fb-whats-new-done" data-test-whats-new-done {{on "click" this.close}}>Entendi</button>
                  </footer>
              </section>
          </div>
 diff --git a/addon/components/layout/whats-new.js b/addon/components/layout/whats-new.js
-index 6ba3f126c9a08f2e6bb453eabdd17c2c7466f7ff..48e596a1cc0f17c5f8694d890e2e2e712cfcb87a 100644
+index 6ba3f126c9a08f2e6bb453eabdd17c2c7466f7ff..15b4bb281c3cd19c97c2825314c8841a4b0a9633 100644
 --- a/addon/components/layout/whats-new.js
 +++ b/addon/components/layout/whats-new.js
-@@ -10,7 +10,7 @@ export const RELEASES_URL = 'https://api.github.com/repos/fleetbase/fleetbase/re
- export const CHANGELOG_URL = 'https://github.com/fleetbase/fleetbase/releases';
+@@ -2,21 +2,13 @@ import Component from '@glimmer/component';
+ import { tracked } from '@glimmer/tracking';
+ import { action } from '@ember/object';
+ import { guidFor } from '@ember/object/internals';
+-import { parseRelease } from '../../utils/release-notes';
  
+ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+ 
+-export const RELEASES_URL = 'https://api.github.com/repos/fleetbase/fleetbase/releases?per_page=1';
+-export const CHANGELOG_URL = 'https://github.com/fleetbase/fleetbase/releases';
+-
  /**
 - * `Layout::WhatsNew` — the "What's new" dialog (K7): the latest release's
-+ * `Layout::WhatsNew` — the "Novidades" dialog (K7): the latest release's
-  * version, date and tagline over a gradient, then its highlights tagged New,
-  * Improved or Fixed, a link to the full changelog and "Got it". Esc, ×,
-  * "Got it" or a click on the backdrop close it.
-@@ -33,7 +33,7 @@ export default class LayoutWhatsNewComponent extends Component {
+- * version, date and tagline over a gradient, then its highlights tagged New,
+- * Improved or Fixed, a link to the full changelog and "Got it". Esc, ×,
+- * "Got it" or a click on the backdrop close it.
+- *
+- * - `@isOpen` opens it; `@onClose()` is called when it closes.
+- * - `@fetch` replaces `window.fetch` (tests).
++ * `Layout::WhatsNew` — o diálogo "Novidades" (K7) desta instalação.
++ * A consulta remota de releases foi removida (B-08): o histórico de versões
++ * remoto fica desativado e o diálogo mostra apenas o aviso local.
+  */
+ export default class LayoutWhatsNewComponent extends Component {
+     @tracked release = null;
+@@ -24,16 +16,15 @@ export default class LayoutWhatsNewComponent extends Component {
+     @tracked loadError = null;
  
-     /** "WHAT'S NEW · v0.9.3 · 4 DEC" */
+     titleId = `${guidFor(this)}-title`;
+-    changelogUrl = CHANGELOG_URL;
+ 
+     /** Where the dialog renders: the document body. */
+     get destination() {
+         return document.body;
+     }
+ 
+-    /** "WHAT'S NEW · v0.9.3 · 4 DEC" */
++    /** "Novidades · v0.9.3 · 4 DEC" (sem release remoto, só "Novidades"). */
      get kicker() {
 -        const parts = ["What's new"];
-+        const parts = ["Novidades"];
++        const parts = ['Novidades'];
          if (this.release?.version) parts.push(this.release.version);
          if (this.release?.date) {
              const date = new Date(this.release.date);
-@@ -58,11 +58,11 @@ export default class LayoutWhatsNewComponent extends Component {
-             })
-             .then((releases) => {
-                 this.release = parseRelease(Array.isArray(releases) ? releases[0] : null);
+@@ -44,29 +35,9 @@ export default class LayoutWhatsNewComponent extends Component {
+ 
+     @action load(element) {
+         element.focus();
+-        // A reopen keeps the release already loaded.
+         if (this.release) return;
+-
+-        this.isLoading = true;
+-        this.loadError = null;
+-        const fetcher = this.args.fetch ?? window.fetch.bind(window);
+-
+-        return fetcher(RELEASES_URL)
+-            .then((response) => {
+-                if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+-                return response.json();
+-            })
+-            .then((releases) => {
+-                this.release = parseRelease(Array.isArray(releases) ? releases[0] : null);
 -                if (!this.release) this.loadError = 'There are no releases yet.';
-+                if (!this.release) this.loadError = 'Ainda não há versões publicadas.';
-             })
-             .catch(() => {
-                 // GitHub allows 60 unauthenticated requests an hour per IP.
+-            })
+-            .catch(() => {
+-                // GitHub allows 60 unauthenticated requests an hour per IP.
 -                this.loadError = 'The release notes could not be loaded. The full changelog is on GitHub.';
-+                this.loadError = 'Não foi possível carregar as notas de versão. O registro completo de alterações está no GitHub.';
-             })
-             .finally(() => {
-                 this.isLoading = false;
+-            })
+-            .finally(() => {
+-                this.isLoading = false;
+-            });
++        this.isLoading = false;
++        this.loadError = 'O histórico de versões remoto está desativado nesta instalação.';
+     }
+ 
+     @action onKeydown(event) {
 diff --git a/addon/components/layout/window.hbs b/addon/components/layout/window.hbs
 index baad648f67eac2548c58cd95d1d7ef1719e7764d..88fafc92e46826a9989fc9fa1aff7d3c39358eb0 100644
 --- a/addon/components/layout/window.hbs
@@ -5349,18 +5391,61 @@ index 7be29929187c59f1bfbecb67d4ef99d6056e08d5..568729eba44c5bb79fad4565a3528bb5
                  </div>
              </div>
 diff --git a/addon/components/modals/changelog.js b/addon/components/modals/changelog.js
-index a26c5b172566fd9c0cd5616926f31cd38c916d4f..e3a5ea795f9f2970665cf06266b91f938de94e96 100644
+index a26c5b172566fd9c0cd5616926f31cd38c916d4f..aec1a42fe8bbe8c5b11d7f67e730bfb0181f7a10 100644
 --- a/addon/components/modals/changelog.js
 +++ b/addon/components/modals/changelog.js
-@@ -38,7 +38,7 @@ export default class ModalsChangelogComponent extends Component {
-                 // one on every open, so a rate-limit response is routine. Without this the
-                 // rejection is unhandled and the modal is left blank with no explanation.
-                 this.releases = [];
+@@ -1,15 +1,9 @@
+ import Component from '@glimmer/component';
+ import { tracked } from '@glimmer/tracking';
+-import { action } from '@ember/object';
+ 
+ export default class ModalsChangelogComponent extends Component {
+-    // loadRepositoryReleases() runs from the constructor and assigns all three before the
+-    // template that reads them is rendered.
+-    /* istanbul ignore next */
+     @tracked releases = [];
+-    /* istanbul ignore next */
+     @tracked isLoading = false;
+-    /* istanbul ignore next */
+     @tracked loadError = null;
+ 
+     constructor() {
+@@ -17,31 +11,9 @@ export default class ModalsChangelogComponent extends Component {
+         this.loadRepositoryReleases();
+     }
+ 
+-    @action loadRepositoryReleases() {
+-        this.isLoading = true;
+-        this.loadError = null;
+-
+-        return fetch('https://api.github.com/repos/fleetbase/fleetbase/releases')
+-            .then((response) => response.json())
+-            .then((releases) => {
+-                this.releases = (releases ?? []).map((release) => {
+-                    // GitHub permits an empty release description, in which case `body` is
+-                    // null. And `String.replace` with a string pattern strips the FIRST match
+-                    // anywhere in the line, not a leading bullet — "Fixed drag-and-drop" used
+-                    // to render as "Fixed dragand-drop".
+-                    release.changes = (release.body ?? '').split('\n').map((line) => line.replace(/^\s*[-*]\s*/, '').trim());
+-                    return release;
+-                });
+-            })
+-            .catch((error) => {
+-                // Unauthenticated GitHub allows 60 requests/hour per IP and this modal fires
+-                // one on every open, so a rate-limit response is routine. Without this the
+-                // rejection is unhandled and the modal is left blank with no explanation.
+-                this.releases = [];
 -                this.loadError = error?.message ?? 'Unable to load the changelog.';
-+                this.loadError = error?.message ?? 'Não foi possível carregar o registro de alterações.';
-             })
-             .finally(() => {
-                 this.isLoading = false;
+-            })
+-            .finally(() => {
+-                this.isLoading = false;
+-            });
++    loadRepositoryReleases() {
++        this.releases = [];
++        this.isLoading = false;
++        this.loadError = 'O registro de alterações remoto está desativado nesta instalação.';
+     }
+ }
 diff --git a/addon/components/modals/create-or-join-org.hbs b/addon/components/modals/create-or-join-org.hbs
 index fd0b6273c090947ebe1a773d075800c13fa58279..92e4fc5412b30040084c186f4d5b0b6174922a4f 100644
 --- a/addon/components/modals/create-or-join-org.hbs

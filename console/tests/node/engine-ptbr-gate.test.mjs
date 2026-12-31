@@ -482,7 +482,7 @@ test('exceção legal do gate é escopada por módulo (legal-notice/attribution)
         const legalBlock = [
             'define("@fleetbase/ember-ui/components/modals/fleetbase-legal-notice",function(){return {',
             'title:"Fleetbase Legal Notices",acceptButtonText:"Done",',
-            'licensing:"https://www.fleetbase.io/licensing",text:"Open source and commercial licensing"}});',
+            'licensing:"https://www.fleetbase.io/licensing",repo:"https://github.com/fleetbase/fleetbase",license:"https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md",text:"Open source and commercial licensing"}});',
         ].join('');
         const outside = 'define("other",function(){const x={label:"Open source and commercial licensing"}; const y={acceptButtonText:"Done"};});';
         writeFileSync(dist.mainVendor, legalBlock + outside);
@@ -662,6 +662,44 @@ test('gate varre o CSS do selo legal: reserva do canvas, contraste AA e tema sin
         writeFileSync(cssPath, goodCss);
         writeFileSync(dist.mainVendor, 'const ok={label:"Hoje"};');
         assert.ok(scanDist(dist.root).hits.some((hit) => hit.term.includes('documentElement.dataset.theme')));
+    } finally {
+        dist.cleanup();
+    }
+});
+
+
+test('B-08: gate exige exatamente as 2 URLs oficiais github.com/fleetbase no bloco legal e zero fora (inclui issues/releases/api.github.com)', () => {
+    const dist = fixtureDist();
+    try {
+        const legal = [
+            'define("@fleetbase/ember-ui/components/modals/fleetbase-legal-notice",function(){return {',
+            'title:"Fleetbase Legal Notices",acceptButtonText:"Done",',
+            'licensing:"https://www.fleetbase.io/licensing",',
+            'repo:"https://github.com/fleetbase/fleetbase",',
+            'license:"https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md"}});',
+        ].join('');
+        writeFileSync(dist.mainVendor, legal);
+        assert.deepEqual(scanDist(dist.root).hits, [], 'bloco legal com exatamente 2 URLs oficiais passa');
+
+        writeFileSync(dist.mainVendor, legal + 'define("chrome",function(){return {href:"https://github.com/fleetbase/fleetbase/issues"};});');
+        let hits = scanDist(dist.root).hits.map((hit) => hit.term).join('\n');
+        assert.match(hits, /github\.com\/fleetbase fora do bloco legal/);
+        assert.match(hits, /github\.com\/fleetbase\/fleetbase\/issues/);
+
+        writeFileSync(dist.mainVendor, legal + 'define("chrome",function(){const x="https://github.com/fleetbase/fleetbase/releases"; const y=fetch("https://api.github.com/repos/fleetbase/fleetbase/releases?per_page=1");});');
+        hits = scanDist(dist.root).hits.map((hit) => hit.term).join('\n');
+        assert.match(hits, /github\.com\/fleetbase fora do bloco legal/);
+        assert.match(hits, /github\.com\/fleetbase\/fleetbase\/releases/);
+        assert.match(hits, /api\.github\.com/);
+
+        writeFileSync(dist.mainVendor, legal.replace('license:"https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md"', 'license:"https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md",issues:"https://github.com/fleetbase/fleetbase/issues"'));
+        assert.ok(scanDist(dist.root).hits.some((hit) => hit.term.includes('exatamente as 2 URLs github.com/fleetbase oficiais')));
+
+        writeFileSync(dist.mainVendor, legal.replace(',license:"https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md"', ''));
+        assert.ok(scanDist(dist.root).hits.some((hit) => hit.term.includes('exatamente as 2 URLs github.com/fleetbase oficiais')));
+
+        writeFileSync(dist.mainVendor, legal.replace('title:"Fleetbase Legal Notices"', 'title:"Fleetbase Legal Notices",api:"https://api.github.com/repos/fleetbase/fleetbase/releases"'));
+        assert.ok(scanDist(dist.root).hits.some((hit) => hit.term === 'api.github.com no vendor'));
     } finally {
         dist.cleanup();
     }

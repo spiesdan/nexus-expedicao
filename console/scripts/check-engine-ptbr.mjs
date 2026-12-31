@@ -332,6 +332,10 @@ export const KNOWN_VENDOR_ENGLISH = [
     '"Superscript"',
     '"Underline"',
     '"Italic"',
+    // B-08 (decisão CTO 490c028e): URLs do fornecedor fora do bloco legal
+    'github.com/fleetbase/fleetbase/issues',
+    'github.com/fleetbase/fleetbase/releases',
+    'api.github.com',
 ];
 
 export const KNOWN_VENDOR_PATTERNS = [
@@ -891,6 +895,36 @@ export function scanDist(distDir) {
                 hits.push({ file: rel, term: `padrão ${String(pattern)} → ${match[0]}` });
             }
         }
+        // B-08: fora do bloco legal, zero github.com/fleetbase/api.github.com;
+        // dentro do bloco legal, exatamente as 2 URLs oficiais de código/licença.
+        if (isVendor) {
+            const legalText = segments.filter((segment) => segment.legal).map((segment) => segment.text).join('\n');
+            const nonLegalText = segments.filter((segment) => !segment.legal).map((segment) => segment.text).join('\n');
+            const nonLegalGithub = nonLegalText.match(/github\.com\/fleetbase/g) ?? [];
+            if (nonLegalGithub.length > 0) {
+                hits.push({ file: rel, term: `github.com/fleetbase fora do bloco legal (${nonLegalGithub.length}×)` });
+            }
+            if (/api\.github\.com/.test(strippedText)) {
+                hits.push({ file: rel, term: 'api.github.com no vendor' });
+            }
+            if (segments.some((segment) => segment.legal)) {
+                const legalUrls = legalText.match(/https?:\/\/github\.com\/fleetbase\/[^\s"'<>)\\]+/g) ?? [];
+                const expectedUrls = [
+                    'https://github.com/fleetbase/fleetbase',
+                    'https://github.com/fleetbase/fleetbase/blob/main/LICENSE.md',
+                ];
+                const uniqueLegal = [...new Set(legalUrls)];
+                const missing = expectedUrls.filter((url) => !uniqueLegal.includes(url));
+                const extra = uniqueLegal.filter((url) => !expectedUrls.includes(url));
+                if (legalUrls.length !== 2 || uniqueLegal.length !== 2 || missing.length > 0 || extra.length > 0) {
+                    hits.push({
+                        file: rel,
+                        term: `bloco legal deve ter exatamente as 2 URLs github.com/fleetbase oficiais (achei ${uniqueLegal.length}${extra.length ? `; extra: ${extra.join(', ')}` : ''}${missing.length ? `; faltam: ${missing.join(', ')}` : ''})`,
+                    });
+                }
+            }
+        }
+
         // B-04: heurística de nós de texto e literais JS de UI fora das listas
         // fechadas, restrita a vendor/ledger/engine. A exceção de literal legal
         // é escopada por módulo (apenas segmentos legais do vendor).
