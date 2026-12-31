@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 /**
  * Draws the start screen and says what the console is waiting for. Runs right after
  * `#boot-loader`, before any other file has arrived. No dependency, and nothing here may
@@ -12,106 +13,9 @@
     var root = d.getElementById('boot-loader');
     var NEW_STYLES_WAIT = 20000;
 
-    // The style files first: whatever happens below, the console needs them.
+    // P3.0/P3.1: boot scripts são arquivos externos same-origin (CSP script-src 'self');
+    // sem retenção por document.write.
     boot.stylesReady = Promise.resolve();
-    if (boot.held) {
-        var comment = null;
-        for (var node = d.head.firstChild; node; node = node.nextSibling) {
-            if (node.nodeType === 8 && node.data.indexOf('stylesheet') > -1) {
-                comment = node;
-            }
-        }
-        if (comment) {
-            var holder = d.createElement('template');
-            holder.innerHTML = comment.data;
-            var waits = [];
-            [].slice.call(holder.content.querySelectorAll('link')).forEach(function (tag) {
-                var link = d.createElement('link');
-                [].slice.call(tag.attributes).forEach(function (attribute) {
-                    link.setAttribute(attribute.name, attribute.value);
-                });
-                waits.push(
-                    new Promise(function (resolve) {
-                        link.onload = function () {
-                            resolve();
-                        };
-                        link.onerror = function () {
-                            resolve();
-                            fail('files');
-                        };
-                        setTimeout(resolve, NEW_STYLES_WAIT);
-                    })
-                );
-                d.head.insertBefore(link, comment);
-            });
-            d.head.removeChild(comment);
-            boot.stylesReady = Promise.all(waits);
-        }
-    }
-
-    // The scripts next. From the browser's cache they would run before it has painted once, so
-    // they wait for one frame. Their tags become a comment, as the style files' did, and come
-    // back in the same order as soon as that frame is out; meanwhile they already download.
-    function holdScripts() {
-        var copy = function (tag, into) {
-            [].slice.call(tag.attributes).forEach(function (attribute) {
-                into.setAttribute(attribute.name, attribute.value);
-            });
-            return into;
-        };
-        var isBack = false;
-        var bringBack = function () {
-            if (isBack) {
-                return;
-            }
-            isBack = true;
-            var held = null;
-            for (var node = d.body.firstChild; node; node = node.nextSibling) {
-                if (node.nodeType === 8 && node.data.indexOf('<script') > -1) {
-                    held = node;
-                }
-            }
-            if (!held) {
-                return;
-            }
-            var holder = d.createElement('template');
-            holder.innerHTML = held.data;
-            var tags = [].slice.call(holder.content.querySelectorAll('script'));
-            tags.forEach(function (tag) {
-                var early = d.createElement('link');
-                early.rel = 'preload';
-                early.as = 'script';
-                ['integrity', 'crossorigin'].forEach(function (name) {
-                    if (tag.getAttribute(name)) {
-                        early.setAttribute(name, tag.getAttribute(name));
-                    }
-                });
-                early.href = tag.getAttribute('src');
-                d.head.appendChild(early);
-            });
-            var isRun = false;
-            var run = function () {
-                if (isRun) {
-                    return;
-                }
-                isRun = true;
-                tags.forEach(function (tag) {
-                    var script = copy(tag, d.createElement('script'));
-                    script.async = false;
-                    script.isFleetbaseStart = true;
-                    d.body.insertBefore(script, held);
-                });
-                d.body.removeChild(held);
-            };
-            w.requestAnimationFrame(function () {
-                setTimeout(run, 0);
-            });
-            // A tab in the background paints nothing: no frame to wait for.
-            setTimeout(run, d.hidden ? 0 : 1000);
-        };
-        d.addEventListener('DOMContentLoaded', bringBack);
-        d.write('<!' + '--');
-    }
 
     var WORDS = {
         opening: 'Opening {page}',
@@ -120,14 +24,14 @@
         slow: 'This is slower than usual',
         slowFiles: 'The console’s files are still downloading.',
         slowModule: '{name} has not answered for {seconds} seconds.',
-        slowServer: 'Fleetbase has not answered for {seconds} seconds.',
-        offline: 'Can’t reach Fleetbase',
+        slowServer: 'A Expedição não respondeu por {seconds} segundos.',
+        offline: 'Não foi possível alcançar a Expedição',
         offlineRetry: 'Trying again in {seconds} seconds.',
         offlineNow: 'Trying again now.',
         offlineDesk: 'The layout comes from this computer. Nothing here is live.',
-        failedFile: 'A part of Fleetbase didn’t download',
+        failedFile: 'Uma parte da Expedição não baixou',
         failedFileBody: 'Reload to try again. If it keeps happening, check the connection or ask your administrator.',
-        failed: 'Fleetbase couldn’t start',
+        failed: 'A Expedição não conseguiu iniciar',
         failedBody: 'Reload to try again. If it keeps happening, send the steps below to your administrator.',
         skip: 'Start without {name}',
         reload: 'Reload',
@@ -359,7 +263,7 @@
         if (isSignIn) {
             pageName = say('signin');
         }
-        pageName = pageName || 'Fleetbase';
+        pageName = pageName || 'Expedição';
         root.appendChild(picture);
     }
 
@@ -676,9 +580,6 @@
         d.addEventListener('load', onFile, true);
         d.addEventListener('error', onFile, true);
         boot.drawn = true;
-        if (boot.held && d.readyState === 'loading') {
-            holdScripts();
-        }
     } catch (error) {
         boot.error = error;
         d.documentElement.removeAttribute('data-booting');

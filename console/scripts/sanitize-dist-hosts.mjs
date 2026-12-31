@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 // P3.0: remove defaults hospedados herdados das dependências Ember/engines
 // (@fleetbase/ember-core, ember-ui, fleetops/storefront-engine etc.) que ficam
 // embutidos no bundle de produção: URLs de flb-assets/S3 Fleetbase, API/registry
@@ -26,14 +27,23 @@ const REPLACEMENTS = [
     [new RegExp(P + String.raw`api\.fleetbase\.io`, 'gi'), 'api.expedicao.invalid'],
     [new RegExp(P + String.raw`registry\.fleetbase\.io`, 'gi'), 'registry.expedicao.invalid'],
     [new RegExp(P + String.raw`router\.project-osrm\.org`, 'gi'), 'router.expedicao.invalid'],
+    // P3.0/P3.1: links de marca do fornecedor viram rotas legais same-origin
+    [/(?:https?:)?(?:\\?\/){2}(?:www\.)?fleetbase\.io\/privacy-policy/gi, '/legal/privacy'],
+    [/(?:https?:)?(?:\\?\/){2}(?:www\.)?fleetbase\.io\/terms/gi, '/legal/terms'],
+    [/(?:https?:)?(?:\\?\/){2}(?:www\.)?fleetbase\.io\/docs[^"'`\s)]*/gi, '/source'],
     // fallbacks neutros para referências restantes (paths/identificadores/hosts)
     [/flb-assets/gi, 'expedicao-assets'],
     [/project-osrm\.org/gi, 'expedicao.invalid'],
     [/api\.fleetbase\.io/gi, 'api.expedicao.invalid'],
     [/registry\.fleetbase\.io/gi, 'registry.expedicao.invalid'],
+    [/(?:[a-z0-9-]+\.)*fleetbase\.io/gi, 'expedicao.invalid'],
+    [/updates\/status/gi, 'nexus/atualizacoes-desativado'],
+    [/updates\/check/gi, 'nexus/atualizacoes-desativado'],
+    [/ember_simple_auth-session/gi, 'nexus_sessao_efemera'],
+    [/\bFleetbase\b/g, 'Expedicao'],
 ];
 
-const FORBIDDEN = /flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org/i;
+const FORBIDDEN = /flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates\/status|ember_simple_auth-session/i;
 
 function walk(dir) {
     if (!existsSync(dir)) return [];

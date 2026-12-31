@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 import translations from 'ember-intl/translations';
 import { debug } from '@ember/debug';
 import { loadLocaleFile } from '../utils/locale-files';
@@ -13,17 +14,10 @@ const isBrowser = typeof window !== 'undefined';
  * signed-out one's), from ember-local-storage's `user-options` object. Null when none is
  * stored; the server's answer is applied later through the intl service either way.
  */
-export function storedLocale(storage = window.localStorage) {
-    try {
-        const session = JSON.parse(storage.getItem('ember_simple_auth-session') ?? 'null');
-        const owner = session?.authenticated?.token && session?.authenticated?.user ? session.authenticated.user : 'anon';
-        const options = JSON.parse(storage.getItem('@fleetbase/storage:user-options') ?? 'null');
-        const locale = options?.[`${owner}:locale`];
-
-        return typeof locale === 'string' ? locale : null;
-    } catch {
-        return null;
-    }
+export function storedLocale() {
+    // P3.0/P3.1: nenhuma leitura de sessão/opções em localStorage; o locale vem
+    // do HTML/BFF (`lang`) e do serviço intl.
+    return null;
 }
 
 /**

@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 import ConfigureOauthAppsComponent from '../../configure/oauth-apps';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';

@@ -28,7 +28,15 @@ Config efetiva = `compose/staging/docker-compose.yml` + `api/config/*.php` +
   Nexus em P3.1, após parecer de Segurança (`gates/desenho-p3-1-sso-bff-console-20261230.md`
   e ajustes obrigatórios do parecer). Registry de extensões, installer worker e
   `REGISTRY_SERVICE_URL` seguem removidos/desligados (`MODIFICATIONS.md`).
-- Console/P3.0: `console/config/environment.js` sem `flb-assets`/OSRM público,
+- Console/P3.0: scripts/CSS do boot externalizados como assets same-origin com hash
+  (`assets/nexus-boot-*-<hash>.{js,css}`), sem `<script>/<style>` inline;
+  `ember-simple-auth` em store efêmero e boot sem sessão/opções em localStorage nem
+  `Authorization: Bearer`; `boot-requests` só chama o contexto same-origin do BFF;
+  Links legais/AGPL no HTML inicial (`/source`, `/licenses`, `/legal/privacy|terms`);
+  engines fora do escopo (ai/customer-portal/dev/pallet/registry-bridge/storefront)
+  removidos do package/lock/build; `console/licenses-inventory.json` + SBOM CycloneDX
+  no job `console`; `docker/console/nginx.conf` serve `/fleetbase/licenses/` e `/licenses`;
+  `console/config/environment.js` sem `flb-assets`/OSRM público,
   `DISABLE_FLEETBASE_ATTRIBUTION=true`, marca visível trocada por
   "Expedição"/placeholder; o `dist` passa por `console/scripts/sanitize-dist-hosts.mjs`
   para remover origens `flb-assets`/S3, API/registry Fleetbase e OSRM público

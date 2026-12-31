@@ -233,29 +233,60 @@ def npm_rows() -> tuple[list[str], int]:
     return rows, count
 
 
+CONSOLE_STATIC = """**Origem/pin:** `console/` derivado de `fleetbase/fleetbase @ bf22d4315b424a21f9eaea20916e96309162c832`
+(AGPL-3.0-or-later), com dependências fixadas por `console/pnpm-lock.yaml` (lockfile v9,
+`pnpm@11.0.9`) e inventário de licenças gerado a partir do lock em
+`console/licenses-inventory.json`.
+
+**Engines/módulos Fleetbase no console distribuído:** `@fleetbase/ember-core@0.5.2`,
+`@fleetbase/ember-ui@0.5.0`, `@fleetbase/fleetops-data@0.2.6`,
+`@fleetbase/fleetops-engine@0.8.1`, `@fleetbase/iam-engine@0.2.0`,
+`@fleetbase/ledger-engine@0.2.0`, `@fleetbase/valhalla-engine@0.2.0`,
+`@fleetbase/vroom-engine@0.2.0` e `@fleetbase/ember-accounting@0.0.1` (MIT),
+além de `@fleetbase/leaflet-routing-machine@3.2.17` (ISC). Os engines fora do escopo
+P3.0/P3-Fleet-Ops (`ai-engine`, `customer-portal-engine`, `dev-engine`, `pallet-engine`,
+`registry-bridge-engine`, `storefront-engine`) foram **podados** de `console/package.json`
+e do lock/build em 2026-12-30.
+
+**Fontes e ícones (atribuição obrigatória):**
+- **Inter** (`inter-ui@3.19.3`, fonte Inter): SIL Open Font License 1.1 (OFL-1.1),
+  Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter).
+  Licença: https://openfontlicense.org / https://github.com/rsms/inter/blob/master/LICENSE.txt
+- **Font Awesome Free** (`@fortawesome/free-solid-svg-icons@6.4.0` e
+  `@fortawesome/free-brands-svg-icons@6.4.0`): `(CC-BY-4.0 AND MIT)`.
+  Attribution: "Font Awesome Free 6.4.0 by @fontawesome - https://fontawesome.com
+  License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1,
+  Code: MIT License) Copyright 2023 Fonticons, Inc."
+  Licenças: https://creativecommons.org/licenses/by/4.0/legalcode e
+  https://github.com/FortAwesome/Font-Awesome/blob/6.x/LICENSE.txt
+- O restante dos pacotes está listado abaixo com a licença declarada no registro npm;
+  textos integrais acompanham cada pacote em `node_modules/<pacote>` / no SBOM.
+
+**SBOM:** o job `console` do CI publica `console-dist-<sha>` e o job de imagens publica o
+CycloneDX `sbom-console.cyclonedx.json` com os componentes fixados no lock.
+
+### 6.1 Inventário de licenças do `console/pnpm-lock.yaml`
+
+| Pacote | Versão | Licença | Origem (npm) |
+|---|---|---|---|
+"""
+
+
 def console_summary() -> str:
     lock_path = ROOT / "console/pnpm-lock.yaml"
-    if not lock_path.is_file():
-        return "- `console/pnpm-lock.yaml` ausente."
-    text = lock_path.read_text(encoding="utf-8")
-    in_packages = False
-    count = 0
-    for line in text.splitlines():
-        if line == "packages:":
-            in_packages = True
-            continue
-        if in_packages and line and not line.startswith(" "):
-            break
-        if in_packages and re.match(r"^  \S", line):
-            count += 1
+    inv_path = ROOT / "console/licenses-inventory.json"
+    if not lock_path.is_file() or not inv_path.is_file():
+        return "- `console/pnpm-lock.yaml` ou inventário ausente."
+    inv = json.loads(inv_path.read_text(encoding="utf-8"))
+    rows = []
+    for pkg in inv.get("packages", []):
+        rows.append(
+            f"| `{esc(pkg['name'])}` | {esc(str(pkg['version']))} | {esc(str(pkg['license']))} | {esc(str(pkg.get('source', '')))} |"
+        )
     return (
-        f"O console Ember (`console/`) é derivado do upstream `fleetbase/fleetbase @ bf22d431…` "
-        f"(AGPL-3.0-or-later); o lockfile `console/pnpm-lock.yaml` fixa {count} entradas de pacote "
-        "por integridade. Dependências Fleetbase de runtime incluem `@fleetbase/ember-core` 0.5.2, "
-        "`@fleetbase/ember-ui` 0.5.0, `@fleetbase/fleetops-data` 0.2.6, `@fleetbase/fleetops-engine` 0.8.1, "
-        "`@fleetbase/iam-engine` 0.2.0, `@fleetbase/valhalla-engine` 0.2.0, `@fleetbase/vroom-engine` 0.2.0 "
-        "e `@fleetbase/ledger-engine` 0.2.0. O SBOM CycloneDX da imagem `nexus-expedicao-console` é gerado "
-        "pelo CI da zona (`sbom-console.cyclonedx.json`) e publicado no run/release-map."
+        CONSOLE_STATIC
+        + f"{len(rows)} pacotes fixados no lockfile (inclui build/dev; o que entra na imagem é o `dist` compilado e os pacotes de runtime).\n\n"
+        + "\n".join(rows)
     )
 
 

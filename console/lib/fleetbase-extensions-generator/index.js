@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 /* eslint-env node */
 'use strict';
 
@@ -63,6 +64,11 @@ module.exports = {
      * writes it in other environments too.
      */
     postBuild(results) {
+        const environment = this.app?.env || process.env.EMBER_ENV || 'production';
+        const config = this.project?.config ? this.project.config(environment) : {};
+        const bootAssets = bootScreen.writeAssets(results.directory, config);
+        console.log(`[Fleetbase]   ✓ Wrote ${Object.keys(bootAssets).length} boot assets (CSP script-src 'self')`);
+
         const isProduction = process.env.EMBER_ENV === 'production';
         if (!isProduction && process.env.FLEETBASE_HOST_MODULES !== '1') {
             return;

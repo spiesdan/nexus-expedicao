@@ -276,18 +276,29 @@ jobs:
           API_HOST: ''
           API_NAMESPACE: api/v1/expedicao/console
           DISABLE_FLEETBASE_ATTRIBUTION: 'true'
+          APP_VERSION: 0.0.0-dev
+          APP_COMMIT: ${{ github.sha }}
+          APP_SOURCE_URL: https://github.com/spiesdan/nexus-expedicao
         run: |
           pnpm build --environment production
           node scripts/sanitize-dist-hosts.mjs dist
           node scripts/precompress-assets.mjs dist
           test -f dist/index.html
-          ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org' dist
+          ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates/status|ember_simple_auth-session' dist
+          test -f dist/assets/nexus-boot-screen-*.css
+          ! grep -RInE '<script[^>]*>[^<]|<style[^>]*>' dist/index.html
 
-      - name: Publicar dist do console como artefato
+      - name: Gerar SBOM CycloneDX do console (PR e main)
+        working-directory: console
+        run: python3 ../scripts/ci/sbom-console.py licenses-inventory.json ../sbom-console.cyclonedx.json
+
+      - name: Publicar dist e SBOM do console como artefato
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: console-dist-${{ github.sha }}
-          path: console/dist
+          path: |
+            console/dist
+            sbom-console.cyclonedx.json
           retention-days: 14
           if-no-files-found: error
 

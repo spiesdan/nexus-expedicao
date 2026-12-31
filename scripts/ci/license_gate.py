@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -38,6 +39,7 @@ REQUIRED_FILES = [
     "socket/package-lock.json",
     "console/package.json",
     "console/pnpm-lock.yaml",
+    "console/licenses-inventory.json",
 ]
 
 ALLOWED_LICENSES = {
@@ -48,7 +50,14 @@ ALLOWED_LICENSES = {
     "GPL-2.0-or-later", "GPL-3.0-or-later",
     "AGPL-3.0-or-later",
     "MPL-2.0", "BlueOak-1.0.0", "Artistic-2.0", "PSR-4",
+    "OFL-1.1", "CC-BY-4.0", "CC-BY-3.0", "PSF-2.0", "Python-2.0",
+    "Unicode-DFS-2016", "Public Domain", "BSD",
 }
+
+# Pacotes sem metadado/arquivo de licença no npm (legado). Ficam registrados
+# explicitamente no inventário/notices para revisão; não são redistribuídos
+# como código-fonte próprio. Qualquer outro `NOASSERTION` reprova o gate.
+REVIEWED_NO_LICENSE_PACKAGES = {"remote-promises@1.0.0"}
 
 # Pacotes sem metadado de licença no Packagist; a licença foi resolvida pelo
 # LICENSE do commit fixado (mesma lista de scripts/notices.py LICENSE_RESOLUTION).
@@ -86,15 +95,23 @@ FORBIDDEN_SECURITY_MARKERS = ["hello@fleetbase.io", "At Fleetbase"]
 
 def is_allowed_license(expr: str) -> bool:
     expr = expr.strip()
-    if not expr:
+    if not expr or expr.startswith("NOASSERTION"):
         return False
     upper = expr.upper()
-    if any(bad in upper for bad in ("NOASSERTION", "UNLICENSED", "PROPRIETARY", "BUSINESS SOURCE", "BUSL")):
+    if any(bad in upper for bad in ("UNLICENSED", "PROPRIETARY", "BUSINESS SOURCE", "BUSL")):
         return False
-    for token in ALLOWED_LICENSES:
-        if expr == token:
-            return True
-    return False
+
+    def allowed(term: str) -> bool:
+        term = term.strip()
+        if term.startswith("(") and term.endswith(")"):
+            return is_allowed_license(term[1:-1])
+        if " OR " in term:
+            return any(allowed(p) for p in term.split(" OR "))
+        if " AND " in term:
+            return all(allowed(p) for p in term.split(" AND "))
+        return term in ALLOWED_LICENSES
+
+    return allowed(expr)
 
 
 def check(root: Path) -> list[str]:
@@ -127,6 +144,41 @@ def check(root: Path) -> list[str]:
         errors.append("console/pnpm-lock.yaml inválido/sem lockfileVersion/importers")
     if "fleetbase.io" in console_lock or "registry.fleetbase" in console_lock:
         errors.append("console/pnpm-lock.yaml referencia host Fleetbase")
+
+    inventory = json.loads((root / "console/licenses-inventory.json").read_text(encoding="utf-8"))
+    inv_map: dict[str, str] = {}
+    for pkg in inventory.get("packages", []):
+        key = f"{pkg.get('name')}@{pkg.get('version')}"
+        inv_map[key] = str(pkg.get("license", ""))
+    for key, lic in inv_map.items():
+        if key in REVIEWED_NO_LICENSE_PACKAGES:
+            continue
+        if not is_allowed_license(lic):
+            errors.append(f"console/licenses-inventory.json: licença não permitida em {key}: {lic!r}")
+    for key in REVIEWED_NO_LICENSE_PACKAGES:
+        if key not in inv_map:
+            errors.append(f"console/licenses-inventory.json: exceção revisada ausente: {key}")
+    lock_pkgs: set[str] = set()
+    in_packages = False
+    for line in console_lock.splitlines():
+        if line == "packages:":
+            in_packages = True
+            continue
+        if in_packages and line and not line.startswith(" "):
+            break
+        if in_packages and re.match(r"^  \S", line):
+            key = line.strip().rstrip(":").strip("'\"")
+            base = key.split("(", 1)[0]
+            # scoped e não-scoped: nome@versão (o @ inicial do escopo não conta)
+            at = base.rfind("@")
+            if at > 0:
+                lock_pkgs.add(f"{base[:at]}@{base[at+1:]}")
+    missing_inv = sorted(lock_pkgs - set(inv_map))
+    extra_inv = sorted(set(inv_map) - lock_pkgs)
+    if missing_inv:
+        errors.append(f"console/licenses-inventory.json não cobre o lock ({len(missing_inv)}): {missing_inv[:3]}")
+    if extra_inv:
+        errors.append(f"console/licenses-inventory.json tem pacotes fora do lock ({len(extra_inv)}): {extra_inv[:3]}")
 
     lock = json.loads((root / "api/composer.lock").read_text(encoding="utf-8"))
     for section in ("packages", "packages-dev"):
@@ -235,10 +287,18 @@ def self_test() -> int:
             "security-canal-fleetbase",
             lambda r: (r / "SECURITY.md").write_text("Contact: hello@fleetbase.io\n", encoding="utf-8"),
         )
+        def console_bad_license(r: Path) -> None:
+            p = r / "console/licenses-inventory.json"
+            data = json.loads(p.read_text(encoding="utf-8"))
+            data["packages"][0]["license"] = "BUSL-1.1"
+            p.write_text(json.dumps(data), encoding="utf-8")
+
+        must_fail("licenca-proibida-console", console_bad_license)
+
         must_fail("notices-incompleto", lambda r: (r / "THIRD_PARTY_NOTICES.md").write_text("# vazio\n", encoding="utf-8"))
         must_fail("modifications-ausente", lambda r: (r / "MODIFICATIONS.md").unlink())
 
-    print("license_gate self-test OK: cópia íntegra passa; 9 mutações proibidas reprovam.")
+    print("license_gate self-test OK: cópia íntegra passa; 10 mutações proibidas reprovam.")
     return 0
 
 

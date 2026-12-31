@@ -31,7 +31,8 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 
 COPY console/ ./
 
-RUN pnpm build --environment production \
+RUN APP_VERSION="${APP_VERSION}" APP_COMMIT="${APP_COMMIT}" APP_SOURCE_URL="${APP_SOURCE_URL}" \
+    pnpm build --environment production \
     && node scripts/sanitize-dist-hosts.mjs dist \
     && node scripts/precompress-assets.mjs dist
 
@@ -53,7 +54,7 @@ RUN rm -rf /usr/share/nginx/html/* \
     && mkdir -p /usr/share/nginx/html /fleetbase/licenses
 
 COPY --from=builder /console/dist /usr/share/nginx/html
-COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md /fleetbase/licenses/
+COPY LICENSE NOTICE THIRD_PARTY_NOTICES.md MODIFICATIONS.md UPSTREAM.md /fleetbase/licenses/
 COPY docker/console/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 4200

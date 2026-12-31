@@ -1,4 +1,5 @@
 {
+    "_modificacao": "Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md).",
     "name": "@fleetbase/console",
     "version": "0.10.1",
     "private": true,
@@ -35,9 +36,6 @@
     },
     "dependencies": {
         "@ember/legacy-built-in-components": "^0.4.2",
-        "@fleetbase/ai-engine": "^0.2.0",
-        "@fleetbase/customer-portal-engine": "^0.2.0",
-        "@fleetbase/dev-engine": "^0.3.0",
         "@fleetbase/ember-core": "^0.5.2",
         "@fleetbase/ember-ui": "^0.5.0",
         "@fleetbase/fleetops-data": "^0.2.6",
@@ -45,9 +43,6 @@
         "@fleetbase/iam-engine": "^0.2.0",
         "@fleetbase/leaflet-routing-machine": "^3.2.17",
         "@fleetbase/ledger-engine": "^0.2.0",
-        "@fleetbase/pallet-engine": "^0.2.0",
-        "@fleetbase/registry-bridge-engine": "^0.6.0",
-        "@fleetbase/storefront-engine": "^0.6.1",
         "@fleetbase/valhalla-engine": "^0.2.0",
         "@fleetbase/vroom-engine": "^0.2.0",
         "@formatjs/intl-datetimeformat": "^6.18.2",
@@ -68,8 +63,7 @@
         "ember-tag-input": "^3.1.0",
         "fleetbase-extensions-indexer": "^0.0.5",
         "postcss-at-rules-variables": "^0.3.0",
-        "postcss-custom-properties": "^12.1.11",
-        "postcss-nth-list": "^1.0.2"
+        "postcss-custom-properties": "^12.1.11"
     },
     "devDependencies": {
         "@babel/core": "^7.25.2",

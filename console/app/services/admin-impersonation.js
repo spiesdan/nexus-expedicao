@@ -1,24 +1,22 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 import Service, { inject as service } from '@ember/service';
 import window from 'ember-window-mock';
 
-export const SAVED_SESSION_KEY = 'fleetbase:admin-impersonation';
 
 /**
  * Logged, time-limited impersonation (core-api #359, `admin/impersonations`).
- * The server's DELETE gives no admin token back, so the admin's own session is
- * kept here while impersonating and restored when it ends.
+ * P3.0/P3.1: nenhum token de admin é persistido em localStorage; o estado fica
+ * apenas em memória do serviço (rotas admin desligadas nesta fase).
  */
 export default class AdminImpersonationService extends Service {
     @service session;
     @service fetch;
     @service router;
 
+    #saved = null;
+
     get saved() {
-        try {
-            return JSON.parse(window.localStorage.getItem(SAVED_SESSION_KEY) ?? 'null');
-        } catch {
-            return null;
-        }
+        return this.#saved;
     }
 
     get isActive() {
@@ -28,7 +26,7 @@ export default class AdminImpersonationService extends Service {
     /** Swaps the console's session to the impersonation token, keeping the admin's to return to. */
     async begin(token, { name, expiresAt } = {}) {
         const admin = this.session.data?.authenticated ?? {};
-        window.localStorage.setItem(SAVED_SESSION_KEY, JSON.stringify({ token: admin.token, name, expiresAt }));
+        this.#saved = { token: admin.token, name, expiresAt };
         await this.router.transitionTo('console');
         await this.session.session._setup('authenticator:fleetbase', { token, impersonator: admin.user ?? admin.token ?? 'admin' }, true);
         window.location.reload();
@@ -40,7 +38,7 @@ export default class AdminImpersonationService extends Service {
         try {
             await this.fetch.delete('admin/impersonations/current');
         } finally {
-            window.localStorage.removeItem(SAVED_SESSION_KEY);
+            this.#saved = null;
             if (saved?.token) {
                 await this.router.transitionTo('console');
                 this.session.manuallyAuthenticate(saved.token);

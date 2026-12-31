@@ -1,49 +1,42 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 /**
- * Runs before the style files. Sets the theme, and turns the style file tags that follow
- * into a comment: a style file in the head keeps the page blank until it has arrived.
- * boot-screen.js puts them back, in the same place and order, as files that do not.
+ * Runs before the style files. Sets the boot theme from the server-rendered
+ * `<html data-theme>` (or the default) and preloads the locale file, without
+ * touching localStorage, session tokens, or document.write.
  *
- * Where inline scripts are not allowed neither runs: the tags stay as they are and the
- * page shows the plain start message.
+ * P3.1: the BFF renders theme/brand/locale in the HTML shell; there is no token
+ * in storage, no Authorization header and no inline script (CSP script-src 'self').
  */
 (function (w, d) {
     var boot = (w.fleetbaseBoot = { theme: 'dark', user: null, saved: null });
-    var read = function (key) {
-        try {
-            return JSON.parse(w.localStorage.getItem(key));
-        } catch (e) {
-            return null;
-        }
-    };
-
     try {
-        var session = (read('ember_simple_auth-session') || {}).authenticated || {};
-        boot.user = session.token && session.user ? String(session.user) : null;
-
-        // The rule of ember-core's theme service: the person's choice, else dark.
-        var options = read('@fleetbase/storage:user-options') || {};
-        boot.theme = options[(boot.user || 'anon') + ':theme'] === 'light' ? 'light' : 'dark';
-
-        // The language's file (lib/locale-files) comes with the scripts, not after them.
-        var locale = options[(boot.user || 'anon') + ':locale'];
-        var files = d.querySelector('meta[name="fleetbase:locales"]');
-        var file = files && JSON.parse(files.content)[String(locale).toLowerCase().replace(/_/g, '-')];
-        if (file) {
-            var link = d.createElement('link');
-            link.rel = 'preload';
-            link.as = 'script';
-            link.href = file;
-            d.head.appendChild(link);
+        var root = d.documentElement;
+        var theme = root.getAttribute('data-theme');
+        boot.theme = theme === 'light' ? 'light' : 'dark';
+        root.setAttribute('data-boot-theme', boot.theme);
+        if (!root.getAttribute('lang')) {
+            root.lang = 'pt-BR';
         }
 
-        var saved = read('fleetbase:boot-desk');
-        boot.saved = saved && saved.v === 1 ? saved : null;
-        d.documentElement.setAttribute('data-boot-theme', boot.theme);
-        d.documentElement.lang = (boot.saved && boot.saved.lang) || 'en';
+        // Non-sensitive UI skeleton only (allowed by the security position); never session/token.
+        try {
+            var saved = JSON.parse(w.localStorage.getItem('fleetbase:boot-desk') || 'null');
+            boot.saved = saved && saved.v === 1 ? saved : null;
+        } catch (e) {
+            boot.saved = null;
+        }
 
-        if (d.currentScript && d.readyState === 'loading') {
-            d.write('<!' + '--');
-            boot.held = true;
+        var files = d.querySelector('meta[name="fleetbase:locales"]');
+        if (files) {
+            var locale = (root.getAttribute('lang') || 'pt-br').toLowerCase().replace(/_/g, '-');
+            var file = JSON.parse(files.content)[locale];
+            if (file) {
+                var link = d.createElement('link');
+                link.rel = 'preload';
+                link.as = 'script';
+                link.href = file;
+                d.head.appendChild(link);
+            }
         }
     } catch (e) {
         boot.error = e;

@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 import EmberRouter from '@ember/routing/router';
 import config from '@fleetbase/console/config/environment';
 

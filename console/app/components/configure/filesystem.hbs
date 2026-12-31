@@ -1,3 +1,4 @@
+<!-- Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). -->
 <ContentPanel @title="Filesystem" @open={{true}} @wrapperClass="bordered-classic">
     <InputGroup @name="Driver" @helpText="Select the default filesystem driver for Expedição to use.">
         <Select @options={{this.disks}} @value={{this.driver}} @onSelect={{this.setDriver}} @placeholder="Select filesystem driver" class="w-full" disabled={{this.isLoading}} />

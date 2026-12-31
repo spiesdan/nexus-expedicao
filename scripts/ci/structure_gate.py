@@ -54,6 +54,8 @@ REQUIRED_PATHS = [
     "console/app/index.html",
     "console/config/environment.js",
     "console/scripts/sanitize-dist-hosts.mjs",
+    "console/licenses-inventory.json",
+    "scripts/ci/sbom-console.py",
     "compose/staging/docker-compose.yml",
     "compose/staging/.env.staging.example",
     "api/config/expedicao.php",
@@ -242,6 +244,10 @@ def check(root: Path) -> list[str]:
     console_dockerfile = (root / "docker/console/Dockerfile").read_text(encoding="utf-8")
     if "sanitize-dist-hosts.mjs" not in console_dockerfile:
         errors.append("docker/console/Dockerfile não roda sanitize-dist-hosts.mjs antes da precompressão")
+    console_sanitize = (root / "console/scripts/sanitize-dist-hosts.mjs").read_text(encoding="utf-8")
+    for bad in ("fleetbase\\.io", "updates\\/status", "ember_simple_auth-session"):
+        if bad not in console_sanitize:
+            errors.append(f"console/scripts/sanitize-dist-hosts.mjs não cobre o padrão proibido: {bad}")
     console_nginx = (root / "docker/console/nginx.conf").read_text(encoding="utf-8")
     for token in (
         "Content-Security-Policy",
@@ -262,7 +268,7 @@ def check(root: Path) -> list[str]:
         errors.append("compose/env de staging sem a imagem interna do console (NEXUS_EXPEDICAO_CONSOLE_IMAGE)")
 
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "sanitize-dist-hosts.mjs", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
+    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "sanitize-dist-hosts.mjs", "sbom-console.py", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
         if needle not in workflow:
             errors.append(f"ci.yml não contém o gate/etapa esperada: {needle}")
     use_re = re.compile(r"^\s*uses:\s*([^\s@]+)@([0-9a-f]{40})\b", re.MULTILINE)

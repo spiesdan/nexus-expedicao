@@ -60,6 +60,48 @@ Todas as modificações são datadas UTC e ficam neste repositório público AGP
 - Nenhum código AGPL foi adicionado ao repo MIT `spiesdan/nexus`; nenhum dado
   real, migration, tag, release, deploy ou produção foi tocado.
 
+### P3.0.1 — 2026-12-30 (correções do parecer de licença/AGPL e posição CSP/boot/sessão/marca)
+
+- **Licença/AGPL (L1–L6):** removido `console/public/favicon.ico` (binário original do
+  upstream); `THIRD_PARTY_NOTICES.md` passa a sair do gerador com o inventário completo
+  de `console/licenses-inventory.json` (2132 pacotes do lock com licença/origem),
+  atribuição explícita de Inter (OFL-1.1) e Font Awesome Free (CC-BY-4.0 AND MIT),
+  engines distribuídos e removidos; `license_gate.py` valida o inventário contra o
+  `pnpm-lock.yaml`, cobre OFL-1.1/CC-BY-4.0 e tem autoteste de licença proibida no
+  console; `sbom-console.py` gera CycloneDX também no job `console` do PR;
+  `docker/console/nginx.conf` serve `/fleetbase/licenses/` e `/licenses`;
+  `MODIFICATIONS.md`/`UPSTREAM.md` entram na imagem; arquivos modificados do console
+  levam aviso datado de modificação (AGPL §5(b)).
+- **Engines/poda:** removidos de `console/package.json`/lock/build os engines fora do
+  escopo P3 (`@fleetbase/ai-engine`, `customer-portal-engine`, `dev-engine`,
+  `pallet-engine`, `registry-bridge-engine`, `storefront-engine`) e a dependência
+  `postcss-nth-list`; o build deixa de empacotar storefront/pallet/registry-bridge.
+- **CSP × boot:** os scripts/CSS do boot (`boot-head.js`, `boot-requests.js`,
+  `boot-screen.js`, `boot-screen.css`) saem como assets static same-origin com hash
+  (`assets/nexus-boot-*-<hash>.{js,css}`) gerados no `postBuild`; `index.html` não tem
+  mais `<script>`/`<style>` inline; removido o `document.write` de retenção de
+  styles/scripts; `docker/console/nginx.conf` mantém `script-src 'self'` sem
+  `'unsafe-inline'`/`'unsafe-eval'` e a CSP endurecida (`base-uri 'none'`,
+  `frame-src 'none'`, `form-action 'self'`, `worker-src 'self'` etc.).
+- **Sessão/storage:** `boot-head.js`/`boot-requests.js` não leem mais sessão/opções em
+  `localStorage` nem enviam `Authorization: Bearer`; `boot-requests` consulta só o
+  contexto same-origin do BFF (`/api/v1/expedicao/console/context`, `credentials:
+  same-origin`); `ember-simple-auth` usa store efêmero (`app/session-stores/application.js`);
+  removidos `fleetbase_runtime_config` (cache local), token de `admin-impersonation`
+  e `oauth-authorization` do storage (agora só memória); `load-intl-polyfills` não lê
+  storage; `update-notice`/`updates/status` e `localStorage` de aviso removidos.
+- **Marca/egress/build:** `index.html` com `lang="pt-BR"`, `data-theme`, título
+  Expedição e links literais same-origin "Código-fonte (AGPL)" (`/source`), "Sobre e
+  licenças" (`/licenses`), Privacidade/Termos (`/legal/*`); sanitizador pós-build cobre
+  hosts `fleetbase.io`, `updates/status`, `ember_simple_auth-session` e links
+  legais; CI falha se sobrar qualquer um deles; build recebe `APP_VERSION`/`APP_COMMIT`/
+  `APP_SOURCE_URL` (Dockerfile e CI) e expõe em `APP.build`; engines/estilos/cores
+  Fleetbase visíveis neutralizados no dist.
+- **Imagem/CI:** `docker/console/Dockerfile` copia `MODIFICATIONS.md`/`UPSTREAM.md`
+  para `/fleetbase/licenses/` e injeta os args de build; CI publica `console-dist-<sha>`
+  + `sbom-console.cyclonedx.json` no PR; gates `structure_gate.py`/`license_gate.py`/
+  `notices.py` reforçados.
+
 ## 2026-12-26 — Abertura da zona (P1, staging sintético)
 
 **Escopo e seleção de módulos**

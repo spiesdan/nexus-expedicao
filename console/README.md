@@ -1,3 +1,4 @@
+<!-- Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). -->
 # Console Ember da Expedição (zona AGPL)
 
 Derivado do console Fleetbase/Fleetbase-Ops upstream fixado em `UPSTREAM.md`

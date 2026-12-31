@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 import config from '@fleetbase/console/config/environment';
 import toBoolean from '@fleetbase/ember-core/utils/to-boolean';
 import fetchWithEarlyResponse from '@fleetbase/ember-core/utils/early-response';
@@ -17,13 +18,6 @@ const RUNTIME_CONFIG_MAP = {
     OSRM_HOST: 'osrm.host',
     EXTENSIONS: 'APP.extensions',
 };
-
-/**
- * Cache key for localStorage
- */
-const CACHE_KEY = 'fleetbase_runtime_config';
-const CACHE_VERSION_KEY = 'fleetbase_runtime_config_version';
-const CACHE_TTL = 1000 * 60 * 60; // 1 hour
 
 /**
  * Coerce and sanitize runtime config values based on key.
@@ -67,75 +61,11 @@ export function applyRuntimeConfig(rawConfig = {}) {
 }
 
 /**
- * Get cached config from localStorage
- *
- * @returns {Object|null} Cached config or null
+ * P3.0/P3.1: config de runtime não é cacheada em localStorage (valor adulterável
+ * e superfície de storage). O build fixa a API same-origin e o BFF entrega o
+ * contexto no `index.html`/`GET /api/v1/expedicao/console/context`.
  */
-function getCachedConfig() {
-    try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        const cachedVersion = localStorage.getItem(CACHE_VERSION_KEY);
-
-        if (!cached || !cachedVersion) {
-            return null;
-        }
-
-        // Application version has changed
-        if (cachedVersion !== config.APP.version) {
-            debug(`[Runtime Config] Version mismatch (cached: ${cachedVersion}, current: ${config.APP.version})`);
-            return null;
-        }
-
-        const cacheData = JSON.parse(cached);
-        const cacheAge = Date.now() - cacheData.timestamp;
-
-        // Check if cache is still valid (within TTL)
-        if (cacheAge > CACHE_TTL) {
-            debug('[Runtime Config] Cache expired');
-            return null;
-        }
-
-        debug(`[Runtime Config] Using cached config (age: ${Math.round(cacheAge / 1000)}s)`);
-        return cacheData.config;
-    } catch (e) {
-        debug(`[Runtime Config] Failed to read cache: ${e.message}`);
-        return null;
-    }
-}
-
-/**
- * Save config to localStorage cache
- *
- * @param {Object} config Config object
- */
-function setCachedConfig(runtimeConfig) {
-    try {
-        const cacheData = {
-            config: runtimeConfig,
-            timestamp: Date.now(),
-        };
-        localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
-        localStorage.setItem(CACHE_VERSION_KEY, config.APP.version);
-        debug('[Runtime Config] Config cached to localStorage');
-    } catch (e) {
-        debug(`[Runtime Config] Failed to cache config: ${e.message}`);
-    }
-}
-
-/**
- * Clear cached config
- *
- * @export
- */
-export function clearRuntimeConfigCache() {
-    try {
-        localStorage.removeItem(CACHE_KEY);
-        localStorage.removeItem(CACHE_VERSION_KEY);
-        debug('[Runtime Config] Cache cleared');
-    } catch (e) {
-        debug(`[Runtime Config] Failed to clear cache: ${e.message}`);
-    }
-}
+export function clearRuntimeConfigCache() {}
 
 /**
  * Load and apply runtime config with localStorage caching.
@@ -154,21 +84,10 @@ export default async function loadRuntimeConfig() {
         return;
     }
 
-    const isProduction = config?.environment === 'production';
-    if (isProduction) {
-        // Try cache first
-        const cachedConfig = getCachedConfig();
-        if (cachedConfig) {
-            applyRuntimeConfig(cachedConfig);
-            return;
-        }
-    }
-
-    // Cache miss - fetch from server
     try {
-        const startTime = performance.now();
         const response = await fetchWithEarlyResponse('/fleetbase.config.json', {
-            cache: 'default', // Use browser cache if available
+            cache: 'no-store',
+            credentials: 'same-origin',
         });
 
         if (!response.ok) {
@@ -177,13 +96,7 @@ export default async function loadRuntimeConfig() {
         }
 
         const runtimeConfig = await response.json();
-        const endTime = performance.now();
-
-        debug(`[Runtime Config] Fetched from server in ${(endTime - startTime).toFixed(2)}ms`);
-
-        // Apply and cache
         applyRuntimeConfig(runtimeConfig);
-        setCachedConfig(runtimeConfig);
     } catch (e) {
         debug(`[Runtime Config] Failed to load runtime config: ${e.message}`);
     }

@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
@@ -316,7 +317,7 @@ export default class AdminOverviewComponent extends Component {
             quiet(this.fetch.get('schedule-monitor/tasks')),
             quiet(this.fetch.get('database-backups/settings')),
             quiet(this.fetch.get('database-backups/runs', { limit: 10 })),
-            quiet(this.fetch.get('updates/status')),
+            quiet(Promise.resolve(null)),
             quiet(this.fetch.get('metrics/admin/widgets/system-diagnostics')),
             quiet(this.fetch.get('metrics/admin/widgets/organization-risk-queue')),
             quiet(this.fetch.get('metrics/admin/widgets/configuration-gaps')),

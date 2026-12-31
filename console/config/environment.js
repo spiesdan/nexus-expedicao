@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
 'use strict';
 const toBoolean = require('./utils/to-boolean');
 const getenv = require('./utils/getenv');
@@ -26,6 +27,14 @@ module.exports = function (environment) {
             extensions: asArray(getenv('EXTENSIONS')),
             disableRuntimeConfig: toBoolean(getenv('DISABLE_RUNTIME_CONFIG', environment === 'production')),
             disableFleetbaseAttribution: toBoolean(getenv('DISABLE_FLEETBASE_ATTRIBUTION', true)),
+            // P3.0/P3.1: proveniência fixada no build (Docker/CI) e contexto only-same-origin do BFF.
+            build: {
+                version: getenv('APP_VERSION', version),
+                commit: getenv('APP_COMMIT', ''),
+                sourceUrl: getenv('APP_SOURCE_URL', 'https://github.com/spiesdan/nexus-expedicao'),
+                builtAt: getenv('APP_BUILT_AT', ''),
+            },
+            nexusContextPath: '/api/v1/expedicao/console/context',
         },
 
         API: {
