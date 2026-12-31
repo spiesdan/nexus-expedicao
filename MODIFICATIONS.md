@@ -67,7 +67,7 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   (`motoristas disponíveis`), `settings/navigator-app.hbs` (`aplicativo do motorista ... A Expedição atualiza`),
   `admin/navigator-app.hbs` (`motoristas`, `Link direto copiado.`, `Link da web copiado. Ele funciona por 30 minutos.`).
   `addon/components/modals/orchestrator-import.js` ganha aliases PT-BR para o novo modelo de planilha.
-  Patch final: 643 arquivos, `patch_hash 8a026d54476969c19fe1b97b68ad7e5353bedda12fbeaff39d6668a175c98c20`.
+  Patch final: 644 arquivos, `patch_hash 38fbeb2aab6d1a6e4d80a2e1e3c6c45dd657df809e2fa49fbb1037761bd23256`.
   B-02: `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` substituído por planilha própria
   em PT-BR (abas `Pedidos` e `Instruções`, 46 colunas, comentários e dados de exemplo sintéticos brasileiros),
   sem `Fleetbase`/`FleetOps`/texto em inglês (0 ocorrências).
@@ -114,6 +114,30 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `denyAccess({module:'Fleet-Ops'})`→`'Expedição'`; template de importação servido local em
   `console/public/import-templates/Expedicao_Order_Import_Template.xlsx` (planilha PT-BR sem marca, ver B-02 acima);
   `app/components/device/panel-tabs/{events,sensors,vehicle}` do pacote engine alinhados ao addon em PT-BR.
+  Rodada Design/QA/RQA pós-`8f3ac458` (B-02): o bundle real do engine ainda exibia inglês visível e mistraduções —
+  preview IA (`Cancelled`/`Ready`/`Needs info`→`Cancelado`/`Pronto`/`Faltam informações`), status e diagnóstico de
+  provedor (`Syncing`/`Needs attention`/`Configured`→`Sincronizando`/`Precisa de atenção`/`Configurado`,
+  `Run Test`→`Executar teste`, `Testing provider credentials...`→`Testando credenciais do provedor...`,
+  `Sandbox / test account`→`Ambiente de teste / conta de teste`, `Production`→`Produção`, `Sync job`→`Tarefa de
+  sincronização`, `Environment`/`Host`/`Authentication`→`Ambiente`/`Servidor`/`Autenticação`), abas do drawer do mapa
+  (`Routes`/`Places`/`Positions`/`Geofences`→`Rotas`/`Locais`/`Posições`/`Cercas`, com `TAB_PAGES`, contagens e
+  `setCount` alinhados aos títulos PT-BR), rótulos de geofence (`Entered`/`Exited`/`Dwelled`→`Entrada`/`Saída`/
+  `Permanência`, chaves `geofence.*` preservadas), dimensões (`Length`/`Width`/`Height`→`Comprimento`/`Largura`/`Altura`),
+  HUD/status (`Late`→`Atrasadas`, `None`→`Nenhuma`/`Nenhum`, `Published`→`Publicado`, `Synced`→`Sincronizado`),
+  fallbacks/rótulos (`Book`→`Reservar`, `Unattached`→`Não vinculado`, `Requested dates `→`Datas solicitadas `,
+  ` Border Color`→` Cor da borda`, `Latitude, longitude`→`Ex.: -23.5505, -46.6333`, `Unnamed resource`→`Recurso sem nome`,
+  `Someone`→`Alguém`, `Resource`→`Recurso`, `Maintenance`→`Manutenção`, `Attached asset`→`Ativo vinculado`),
+  fraseado `operadora`→`transportadora` (47 ocorrências no engine), `Livro`/`Livros`→`Reservar`/`Reserva automática`,
+  `HEC`→`Previsão`, `Claro`→`Limpar`, `Devido`→`Vencimento`, `Desanexado`→`Não vinculado(s)` e ajustes de texto do
+  onboarding/combustível/telemática; `Unknown Engine` é nome de classe interna e permanece. O gate
+  `check-engine-ptbr.mjs` ganha `KNOWN_FLEETOPS_ENGLISH` (37 literais B-02) e `KNOWN_FLEETOPS_PATTERNS`
+  (`operadora`, `Livro(s)`, `HEC`), cobrados no bundle do `fleetops-engine` (sem afetar outros engines), com
+  autoteste ampliado para 7 testes; `console/translations/pt-br.yaml` também corrige os termos D-03 herdados do
+  lote automático (`projeto de lei para`→`Faturar para`, `Cair pra trás`→`Alternativa`, `Bater papo`→`Conversa`,
+  `Folheto`→`Leaflet`, `Estádios`→`Stadia`, `Azulejos`→`Blocos do mapa`, `Luz`→`Claro`, `Fracassado`→`Falhou`,
+  `HEC`→`Previsão`, `Habitar`→`Permanência`, `Hospedar`→`Servidor`, `Devido`→`Vencimento`, `Publicado`→`Emitida`
+  em notas, `Unid`→`Itens`, `Lenda`→`Legenda`, `Encomendar eventos`→`Ordenar eventos`, `Desanexado`→`Desvinculado`).
+  Patch final: 644 arquivos, `patch_hash 38fbeb2aab6d1a6e4d80a2e1e3c6c45dd657df809e2fa49fbb1037761bd23256`.
 - Conta/segurança: `console/app/controllers/console/account/organizations.js` passa a usar chaves
   `console.account-organizations.*` (PT-BR em `translations/pt-br.yaml`; textos en-US preservados em
   `translations/en-us.yaml` como fallback dos testes); `console/app/controllers/auth/verification.js`

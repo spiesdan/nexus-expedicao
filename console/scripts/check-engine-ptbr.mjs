@@ -85,6 +85,68 @@ export const KNOWN_ENGLISH_PATTERNS = [
     /\bsaves\s+\$\{/,
 ];
 
+/**
+ * B-02 (parecer Design/UX + RQA no head 8f3ac458): famílias de textos visíveis em
+ * inglês que viviam no bundle do fleetops-engine. A varredura destes literais é
+ * restrita ao bundle do fleetops-engine (outros engines têm strings próprias).
+ */
+export const KNOWN_FLEETOPS_ENGLISH = [
+    // preview de pedido por IA
+    '"Cancelled"',
+    '"Ready"',
+    '"Needs info"',
+    // status/diagnóstico de provedor de combustível e telemática
+    '"Syncing"',
+    '"Needs attention"',
+    '"Configured"',
+    '"Run Test"',
+    '"Testing provider credentials..."',
+    '"Sandbox / test account"',
+    '"Production"',
+    '"Sync job"',
+    '"Environment"',
+    '"Host"',
+    '"Authentication"',
+    // abas do drawer do mapa
+    '"Routes"',
+    '"Places"',
+    '"Positions"',
+    // eventos de geofence (chaves preservadas; rótulos PT-BR)
+    '"Entered"',
+    '"Exited"',
+    '"Dwelled"',
+    // dimensões de veículo, HUD e status
+    '"Length"',
+    '"Width"',
+    '"Height"',
+    '"Late"',
+    '"None"',
+    '"Published"',
+    '"Synced"',
+    // fallbacks e rótulos visíveis
+    '"Book"',
+    '"Unattached"',
+    '"Requested dates "',
+    '" Border Color"',
+    '"Latitude, longitude"',
+    '"Unnamed resource"',
+    '"Someone"',
+    '"Resource"',
+    '"Maintenance"',
+    '"Attached asset"',
+];
+
+/**
+ * Padrões de B-02/glossário: fraseado `operadora` → transportadora, `Livro(s)` →
+ * reserva/Reservar e a sigla mistraduzida `HEC` → Previsão. Restritos ao
+ * fleetops-engine.
+ */
+export const KNOWN_FLEETOPS_PATTERNS = [
+    /\boperadoras?\b/,
+    /\bLivros?\b/,
+    /\bHEC\b/,
+];
+
 function walk(directory, found = []) {
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
         const full = join(directory, entry.name);
@@ -131,15 +193,19 @@ export function scanDist(distDir) {
     const hits = [];
     for (const file of files) {
         const text = readFileSync(file, 'utf8');
-        for (const term of KNOWN_ENGLISH) {
+        const rel = relative(distDir, file);
+        const isFleetopsEngine = rel.includes('@fleetbase/fleetops-engine');
+        const terms = isFleetopsEngine ? [...KNOWN_ENGLISH, ...KNOWN_FLEETOPS_ENGLISH] : KNOWN_ENGLISH;
+        const patterns = isFleetopsEngine ? [...KNOWN_ENGLISH_PATTERNS, ...KNOWN_FLEETOPS_PATTERNS] : KNOWN_ENGLISH_PATTERNS;
+        for (const term of terms) {
             if (text.includes(term)) {
-                hits.push({ file: relative(distDir, file), term });
+                hits.push({ file: rel, term });
             }
         }
-        for (const pattern of KNOWN_ENGLISH_PATTERNS) {
+        for (const pattern of patterns) {
             const match = text.match(pattern);
             if (match) {
-                hits.push({ file: relative(distDir, file), term: `padrão ${String(pattern)} → ${match[0]}` });
+                hits.push({ file: rel, term: `padrão ${String(pattern)} → ${match[0]}` });
             }
         }
     }
@@ -174,7 +240,7 @@ function main() {
     }
 
     console.log(
-        `OK check-engine-ptbr: ${files.length} bundles sem ${KNOWN_ENGLISH.length} literais e ${KNOWN_ENGLISH_PATTERNS.length} padrões ingleses conhecidos.`
+        `OK check-engine-ptbr: ${files.length} bundles sem ${KNOWN_ENGLISH.length + KNOWN_FLEETOPS_ENGLISH.length} literais e ${KNOWN_ENGLISH_PATTERNS.length + KNOWN_FLEETOPS_PATTERNS.length} padrões ingleses conhecidos.`
     );
 }
 

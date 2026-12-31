@@ -1333,7 +1333,7 @@ column:
   direction: Direção
   description: Descrição
   date: Data
-  amount: Quantia
+  amount: Valor
   balance: Equilíbrio
   balance-after: Equilíbrio depois
   total: Total
@@ -1406,18 +1406,18 @@ map:
     autohide: Ocultar controles automaticamente
     autohide-hint: Oculte os controles na borda do mapa; aponte para o canto inferior direito para mostrá-los
     map-style: Estilo do mapa
-    company-default: Inadimplência da empresa
-    company-default-hint: Volte para o estilo de mapa definido nas configurações da Expedição
+    company-default: Padrão da empresa
+    company-default-hint: Usar o estilo de mapa padrão definido nas configurações da Expedição
     theme: Tema
-    theme-auto: Auto
-    theme-light: Luz
+    theme-auto: Automático
+    theme-light: Claro
     theme-dark: Escuro
     provider: Mapa
-    provider-leaflet: Folheto
+    provider-leaflet: Leaflet
     provider-google: Google
-    tiles: Azulejos
+    tiles: Blocos do mapa
     tiles-osm: OSM
-    tiles-stadia: Estádios
+    tiles-stadia: Stadia
     tiles-maptiler: MapTiler
     tiles-custom: Personalizado
     light-url: URL de bloco claro
@@ -1602,7 +1602,7 @@ device:
     attach-device-success: Dispositivo conectado com sucesso.
     detach-from-resource-title: Desanexar {deviceName} de {resourceName}?
     detach-from-resource-body: Isso separa {deviceName} de {resourceName} e interrompe atualizações e eventos de telemetria para isso {resourceType}.
-    detach-from-resource-success: Desanexado {deviceName} de {resourceName}.
+    detach-from-resource-success: Desvinculado {deviceName} de {resourceName}.
     detach-telematic-device-title: Desanexar {deviceName} do veículo?
     detach-telematic-device-body: "{deviceName} permanecerá sincronizado com o provedor, mas não será mais mapeado para um veículo."
     no-devices-attached-title: Nenhum dispositivo conectado
@@ -1657,7 +1657,7 @@ order:
     no-permission: Você pode ler essas mensagens, mas não pode escrever.
   delivery-attempts:
     title: Falha na entrega
-    attempt: Tentar {number} fracassado
+    attempt: Tentativa {number} falhou
     waiting: Aguardando despacho
     reschedule-asked: Outro dia pediu
     returned: De volta ao depósito
@@ -2060,8 +2060,8 @@ order-config-manager:
   flow:
     reset: Reiniciar
     click-a-step: Clique em uma etapa para ver e alterar o que acontece lá.
-    order-events: Encomendar eventos
-    legend: Lenda
+    order-events: Ordenar eventos
+    legend: Legenda
     zoom: Zoom
     zoom-in: Ampliar
     zoom-out: Diminuir zoom
@@ -2075,7 +2075,7 @@ order-config-manager:
     role-complete: Conclui pedido
     role-end: Termina pedido
     legend-notification: Notificação
-    legend-chat: Bater papo
+    legend-chat: Conversa
     legend-invoice: Fatura
   step:
     sections: Seções de etapas
@@ -2177,7 +2177,7 @@ order-config-manager:
     cancel: Cancelar o pedido
     cancel-description: Cancela com o motivo que você dá.
   events:
-    title: Encomendar eventos
+    title: Ordenar eventos
     intro: O que acontece quando algo acontece com uma ordem fora de suas etapas. Para saber o que acontece quando um pedido atinge uma etapa, clique na etapa.
     add: Adicionar um evento de pedido
     when: Quando {event}
@@ -2950,8 +2950,8 @@ scheduler:
     details: Detalhes
     customer: Cliente
     facilitator: Facilitador
-    items: Unid
-    item-count: "{count, plural, =0 {Nenhum item} one {# item} other {# Unid}}"
+    items: Itens
+    item-count: "{count, plural, =0 {Nenhum item} one {# item} other {# itens}}"
     cod: Pagamento na entrega
     requires: Requer
     pod: Comprovante de entrega {method}
@@ -3500,7 +3500,7 @@ settings:
     miles: Milhas
     routing-section-help: Os serviços que traçam a rota de cada pedido e medem sua distância, tempo e ETA ao vivo. Valhalla e OSRM podem ser auto-hospedados.
     own-osrm: Usar meu próprio servidor OSRM
-    osrm-host: Hospedar
+    osrm-host: Servidor
     osrm-host-help: Um servidor OSRM público que usa rotas, distâncias e ETAs desta organização. Endereços de rede privada são recusados.
     tracking: Inteligência de rastreamento
     tracking-help: ETAs em tempo real, distância restante e linhas de rota usam o serviço de roteamento acima. Essas configurações apenas ajustam o rastreamento.
@@ -3537,7 +3537,7 @@ settings:
     map-theme: Tema
     map-theme-help-text: Blocos de mapa claros ou escuros para cada mapa no console. Siga as opções do console com o tema do console. Os mapas de satélite e híbridos do Google mantêm suas imagens. Um mapa do Google com ID de mapa usa a variante clara ou escura de seu estilo de nuvem.
     theme-auto: Siga o console
-    theme-light: Luz
+    theme-light: Claro
     theme-dark: Escuro
     tile-style: Estilo de bloco
     tile-style-help-text: O OpenStreetMap não precisa de chave; sua aparência escura são os mesmos ladrilhos recoloridos para combinar com o console. O Stadia Maps e o MapTiler têm seus próprios estilos claro e escuro e usam a chave de API da própria organização. Personalizado usa seus próprios URLs de bloco.
@@ -3670,7 +3670,7 @@ orchestrator:
   unassigned-orders: Pedidos não atribuídos
   no-unassigned-orders: Nenhum pedido não atribuído – tudo em dia!
   run-allocation: Executar orquestrador
-  running: Correndo…
+  running: Em execução…
   plan-ready: Plano pronto – revise e comprometa-se.
   commit-plan: Plano de compromisso
   discard-plan: Descartar
@@ -3782,7 +3782,7 @@ orchestrator:
   col-preview-facilitator: Facilitador
   col-preview-vehicle: Veículo
   col-preview-driver: Motorista
-  col-preview-entities: Unid
+  col-preview-entities: Itens
   col-preview-multi-stop: "{count} para"
   col-preview-pickup-dropoff: Recolha e entrega
   col-preview-pickup-dropoff-stops: P&D+ {count} Paradas
@@ -4064,7 +4064,7 @@ orchestrator:
     home-start: Começa no hub inicial
     starts-home: Começa no hub inicial {place}
     load-at: Carregar em {place} · {count, plural, =1 {1 pedido} other {# pedidos}}
-    eta: HEC {time}
+    eta: Previsão {time}
     by-hand: À mão
     issue-past-shift: Acabamentos {finish}, o turno termina {end}
     issue-over-capacity: "Excesso de capacidade: {load}% em peso"
@@ -4341,7 +4341,7 @@ inspection:
     overview: Visão geral
     inspection: Inspeção
     details: Detalhes da inspeção
-    form: Forma
+    form: Formulário
     select-form: Selecione o formulário de inspeção
     status: Status
     result: Resultado
@@ -4363,7 +4363,7 @@ inspection:
     submitted: Enviado
     submitted-by: Enviado por
     submission-title: "{form} Submissão"
-    due: Devido
+    due: Vencimento
     create-issue: Criar problema
     create-work-order: Criar ordem de serviço
     resolve: Resolver
@@ -4376,8 +4376,8 @@ inspection:
     no-item-results: Nenhum resultado de item registrado.
     follow-up: Seguir
     open-form: Abra este formulário de inspeção
-    failed: Fracassado
-    failed-count: "{count, plural, one {# fracassado} other {# fracassado}}"
+    failed: Falhou
+    failed-count: "{count, plural, one {# falhou} other {# falharam}}"
     linked-inspections: "{count, plural, one {Inspeção Vinculada} other {Inspeções Vinculadas}}"
     linked-issue: Problema vinculado
     linked-work-order: Ordem de serviço vinculada
@@ -4407,7 +4407,7 @@ inspection:
     resolve-accept: Resolver Inspeção
     from-these: "{count, plural, one {Desta verificação falhada} other {Destes # verificações falhadas}}"
     unsafe-note: "{count, plural, one {# a verificação está marcada como insegura para operar} other {# verificações são marcadas como inseguras para operar}}"
-    due-note: Devido {due}, da maior gravidade entre eles.
+    due-note: Prazo {due}, da maior gravidade entre eles.
     nothing-failed: Nada falhou nesta inspeção, portanto não há nada a levantar.
     submit-title: Enviar esta inspeção?
     submit-summary: Este arquiva a inspeção, carimba a hora em que foi submetida e reconta os totais de aprovação e reprovação. Não pode ser cancelado.
@@ -4511,7 +4511,7 @@ resource-summary:
   facts:
     address: Endereço
     altitude: Altitude
-    amount: Quantia
+    amount: Valor
     arrived: Chegado
     assignee: Cessionário
     attached-to: Anexado a
@@ -4544,30 +4544,30 @@ resource-summary:
     driver: Motorista
     drivers: Motoristas
     dropoff: Entrega
-    due: Devido
-    dwell: Habitar
+    due: Vencimento
+    dwell: Permanência
     email: E-mail
     entities: Entidades
     environment: Ambiente
     equipped-to: Equipado para
-    eta: HEC
+    eta: Previsão
     event-type: Tipo de evento
     expires: Expira
     failed-items: Itens com falha
-    fallback: Cair pra trás
+    fallback: Alternativa
     fee: Taxa
     fees: Tarifas
     firmware: Firmware
     fitted-to: Ajustado para
     fleet: Frota
-    form: Forma
+    form: Formulário
     fuel-report: Relatório de combustível
     heading: Cabeçalho
-    host: Hospedar
+    host: Servidor
     imei: IMEI
     installed: Instalado
     interval: Intervalo
-    items: Unid
+    items: Itens
     key: Chave
     last-error: Último erro
     last-online: Último on-line
@@ -4655,7 +4655,7 @@ resource-summary:
     zones: Zonas
 tracking-page:
   settings:
-    light: Luz
+    light: Claro
     dark: Escuro
     support: Apoiar
     support-sub: Blank usa sua organização
@@ -4684,7 +4684,7 @@ delivery-attempts-report:
   waypoint: Ponto de referência
   decided-by: Decidido por
   when: Quando
-  attempt-number: Tentar {number}
+  attempt-number: Tentativa {number}
   waiting: Aguardando despacho
   returned: De volta ao depósito
   decided:
@@ -4920,7 +4920,7 @@ driver-pay:
   preview-fee: "{amount} taxa de entrega"
   preview-km: "{km} quilômetros"
   preview-waypoints: "{count, plural, one {# ponto de referência} other {# pontos de referência}}"
-  preview-items: "{count, plural, one {# item} other {# Unid}}"
+  preview-items: "{count, plural, one {# item} other {# itens}}"
   preview-met: conheci
   preview-no-fee: Este pedido não tem taxa de entrega (sem cotação de serviço), então uma parcela da taxa é {zero}. Está pago o {min} mínimo.
   preview-no-fee-no-min: Este pedido não tem taxa de entrega (sem cotação de serviço), então uma parcela da taxa é {zero}. Sem um conjunto mínimo, esse trabalho não pagaria nada.
@@ -4974,7 +4974,7 @@ driver-pay:
   adjust-direction: Ajustar
   adjust-add: Adicione ao pagamento
   adjust-remove: Tire o pagamento
-  adjust-amount: Quantia
+  adjust-amount: Valor
   adjust-reason: Razão
   adjust-reason-placeholder: por exemplo Longa espera no depósito
   adjusted-saved: Pagamento ajustado.
@@ -5057,7 +5057,7 @@ manifest-panel:
   pinned-by-driver: Motorista preso
   remove: Remover
   no-waypoints: Não há pontos de referência nesta rota.
-  eta: HEC {time}
+  eta: Previsão {time}
   window: Janela {from}–{to}
   added-by-driver: Adicionado pelo motorista
   arrived-move: O motorista está em {name}. Movê-lo mesmo assim?
@@ -5161,7 +5161,7 @@ manifest-panel:
     drag-hint: arraste para reordenar
     proposed-to: Proposto → {number}
     next: A seguir, no caminho
-    eta: HEC
+    eta: Previsão
     load: Carregar · {count, plural, one {# escolher} other {# captadores}}
 avatar-manager:
   avatars-count: "{count, plural, =0 {Ainda não há avatares} one {# avatar} other {# avatares}}"
@@ -5291,8 +5291,8 @@ invoice:
     and-others: "{count, plural, one {# mais está em outra moeda} other {# mais estão em outras moedas}}"
     invoice: Fatura
     customer: Cliente
-    due: Devido
-    amount: Quantia
+    due: Vencimento
+    amount: Valor
     document: Fatura {number}
     order-deleted: "{order} (pedido excluído)"
     the-customer: Este cliente
@@ -5300,8 +5300,8 @@ invoice:
     send-reminder: Enviar lembrete
     sent-to: Fatura {number} enviado para {email}
     marked-sent: Fatura {number} marcado como enviado
-    bill-to: projeto de lei para
-    issued: Publicado
+    bill-to: Faturar para
+    issued: Emitida
     total: Total
     notes: Notas
     terms: Termos
@@ -5316,9 +5316,9 @@ invoice:
     invoice: Fatura
     customer: Cliente
     order: Ordem
-    issued: Publicado
-    due: Devido
-    amount: Quantia
+    issued: Emitida
+    due: Vencimento
+    amount: Valor
     owed: Devida
     status: Status
     sent-on: Enviado
@@ -5352,7 +5352,7 @@ invoice:
     delete: Excluir
     void-title: Esta fatura está nula
     void-on: Anulado {date}
-    late-title: Devido {date}, {days, plural, one {# dia} other {# dias}} atrás
+    late-title: Vencido em {date}, {days, plural, one {# dia} other {# dias}} em atraso
     no-email-title: "{customer} não tem endereço de e-mail"
     no-email-text: Você pode escrever um ao enviá-lo ou copiar o link e compartilhá-lo você mesmo.
     last-reminder: O último lembrete saiu em {date}.
@@ -5387,8 +5387,8 @@ invoice:
     open-transaction: Abra a transação
     nothing-to-pay: Nada a pagar.
     note: Nota ao cliente
-    issued: Publicado
-    due: Devido
+    issued: Emitida
+    due: Vencimento
     no-due-date: Nenhum
     currency: Moeda
     template: Modelo
@@ -5475,7 +5475,7 @@ invoice:
     draft-since: Rascunho desde {date}
     no-due-date: Sem data de vencimento
     due-today: Vencimento hoje
-    due: Devido {date}
+    due: Vencimento {date}
     part-paid: "{amount} pago"
     opened: aberto {date}
     not-opened: ainda não abriu
@@ -5488,7 +5488,7 @@ invoice:
     retry: Tente novamente
   form:
     edit-title: Editar {number}
-    bill-to: projeto de lei para
+    bill-to: Faturar para
     choose-customer: Escolha um cliente
     no-email: Nenhum endereço de e-mail
     optional: Opcional
@@ -5682,7 +5682,7 @@ driver-cash:
   export: Exportar
   open-desk: Abra o caixa
   needs-fleet-ops: O dinheiro do motorista vem da Expedição. Instale a Expedição para ver o dinheiro retido pelos motoristas.
-  held-now: Mantido por motoristas agora
+  held-now: Retido por motoristas agora
   held-sub: "{drivers, plural, one {# motorista} other {# motoristas}} · {orders, plural, one {# ordem} other {# pedidos}}"
   waiting-desk: Esperando na mesa
   waiting-sub: "{count, plural, =0 {Nada a confirmar} one {# entregue para confirmar} other {# entregas para confirmar}}"
@@ -5807,7 +5807,7 @@ credit-note:
   line: Linha
   credit-everything: Dê crédito a tudo que sobrou
   of: de {count}
-  units-of: Unidades de {name} creditar
+  units-of: Unidades de {name} a creditar
   no-lines-left: Cada linha é creditada integralmente.
   other-amount: Outro valor
   other-amount-help: Um valor que não pertence a nenhuma linha, como ágio. Nenhum imposto é adicionado a ele.
@@ -5966,13 +5966,13 @@ accounting-sync:
   filter-clear: Claro
   job-in_progress: Em andamento
   job-queued: Na fila
-  job-running: Correndo
-  job-waiting: Tentando novamente
-  job-held: Mantido
+  job-running: Em execução
+  job-waiting: Aguardando
+  job-held: Em espera
   job-blocked: Bloqueado
-  job-succeeded: Sincronizado
+  job-succeeded: Concluído
   job-skipped: Ignorado
-  job-failed: Fracassado
+  job-failed: Falhou
   job-cancelled: Cancelado
   record-customer: Cliente
   record-invoice: Fatura
@@ -6013,15 +6013,15 @@ accounting-sync:
   job-message: Mensagem de {label}
   job-link: Em {label}
   job-attempts: Tentativas
-  job-attempt: Tentar {number}
-  job-no-attempts: Ainda não tentei.
+  job-attempt: Tentativa {number}
+  job-no-attempts: Nenhuma tentativa ainda.
   open-in-ledger: Abrir no razão
   view-in: Ver em {label}
   link-pending: Pendente
   link-synced: Sincronizado
-  link-failed: Fracassado
-  link-needs_attention: Mudou lá
-  link-out_of_sync: Fora de sincronia
+  link-failed: Falhou
+  link-needs_attention: Precisa de atenção
+  link-out_of_sync: Dessincronizado
   link-skipped: Ignorado
   link-voided: Anulado
   link-deleted_there: Excluído lá
@@ -6122,7 +6122,7 @@ ledger-settings:
 ledger-customer:
   balance: Equilíbrio
   due: devido {date}
-  due-date: Devido
+  due-date: Vencimento
   error: Não foi possível carregar as faturas.
   filters:
     all: Todos
@@ -6132,7 +6132,7 @@ ledger-customer:
   first-due: primeiro vencimento {date}
   in-total: "{count, number} no total"
   invoices: Faturas
-  issued: Publicado
+  issued: Emitida
   more: Mostrar mais
   none: Ainda não há faturas.
   none-filtered: Não há faturas aqui.

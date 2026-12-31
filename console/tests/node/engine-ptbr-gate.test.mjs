@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KNOWN_ENGLISH, KNOWN_ENGLISH_PATTERNS, bundleFiles, scanDist } from '../../scripts/check-engine-ptbr.mjs';
+import { KNOWN_ENGLISH, KNOWN_ENGLISH_PATTERNS, KNOWN_FLEETOPS_ENGLISH, KNOWN_FLEETOPS_PATTERNS, bundleFiles, scanDist } from '../../scripts/check-engine-ptbr.mjs';
 
 function fixtureDist() {
     const root = mkdtempSync(join(tmpdir(), 'nexus-engine-ptbr-'));
@@ -113,6 +113,54 @@ test('o gate passa com bundle traduzido e ignora engine-vendor', () => {
     }
 });
 
+test('o gate falha para as famílias B-02 do parecer Design/RQA no fleetops-engine', () => {
+    const dist = fixtureDist();
+    try {
+        const b02 = [
+            'const preview=["isCompleted"],"Concluído",[52,[30,0,["isCancelled"]],"Cancelled",[52,[30,0,["preview","ready"]],"Ready","Needs info"]];',
+            'return "synchronizing"===this.status?"Syncing":"error"===this.status?"Needs attention":"Configured";',
+            'const x={sandbox:"Sandbox / test account",prod:"Production",accept:"Run Test"}; const y="Testing provider credentials..."; const z="Sync job";',
+            'const m={environment:"Environment",host:"Host",auth_type:"Authentication"};',
+            't=[this.universe._createMenuItem("Routes",null,{}),this.universe._createMenuItem("Places",null,{}),this.universe._createMenuItem("Positions",null,{})];',
+            'const g={"geofence.entered":"Entered","geofence.exited":"Exited","geofence.dwelled":"Dwelled"};',
+            'const d=["Length","Width","Height"]; const l=["Na hora certa","Late"]; const n="None"; const p={published:"Published",active:"Published"}; const s="Synced";',
+            'const f=["Book","Unattached","Requested dates "," Border Color","Latitude, longitude","Unnamed resource","Someone","Resource","Maintenance","Attached asset"];',
+            'const q="Envie para uma operadora"; const r=`Livros sozinhos até 10`; const h="HEC substituto";',
+        ];
+        writeFileSync(dist.engine, b02.join('\n'));
+        const hits = scanDist(dist.root).hits;
+        const found = hits.map((hit) => hit.term).join('\n');
+        for (const term of [
+            '"Cancelled"', '"Ready"', '"Needs info"', '"Syncing"', '"Needs attention"', '"Configured"',
+            '"Run Test"', '"Testing provider credentials..."', '"Sandbox / test account"', '"Production"', '"Sync job"',
+            '"Environment"', '"Host"', '"Authentication"', '"Routes"', '"Places"', '"Positions"',
+            '"Entered"', '"Exited"', '"Dwelled"', '"Length"', '"Width"', '"Height"', '"Late"', '"None"',
+            '"Published"', '"Synced"', '"Book"', '"Unattached"', '"Requested dates "', '" Border Color"',
+            '"Latitude, longitude"', '"Unnamed resource"', '"Someone"', '"Resource"', '"Maintenance"', '"Attached asset"',
+        ]) {
+            assert.ok(found.includes(term), `gate deve detectar ${term}`);
+        }
+        assert.ok(hits.some((hit) => hit.term === 'padrão /\\boperadoras?\\b/ → operadora'));
+        assert.ok(hits.some((hit) => hit.term === 'padrão /\\bLivros?\\b/ → Livros'));
+        assert.ok(hits.some((hit) => hit.term === 'padrão /\\bHEC\\b/ → HEC'));
+    } finally {
+        dist.cleanup();
+    }
+});
+
+test('as famílias B-02 só são cobradas no bundle do fleetops-engine', () => {
+    const dist = fixtureDist();
+    try {
+        const ledgerDir = join(dist.root, 'engines-dist', '@fleetbase', 'ledger-engine', 'assets');
+        mkdirSync(ledgerDir, { recursive: true });
+        writeFileSync(join(ledgerDir, 'engine-ledger.js'), 'const x="Cancelled"; const y="Ready"; const z="None";');
+        writeFileSync(dist.engine, 'const a = "Tudo em português";');
+        assert.deepEqual(scanDist(dist.root).hits, []);
+    } finally {
+        dist.cleanup();
+    }
+});
+
 test('a lista cobre os exemplos do TL, os achados RQA/Design e os 14 resíduos de 144bd8e1', () => {
     [
         'Not on a manifest.',
@@ -150,4 +198,7 @@ test('a lista cobre os exemplos do TL, os achados RQA/Design e os 14 resíduos d
         'Web link copied. It works for 30 minutes.',
     ].forEach((term) => assert.ok(KNOWN_ENGLISH.includes(term), `lista deve conter ${JSON.stringify(term)}`));
     assert.ok(KNOWN_ENGLISH_PATTERNS.length >= 4);
+    assert.equal(KNOWN_FLEETOPS_ENGLISH.length, 37);
+    assert.equal(KNOWN_FLEETOPS_PATTERNS.length, 3);
+    ['"Cancelled"', '"Needs info"', '"Run Test"', '"Routes"', '"Entered"', '"Length"', '"Late"', '"Book"', '" Border Color"'].forEach((term) => assert.ok(KNOWN_FLEETOPS_ENGLISH.includes(term), `lista B-02 deve conter ${term}`));
 });

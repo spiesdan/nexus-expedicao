@@ -11,7 +11,7 @@ overrides:
   '@fleetbase/ember-ui': ^0.5.0
 
 patchedDependencies:
-  '@fleetbase/fleetops-engine@0.8.1': 8a026d54476969c19fe1b97b68ad7e5353bedda12fbeaff39d6668a175c98c20
+  '@fleetbase/fleetops-engine@0.8.1': 38fbeb2aab6d1a6e4d80a2e1e3c6c45dd657df809e2fa49fbb1037761bd23256
 
 importers:
 
@@ -31,7 +31,7 @@ importers:
         version: 0.2.6(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(webpack@5.109.2(postcss@8.5.26)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(eslint@8.57.1)(webpack@5.109.2(postcss@8.5.26))
       '@fleetbase/fleetops-engine':
         specifier: ^0.8.1
-        version: 0.8.1(patch_hash=8a026d54476969c19fe1b97b68ad7e5353bedda12fbeaff39d6668a175c98c20)(bffd95f1ee8fa5c6dc085f568b2e0221)
+        version: 0.8.1(patch_hash=38fbeb2aab6d1a6e4d80a2e1e3c6c45dd657df809e2fa49fbb1037761bd23256)(bffd95f1ee8fa5c6dc085f568b2e0221)
       '@fleetbase/iam-engine':
         specifier: ^0.2.0
         version: 0.2.0(bffd95f1ee8fa5c6dc085f568b2e0221)
@@ -11034,7 +11034,7 @@ snapshots:
       - utf-8-validate
       - webpack
 
-  '@fleetbase/fleetops-engine@0.8.1(patch_hash=8a026d54476969c19fe1b97b68ad7e5353bedda12fbeaff39d6668a175c98c20)(bffd95f1ee8fa5c6dc085f568b2e0221)':
+  '@fleetbase/fleetops-engine@0.8.1(patch_hash=38fbeb2aab6d1a6e4d80a2e1e3c6c45dd657df809e2fa49fbb1037761bd23256)(bffd95f1ee8fa5c6dc085f568b2e0221)':
     dependencies:
       '@babel/core': 7.29.7
       '@fleetbase/ember-core': 0.5.2(@ember/string@3.1.1)(@ember/test-helpers@3.3.1(@babel/core@7.29.7)(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(webpack@5.109.2(postcss@8.5.26)))(ember-resolver@11.0.1(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26))))(ember-source@5.4.1(@babel/core@7.29.7)(@glimmer/component@1.1.2(@babel/core@7.29.7))(rsvp@4.8.5)(webpack@5.109.2(postcss@8.5.26)))(eslint@8.57.1)(webpack@5.109.2(postcss@8.5.26))
