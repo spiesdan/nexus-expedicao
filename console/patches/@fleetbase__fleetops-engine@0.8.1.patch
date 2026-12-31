@@ -10836,7 +10836,7 @@ index 5b9b73f096edf70e69359d3a09c3dd5b5a4bcfef..c4133e15e2cbe5d91dd5872e1c871cc9
          <ModelSelect
 diff --git a/addon/components/nexus-p41/panel.hbs b/addon/components/nexus-p41/panel.hbs
 new file mode 100644
-index 0000000000000000000000000000000000000000..f32838baa124dd345e69149c0f8d654e2c5987ee
+index 0000000000000000000000000000000000000000..174153743e68034e5ae5e3053e551c7c18b7d23f
 --- /dev/null
 +++ b/addon/components/nexus-p41/panel.hbs
 @@ -0,0 +1,678 @@
@@ -11487,7 +11487,7 @@ index 0000000000000000000000000000000000000000..f32838baa124dd345e69149c0f8d654e
 +
 +    {{#if this.dialogoConciliarAberto}}
 +        <div class="nexus-p41-modal-backdrop" role="presentation">
-+            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-conciliar-title" tabindex="-1" data-test-p41-dialogo-conciliar {{did-insert this.focarModal}} {{on "keydown" this.fecharComEsc}}>
++            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-conciliar-title" tabindex="-1" data-test-p41-dialogo-conciliar {{did-insert this.focarModal}} {{on "keydown" this.tratarTecladoModal}}>
 +                <h3 id="nexus-p41-conciliar-title">Conciliar fechamento?</h3>
 +                <p>Conciliar é um ato separado de fechar a carga e registra a conferência financeira. Fechar não dá baixa nos pedidos.</p>
 +                {{#if this.erroAcao}}
@@ -11506,7 +11506,7 @@ index 0000000000000000000000000000000000000000..f32838baa124dd345e69149c0f8d654e
 +
 +    {{#if this.dialogoPublicarAberto}}
 +        <div class="nexus-p41-modal-backdrop" role="presentation">
-+            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-publicar-title" tabindex="-1" data-test-p41-dialogo-publicar {{did-insert this.focarModal}} {{on "keydown" this.fecharComEsc}}>
++            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-publicar-title" tabindex="-1" data-test-p41-dialogo-publicar {{did-insert this.focarModal}} {{on "keydown" this.tratarTecladoModal}}>
 +                <h3 id="nexus-p41-publicar-title">Publicar rota?</h3>
 +                <p data-test-p41-publicar-confirmacao>{{this.avisoConfirmacaoPublicacao}}</p>
 +                {{#if this.revisaoManifesto}}<p class="nexus-p41-muted">Revisão {{this.revisaoManifesto}}</p>{{/if}}
@@ -11520,14 +11520,15 @@ index 0000000000000000000000000000000000000000..f32838baa124dd345e69149c0f8d654e
 +</section>
 diff --git a/addon/components/nexus-p41/panel.js b/addon/components/nexus-p41/panel.js
 new file mode 100644
-index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3a115ec4a
+index 0000000000000000000000000000000000000000..b0294c93252db0ae579d38dcdbdd8ef8b03ef940
 --- /dev/null
 +++ b/addon/components/nexus-p41/panel.js
-@@ -0,0 +1,934 @@
+@@ -0,0 +1,1002 @@
 +/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.1 UI/F2). */
 +import Component from '@glimmer/component';
 +import { tracked } from '@glimmer/tracking';
 +import { action } from '@ember/object';
++import { next } from '@ember/runloop';
 +import {
 +    LINHAS_DO_CAIXA,
 +    ErroP41,
@@ -11576,7 +11577,9 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +    }
 +    if (typeof details === 'object') {
 +        const partes = [];
-+        for (const valor of Object.values(details)) {
++        const tecnicas = new Set(['campo', 'field', 'path', 'regra', 'recurso', 'code', 'status', 'order_id', 'id']);
++        for (const [chave, valor] of Object.entries(details)) {
++            if (tecnicas.has(chave)) continue;
 +            const texto = textoDetalhes(valor);
 +            if (texto) partes.push(texto);
 +        }
@@ -11626,6 +11629,7 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +    @tracked publicando = false;
 +    @tracked conciliacao = null;
 +    @tracked mapasFalhos = {};
++    @tracked gatilhoFoco = null;
 +
 +    constructor() {
 +        super(...arguments);
@@ -11721,8 +11725,9 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +    get textoBuscaVazio() {
 +        const sep = this.separacao;
 +        if (!sep) return null;
-+        if (this.filtroBusca.trim()) return 'Nenhum pedido encontrado para a busca.';
-+        return sep.total === 0 ? 'Sem pedidos para separar' : null;
++        if (sep.total === 0) return 'Sem pedidos para separar';
++        if (this.filtroBusca.trim() && this.separacaoItens.length === 0) return 'Nenhum pedido encontrado para a busca.';
++        return null;
 +    }
 +
 +    get tudoSeparado() {
@@ -11846,8 +11851,10 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +        return end?.mapa?.atribuicao || '© OpenStreetMap contributors';
 +    }
 +
-+    mostrarMapa(end) {
-+        return Boolean(caminhoSeguro(end?.mapa?.mapa_url ?? null));
++    @action
++    mostrarMapa(end, chave) {
++        if (!caminhoSeguro(end?.mapa?.mapa_url ?? null)) return false;
++        return !this.mapasFalhos?.[chave || 'mapa'];
 +    }
 +
 +    @action
@@ -11991,7 +11998,18 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +
 +    get detalhesErroFechamento() {
 +        const details = this.erroFechamento?.details;
-+        if (!details) return null;
++        if (!details || typeof details !== 'object') return null;
++        const listaCampos = Array.isArray(details)
++            ? details
++            : Array.isArray(details.campos)
++              ? details.campos
++              : null;
++        if (listaCampos && listaCampos.some((item) => item && (item.campo || item.field || item.path))) {
++            return 'Corrija os campos destacados no caixa.';
++        }
++        if (Array.isArray(details.avisos)) {
++            return details.avisos.filter((aviso) => typeof aviso === 'string').join(' ') || null;
++        }
 +        return textoDetalhes(details);
 +    }
 +
@@ -12197,7 +12215,7 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +    /* -- publicação / aviso WhatsApp ------------------------------------------ */
 +
 +    @action
-+    abrirDialogoPublicar() {
++    abrirDialogoPublicar(event) {
 +        if (this.gateBloqueado) return;
 +        if (!this.podeOperar) {
 +            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Publicação exige agente ou gestor.', details: null };
@@ -12205,6 +12223,7 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +        }
 +        this.erroAcao = null;
 +        this.pendenciasGate422 = [];
++        this.gatilhoFoco = event?.currentTarget ?? null;
 +        this.dialogoPublicarAberto = true;
 +    }
 +
@@ -12212,6 +12231,7 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +    cancelarPublicar() {
 +        if (this.publicando) return;
 +        this.dialogoPublicarAberto = false;
++        this.devolverFoco();
 +    }
 +
 +    @action
@@ -12234,11 +12254,13 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +            }
 +            this.dialogoPublicarAberto = false;
 +            this.sucessoAcao = 'Rota publicada.';
++            this.devolverFoco();
 +            await this.recarregarSilencioso();
 +        } catch (erro) {
 +            const e = mensagemDeErro(erro);
 +            this.erroAcao = e;
 +            this.dialogoPublicarAberto = false;
++            this.devolverFoco();
 +            this.acaoFalha = Number(e.status) >= 500 ? { tipo: 'publicar' } : null;
 +            if (e.status === 422) {
 +                this.pendenciasGate422 = pendenciasDeDetalhes(e.details);
@@ -12375,17 +12397,24 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +
 +    focarPrimeiroInvalido() {
 +        if (typeof document === 'undefined') return;
-+        const primeiro = document.querySelector('.nexus-p41 [aria-invalid="true"]');
-+        if (primeiro && typeof primeiro.focus === 'function') primeiro.focus();
++        next(() => {
++            if (this.isDestroyed || this.isDestroying) return;
++            const primeiro = document.querySelector('.nexus-p41 [aria-invalid="true"]');
++            if (primeiro && typeof primeiro.focus === 'function') {
++                if (typeof primeiro.scrollIntoView === 'function') primeiro.scrollIntoView({ block: 'center', inline: 'nearest' });
++                primeiro.focus();
++            }
++        });
 +    }
 +
 +    @action
-+    abrirDialogoConciliar() {
++    abrirDialogoConciliar(event) {
 +        if (!this.podeGerir) {
 +            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Conciliar exige papel de gestor.', details: null };
 +            return;
 +        }
 +        this.erroAcao = null;
++        this.gatilhoFoco = event?.currentTarget ?? null;
 +        this.dialogoConciliarAberto = true;
 +    }
 +
@@ -12394,6 +12423,7 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +        if (this.busyKey === 'conciliar') return;
 +        this.erroAcao = null;
 +        this.dialogoConciliarAberto = false;
++        this.devolverFoco();
 +    }
 +
 +    @action
@@ -12411,6 +12441,7 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +            this.conciliacao = normalizarConciliacao(resposta);
 +            this.dialogoConciliarAberto = false;
 +            this.sucessoAcao = 'Fechamento conciliado.';
++            this.devolverFoco();
 +            await this.recarregarSilencioso();
 +        } catch (erro) {
 +            this.erroAcao = mensagemDeErro(erro);
@@ -12426,12 +12457,49 @@ index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3
 +        if (primeiro && typeof primeiro.focus === 'function') primeiro.focus();
 +    }
 +
++    devolverFoco() {
++        next(() => {
++            if (this.isDestroyed || this.isDestroying) return;
++            const alvo = this.gatilhoFoco;
++            if (alvo && alvo.isConnected && !alvo.disabled && typeof alvo.focus === 'function') {
++                alvo.focus();
++                this.gatilhoFoco = null;
++                return;
++            }
++            const status = typeof document !== 'undefined' ? document.querySelector('.nexus-p41 [data-test-p41-status]') : null;
++            if (status && typeof status.focus === 'function') {
++                status.setAttribute('tabindex', '-1');
++                status.focus();
++            }
++            this.gatilhoFoco = null;
++        });
++    }
++
 +    @action
-+    fecharComEsc(event) {
++    tratarTecladoModal(event) {
 +        if (event.key === 'Escape') {
 +            event.preventDefault();
 +            if (this.dialogoConciliarAberto) this.cancelarConciliar();
 +            else if (this.dialogoPublicarAberto) this.cancelarPublicar();
++            return;
++        }
++        if (event.key !== 'Tab') return;
++        const modal = event.currentTarget;
++        if (!modal || typeof modal.querySelectorAll !== 'function') return;
++        const focaveis = [...modal.querySelectorAll('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0);
++        if (focaveis.length === 0) {
++            event.preventDefault();
++            return;
++        }
++        const primeiro = focaveis[0];
++        const ultimo = focaveis[focaveis.length - 1];
++        const atual = document.activeElement;
++        if (event.shiftKey && (atual === primeiro || !modal.contains(atual))) {
++            event.preventDefault();
++            ultimo.focus();
++        } else if (!event.shiftKey && (atual === ultimo || !modal.contains(atual))) {
++            event.preventDefault();
++            primeiro.focus();
 +        }
 +    }
 +

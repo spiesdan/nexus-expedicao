@@ -149,6 +149,17 @@ test('fechamento usa servidor para totais/diferença e aviso não promete envio 
     assert.match(panelSource, /Republicar não envia novo aviso por WhatsApp/);
 });
 
+test('correções de Design: busca sem contradição, fallback em erro de imagem, erro sem código cru, foco/teclado', () => {
+    assert.match(panelSource, /if \(sep\.total === 0\) return 'Sem pedidos para separar';\s+if \(this\.filtroBusca\.trim\(\) && this\.separacaoItens\.length === 0\) return 'Nenhum pedido encontrado para a busca\.';/);
+    assert.match(panelSource, /mostrarMapa\(end, chave\)[\s\S]{0,160}this\.mapasFalhos\?\.\[chave/);
+    assert.match(panelSource, /Corrija os campos destacados no caixa\./);
+    assert.match(panelSource, /focarPrimeiroInvalido\(\)[\s\S]{0,260}next\(\(\) =>/);
+    assert.match(panelSource, /tratarTecladoModal\(event\)[\s\S]{0,700}event\.key !== 'Tab'/);
+    assert.match(panelSource, /devolverFoco\(\)[\s\S]{0,260}this\.gatilhoFoco/);
+    assert.match(hbs, /this\.tratarTecladoModal/);
+    assert.doesNotMatch(panelSource, /this\.fecharComEsc/);
+});
+
 test('rotas F1/F2 do BFF: leitura paralela por bloco, ordem e cabeçalhos de mutação', async () => {
     const calls = [];
     const respostas = {
