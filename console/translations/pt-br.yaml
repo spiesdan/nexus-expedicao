@@ -1003,6 +1003,12 @@ console:
     validate-password-title: Validar senha atual
     validate-password-accept: Validar senha
     invalid-current-password: Senha atual inválida.
+  toasts:
+    notification-read: Notificação marcada como lida.
+    organization-saved: Alterações da organização salvas com sucesso.
+    notification-settings-saved: Configurações de notificação salvas com sucesso.
+    profile-saved: Alterações do perfil salvas.
+    auth-settings-saved: Configurações de autenticação salvas.
 invite:
   for-users:
     invitation-message: Você foi convidado para se juntar à {companyName}
@@ -3493,7 +3499,7 @@ settings:
     fleet-ops-map-settings: Configurações do mapa da Expedição
     fleet-ops-map: Mapa de operações de frota
     configure-map: Mapa
-    map-section-help: O mapa atrás de suas janelas e no widget Live Fleet Map.
+    map-section-help: O mapa atrás de suas janelas e no widget Mapa da frota ao vivo.
     map-provider: Provedor
     map-provider-help-text: Escolha o mecanismo de mapa usado para renderizar o mapa de operações ao vivo. O Leaflet usa blocos do OpenStreetMap e não requer chave de API. O Google Maps requer uma chave válida da API JavaScript do Google Maps.
     select-map-provider: Selecione o provedor de mapas

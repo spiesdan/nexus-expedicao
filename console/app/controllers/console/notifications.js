@@ -33,6 +33,7 @@ export default class NotificationsController extends Controller {
      *
      * @memberof NotificationsController
      */
+    @service intl;
     @service notifications;
 
     /**
@@ -181,7 +182,7 @@ export default class NotificationsController extends Controller {
      */
     @action markNotificationAsRead(notification) {
         return notification.markAsRead().then(() => {
-            this.notifications.info('Notification marked as read.');
+            this.notifications.info(this.intl.t('console.toasts.notification-read'));
             this.universe.trigger('notifications.read', [notification]);
         });
     }

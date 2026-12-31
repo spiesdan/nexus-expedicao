@@ -12,6 +12,7 @@ export default class ConsoleAccountIndexController extends Controller {
      *
      * @memberof ConsoleAccountIndexController
      */
+    @service intl;
     @service currentUser;
 
     /**
@@ -83,7 +84,7 @@ export default class ConsoleAccountIndexController extends Controller {
 
         try {
             const user = yield this.user.save();
-            this.notifications.success('Profile changes saved.');
+            this.notifications.success(this.intl.t('console.toasts.profile-saved'));
             this.currentUser.set('user', user);
         } catch (error) {
             this.notifications.serverError(error);

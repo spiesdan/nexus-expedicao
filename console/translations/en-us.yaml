@@ -990,6 +990,12 @@ console:
     validate-password-title: Validate Current Password
     validate-password-accept: Validate Password
     invalid-current-password: Invalid current password.
+  toasts:
+    notification-read: Notification marked as read.
+    organization-saved: Organization changes successfully saved.
+    notification-settings-saved: Notification settings successfully saved.
+    profile-saved: Profile changes saved.
+    auth-settings-saved: Authentication settings saved.
 modals:
   set-password:
     message: Your account was created from an invitation and does not have a password yet. Set one now to finish securing your account.

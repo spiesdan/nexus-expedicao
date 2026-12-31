@@ -25,6 +25,8 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   `console/app/components/modals/authenticator-app.{hbs,js}`, `console/app/components/modals/leave-organization.hbs`,
   `console/app/controllers/console/account/auth.js` (notificações/erros), `console/app/utils/get-two-fa-methods.js`
   (métodos 2FA) e os modais `create-dashboard.hbs`, `edit-organization.hbs`, `validate-password.{hbs,js}`.
+  Também os 5 toasts de controllers ativos (`notifications.js`, `settings/index.js`, `settings/notifications.js`,
+  `account/index.js`, `settings/auth.js`) e `settings.map.map-section-help` ("widget Mapa da frota ao vivo").
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
