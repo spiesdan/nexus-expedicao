@@ -30,7 +30,8 @@ componentes próprios, sem tela "Sobre e licenças" nova.
 - Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
   registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): traduz os
   literais ingleses hardcoded nas telas ativas do engine (257 `.hbs`/1.878 literais visíveis + 185 strings
-  em branches `{{if ...}}`) e o toast do controller `settings/notifications.js`
+  em branches `{{if ...}}`), os nomes/descrições/categorias dos widgets hardcoded em `addon/extension.js`
+  (ex.: "Live Fleet Map" → "Mapa da frota ao vivo") e o toast do controller `settings/notifications.js`
   ("Configurações de notificação salvas com sucesso."); nenhum nome de rota/atalho/ícone/chave i18n é alterado.
   Cobre os 195 literais/80 `.hbs` apontados pelo Design UX e o toast do engine; gerado por `pnpm patch`/`pnpm patch-commit`.
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
