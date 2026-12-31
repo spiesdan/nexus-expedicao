@@ -8397,6 +8397,47 @@ index 7d59fa345b5d34bb7105499d4ac41b290618b673..e5863b9529776d3c3cc6b385d3261491
      }
  
      get sheetPills() {
+diff --git a/addon/components/manifest-panel.hbs b/addon/components/manifest-panel.hbs
+index 08eec7c645524a4bff35a5e457ce80393482cff5..6e3326af9264c023b6412c655f673c43143c77d0 100644
+--- a/addon/components/manifest-panel.hbs
++++ b/addon/components/manifest-panel.hbs
+@@ -497,6 +497,11 @@
+                                     >{{t "manifest-panel.history.more"}}</button></div>
+                             {{/if}}
+                         {{/if}}
++
++                        {{! P4.1 UI/F2 — complementos da Expedição no detalhe da carga (seleção/limite 200, separação, aviso WhatsApp, endereço, fechamento/conciliação/romaneio e atividade). }}
++                        {{#if (eq this.tab "p41")}}
++                            <NexusP41::Panel @context="manifest" @manifest={{this.manifest}} @manifestId={{@manifestId}} />
++                        {{/if}}
+                     </div>
+                 {{/if}}
+             </div>
+@@ -939,6 +944,11 @@
+                         <div class="mt-3 px-1"><Button @size="xs" @text={{t "manifest-panel.history.more"}} @onClick={{this.loadMoreEvents}} @isLoading={{this.loadEvents.isRunning}} /></div>
+                     {{/if}}
+                 {{/if}}
++
++                {{! P4.1 UI/F2 — complementos da Expedição no detalhe da carga. }}
++                {{#if (eq this.tab "p41")}}
++                    <NexusP41::Panel @context="manifest" @manifest={{this.manifest}} @manifestId={{@manifestId}} />
++                {{/if}}
+             </div>
+         {{/if}}
+     </div>
+diff --git a/addon/components/manifest-panel.js b/addon/components/manifest-panel.js
+index a672801c5702cca696b49bc986d3898352bee277..a2e28aa50b62f2965a27049722bbea2f408efdc7 100644
+--- a/addon/components/manifest-panel.js
++++ b/addon/components/manifest-panel.js
+@@ -69,7 +69,7 @@ export default class ManifestPanelComponent extends Component {
+     @tracked movedBy = null;
+ 
+     kinds = ['fuel', 'break', 'depot', 'custom'];
+-    tabs = ['waypoints', 'proposals', 'history'];
++    tabs = ['waypoints', 'proposals', 'history', 'p41'];
+ 
+     constructor() {
+         super(...arguments);
 diff --git a/addon/components/map/active-orders-panel.js b/addon/components/map/active-orders-panel.js
 index d3fcb3cbda059df69852b2ac54e328ce11fcb33f..88d696cbda87baa71f9679dd770e02923afc5fba 100644
 --- a/addon/components/map/active-orders-panel.js
@@ -10793,6 +10834,1630 @@ index 5b9b73f096edf70e69359d3a09c3dd5b5a4bcfef..c4133e15e2cbe5d91dd5872e1c871cc9
      </div>
      {{#if this.isOpen}}
          <ModelSelect
+diff --git a/addon/components/nexus-p41/panel.hbs b/addon/components/nexus-p41/panel.hbs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f32838baa124dd345e69149c0f8d654e2c5987ee
+--- /dev/null
++++ b/addon/components/nexus-p41/panel.hbs
+@@ -0,0 +1,678 @@
++{{! P4.1 UI/F2 — 7 complementos da Expedição enxertados no fluxo do console (AD-P4.1-02..08). }}
++<section
++    class="nexus-p41"
++    data-test-nexus-p41={{this.contexto}}
++    aria-label="Complementos da Expedição"
++    {{did-update this.carregar @manifestId}}
++    {{did-update this.carregar @order.id}}
++>
++    {{#if this.carregando}}
++        <div class="nexus-p41-section" aria-busy="true" data-test-p41-loading>
++            <div class="nexus-p41-skeleton is-title"></div>
++            <div class="nexus-p41-skeleton is-line"></div>
++            <div class="nexus-p41-skeleton is-line"></div>
++            <div class="nexus-p41-skeleton is-block"></div>
++        </div>
++    {{else if this.erroGlobal}}
++        <div class="nexus-p41-alert is-critical" role="alert" data-test-p41-error>
++            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++            <div>
++                <strong>Não foi possível carregar os complementos da Expedição.</strong>
++                <p>{{this.erroGlobal.message}}</p>
++                <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++            </div>
++        </div>
++    {{else}}
++        {{#if this.sucessoAcao}}
++            <p class="nexus-p41-status" role="status" data-test-p41-status>
++                <FaIcon @icon="circle-check" aria-hidden="true" />
++                <span>{{this.sucessoAcao}}</span>
++            </p>
++        {{/if}}
++        {{#if this.erroAcao}}
++            <div class="nexus-p41-alert is-critical" role="alert" data-test-p41-action-error>
++                <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++                <div>
++                    <strong>{{this.erroAcaoDetalhe}}</strong>
++                    {{#if this.relatoGate}}<p>{{this.relatoGate}}</p>{{/if}}
++                    {{#if this.pendenciasGate422.length}}
++                        <ul class="nexus-p41-pending-list" data-test-p41-gate-422-lista>
++                            {{#each this.pendenciasGate422 as |pendencia|}}
++                                <li>
++                                    {{pendencia.motivo}}
++                                    {{#if pendencia.como_resolver}}<span class="nexus-p41-muted"> — {{pendencia.como_resolver}}</span>{{/if}}
++                                    {{#if (eq pendencia.regra "separacao")}}
++                                        <button type="button" class="nexus-p41-link is-button" {{on "click" (fn this.revisarSeparacao pendencia.recurso)}}>Revisar separação</button>
++                                    {{/if}}
++                                </li>
++                            {{/each}}
++                        </ul>
++                    {{/if}}
++                    <div class="nexus-p41-row">
++                        {{#if (eq this.erroAcao.status 409)}}
++                            <button type="button" class="nexus-p41-btn" data-test-p41-recarregar {{on "click" this.recarregarPagina}}>Recarregar</button>
++                        {{/if}}
++                        {{#if this.podeTentarNovamente}}
++                            <button type="button" class="nexus-p41-btn" data-test-p41-tentar-novamente {{on "click" this.tentarNovamenteAcao}}>Tentar novamente</button>
++                        {{/if}}
++                        <button type="button" class="nexus-p41-btn is-quiet" {{on "click" this.fecharErroAcao}}>Fechar</button>
++                    </div>
++                </div>
++            </div>
++        {{/if}}
++
++        {{#if this.ehPedido}}
++            {{! AD-P4.1-05 — Endereço, CNEFE e "é aqui" no detalhe do pedido. }}
++            <section class="nexus-p41-section" data-test-p41-endereco-bloco>
++                <div class="nexus-p41-head">
++                    <h3>Endereço e localização</h3>
++                </div>
++                {{#if this.erroEnderecoOrder}}
++                    <div class="nexus-p41-empty" role="alert" data-test-p41-endereco-erro>
++                        <p>{{this.erroEnderecoOrder.message}}</p>
++                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                    </div>
++                {{else if this.semCargaEndereco}}
++                    <p class="nexus-p41-muted" data-test-p41-endereco-sem-carga>O endereço e a localização deste pedido aparecem quando ele está vinculado a uma carga.</p>
++                {{else if this.enderecoPedido}}
++                    <p class="nexus-p41-help">Endereço registrado na carga; alterações no cadastro do cliente não mudam este registro.</p>
++                    <p class="nexus-p41-address" data-test-p41-endereco>{{this.enderecoPedido.endereco}}</p>
++                    <div class="nexus-p41-pills">
++                        <span class="nexus-p41-pill is-info" data-test-p41-precisao>{{this.precisaoLabel this.enderecoPedido}}</span>
++                        <span class="nexus-p41-pill is-neutral" data-test-p41-fonte>{{this.fonteLabel this.enderecoPedido}}</span>
++                    </div>
++                    {{#if (this.coordenadas this.enderecoPedido)}}
++                        <p class="nexus-p41-muted" data-test-p41-coordenada>Coordenada: {{this.coordenadas this.enderecoPedido}}</p>
++                    {{else}}
++                        <p class="nexus-p41-muted" data-test-p41-sem-posicao>Sem posição recebida</p>
++                    {{/if}}
++                    {{#if (this.recuperacaoTexto this.enderecoPedido)}}
++                        <p class="nexus-p41-muted" data-test-p41-recuperacao>{{this.recuperacaoTexto this.enderecoPedido}}</p>
++                    {{/if}}
++                    {{#if (this.mostrarMapa this.enderecoPedido "order")}}
++                        <figure class="nexus-p41-map" data-test-p41-mapa>
++                            <img
++                                src={{this.mapaUrl this.enderecoPedido}}
++                                alt="Mapa de localização de {{this.enderecoPedido.endereco}}"
++                                loading="lazy"
++                                {{on "error" (fn this.mapaFalhou "order")}}
++                            />
++                            <figcaption>{{this.mapaAtribuicao this.enderecoPedido}}</figcaption>
++                        </figure>
++                    {{else}}
++                        <div class="nexus-p41-map is-fallback" data-test-p41-mapa-fallback>
++                            <FaIcon @icon="map-location-dot" aria-hidden="true" />
++                            <div>
++                                <strong class="nexus-p41-map-title">Mapa em modo alternativo</strong>
++                                <span>Mapa indisponível no navegador — use o endereço em texto acima.</span>
++                                <small>{{this.mapaAtribuicao this.enderecoPedido}}</small>
++                            </div>
++                        </div>
++                    {{/if}}
++                    {{#if this.enderecoPedido.mapa.degradado}}
++                        <p class="nexus-p41-alert is-warn" data-test-p41-mapa-degradado>
++                            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++                            <span>Fonte alternativa em uso{{#if this.enderecoPedido.mapa.motivo_degradacao}}: {{this.enderecoPedido.mapa.motivo_degradacao}}{{/if}}.</span>
++                        </p>
++                    {{/if}}
++                    <div class="nexus-p41-eaqui" data-test-p41-eaqui>
++                        {{#if this.enderecoPedido.entrada_confirmada_em}}
++                            <span class="nexus-p41-pill is-ok" data-test-p41-eaqui-confirmado><FaIcon @icon="circle-check" aria-hidden="true" /> Confirmado por quem entregou</span>
++                            <span class="nexus-p41-muted">
++                                <time datetime={{this.enderecoPedido.entrada_confirmada_em}}>{{this.formatarDataHora this.enderecoPedido.entrada_confirmada_em}}</time>
++                                {{#if this.enderecoPedido.entrada_confirmada_por}} · {{this.enderecoPedido.entrada_confirmada_por}}{{/if}}
++                            </span>
++                        {{else}}
++                            <span class="nexus-p41-pill is-warn" data-test-p41-eaqui-nao><FaIcon @icon="clock" aria-hidden="true" /> Ainda não confirmada por quem entregou.</span>
++                        {{/if}}
++                    </div>
++                {{/if}}
++            </section>
++
++            {{! AD-P4.1-06 — Pedido comercial e fiscal (somente leitura). }}
++            <section class="nexus-p41-section" data-test-p41-comercial>
++                <div class="nexus-p41-head">
++                    <h3>Pedido comercial e fiscal</h3>
++                    {{#if this.pedidoReconferir}}
++                        <span class="nexus-p41-pill is-warn" data-test-p41-reconferir><FaIcon @icon="rotate" aria-hidden="true" /> Reconferir</span>
++                    {{/if}}
++                </div>
++                {{#if this.erroPedido}}
++                    <div class="nexus-p41-empty" role="alert" data-test-p41-comercial-erro>
++                        <p>{{this.erroPedido.message}}</p>
++                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                    </div>
++                {{else if this.pedidoComercial}}
++                    <p class="nexus-p41-help">Preço, itens e dados fiscais vêm do pedido comercial e não podem ser editados aqui.</p>
++                    {{#if this.pedidoReconferir}}
++                        <p class="nexus-p41-alert is-warn" role="status" data-test-p41-reconferir-motivo>
++                            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++                            <span>Pedido alterado no Mercos{{#if this.pedidoReconferirMotivo}}: {{this.pedidoReconferirMotivo}}{{/if}}.</span>
++                        </p>
++                    {{/if}}
++                    <dl class="nexus-p41-facts">
++                        <div><dt>Número do pedido</dt><dd data-test-p41-pedido-numero>{{this.pedidoComercial.numero}}</dd></div>
++                        <div><dt>Valor total</dt><dd class="is-money" data-test-p41-pedido-total>{{this.pedidoTotalTexto}}</dd></div>
++                        {{#if this.pedidoComercial.condicao_pagamento}}<div><dt>Condição de pagamento</dt><dd>{{this.pedidoComercial.condicao_pagamento}}</dd></div>{{/if}}
++                        {{#if this.pedidoComercial.situacao_fiscal}}<div><dt>Situação fiscal</dt><dd>{{this.pedidoComercial.situacao_fiscal}}</dd></div>{{/if}}
++                    </dl>
++                    {{#if this.pedidoTemItens}}
++                        <ul class="nexus-p41-items" data-test-p41-itens>
++                            {{#each this.pedidoItens as |item|}}
++                                <li>
++                                    <span class="nexus-p41-item-name">{{item.descricao}}</span>
++                                    <span class="nexus-p41-muted">{{this.formatarQuantidade item.quantidade}}×</span>
++                                    <span class="is-money">{{this.formatarCentavos item.total_cents}}</span>
++                                </li>
++                            {{/each}}
++                        </ul>
++                    {{else}}
++                        <p class="nexus-p41-empty-line" data-test-p41-itens-vazio>Sem itens informados</p>
++                    {{/if}}
++                    <div class="nexus-p41-row">
++                        {{#if this.pedidoDocumentoUrl}}
++                            <a class="nexus-p41-link" href={{this.pedidoDocumentoUrl}} target="_blank" rel="noopener noreferrer" data-test-p41-documento-fiscal>Documento fiscal</a>
++                        {{/if}}
++                        {{#if this.pedidoLinkUrl}}
++                            <a class="nexus-p41-link" href={{this.pedidoLinkUrl}} data-test-p41-ver-carga>Ver carga</a>
++                        {{/if}}
++                    </div>
++                {{/if}}
++            </section>
++        {{else}}
++            {{! AD-P4.1-02 — Seleção explícita / limite 200. }}
++            <section class="nexus-p41-section" data-test-p41-selecao>
++                <div class="nexus-p41-head">
++                    <h3>Pedidos da carga</h3>
++                    {{#if this.selecao}}
++                        <span class="nexus-p41-pill is-neutral" data-test-p41-selecao-contador>{{this.selecao.selecionados}} de {{this.selecao.limite}} selecionados</span>
++                    {{/if}}
++                </div>
++                {{#if this.erroSelecao}}
++                    <div class="nexus-p41-empty" role="alert" data-test-p41-selecao-erro>
++                        <p>{{this.erroSelecao.message}}</p>
++                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                    </div>
++                {{else if this.limiteSelecaoCheio}}
++                    <p class="nexus-p41-alert is-warn" role="alert" data-test-p41-limite-atingido>
++                        <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++                        <span>Limite de 200 pedidos atingido. Remova um pedido selecionado para incluir outro.</span>
++                    </p>
++                {{/if}}
++            </section>
++
++            {{! AD-P4.1-03 — Separação / conferência de doca + gate de publicação. }}
++            <section class="nexus-p41-section" data-test-p41-separacao>
++                <div class="nexus-p41-head">
++                    <h3>Separação</h3>
++                    {{#if this.separacao}}
++                        <span class="nexus-p41-muted" data-test-p41-separacao-resumo>{{this.separacao.conferidos}} de {{this.separacao.total}} conferidos · {{this.separacao.a_separar}} a separar</span>
++                    {{/if}}
++                </div>
++
++                {{#if this.erroSeparacao}}
++                    <div class="nexus-p41-empty" role="alert" data-test-p41-separacao-erro>
++                        <p>{{this.erroSeparacao.message}}</p>
++                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                    </div>
++                {{else if this.separacao}}
++                    {{#if this.motivoBloqueioPapel}}<p class="nexus-p41-muted" data-test-p41-so-leitura>{{this.motivoBloqueioPapel}}</p>{{/if}}
++
++                    <label class="nexus-p41-field" for="nexus-p41-busca-pedido">
++                        <span>Ler código ou número do pedido</span>
++                        <input
++                            id="nexus-p41-busca-pedido"
++                            type="search"
++                            class="nexus-p41-input"
++                            value={{this.filtroBusca}}
++                            placeholder="Digite o número ou código do pedido"
++                            autocomplete="off"
++                            data-test-p41-busca
++                            {{on "input" this.atualizarBusca}}
++                            {{on "keydown" this.buscarCodigo}}
++                        />
++                    </label>
++
++                    <div class="nexus-p41-row">
++                        <button
++                            type="button"
++                            class="nexus-p41-btn"
++                            disabled={{or (not this.podeOperar) (not this.separacao.a_separar) this.busyKey}}
++                            data-test-p41-separar-todos
++                            {{on "click" this.separarTodos}}
++                        >{{if (eq this.busyKey "separar_todos") "Separando…" "Separar todos"}}</button>
++                    </div>
++
++                    {{#if this.textoBuscaVazio}}
++                        <p class="nexus-p41-empty-line" data-test-p41-sem-pedidos>{{this.textoBuscaVazio}}</p>
++                    {{/if}}
++
++                    {{#if this.separacao.total}}
++                        {{#unless this.separacao.a_separar}}
++                            <p class="nexus-p41-empty-line" data-test-p41-sem-pendentes>Nenhum pedido pendente de separação.</p>
++                            {{#if this.gatePublicacao.liberado}}
++                                <p class="nexus-p41-pill is-ok" data-test-p41-tudo-conferido><FaIcon @icon="circle-check" aria-hidden="true" /> Tudo conferido. A rota pode começar.</p>
++                            {{else}}
++                                <p class="nexus-p41-muted" data-test-p41-tudo-separado>Todos os pedidos estão separados.</p>
++                            {{/if}}
++                        {{/unless}}
++                    {{/if}}
++
++                    {{#if this.separacao.itens.length}}
++                        <ul class="nexus-p41-sep-list" id="nexus-p41-sep-list" data-test-p41-lista>
++                            {{#each this.separacaoItens as |item|}}
++                                <li class="nexus-p41-sep-item" tabindex="-1" data-test-p41-item={{item.order_id}}>
++                                    <div class="nexus-p41-sep-main">
++                                        <span class="nexus-p41-mono">{{item.numero}}</span>
++                                        <div class="nexus-p41-pills">
++                                            {{#if (eq item.status "separado")}}
++                                                <span class="nexus-p41-pill is-ok"><FaIcon @icon="circle-check" aria-hidden="true" /> Separado</span>
++                                            {{else}}
++                                                <span class="nexus-p41-pill is-warn"><FaIcon @icon="clock" aria-hidden="true" /> A separar</span>
++                                            {{/if}}
++                                            {{#if item.reconferir}}
++                                                <span class="nexus-p41-pill is-warn" data-test-p41-item-reconferir><FaIcon @icon="rotate" aria-hidden="true" /> Reconferir</span>
++                                            {{/if}}
++                                            {{#if item.total_cents}}<span class="nexus-p41-muted is-money">{{this.formatarCentavos item.total_cents}}</span>{{/if}}
++                                        </div>
++                                        {{#if item.motivo}}<p class="nexus-p41-muted">{{item.motivo}}</p>{{/if}}
++                                    </div>
++                                    <div class="nexus-p41-sep-actions">
++                                        {{#if (eq item.status "a_separar")}}
++                                            <button
++                                                type="button"
++                                                class="nexus-p41-btn is-primary"
++                                                disabled={{or (not this.podeOperar) this.busyKey}}
++                                                data-test-p41-separar={{item.order_id}}
++                                                {{on "click" (fn this.separarItem item)}}
++                                            >{{if (eq this.busyKey (concat "separar:" item.order_id)) "Separando…" "Separar"}}</button>
++                                        {{/if}}
++                                        {{#if item.reconferir}}
++                                            <button
++                                                type="button"
++                                                class="nexus-p41-btn"
++                                                disabled={{or (not this.podeOperar) this.busyKey}}
++                                                data-test-p41-reconferir={{item.order_id}}
++                                                {{on "click" (fn this.reconferirItem item)}}
++                                            >{{if (eq this.busyKey (concat "reconferir:" item.order_id)) "Reconferindo…" "Reconferir"}}</button>
++                                        {{/if}}
++                                    </div>
++                                </li>
++                            {{/each}}
++                        </ul>
++                    {{/if}}
++
++                    {{#if this.erroPublicacao}}
++                        <div class="nexus-p41-empty" role="alert" data-test-p41-publicacao-erro>
++                            <p>{{this.erroPublicacao.message}}</p>
++                            <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                        </div>
++                    {{else if this.publicacao}}
++                        <div class="nexus-p41-gate" data-test-p41-gate>
++                            {{#if this.gateBloqueado}}
++                                <p class="nexus-p41-alert is-warn" data-test-p41-gate-bloqueado>
++                                    <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++                                    <span><strong>{{this.motivoGateBloqueio}}</strong> — A rota só sai com tudo conferido.</span>
++                                </p>
++                                {{#if this.pendenciasSeparacao.length}}
++                                    <ul class="nexus-p41-pending-list">
++                                        {{#each this.pendenciasSeparacao as |pendencia|}}
++                                            <li>{{pendencia.motivo}} <button type="button" class="nexus-p41-link is-button" {{on "click" (fn this.revisarSeparacao pendencia.recurso)}}>Revisar separação</button></li>
++                                        {{/each}}
++                                    </ul>
++                                {{/if}}
++                                {{#if this.outrasPendenciasGate.length}}
++                                    <ul class="nexus-p41-pending-list">
++                                        {{#each this.outrasPendenciasGate as |pendencia|}}
++                                            <li>{{pendencia.motivo}}{{#if pendencia.como_resolver}} <span class="nexus-p41-muted">— {{pendencia.como_resolver}}</span>{{/if}}</li>
++                                        {{/each}}
++                                    </ul>
++                                {{/if}}
++                            {{/if}}
++                            <div class="nexus-p41-row">
++                                <button
++                                    type="button"
++                                    class="nexus-p41-btn is-primary"
++                                    disabled={{or this.gateBloqueado (not this.podeOperar) this.publicando}}
++                                    data-test-p41-publicar
++                                    {{on "click" this.abrirDialogoPublicar}}
++                                >{{if this.publicando "Publicando…" "Publicar rota"}}</button>
++                                <span class="nexus-p41-muted">O gate de publicação considera equipe, separação e versão.</span>
++                            </div>
++                        </div>
++                    {{/if}}
++                {{/if}}
++            </section>
++
++            {{! AD-P4.1-04 — Aviso WhatsApp da 1ª publicação. }}
++            {{#if this.erroPublicacao}}
++                <section class="nexus-p41-section" data-test-p41-aviso-erro>
++                    <div class="nexus-p41-head"><h3>Aviso WhatsApp</h3></div>
++                    <div class="nexus-p41-empty" role="alert">
++                        <p>Não foi possível carregar o aviso WhatsApp agora. A rota segue como estava.</p>
++                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                    </div>
++                </section>
++            {{else if this.avisoWhatsapp}}
++                <section class="nexus-p41-section" data-test-p41-aviso>
++                    <div class="nexus-p41-head">
++                        <h3>Aviso WhatsApp</h3>
++                        <span class="nexus-p41-pill is-{{this.avisoPillTone}}" data-test-p41-aviso-estado>
++                            <FaIcon @icon={{if (eq this.avisoWhatsapp.estado "enviado") "circle-check" (if (eq this.avisoWhatsapp.estado "falhou") "triangle-exclamation" "clock")}} aria-hidden="true" />
++                            {{this.avisoEstadoDetalhe}}
++                        </span>
++                    </div>
++                    <p class="nexus-p41-help" data-test-p41-aviso-confirmacao>{{this.avisoConfirmacaoTexto}}</p>
++                    {{#if (eq this.avisoWhatsapp.estado "falhou")}}
++                        <p class="nexus-p41-muted" data-test-p41-aviso-falha>A publicação não foi desfeita; a falha é apenas no envio do aviso.</p>
++                    {{/if}}
++                </section>
++            {{/if}}
++
++            {{! AD-P4.1-05 — Endereço/CNEFE/"é aqui" por parada da carga. }}
++            <section class="nexus-p41-section" data-test-p41-enderecos>
++                <div class="nexus-p41-head">
++                    <h3>Endereço e localização</h3>
++                    {{#if this.enderecos.length}}<span class="nexus-p41-muted" data-test-p41-enderecos-total>{{this.enderecos.length}} parada(s)</span>{{/if}}
++                </div>
++                <p class="nexus-p41-help">Endereço registrado na carga; alterações no cadastro do cliente não mudam este registro.</p>
++                {{#if this.erroEnderecos}}
++                    <div class="nexus-p41-empty" role="alert" data-test-p41-enderecos-erro>
++                        <p>{{this.erroEnderecos.message}}</p>
++                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                    </div>
++                {{else if this.enderecos.length}}
++                    <div class="nexus-p41-stops">
++                        {{#each this.enderecos as |parada indice|}}
++                            <details class="nexus-p41-stop" data-test-p41-parada={{parada.destination_id}} open={{eq indice 0}}>
++                                <summary class="nexus-p41-stop-summary">
++                                    <span class="nexus-p41-stop-address">{{parada.endereco.endereco}}</span>
++                                    <span class="nexus-p41-pills">
++                                        <span class="nexus-p41-pill is-info">{{this.precisaoLabel parada.endereco}}</span>
++                                        <span class="nexus-p41-pill is-neutral">{{this.fonteLabel parada.endereco}}</span>
++                                    </span>
++                                </summary>
++                                <div class="nexus-p41-stop-body">
++                                    {{#if (this.coordenadas parada.endereco)}}
++                                        <p class="nexus-p41-muted" data-test-p41-coordenada>Coordenada: {{this.coordenadas parada.endereco}}</p>
++                                    {{else}}
++                                        <p class="nexus-p41-muted" data-test-p41-sem-posicao>Sem posição recebida</p>
++                                    {{/if}}
++                                    {{#if (this.recuperacaoTexto parada.endereco)}}
++                                        <p class="nexus-p41-muted" data-test-p41-recuperacao>{{this.recuperacaoTexto parada.endereco}}</p>
++                                    {{/if}}
++                                    {{#if (this.mostrarMapa parada.endereco parada.destination_id)}}
++                                        <figure class="nexus-p41-map">
++                                            <img
++                                                src={{this.mapaUrl parada.endereco}}
++                                                alt="Mapa de localização de {{parada.endereco.endereco}}"
++                                                loading="lazy"
++                                                {{on "error" (fn this.mapaFalhou parada.destination_id)}}
++                                            />
++                                            <figcaption>{{this.mapaAtribuicao parada.endereco}}</figcaption>
++                                        </figure>
++                                    {{else}}
++                                        <div class="nexus-p41-map is-fallback" data-test-p41-mapa-fallback>
++                                            <FaIcon @icon="map-location-dot" aria-hidden="true" />
++                                            <div>
++                                                <strong class="nexus-p41-map-title">Mapa em modo alternativo</strong>
++                                                <span>Mapa indisponível no navegador — use o endereço em texto acima.</span>
++                                                <small>{{this.mapaAtribuicao parada.endereco}}</small>
++                                            </div>
++                                        </div>
++                                    {{/if}}
++                                    {{#if parada.endereco.mapa.degradado}}
++                                        <p class="nexus-p41-alert is-warn" data-test-p41-mapa-degradado>
++                                            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++                                            <span>Fonte alternativa em uso{{#if parada.endereco.mapa.motivo_degradacao}}: {{parada.endereco.mapa.motivo_degradacao}}{{/if}}.</span>
++                                        </p>
++                                    {{/if}}
++                                    <div class="nexus-p41-eaqui" data-test-p41-eaqui>
++                                        {{#if parada.endereco.entrada_confirmada_em}}
++                                            <span class="nexus-p41-pill is-ok" data-test-p41-eaqui-confirmado><FaIcon @icon="circle-check" aria-hidden="true" /> Confirmado por quem entregou</span>
++                                            <span class="nexus-p41-muted">
++                                                <time datetime={{parada.endereco.entrada_confirmada_em}}>{{this.formatarDataHora parada.endereco.entrada_confirmada_em}}</time>
++                                                {{#if parada.endereco.entrada_confirmada_por}} · {{parada.endereco.entrada_confirmada_por}}{{/if}}
++                                            </span>
++                                        {{else}}
++                                            <span class="nexus-p41-pill is-warn" data-test-p41-eaqui-nao><FaIcon @icon="clock" aria-hidden="true" /> Ainda não confirmada por quem entregou.</span>
++                                        {{/if}}
++                                    </div>
++                                </div>
++                            </details>
++                        {{/each}}
++                    </div>
++                {{else}}
++                    <p class="nexus-p41-empty-line" data-test-p41-enderecos-vazio>Sem endereços registrados na carga.</p>
++                {{/if}}
++            </section>
++
++            {{! AD-P4.1-07 — Fechamento, conciliação e romaneio. }}
++            <section class="nexus-p41-section" data-test-p41-fechamento>
++                <div class="nexus-p41-head">
++                    <div>
++                        <h3>Fechamento de caixa</h3>
++                        <p class="nexus-p41-subtitle">As oito linhas do romaneio — com a conta feita na hora.</p>
++                    </div>
++                    {{#if this.fechamento}}
++                        <span class="nexus-p41-pill is-{{if this.fechamento.conferido_em "ok" "warn"}}" data-test-p41-fechamento-situacao>{{this.fechamentoSituacaoTexto}}</span>
++                    {{/if}}
++                </div>
++
++                {{#if this.erroFechamentoBloco}}
++                    <div class="nexus-p41-empty" role="alert" data-test-p41-fechamento-erro-bloco>
++                        <p>{{this.erroFechamentoBloco.message}}</p>
++                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                    </div>
++                {{else if this.fechamento}}
++                    {{#if this.fechamentoConciliadoTexto}}
++                        <p class="nexus-p41-pill is-ok" data-test-p41-conciliado><FaIcon @icon="circle-check" aria-hidden="true" /> {{this.fechamentoConciliadoTexto}}</p>
++                    {{/if}}
++                    <div class="nexus-p41-row">
++                        <button
++                            type="button"
++                            class="nexus-p41-btn"
++                            disabled={{or (not this.podeGerir) this.pdfBusy}}
++                            data-test-p41-pdf-romaneio
++                            {{on "click" (fn this.abrirPdf "romaneio")}}
++                        >{{if (eq this.pdfBusy "romaneio") "Gerando PDF…" "Romaneio (PDF)"}}</button>
++                        <button
++                            type="button"
++                            class="nexus-p41-btn"
++                            disabled={{or (not this.podeGerir) this.pdfBusy}}
++                            data-test-p41-pdf-fechamento
++                            {{on "click" (fn this.abrirPdf "fechamento")}}
++                        >{{if (eq this.pdfBusy "fechamento") "Gerando PDF…" "Fechamento (PDF)"}}</button>
++                        {{#if this.erroPdf}}<span class="nexus-p41-error" role="alert" data-test-p41-pdf-erro>{{this.erroPdf}}</span>{{/if}}
++                    </div>
++
++                    {{#if this.conciliacao}}
++                        <div class="nexus-p41-conciliacao" data-test-p41-conciliacao>
++                            <p class="nexus-p41-muted"><strong>Conciliação:</strong> {{this.conciliacaoResumo}}</p>
++                            {{#if this.linhasConciliacao.length}}
++                                <ul class="nexus-p41-pending-list">
++                                    {{#each this.linhasConciliacao as |linha|}}
++                                        <li><span class="nexus-p41-mono">{{linha.numero}}</span> — {{linha.motivo}}</li>
++                                    {{/each}}
++                                </ul>
++                            {{/if}}
++                        </div>
++                    {{/if}}
++
++                    <h4>Conferência por pedido</h4>
++                    {{#if this.fechamentoPedidos.length}}
++                        <ul class="nexus-p41-conf-list" data-test-p41-conferencia>
++                            {{#each this.fechamentoPedidos as |pedido|}}
++                                <li>
++                                    <label class="nexus-p41-check" for="nexus-p41-conf-{{pedido.order_id}}">
++                                        <input
++                                            id="nexus-p41-conf-{{pedido.order_id}}"
++                                            type="checkbox"
++                                            checked={{get this.conferidos pedido.order_id}}
++                                            disabled={{not this.podeGerir}}
++                                            {{on "change" (fn this.alternarConferido pedido.order_id)}}
++                                        />
++                                        <span class="nexus-p41-mono">{{pedido.numero}}</span>
++                                    </label>
++                                    <span class="is-money">{{this.formatarCentavos pedido.total_cents}}</span>
++                                    <span class="nexus-p41-pill is-{{if (get this.conferidos pedido.order_id) "ok" "warn"}}">
++                                        {{if (get this.conferidos pedido.order_id) "Conferido" "Ainda não conferido"}}
++                                    </span>
++                                </li>
++                            {{/each}}
++                        </ul>
++                    {{else}}
++                        <p class="nexus-p41-empty-line" data-test-p41-sem-pedidos-conferir>Sem pedidos para conferir</p>
++                    {{/if}}
++
++                    <h4>As 8 linhas do caixa</h4>
++                    <div class="nexus-p41-lines">
++                        {{#each this.linhasParaTela as |linha|}}
++                            <label class="nexus-p41-field" for="nexus-p41-linha-{{linha.chave}}">
++                                <span>{{linha.rotulo}}</span>
++                                <input
++                                    id="nexus-p41-linha-{{linha.chave}}"
++                                    type="text"
++                                    inputmode="decimal"
++                                    class="nexus-p41-input is-money {{if linha.erro "is-invalid"}}"
++                                    value={{linha.valor}}
++                                    disabled={{not this.podeGerir}}
++                                    aria-invalid={{if linha.erro "true" "false"}}
++                                    aria-describedby="nexus-p41-ajuda-{{linha.chave}}{{if linha.erro (concat " nexus-p41-erro-" linha.chave)}}"
++                                    data-test-p41-linha={{linha.chave}}
++                                    {{on "input" (fn this.atualizarLinha linha.chave)}}
++                                />
++                                <small id="nexus-p41-ajuda-{{linha.chave}}" class="nexus-p41-help">{{linha.ajuda}}</small>
++                                {{#if linha.erro}}<small id="nexus-p41-erro-{{linha.chave}}" class="nexus-p41-error" role="alert">{{linha.erro}}</small>{{/if}}
++                            </label>
++                        {{/each}}
++                    </div>
++
++                    <div class="nexus-p41-totals" data-test-p41-totais>
++                        <div><span>Total líquido entregue ao caixa</span><strong class="is-money">{{this.totaisTotalTexto}}</strong></div>
++                        <div>
++                            <span>Diferença</span>
++                            <strong class="nexus-p41-pill is-{{this.totaisTone}}" data-test-p41-diferenca>
++                                <FaIcon @icon={{if (eq this.totaisTone "ok") "circle-check" "triangle-exclamation"}} aria-hidden="true" />
++                                {{this.totaisDiferencaTexto}}
++                            </strong>
++                        </div>
++                    </div>
++
++                    <div class="nexus-p41-grid-2">
++                        <label class="nexus-p41-field" for="nexus-p41-conferente">
++                            <span>Conferente / caixa</span>
++                            <input id="nexus-p41-conferente" type="text" class="nexus-p41-input" value={{this.conferente}} disabled={{not this.podeGerir}} {{on "input" this.atualizarConferente}} />
++                        </label>
++                        <label class="nexus-p41-field" for="nexus-p41-observacao">
++                            <span>Observação</span>
++                            <textarea id="nexus-p41-observacao" rows="2" class="nexus-p41-input" value={{this.observacao}} disabled={{not this.podeGerir}} {{on "input" this.atualizarObservacao}}></textarea>
++                        </label>
++                    </div>
++
++                    <p class="nexus-p41-help">Gravar não dá baixa nos pedidos — só registra a conferência.</p>
++                    {{#if this.erroFechamento}}
++                        <div class="nexus-p41-alert is-critical" role="alert" data-test-p41-fechamento-erro>
++                            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
++                            <div>
++                                <strong>{{this.erroFechamento.message}}</strong>
++                                {{#if this.detalhesErroFechamento}}<p>{{this.detalhesErroFechamento}}</p>{{/if}}
++                                {{#if (eq this.erroFechamento.status 409)}}<button type="button" class="nexus-p41-btn" data-test-p41-recarregar {{on "click" this.recarregarPagina}}>Recarregar</button>{{/if}}
++                            </div>
++                        </div>
++                    {{/if}}
++                    {{#if this.motivoBloqueioGestor}}
++                        <p class="nexus-p41-muted" data-test-p41-fechamento-so-leitura>{{this.motivoBloqueioGestor}}</p>
++                    {{/if}}
++                    <div class="nexus-p41-row">
++                        <button
++                            type="button"
++                            class="nexus-p41-btn is-primary"
++                            disabled={{or (not this.podeGerir) (eq this.busyKey "salvar_fechamento")}}
++                            data-test-p41-gravar-fechamento
++                            {{on "click" this.salvarFechamento}}
++                        >{{if (eq this.busyKey "salvar_fechamento") "Gravando..." "Gravar fechamento"}}</button>
++                        <button
++                            type="button"
++                            class="nexus-p41-btn"
++                            disabled={{or (not this.podeGerir) this.busyKey (if this.fechamento.conciliado_em true false)}}
++                            data-test-p41-abrir-conciliar
++                            {{on "click" this.abrirDialogoConciliar}}
++                        >Conciliar</button>
++                    </div>
++                {{else}}
++                    <div class="nexus-p41-empty" role="alert" data-test-p41-fechamento-vazio>
++                        <p>Não foi possível carregar o fechamento agora. Tente novamente em instantes.</p>
++                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                    </div>
++                {{/if}}
++            </section>
++        {{/if}}
++
++        {{! AD-P4.1-08 — Auditoria / timeline dos complementos. }}
++        <section class="nexus-p41-section" data-test-p41-timeline>
++            <div class="nexus-p41-head">
++                <h3>Atividade</h3>
++            </div>
++            {{#if this.erroTimeline}}
++                <div class="nexus-p41-empty" role="alert" data-test-p41-timeline-erro>
++                    <p>{{this.erroTimeline.message}}</p>
++                    <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
++                </div>
++            {{else if this.timeline.length}}
++                <ul class="nexus-p41-timeline">
++                    {{#each this.timeline as |evento|}}
++                        <li data-test-p41-evento>
++                            <div class="nexus-p41-timeline-head">
++                                <strong>{{or evento.rotulo "Evento registrado"}}</strong>
++                                <time datetime={{evento.em}}>{{this.formatarDataHora evento.em}}</time>
++                            </div>
++                            {{#if evento.ator}}<span class="nexus-p41-muted">{{evento.ator.nome}}{{#if evento.ator.papel}} · {{this.rotuloPapel evento.ator.papel}}{{/if}}</span>{{/if}}
++                            {{#if evento.resumo_antes}}<p class="nexus-p41-muted">Antes: {{evento.resumo_antes}}</p>{{/if}}
++                            {{#if evento.resumo_depois}}<p>Depois: {{evento.resumo_depois}}</p>{{/if}}
++                            {{#if evento.motivo}}<p class="nexus-p41-muted">Motivo: {{evento.motivo}}</p>{{/if}}
++                            {{#if (this.urlSegura evento.detalhe_url)}}
++                                <a class="nexus-p41-link" href={{this.urlSegura evento.detalhe_url}}>Ver detalhe</a>
++                            {{/if}}
++                        </li>
++                    {{/each}}
++                </ul>
++            {{else}}
++                <p class="nexus-p41-empty-line" data-test-p41-timeline-vazio>Nenhum evento dos complementos ainda.</p>
++            {{/if}}
++        </section>
++    {{/if}}
++
++    {{#if this.dialogoConciliarAberto}}
++        <div class="nexus-p41-modal-backdrop" role="presentation">
++            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-conciliar-title" tabindex="-1" data-test-p41-dialogo-conciliar {{did-insert this.focarModal}} {{on "keydown" this.fecharComEsc}}>
++                <h3 id="nexus-p41-conciliar-title">Conciliar fechamento?</h3>
++                <p>Conciliar é um ato separado de fechar a carga e registra a conferência financeira. Fechar não dá baixa nos pedidos.</p>
++                {{#if this.erroAcao}}
++                    <p class="nexus-p41-error" role="alert">{{this.erroAcaoDetalhe}}</p>
++                    {{#if (eq this.erroAcao.status 409)}}
++                        <div class="nexus-p41-row"><button type="button" class="nexus-p41-btn" {{on "click" this.recarregarPagina}}>Recarregar</button></div>
++                    {{/if}}
++                {{/if}}
++                <div class="nexus-p41-row">
++                    <button type="button" class="nexus-p41-btn is-primary" disabled={{eq this.busyKey "conciliar"}} {{on "click" this.confirmarConciliar}}>{{if (eq this.busyKey "conciliar") "Conciliando..." "Conciliar"}}</button>
++                    <button type="button" class="nexus-p41-btn" disabled={{eq this.busyKey "conciliar"}} {{on "click" this.cancelarConciliar}}>Cancelar</button>
++                </div>
++            </div>
++        </div>
++    {{/if}}
++
++    {{#if this.dialogoPublicarAberto}}
++        <div class="nexus-p41-modal-backdrop" role="presentation">
++            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-publicar-title" tabindex="-1" data-test-p41-dialogo-publicar {{did-insert this.focarModal}} {{on "keydown" this.fecharComEsc}}>
++                <h3 id="nexus-p41-publicar-title">Publicar rota?</h3>
++                <p data-test-p41-publicar-confirmacao>{{this.avisoConfirmacaoPublicacao}}</p>
++                {{#if this.revisaoManifesto}}<p class="nexus-p41-muted">Revisão {{this.revisaoManifesto}}</p>{{/if}}
++                <div class="nexus-p41-row">
++                    <button type="button" class="nexus-p41-btn is-primary" disabled={{this.publicando}} data-test-p41-confirmar-publicacao {{on "click" this.publicarRota}}>{{if this.publicando "Publicando…" "Publicar rota"}}</button>
++                    <button type="button" class="nexus-p41-btn" disabled={{this.publicando}} {{on "click" this.cancelarPublicar}}>Cancelar</button>
++                </div>
++            </div>
++        </div>
++    {{/if}}
++</section>
+diff --git a/addon/components/nexus-p41/panel.js b/addon/components/nexus-p41/panel.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f3f50f2b74a240442a61aae16bff76f3a115ec4a
+--- /dev/null
++++ b/addon/components/nexus-p41/panel.js
+@@ -0,0 +1,934 @@
++/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.1 UI/F2). */
++import Component from '@glimmer/component';
++import { tracked } from '@glimmer/tracking';
++import { action } from '@ember/object';
++import {
++    LINHAS_DO_CAIXA,
++    ErroP41,
++    acaoSeparacao,
++    buscarCargaComplementos,
++    buscarPedidoComplementos,
++    caminhoSeguro,
++    carregarContextoConsole,
++    centavosParaTexto,
++    conciliarCargaApi,
++    formatarCentavos,
++    formatarDataHora,
++    formatarQuantidade,
++    labelEstadoAviso,
++    labelFonte,
++    labelPrecisao,
++    normalizarConciliacao,
++    normalizarFechamento,
++    normalizarPublicacao,
++    normalizarSeparacao,
++    paraCentavos,
++    publicarCarga,
++    salvarFechamentoApi,
++} from '../../utils/nexus-p41';
++
++const PAPEIS = {
++    viewer: 'Leitor',
++    agent: 'Agente',
++    manager: 'Gestor',
++};
++
++function mensagemDeErro(erro) {
++    return {
++        status: erro?.status ?? 0,
++        code: erro?.code ?? 'erro',
++        message: erro?.message ?? 'Não foi possível concluir a operação.',
++        details: erro?.details ?? null,
++    };
++}
++
++function textoDetalhes(details) {
++    if (!details) return null;
++    if (typeof details === 'string') return details;
++    if (Array.isArray(details)) {
++        return details.map((item) => textoDetalhes(item)).filter(Boolean).join(' ');
++    }
++    if (typeof details === 'object') {
++        const partes = [];
++        for (const valor of Object.values(details)) {
++            const texto = textoDetalhes(valor);
++            if (texto) partes.push(texto);
++        }
++        return partes.join(' ') || null;
++    }
++    return String(details);
++}
++
++function pendenciasDeDetalhes(details) {
++    const fonte = details && typeof details === 'object' ? details.pendencias ?? details.details?.pendencias ?? null : null;
++    if (!Array.isArray(fonte)) return [];
++    return fonte
++        .filter((item) => item && typeof item === 'object')
++        .map((item) => ({
++            regra: item.regra ?? null,
++            recurso: item.recurso ?? null,
++            motivo: item.motivo ?? 'Pendência para publicar a rota.',
++            como_resolver: item.como_resolver ?? null,
++        }));
++}
++
++export default class NexusP41PanelComponent extends Component {
++    @tracked carregando = true;
++    @tracked erroGlobal = null;
++    @tracked dados = null;
++    @tracked errosBloco = {};
++    @tracked papel = 'viewer';
++    @tracked ctx = null;
++    @tracked filtroBusca = '';
++    @tracked busyKey = null;
++    @tracked erroAcao = null;
++    @tracked sucessoAcao = null;
++    @tracked relatoGate = null;
++    @tracked pendenciasGate422 = [];
++    @tracked acaoFalha = null;
++    @tracked linhasTexto = {};
++    @tracked conferidos = {};
++    @tracked conferente = '';
++    @tracked observacao = '';
++    @tracked formSujo = false;
++    @tracked errosCampo = {};
++    @tracked erroFechamento = null;
++    @tracked pdfBusy = null;
++    @tracked erroPdf = null;
++    @tracked dialogoConciliarAberto = false;
++    @tracked dialogoPublicarAberto = false;
++    @tracked publicando = false;
++    @tracked conciliacao = null;
++    @tracked mapasFalhos = {};
++
++    constructor() {
++        super(...arguments);
++        this.carregar();
++    }
++
++    get contexto() {
++        return this.args.context ?? 'manifest';
++    }
++
++    get ehPedido() {
++        return this.contexto === 'order';
++    }
++
++    get idPedido() {
++        return this.args.order?.id ?? null;
++    }
++
++    get idCarga() {
++        if (this.args.cargaId) return this.args.cargaId;
++        if (this.contexto === 'manifest') return this.args.manifest?.id ?? this.args.manifestId ?? null;
++        return (
++            this.args.manifest?.shipment_id ??
++            this.args.manifest?.carga_id ??
++            this.args.manifest?.id ??
++            this.args.manifestId ??
++            this.args.order?.shipment_id ??
++            this.args.order?.carga_id ??
++            this.args.order?.shipment?.id ??
++            null
++        );
++    }
++
++    get papelLabel() {
++        return PAPEIS[this.papel] ?? 'Leitor';
++    }
++
++    get podeOperar() {
++        return this.papel === 'agent' || this.papel === 'manager';
++    }
++
++    get podeGerir() {
++        return this.papel === 'manager';
++    }
++
++    get motivoBloqueioPapel() {
++        if (this.podeOperar) return null;
++        return 'Seu papel atual permite apenas leitura. Peça a um agente ou gestor para operar esta carga.';
++    }
++
++    get motivoBloqueioGestor() {
++        if (this.podeGerir) return null;
++        return 'Gravar e conciliar exigem papel de gestor. Você continua podendo ler os dados da carga.';
++    }
++
++    rotuloPapel(valor) {
++        return PAPEIS[valor] ?? valor ?? '';
++    }
++
++    /* -- erros por bloco ------------------------------------------------------ */
++
++    get erroSelecao() { return this.errosBloco?.selecao ?? null; }
++    get erroSeparacao() { return this.errosBloco?.separacao ?? null; }
++    get erroPublicacao() { return this.errosBloco?.publicacao ?? null; }
++    get erroEnderecos() { return this.errosBloco?.enderecos ?? null; }
++    get erroFechamentoBloco() { return this.errosBloco?.fechamento ?? null; }
++    get erroTimeline() { return this.errosBloco?.timeline ?? null; }
++    get erroPedido() { return this.errosBloco?.pedido ?? null; }
++    get erroEnderecoOrder() { return this.errosBloco?.endereco ?? null; }
++
++    /* -- seleção / separação / publicação ------------------------------------- */
++
++    get selecao() {
++        return this.dados?.selecao ?? null;
++    }
++
++    get limiteSelecaoCheio() {
++        const s = this.selecao;
++        return Boolean(s && s.limite > 0 && s.selecionados >= s.limite);
++    }
++
++    get separacao() {
++        return this.dados?.separacao ?? null;
++    }
++
++    get separacaoItens() {
++        const itens = this.separacao?.itens ?? [];
++        const filtro = this.filtroBusca.trim().toLowerCase();
++        if (!filtro) return itens;
++        return itens.filter((item) => `${item.numero ?? ''} ${item.order_id ?? ''}`.toLowerCase().includes(filtro));
++    }
++
++    get textoBuscaVazio() {
++        const sep = this.separacao;
++        if (!sep) return null;
++        if (this.filtroBusca.trim()) return 'Nenhum pedido encontrado para a busca.';
++        return sep.total === 0 ? 'Sem pedidos para separar' : null;
++    }
++
++    get tudoSeparado() {
++        return Boolean(this.separacao && this.separacao.total > 0 && this.separacao.a_separar === 0);
++    }
++
++    get publicacao() {
++        return this.dados?.publicacao ?? null;
++    }
++
++    get gatePublicacao() {
++        return this.publicacao?.gate ?? null;
++    }
++
++    get gateBloqueado() {
++        if (!this.publicacao || !this.gatePublicacao) return true;
++        return !this.gatePublicacao.liberado;
++    }
++
++    get pendenciasGate() {
++        return this.gatePublicacao?.pendencias ?? [];
++    }
++
++    get pendenciasSeparacao() {
++        return this.pendenciasGate.filter((p) => p.regra === 'separacao' && p.recurso !== 'carga');
++    }
++
++    get outrasPendenciasGate() {
++        return this.pendenciasGate.filter((p) => !(p.regra === 'separacao' && p.recurso !== 'carga'));
++    }
++
++    get motivoGateBloqueio() {
++        const n = this.separacao?.a_separar ?? 0;
++        if (n === 1) return 'Faltam separar 1 pedido';
++        if (n > 1) return `${n} pedidos faltam separar`;
++        if (this.publicacao && this.gatePublicacao && !this.gatePublicacao.liberado) {
++            const primeira = this.pendenciasGate[0];
++            if (primeira?.motivo) return primeira.motivo;
++            return 'Há pendências para publicar a rota.';
++        }
++        if (!this.publicacao) return 'Gate de publicação indisponível.';
++        return null;
++    }
++
++    get revisaoManifesto() {
++        return this.args.manifest?.revision ?? this.publicacao?.versao ?? null;
++    }
++
++    get primeiraPublicacao() {
++        return Boolean(this.publicacao?.primeira_publicacao);
++    }
++
++    get avisoConfirmacaoPublicacao() {
++        if (!this.publicacao) return 'Publicar esta rota?';
++        if (this.primeiraPublicacao) return 'Na primeira publicação, os clientes recebem o aviso por WhatsApp.';
++        return 'Esta rota já foi publicada. Republicar não envia novo aviso por WhatsApp.';
++    }
++
++    get podeTentarNovamente() {
++        return Boolean(this.acaoFalha && this.erroAcao && Number(this.erroAcao.status) >= 500);
++    }
++
++    /* -- aviso WhatsApp ------------------------------------------------------- */
++
++    get avisoWhatsapp() {
++        return this.publicacao?.aviso_whatsapp ?? null;
++    }
++
++    get avisoEstadoDetalhe() {
++        const a = this.avisoWhatsapp;
++        if (!a) return null;
++        if (a.estado === 'falhou') return a.motivo ? `Falhou — ${a.motivo}` : 'Falhou';
++        return labelEstadoAviso(a.estado);
++    }
++
++    get avisoConfirmacaoTexto() {
++        if (!this.avisoWhatsapp) return null;
++        if (this.primeiraPublicacao) return 'Na primeira publicação, os clientes recebem o aviso por WhatsApp.';
++        return 'Esta rota já foi publicada. Republicar não envia novo aviso por WhatsApp.';
++    }
++
++    get avisoPillTone() {
++        const estado = this.avisoWhatsapp?.estado;
++        if (estado === 'enviado') return 'ok';
++        if (estado === 'falhou') return 'critical';
++        return 'warn';
++    }
++
++    /* -- endereço/CNEFE/é aqui ------------------------------------------------ */
++
++    get enderecos() {
++        return this.dados?.enderecos?.itens ?? [];
++    }
++
++    get enderecoPedido() {
++        return this.dados?.endereco ?? null;
++    }
++
++    get semCargaEndereco() {
++        return Boolean(this.ehPedido && this.dados?.semCarga && !this.enderecoPedido && !this.erroEnderecoOrder);
++    }
++
++    fonteLabel(end) {
++        return labelFonte(end?.fonte);
++    }
++
++    precisaoLabel(end) {
++        return labelPrecisao(end?.precisao);
++    }
++
++    coordenadas(end) {
++        if (!end || typeof end.latitude !== 'number' || typeof end.longitude !== 'number') return null;
++        return `${end.latitude.toFixed(5)}, ${end.longitude.toFixed(5)}`;
++    }
++
++    mapaUrl(end) {
++        return caminhoSeguro(end?.mapa?.mapa_url ?? null);
++    }
++
++    mapaAtribuicao(end) {
++        return end?.mapa?.atribuicao || '© OpenStreetMap contributors';
++    }
++
++    mostrarMapa(end) {
++        return Boolean(caminhoSeguro(end?.mapa?.mapa_url ?? null));
++    }
++
++    @action
++    mapaFalhou(chave) {
++        this.mapasFalhos = { ...(this.mapasFalhos ?? {}), [chave]: true };
++    }
++
++    recuperacaoTexto(end) {
++        const r = end?.recuperacao;
++        if (!r) return null;
++        return `Endereço recuperado · ${labelFonte(r.fonte)} · confiança ${r.confianca ?? ''}`.replace(/\s+$/, '');
++    }
++
++    /* -- pedido comercial/fiscal ---------------------------------------------- */
++
++    get pedidoComercial() {
++        return this.dados?.pedido ?? null;
++    }
++
++    get pedidoItens() {
++        return Array.isArray(this.pedidoComercial?.itens) ? this.pedidoComercial.itens : [];
++    }
++
++    get pedidoTemItens() {
++        return this.pedidoItens.length > 0;
++    }
++
++    get pedidoTotalTexto() {
++        return formatarCentavos(this.pedidoComercial?.total_cents);
++    }
++
++    get pedidoDocumentoUrl() {
++        return caminhoSeguro(this.pedidoComercial?.documento_fiscal_url ?? null);
++    }
++
++    get pedidoLinkUrl() {
++        return caminhoSeguro(this.pedidoComercial?.pedido_url ?? null);
++    }
++
++    get pedidoReconferir() {
++        return Boolean(this.pedidoComercial?.reconferir);
++    }
++
++    get pedidoReconferirMotivo() {
++        return this.pedidoComercial?.reconferir?.motivo ?? null;
++    }
++
++    /* -- fechamento ----------------------------------------------------------- */
++
++    get fechamento() {
++        return this.dados?.fechamento ?? null;
++    }
++
++    get fechamentoSituacaoTexto() {
++        if (!this.fechamento?.conferido_em) return 'Ainda não conferido';
++        return `Conferido em ${formatarDataHora(this.fechamento.conferido_em)}`;
++    }
++
++    get fechamentoConciliadoTexto() {
++        if (!this.fechamento?.conciliado_em) return null;
++        return `Conciliado em ${formatarDataHora(this.fechamento.conciliado_em)}`;
++    }
++
++    get linhasParaTela() {
++        return LINHAS_DO_CAIXA.map((linha) => ({
++            chave: linha.chave,
++            campo: linha.campo,
++            rotulo: linha.rotulo,
++            ajuda: linha.ajuda,
++            valor: this.linhasTexto[linha.chave] ?? centavosParaTexto(this.fechamento?.linhas?.[linha.campo] ?? 0),
++            erro: this.errosCampo[linha.chave] ?? this.errosCampo[linha.campo] ?? null,
++        }));
++    }
++
++    get fechamentoPedidos() {
++        return this.fechamento?.pedidos ?? [];
++    }
++
++    get totaisFechamento() {
++        return this.fechamento?.totais ?? null;
++    }
++
++    get totaisTotalTexto() {
++        return formatarCentavos(this.totaisFechamento?.total_liquido_entregue_ao_caixa_cents);
++    }
++
++    get totaisDiferencaTexto() {
++        const t = this.totaisFechamento;
++        if (!t) return '—';
++        const valor = formatarCentavos(Math.abs(t.diferenca_cents ?? 0));
++        if (t.situacao === 'bateu') return 'O caixa bateu.';
++        if (t.situacao === 'sobra') return `Sobra de ${valor}`;
++        if (t.situacao === 'falta') return `Falta de ${valor}`;
++        return '—';
++    }
++
++    get totaisTone() {
++        return this.totaisFechamento?.situacao === 'bateu' ? 'ok' : 'warn';
++    }
++
++    get romaneioUrl() {
++        return caminhoSeguro(this.fechamento?.pdfs?.romaneio_url ?? null);
++    }
++
++    get fechamentoPdfUrl() {
++        return caminhoSeguro(this.fechamento?.pdfs?.fechamento_url ?? null);
++    }
++
++    get conciliacaoResumo() {
++        const c = this.conciliacao;
++        if (!c) return null;
++        const total = formatarCentavos(c.total_baixado_cents);
++        return `${c.baixados} baixado(s) · ${c.em_aberto} em aberto · ${total}`;
++    }
++
++    get linhasConciliacao() {
++        return this.conciliacao?.linhas ?? [];
++    }
++
++    /* -- timeline / erros de ação --------------------------------------------- */
++
++    get timeline() {
++        return Array.isArray(this.dados?.timeline) ? this.dados.timeline : [];
++    }
++
++    get erroAcaoDetalhe() {
++        if (!this.erroAcao) return null;
++        const e = this.erroAcao;
++        if (e.status === 403) {
++            if (e.code === 'forbidden_role') {
++                return `${e.message} Seu papel atual (${this.papelLabel}) não permite esta ação. Leitura é livre; separar e publicar exigem agente; fechar e conciliar exigem gestor.`;
++            }
++            return e.message;
++        }
++        if (e.status === 404) return 'Recurso não encontrado.';
++        if (e.status === 409) return `${e.message || 'A carga mudou enquanto você trabalhava.'} Recarregue antes de tentar de novo.`;
++        if (e.status === 422 && Array.isArray(e.details?.pendencias)) return e.message;
++        const extra = textoDetalhes(e.details);
++        return extra && !e.message.includes(extra) ? `${e.message} ${extra}` : e.message;
++    }
++
++    get detalhesErroFechamento() {
++        const details = this.erroFechamento?.details;
++        if (!details) return null;
++        return textoDetalhes(details);
++    }
++
++    formatarDataHora(iso) {
++        return formatarDataHora(iso);
++    }
++
++    formatarCentavos(cents) {
++        return formatarCentavos(cents);
++    }
++
++    formatarQuantidade(qtd) {
++        return formatarQuantidade(qtd);
++    }
++
++    urlSegura(url) {
++        return caminhoSeguro(url);
++    }
++
++    /* -- carga ---------------------------------------------------------------- */
++
++    @action
++    async carregar() {
++        this.carregando = true;
++        this.erroGlobal = null;
++        this.erroAcao = null;
++        this.sucessoAcao = null;
++        this.errosBloco = {};
++        this.conciliacao = null;
++        this.mapasFalhos = {};
++        try {
++            const ctx = await carregarContextoConsole();
++            if (ctx) {
++                this.ctx = ctx;
++                if (ctx.papel) this.papel = ctx.papel;
++            }
++            this.formSujo = false;
++            await this._carregarDados();
++            this.sincronizarFormulario();
++        } catch (erro) {
++            this.erroGlobal = mensagemDeErro(erro);
++        } finally {
++            this.carregando = false;
++        }
++    }
++
++    async _carregarDados() {
++        if (this.ehPedido) {
++            if (!this.idPedido) throw new ErroP41(404, 'not_found', 'Recurso não encontrado.');
++            const resultado = await buscarPedidoComplementos({
++                orderId: this.idPedido,
++                cargaId: this.idCarga,
++                ctx: this.ctx,
++            });
++            this.dados = resultado;
++            this.errosBloco = resultado.erros ?? {};
++            return;
++        }
++        if (!this.idCarga) throw new ErroP41(404, 'not_found', 'Recurso não encontrado.');
++        const resultado = await buscarCargaComplementos({ id: this.idCarga, ctx: this.ctx });
++        this.dados = resultado;
++        this.errosBloco = resultado.erros ?? {};
++    }
++
++    @action
++    async recarregarSilencioso() {
++        try {
++            await this._carregarDados();
++            if (!this.formSujo) this.sincronizarFormulario();
++        } catch {
++            // Mantém o último estado confirmado pelo servidor; a ação já relatou o erro.
++        }
++    }
++
++    sincronizarFormulario() {
++        const f = this.dados?.fechamento;
++        if (!f) {
++            this.linhasTexto = {};
++            this.conferidos = {};
++            this.conferente = '';
++            this.observacao = '';
++            return;
++        }
++        const linhas = {};
++        for (const linha of LINHAS_DO_CAIXA) {
++            linhas[linha.chave] = centavosParaTexto(f?.linhas?.[linha.campo] ?? 0);
++        }
++        this.linhasTexto = linhas;
++        const conferidos = {};
++        for (const pedido of f?.pedidos ?? []) {
++            conferidos[pedido.order_id] = Boolean(pedido.conferido);
++        }
++        this.conferidos = conferidos;
++        this.conferente = f?.conferente_caixa ?? '';
++        this.observacao = f?.observacao ?? '';
++        this.errosCampo = {};
++        this.erroFechamento = null;
++        this.formSujo = false;
++    }
++
++    @action
++    atualizarBusca(event) {
++        this.filtroBusca = event.target.value ?? '';
++    }
++
++    @action
++    buscarCodigo(event) {
++        if (event.key === 'Enter') {
++            event.preventDefault();
++            const lista = typeof document !== 'undefined' ? document.getElementById('nexus-p41-sep-list') : null;
++            const primeiro = lista?.querySelector('li[data-test-p41-item]');
++            primeiro?.focus();
++        }
++    }
++
++    @action
++    limparBusca() {
++        this.filtroBusca = '';
++    }
++
++    @action
++    revisarSeparacao(recurso) {
++        this.filtroBusca = recurso ? String(recurso) : '';
++        if (typeof document !== 'undefined') {
++            const campo = document.getElementById('nexus-p41-busca-pedido');
++            if (campo && typeof campo.focus === 'function') campo.focus();
++        }
++    }
++
++    @action
++    fecharErroAcao() {
++        this.erroAcao = null;
++        this.relatoGate = null;
++        this.pendenciasGate422 = [];
++        this.acaoFalha = null;
++    }
++
++    @action
++    recarregarPagina() {
++        this.erroAcao = null;
++        this.relatoGate = null;
++        this.pendenciasGate422 = [];
++        this.acaoFalha = null;
++        this.dialogoConciliarAberto = false;
++        this.dialogoPublicarAberto = false;
++        this.carregar();
++    }
++
++    /* -- separação ------------------------------------------------------------ */
++
++    @action
++    async separarItem(item) {
++        await this.executarSeparacao('separar', item);
++    }
++
++    @action
++    async reconferirItem(item) {
++        await this.executarSeparacao('reconferir', item);
++    }
++
++    @action
++    async separarTodos() {
++        await this.executarSeparacao('separar_todos', null);
++    }
++
++    async executarSeparacao(acao, item) {
++        if (!this.podeOperar) {
++            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Ação não permitida para o seu papel.', details: null };
++            return;
++        }
++        const chave = acao === 'separar_todos' ? 'separar_todos' : `${acao}:${item?.order_id}`;
++        this.busyKey = chave;
++        this.erroAcao = null;
++        this.sucessoAcao = null;
++        this.acaoFalha = null;
++        this.pendenciasGate422 = [];
++        try {
++            const body = acao === 'separar_todos' ? { acao } : { acao, order_id: item.order_id };
++            const resposta = await acaoSeparacao({ id: this.idCarga, body, ctx: this.ctx });
++            const painel = resposta?.data;
++            if (painel && typeof painel === 'object') {
++                this.dados = { ...(this.dados ?? {}), separacao: normalizarSeparacao(painel) };
++            }
++            const afetados = resposta?.meta?.afetados;
++            if (acao === 'reconferir') {
++                this.sucessoAcao = 'Reconferência registrada.';
++            } else if (acao === 'separar') {
++                this.sucessoAcao = '1 pedido separado.';
++            } else if (typeof afetados === 'number') {
++                this.sucessoAcao = afetados === 1 ? '1 pedido separado.' : `${afetados} pedidos separados.`;
++            } else {
++                this.sucessoAcao = 'Separação concluída.';
++            }
++            await this.recarregarSilencioso();
++        } catch (erro) {
++            this.erroAcao = { ...mensagemDeErro(erro), acao };
++            this.acaoFalha = { tipo: 'separacao', acao, item };
++        } finally {
++            this.busyKey = null;
++        }
++    }
++
++    /* -- publicação / aviso WhatsApp ------------------------------------------ */
++
++    @action
++    abrirDialogoPublicar() {
++        if (this.gateBloqueado) return;
++        if (!this.podeOperar) {
++            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Publicação exige agente ou gestor.', details: null };
++            return;
++        }
++        this.erroAcao = null;
++        this.pendenciasGate422 = [];
++        this.dialogoPublicarAberto = true;
++    }
++
++    @action
++    cancelarPublicar() {
++        if (this.publicando) return;
++        this.dialogoPublicarAberto = false;
++    }
++
++    @action
++    async publicarRota() {
++        if (this.gateBloqueado) return;
++        if (!this.podeOperar) {
++            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Publicação exige agente ou gestor.', details: null };
++            return;
++        }
++        if (!this.publicacao) return;
++        this.publicando = true;
++        this.erroAcao = null;
++        this.sucessoAcao = null;
++        this.acaoFalha = null;
++        this.pendenciasGate422 = [];
++        try {
++            const resposta = await publicarCarga({ id: this.idCarga, versao: this.publicacao.versao, ctx: this.ctx });
++            if (resposta?.data) {
++                this.dados = { ...(this.dados ?? {}), publicacao: normalizarPublicacao(resposta.data) };
++            }
++            this.dialogoPublicarAberto = false;
++            this.sucessoAcao = 'Rota publicada.';
++            await this.recarregarSilencioso();
++        } catch (erro) {
++            const e = mensagemDeErro(erro);
++            this.erroAcao = e;
++            this.dialogoPublicarAberto = false;
++            this.acaoFalha = Number(e.status) >= 500 ? { tipo: 'publicar' } : null;
++            if (e.status === 422) {
++                this.pendenciasGate422 = pendenciasDeDetalhes(e.details);
++                this.relatoGate = this.pendenciasGate422.length ? null : textoDetalhes(e.details) ?? 'A rota ainda tem pendências para publicar.';
++            }
++        } finally {
++            this.publicando = false;
++        }
++    }
++
++    @action
++    async tentarNovamenteAcao() {
++        const falha = this.acaoFalha;
++        if (!falha) return;
++        this.erroAcao = null;
++        this.relatoGate = null;
++        if (falha.tipo === 'separacao') {
++            await this.executarSeparacao(falha.acao, falha.item);
++        } else if (falha.tipo === 'publicar') {
++            await this.publicarRota();
++        }
++    }
++
++    /* -- fechamento / conciliação / PDFs -------------------------------------- */
++
++    @action
++    alternarConferido(orderId) {
++        if (!this.podeGerir) return;
++        this.conferidos = { ...this.conferidos, [orderId]: !this.conferidos[orderId] };
++        this.formSujo = true;
++        this.errosCampo = { ...this.errosCampo, pedidos: null };
++    }
++
++    @action
++    atualizarLinha(chave, event) {
++        if (!this.podeGerir) return;
++        this.linhasTexto = { ...this.linhasTexto, [chave]: event.target.value };
++        this.formSujo = true;
++        if (this.errosCampo[chave]) {
++            const proximo = { ...this.errosCampo };
++            delete proximo[chave];
++            this.errosCampo = proximo;
++        }
++    }
++
++    @action
++    atualizarConferente(event) {
++        if (!this.podeGerir) return;
++        this.conferente = event.target.value ?? '';
++        this.formSujo = true;
++    }
++
++    @action
++    atualizarObservacao(event) {
++        if (!this.podeGerir) return;
++        this.observacao = event.target.value ?? '';
++        this.formSujo = true;
++    }
++
++    @action
++    async salvarFechamento() {
++        if (!this.podeGerir) {
++            this.erroFechamento = { status: 403, code: 'forbidden_role', message: 'Gravar fechamento exige papel de gestor.', details: null };
++            return;
++        }
++        const linhas = {};
++        const erros = {};
++        for (const linha of LINHAS_DO_CAIXA) {
++            const cents = paraCentavos(this.linhasTexto[linha.chave]);
++            if (Number.isNaN(cents)) {
++                erros[linha.chave] = 'Informe um valor em reais válido.';
++            } else {
++                linhas[linha.campo] = cents;
++            }
++        }
++        if (Object.keys(erros).length > 0) {
++            this.errosCampo = erros;
++            this.erroFechamento = { status: 422, code: 'validation_failed', message: 'Confira os valores das linhas do caixa.', details: null };
++            this.focarPrimeiroInvalido();
++            return;
++        }
++        this.erroFechamento = null;
++        this.errosCampo = {};
++        this.busyKey = 'salvar_fechamento';
++        this.sucessoAcao = null;
++        this.acaoFalha = null;
++        this.pendenciasGate422 = [];
++        try {
++            const conferidos = (this.fechamentoPedidos ?? [])
++                .filter((p) => this.conferidos[p.order_id])
++                .map((p) => p.order_id);
++            const resposta = await salvarFechamentoApi({
++                id: this.idCarga,
++                ctx: this.ctx,
++                body: {
++                    linhas,
++                    conferidos,
++                    conferente_nome: this.conferente?.trim() || null,
++                    observacao: this.observacao?.trim() || null,
++                },
++            });
++            const fechamentoResposta = normalizarFechamento(resposta?.fechamento ?? resposta);
++            if (fechamentoResposta) {
++                this.dados = { ...(this.dados ?? {}), fechamento: fechamentoResposta };
++                this.sincronizarFormulario();
++            } else {
++                await this.recarregarSilencioso();
++            }
++            this.sucessoAcao = 'Fechamento gravado.';
++            await this.recarregarSilencioso();
++        } catch (erro) {
++            const e = mensagemDeErro(erro);
++            this.erroFechamento = e;
++            if (e.status === 422) this.mapearErrosCampos(e.details);
++            if (e.status === 409) this.erroFechamento = { ...e, message: 'A carga mudou antes de gravar. Recarregue antes de tentar novamente.' };
++        } finally {
++            this.busyKey = null;
++        }
++    }
++
++    mapearErrosCampos(details) {
++        const mapa = {};
++        const lista = Array.isArray(details) ? details : Array.isArray(details?.campos) ? details.campos : [];
++        for (const item of lista) {
++            const campo = item?.campo ?? item?.field ?? item?.path;
++            const mensagem = item?.mensagem ?? item?.message;
++            if (campo && mensagem) mapa[String(campo)] = String(mensagem);
++        }
++        if (Object.keys(mapa).length > 0) {
++            this.errosCampo = mapa;
++            this.focarPrimeiroInvalido();
++        }
++    }
++
++    focarPrimeiroInvalido() {
++        if (typeof document === 'undefined') return;
++        const primeiro = document.querySelector('.nexus-p41 [aria-invalid="true"]');
++        if (primeiro && typeof primeiro.focus === 'function') primeiro.focus();
++    }
++
++    @action
++    abrirDialogoConciliar() {
++        if (!this.podeGerir) {
++            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Conciliar exige papel de gestor.', details: null };
++            return;
++        }
++        this.erroAcao = null;
++        this.dialogoConciliarAberto = true;
++    }
++
++    @action
++    cancelarConciliar() {
++        if (this.busyKey === 'conciliar') return;
++        this.erroAcao = null;
++        this.dialogoConciliarAberto = false;
++    }
++
++    @action
++    async confirmarConciliar() {
++        if (!this.podeGerir) {
++            this.dialogoConciliarAberto = false;
++            this.erroAcao = { status: 403, code: 'forbidden_role', message: 'Conciliar exige papel de gestor.', details: null };
++            return;
++        }
++        this.busyKey = 'conciliar';
++        this.erroAcao = null;
++        this.sucessoAcao = null;
++        try {
++            const resposta = await conciliarCargaApi({ id: this.idCarga, confirmacoes: [], ctx: this.ctx });
++            this.conciliacao = normalizarConciliacao(resposta);
++            this.dialogoConciliarAberto = false;
++            this.sucessoAcao = 'Fechamento conciliado.';
++            await this.recarregarSilencioso();
++        } catch (erro) {
++            this.erroAcao = mensagemDeErro(erro);
++        } finally {
++            this.busyKey = null;
++        }
++    }
++
++    @action
++    focarModal(element) {
++        if (!element || typeof element.querySelector !== 'function') return;
++        const primeiro = element.querySelector('button.is-primary');
++        if (primeiro && typeof primeiro.focus === 'function') primeiro.focus();
++    }
++
++    @action
++    fecharComEsc(event) {
++        if (event.key === 'Escape') {
++            event.preventDefault();
++            if (this.dialogoConciliarAberto) this.cancelarConciliar();
++            else if (this.dialogoPublicarAberto) this.cancelarPublicar();
++        }
++    }
++
++    @action
++    abrirPdf(tipo) {
++        this.erroPdf = null;
++        if (this.pdfBusy) return;
++        const url = tipo === 'romaneio' ? this.romaneioUrl : this.fechamentoPdfUrl;
++        if (!url) {
++            this.erroPdf = 'Não foi possível gerar o PDF. Tente de novo.';
++            return;
++        }
++        this.pdfBusy = tipo;
++        try {
++            if (typeof window !== 'undefined') {
++                const janela = window.open(url, '_blank', 'noopener,noreferrer');
++                if (!janela) this.erroPdf = 'Não foi possível gerar o PDF. Tente de novo.';
++            }
++        } catch {
++            this.erroPdf = 'Não foi possível gerar o PDF. Tente de novo.';
++        }
++        setTimeout(() => {
++            if (!this.isDestroyed) this.pdfBusy = null;
++        }, 600);
++    }
++}
 diff --git a/addon/components/onboarding/canvas.hbs b/addon/components/onboarding/canvas.hbs
 index 4a6b65df7828e1b10d48f0ede7c6e02991368550..77fe9d6cfd35701599a55779da2c49c2da99419f 100644
 --- a/addon/components/onboarding/canvas.hbs
@@ -11799,7 +13464,7 @@ index 6024ef4ff1a5d9ddf019ebf6905276f5f2825295..8b2813027e7c8e1f7bbcb5468c1b250b
                  </InputInfo>
              </Attach::Tooltip>
 diff --git a/addon/components/order/details-view.hbs b/addon/components/order/details-view.hbs
-index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..a8a52b20daf4a9d44daeaaebf754ad48d88c302a 100644
+index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..6380a8d2d40026e61ccbf9da975c2367ce4e1fdd 100644
 --- a/addon/components/order/details-view.hbs
 +++ b/addon/components/order/details-view.hbs
 @@ -26,7 +26,7 @@
@@ -12225,7 +13890,7 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..a8a52b20daf4a9d44daeaaebf754ad48
                                  @isLoading={{this.saveMetadata.isRunning}}
                                  @permission="fleet-ops update order"
                                  @onClick={{perform this.saveMetadata}}
-@@ -558,7 +542,7 @@
+@@ -558,11 +542,16 @@
                              </table>
                          </div>
                      {{else}}
@@ -12234,6 +13899,15 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..a8a52b20daf4a9d44daeaaebf754ad48
                      {{/if}}
                  </section>
              {{/if}}
+ 
++            {{! P4.1 UI/F2 — complementos da Expedição no detalhe do pedido (endereço/CNEFE/"é aqui" + pedido comercial/fiscal + atividade). }}
++            <div data-test-order-p41>
++                <NexusP41::Panel @context="order" @order={{this.order}} @manifestId={{this.round.manifest.id}} @manifest={{this.round.manifest}} />
++            </div>
++
+             <RegistryYield @registry="fleet-ops:component:order:details:end" as |RegistryComponent|>
+                 <div class="fleetops-od-slot">
+                     <RegistryComponent @resource={{this.order}} @controller={{@controller}} @permission={{get-write-permission this.order}} />
 diff --git a/addon/components/order/details-view.js b/addon/components/order/details-view.js
 index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..7d0da5fe8244ac21ab3e3234397e30ad621621a3 100644
 --- a/addon/components/order/details-view.js
@@ -33444,6 +35118,443 @@ index 41af2076f20a26463a619cec436e617300dcc719..5573deff30a1bf452de680f0f6c10145
      } catch {
          return [];
      }
+diff --git a/addon/utils/nexus-p41.js b/addon/utils/nexus-p41.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..893f2b3ef4bb13452fdc14ebd550ed44572a406a
+--- /dev/null
++++ b/addon/utils/nexus-p41.js
+@@ -0,0 +1,431 @@
++/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.1 UI/F2). */
++/**
++ * Cliente e normalizadores dos 7 complementos P4.1 no console.
++ * Fala SOMENTE com o BFF same-origin (`/api/v1/expedicao-bff/**`) e com o
++ * contexto do console (`/api/v1/expedicao/console/context`) — contrato
++ * `p4.1.2` (rotas F1 + F2). Nenhuma chave/segredo de mapa é lida ou enviada
++ * pelo browser; a UI só renderiza o envelope do servidor (regra zero no cliente).
++ */
++
++export const P41_BASE = '/api/v1/expedicao-bff';
++export const CONSOLE_CONTEXT_URL = '/api/v1/expedicao/console/context';
++
++export const LIMITE_SELECAO = 200;
++
++export const LINHAS_DO_CAIXA = [
++    { chave: 'dinheiro_em_especie_contado', campo: 'dinheiro_em_especie_contado_cents', rotulo: 'Dinheiro em espécie contado', ajuda: 'Valor em dinheiro físico conferido no caixa.' },
++    { chave: 'comprovantes_de_pix', campo: 'comprovantes_de_pix_cents', rotulo: 'Comprovantes de PIX', ajuda: 'Soma dos comprovantes de PIX recebidos.' },
++    { chave: 'canhotos_de_cartao', campo: 'canhotos_de_cartao_cents', rotulo: 'Canhotos de cartão (débito/crédito)', ajuda: 'Soma dos canhotos de cartão.' },
++    { chave: 'cheques_recebidos', campo: 'cheques_recebidos_cents', rotulo: 'Cheques recebidos', ajuda: 'Valor dos cheques recebidos.' },
++    { chave: 'boletos_entregues_assinados', campo: 'boletos_entregues_assinados_cents', rotulo: 'Boletos entregues / assinados', ajuda: 'Valor dos boletos entregues e assinados.' },
++    { chave: 'vale_ao_motorista', campo: 'vale_ao_motorista_cents', rotulo: 'Vale ao motorista (adiantamento)', ajuda: 'Adiantamentos feitos ao motorista.' },
++    { chave: 'combustivel_pedagio', campo: 'combustivel_pedagio_cents', rotulo: 'Combustível / pedágio', ajuda: 'Gastos comprovados de combustível e pedágio.' },
++    { chave: 'outras_despesas_autorizadas_viagem', campo: 'outras_despesas_autorizadas_viagem_cents', rotulo: 'Outras despesas autorizadas de viagem', ajuda: 'Outras despesas autorizadas para a viagem.' },
++];
++
++const FONTES = {
++    google_maps: 'Google Maps',
++    cnefe: 'CNEFE',
++    receita: 'Receita',
++    openstreetmap: 'OpenStreetMap',
++    openfreemap: 'OpenFreeMap',
++};
++
++const PRECISOES = {
++    porta: 'Porta',
++    pino_rua: 'Pino de rua',
++    pino_bairro: 'Pino de bairro',
++    pino_cidade: 'Pino de cidade',
++    pino_aproximado: 'Pino aproximado',
++    pino_confirmado: 'Pino confirmado',
++};
++
++const ESTADOS_AVISO = {
++    na_fila: 'Na fila',
++    enviado: 'Enviado',
++    falhou: 'Falhou',
++};
++
++export function labelFonte(valor) {
++    return FONTES[valor] ?? (valor ? String(valor) : 'OpenStreetMap');
++}
++
++export function labelPrecisao(valor) {
++    return PRECISOES[valor] ?? 'Pino aproximado';
++}
++
++export function labelEstadoAviso(valor) {
++    return ESTADOS_AVISO[valor] ?? 'Na fila';
++}
++
++/** Caminho same-origin seguro (rejeita //host, URL absoluta, barra invertida e controle). */
++export function caminhoSeguro(url) {
++    if (typeof url !== 'string' || !url.startsWith('/') || url.startsWith('//')) return null;
++    if (/[\\\u0000-\u001f]/.test(url)) return null;
++    return url;
++}
++
++export function formatarCentavos(cents) {
++    if (typeof cents !== 'number' || !Number.isFinite(cents)) return '—';
++    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
++}
++
++/** Texto do campo em reais para centavos (o que não é número vira NaN; servidor valida). */
++export function paraCentavos(texto) {
++    const bruto = String(texto ?? '').trim();
++    if (!bruto) return 0;
++    const limpo = bruto.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.');
++    if (!limpo || limpo === '-' || limpo === '.') return NaN;
++    const n = Number(limpo);
++    return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
++}
++
++export function centavosParaTexto(cents) {
++    if (typeof cents !== 'number' || !Number.isFinite(cents)) return '0,00';
++    return (cents / 100).toFixed(2).replace('.', ',');
++}
++
++export function formatarDataHora(iso) {
++    if (!iso) return '—';
++    const d = new Date(iso);
++    if (Number.isNaN(d.getTime())) return '—';
++    return new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }).format(d);
++}
++
++export function formatarQuantidade(valor) {
++    if (typeof valor !== 'number' || !Number.isFinite(valor)) return '—';
++    return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 }).format(valor);
++}
++
++function extrairData(corpo) {
++    if (corpo && typeof corpo === 'object' && 'data' in corpo) return corpo.data;
++    return corpo;
++}
++
++function mensagemErro(corpo, status) {
++    const erro = corpo && typeof corpo === 'object' ? corpo.error ?? corpo : null;
++    if (erro && typeof erro === 'object') {
++        return {
++            status,
++            code: erro.code ?? erro.tipo ?? 'erro',
++            message: erro.message ?? erro.mensagem ?? 'Não foi possível concluir a operação.',
++            details: erro.details ?? erro.detalhes ?? null,
++        };
++    }
++    return {
++        status,
++        code: status === 403 ? 'forbidden_role' : status === 404 ? 'not_found' : status === 409 ? 'state_conflict' : status === 422 ? 'validation_failed' : 'erro',
++        message: typeof erro === 'string' ? erro : 'Não foi possível concluir a operação.',
++        details: null,
++    };
++}
++
++export class ErroP41 extends Error {
++    constructor(status, code, message, details = null) {
++        super(message);
++        this.name = 'ErroP41';
++        this.status = status;
++        this.code = code;
++        this.details = details;
++    }
++}
++
++export async function carregarContextoConsole() {
++    try {
++        const resposta = await fetch(CONSOLE_CONTEXT_URL, {
++            credentials: 'same-origin',
++            cache: 'no-store',
++            headers: { Accept: 'application/json' },
++        });
++        if (!resposta.ok) return null;
++        const corpo = await resposta.json();
++        return extrairData(corpo) ?? {};
++    } catch {
++        return null;
++    }
++}
++
++export function limparContextoCache() {
++    // sem cache local: cada painel relê o contexto/CSRF do servidor
++}
++
++function csrfDeContexto(ctx) {
++    const direto = typeof window !== 'undefined' ? window.__NEXUS_CONTEXT__ : null;
++    return ctx?.csrf_token ?? ctx?.csrfToken ?? direto?.csrf_token ?? direto?.csrfToken ?? null;
++}
++
++function gerarIdempotencyKey() {
++    try {
++        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
++    } catch {
++        // fallback abaixo
++    }
++    return `p41-${Date.now()}-${Math.random().toString(36).slice(2)}`;
++}
++
++export async function requisitar(caminho, { method = 'GET', body = null, idempotencyKey = null, ctx = null, returnEnvelope = false } = {}) {
++    const url = caminhoSeguro(caminho);
++    if (!url) throw new ErroP41(400, 'invalid_path', 'Caminho inválido.');
++    const headers = { Accept: 'application/json' };
++    const opcoes = { method, credentials: 'same-origin', cache: 'no-store', headers };
++    if (body !== null && method !== 'GET') {
++        headers['Content-Type'] = 'application/json';
++        opcoes.body = JSON.stringify(body);
++        const token = csrfDeContexto(ctx);
++        if (token) headers['X-CSRF-Token'] = token;
++        headers['Idempotency-Key'] = idempotencyKey || gerarIdempotencyKey();
++    }
++    let resposta;
++    try {
++        resposta = await fetch(url, opcoes);
++    } catch {
++        throw new ErroP41(503, 'unavailable', 'Não foi possível falar com o servidor agora. Tente novamente em instantes.');
++    }
++    let corpo = null;
++    try {
++        corpo = await resposta.json();
++    } catch {
++        corpo = null;
++    }
++    if (!resposta.ok) {
++        const erro = mensagemErro(corpo, resposta.status);
++        throw new ErroP41(erro.status, erro.code, erro.message, erro.details);
++    }
++    const data = extrairData(corpo);
++    if (returnEnvelope) return { data, meta: corpo && typeof corpo === 'object' ? corpo.meta ?? null : null };
++    return data;
++}
++
++function vazioSeNull(valor) {
++    return valor && typeof valor === 'object' ? valor : null;
++}
++
++export function normalizarSelecao(bruto) {
++    const d = vazioSeNull(bruto) ?? {};
++    return { selecionados: Number(d.selecionados) || 0, limite: Number(d.limite) || LIMITE_SELECAO };
++}
++
++export function normalizarSeparacao(bruto) {
++    const d = vazioSeNull(bruto) ?? {};
++    return {
++        total: Number(d.total) || 0,
++        conferidos: Number(d.conferidos) || 0,
++        a_separar: Number(d.a_separar) || 0,
++        itens: Array.isArray(d.itens) ? d.itens : [],
++    };
++}
++
++export function normalizarPublicacao(bruto) {
++    const d = vazioSeNull(bruto);
++    if (!d) return null;
++    const gate = vazioSeNull(d.gate) ?? { liberado: false, pendencias: [] };
++    const aviso = vazioSeNull(d.aviso_whatsapp);
++    return {
++        status: d.status ?? null,
++        versao: typeof d.versao === 'number' ? d.versao : 0,
++        primeira_publicacao: Boolean(d.primeira_publicacao),
++        gate: { liberado: Boolean(gate.liberado), pendencias: Array.isArray(gate.pendencias) ? gate.pendencias : [] },
++        aviso_whatsapp: aviso
++            ? {
++                  primeira_publicacao: Boolean(aviso.primeira_publicacao),
++                  estado: aviso.estado ?? 'na_fila',
++                  motivo: aviso.motivo ?? null,
++              }
++            : null,
++    };
++}
++
++export function normalizarEndereco(bruto) {
++    const d = vazioSeNull(bruto);
++    if (!d) return null;
++    const mapa = vazioSeNull(d.mapa) ?? {};
++    return {
++        endereco: d.endereco ?? '',
++        latitude: typeof d.latitude === 'number' ? d.latitude : null,
++        longitude: typeof d.longitude === 'number' ? d.longitude : null,
++        fonte: d.fonte ?? 'openstreetmap',
++        precisao: d.precisao ?? 'pino_aproximado',
++        mapa: {
++            provedor: mapa.provedor ?? 'osm',
++            degradado: Boolean(mapa.degradado),
++            motivo_degradacao: mapa.motivo_degradacao ?? null,
++            atribuicao: mapa.atribuicao ?? '© OpenStreetMap contributors',
++            mapa_url: mapa.mapa_url ?? null,
++        },
++        entrada_confirmada_em: d.entrada_confirmada_em ?? null,
++        entrada_confirmada_por: d.entrada_confirmada_por ?? null,
++        recuperacao: vazioSeNull(d.recuperacao),
++    };
++}
++
++export function normalizarEnderecos(bruto) {
++    const d = vazioSeNull(bruto) ?? {};
++    const itens = Array.isArray(d.itens) ? d.itens : [];
++    return {
++        total: Number(d.total) || itens.length,
++        itens: itens
++            .filter((item) => item && typeof item === 'object')
++            .map((item) => ({
++                destination_id: item.destination_id ?? '',
++                order_ids: Array.isArray(item.order_ids) ? item.order_ids : [],
++                endereco: normalizarEndereco(item.endereco),
++            }))
++            .filter((item) => item.endereco),
++    };
++}
++
++export function normalizarPedidoComercial(bruto) {
++    const d = vazioSeNull(bruto);
++    if (!d) return null;
++    return {
++        numero: d.numero ?? '',
++        itens: Array.isArray(d.itens) ? d.itens : [],
++        total_cents: typeof d.total_cents === 'number' ? d.total_cents : 0,
++        moeda: d.moeda ?? 'BRL',
++        condicao_pagamento: d.condicao_pagamento ?? null,
++        situacao_fiscal: d.situacao_fiscal ?? null,
++        documento_fiscal_url: d.documento_fiscal_url ?? null,
++        pedido_url: d.pedido_url ?? null,
++        reconferir: vazioSeNull(d.reconferir),
++    };
++}
++
++export function normalizarFechamento(bruto) {
++    const d = vazioSeNull(bruto);
++    if (!d) return null;
++    return {
++        conferido_em: d.conferido_em ?? null,
++        conferido_por: d.conferido_por ?? null,
++        conciliado_em: d.conciliado_em ?? null,
++        conciliado_por: d.conciliado_por ?? null,
++        conferente_caixa: d.conferente_caixa ?? null,
++        observacao: d.observacao ?? null,
++        pedidos: Array.isArray(d.pedidos) ? d.pedidos : [],
++        linhas: vazioSeNull(d.linhas) ?? {},
++        totais: vazioSeNull(d.totais),
++        pdfs: vazioSeNull(d.pdfs) ?? { romaneio_url: null, fechamento_url: null },
++    };
++}
++
++export function normalizarTimeline(bruto) {
++    return Array.isArray(bruto) ? bruto.filter((e) => e && typeof e === 'object') : [];
++}
++
++export function normalizarConciliacao(bruto) {
++    const d = vazioSeNull(bruto);
++    if (!d) return null;
++    return {
++        ja_conciliada: Boolean(d.ja_conciliada),
++        baixados: Number(d.baixados) || 0,
++        em_aberto: Number(d.em_aberto) || 0,
++        total_baixado_cents: Number(d.total_baixado_cents) || 0,
++        linhas: Array.isArray(d.linhas) ? d.linhas : [],
++    };
++}
++
++function erroResumido(erro) {
++    return {
++        status: Number(erro?.status) || 0,
++        code: erro?.code ?? 'erro',
++        message: erro?.message ?? 'Não foi possível carregar este bloco agora.',
++        details: erro?.details ?? null,
++    };
++}
++
++async function buscarBloco(promessa) {
++    try {
++        return { ok: true, valor: await promessa };
++    } catch (erro) {
++        return { ok: false, erro: erroResumido(erro) };
++    }
++}
++
++/**
++ * Complementos da carga/rota (rotas F1/F2 do BFF, contrato p4.1.2).
++ * Cada bloco carrega de forma independente: uma falha em um bloco não apaga
++ * os demais; só quando todos falham o painel mostra erro global.
++ */
++export async function buscarCargaComplementos({ id, ctx = null }) {
++    const alvo = encodeURIComponent(String(id ?? ''));
++    const [selecao, separacao, publicacao, enderecos, fechamento, timeline] = await Promise.all([
++        buscarBloco(requisitar(`${P41_BASE}/cargas/${alvo}/selecao`, { ctx })),
++        buscarBloco(requisitar(`${P41_BASE}/cargas/${alvo}/separacao`, { ctx })),
++        buscarBloco(requisitar(`${P41_BASE}/cargas/${alvo}/publicacao`, { ctx })),
++        buscarBloco(requisitar(`${P41_BASE}/cargas/${alvo}/enderecos`, { ctx })),
++        buscarBloco(requisitar(`${P41_BASE}/cargas/${alvo}/fechamento`, { ctx })),
++        buscarBloco(requisitar(`${P41_BASE}/cargas/${alvo}/timeline`, { ctx })),
++    ]);
++    const todos = [selecao, separacao, publicacao, enderecos, fechamento, timeline];
++    if (todos.every((b) => !b.ok)) throw new ErroP41(selecao.erro.status, selecao.erro.code, selecao.erro.message, selecao.erro.details ?? null);
++    const erros = {};
++    if (!selecao.ok) erros.selecao = selecao.erro;
++    if (!separacao.ok) erros.separacao = separacao.erro;
++    if (!publicacao.ok) erros.publicacao = publicacao.erro;
++    if (!enderecos.ok) erros.enderecos = enderecos.erro;
++    if (!fechamento.ok) erros.fechamento = fechamento.erro;
++    if (!timeline.ok) erros.timeline = timeline.erro;
++    return {
++        selecao: selecao.ok ? normalizarSelecao(selecao.valor) : null,
++        separacao: separacao.ok ? normalizarSeparacao(separacao.valor) : null,
++        publicacao: publicacao.ok ? normalizarPublicacao(publicacao.valor) : null,
++        enderecos: enderecos.ok ? normalizarEnderecos(enderecos.valor) : null,
++        fechamento: fechamento.ok ? normalizarFechamento(fechamento.valor) : null,
++        timeline: timeline.ok ? normalizarTimeline(timeline.valor) : [],
++        erros,
++    };
++}
++
++/**
++ * Complementos do pedido: pedido comercial/fiscal + endereço da parada da
++ * carga (quando a carga é conhecida no detalhe do pedido) + timeline da carga.
++ */
++export async function buscarPedidoComplementos({ orderId, cargaId = null, ctx = null }) {
++    const pedidoAlvo = encodeURIComponent(String(orderId ?? ''));
++    const cargaAlvo = cargaId ? encodeURIComponent(String(cargaId)) : null;
++    const [pedido, enderecos, timeline] = await Promise.all([
++        buscarBloco(requisitar(`${P41_BASE}/orders/${pedidoAlvo}/comercial-fiscal`, { ctx })),
++        cargaAlvo ? buscarBloco(requisitar(`${P41_BASE}/cargas/${cargaAlvo}/enderecos`, { ctx })) : Promise.resolve({ ok: true, valor: null }),
++        cargaAlvo ? buscarBloco(requisitar(`${P41_BASE}/cargas/${cargaAlvo}/timeline`, { ctx })) : Promise.resolve({ ok: true, valor: [] }),
++    ]);
++    const nenhumPedido = !pedido.ok && !enderecos.ok && !timeline.ok;
++    if (nenhumPedido) throw new ErroP41(pedido.erro.status, pedido.erro.code, pedido.erro.message, pedido.erro.details ?? null);
++    const erros = {};
++    if (!pedido.ok) erros.pedido = pedido.erro;
++    if (!enderecos.ok) erros.endereco = enderecos.erro;
++    if (!timeline.ok) erros.timeline = timeline.erro;
++    let endereco = null;
++    let semCarga = !cargaAlvo;
++    if (enderecos.ok && enderecos.valor) {
++        const lista = normalizarEnderecos(enderecos.valor);
++        const parada = lista.itens.find((item) => item.order_ids.includes(String(orderId)));
++        endereco = parada?.endereco ?? null;
++        semCarga = false;
++    }
++    return {
++        pedido: pedido.ok ? normalizarPedidoComercial(pedido.valor) : null,
++        endereco,
++        semCarga,
++        timeline: timeline.ok ? normalizarTimeline(timeline.valor) : [],
++        erros,
++    };
++}
++
++export async function acaoSeparacao({ id, body, ctx }) {
++    return requisitar(`${P41_BASE}/cargas/${encodeURIComponent(String(id))}/separacao`, { method: 'POST', body, ctx, returnEnvelope: true });
++}
++
++export async function publicarCarga({ id, versao, ctx }) {
++    return requisitar(`${P41_BASE}/cargas/${encodeURIComponent(String(id))}/publicar`, { method: 'POST', body: { versao }, ctx, returnEnvelope: true });
++}
++
++export async function salvarFechamentoApi({ id, body, ctx }) {
++    return requisitar(`${P41_BASE}/cargas/${encodeURIComponent(String(id))}/fechamento`, { method: 'PUT', body, ctx });
++}
++
++export async function conciliarCargaApi({ id, confirmacoes = [], ctx }) {
++    return requisitar(`${P41_BASE}/cargas/${encodeURIComponent(String(id))}/conciliar`, {
++        method: 'POST',
++        body: { confirmacoes },
++        ctx,
++    });
++}
 diff --git a/addon/utils/order-changes.js b/addon/utils/order-changes.js
 index 832b11c15207ada07b353bfa32df6a6a493f65af..5d6998143ac2efd942b5abff10fe3d8395408fa5 100644
 --- a/addon/utils/order-changes.js
