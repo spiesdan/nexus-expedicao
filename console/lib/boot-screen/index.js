@@ -73,10 +73,9 @@ function hash(content) {
 function buildFiles(config = {}) {
     const raw = {};
     for (const [name, build] of Object.entries(FILES)) {
-        const ext = path.extname(name);
-        const base = name.slice(0, -ext.length);
+        const fileName = path.extname(name) ? name : `${name}.js`;
         const content = name === 'nexus-boot-config' ? `${bootConfig(config)}\n` : build();
-        raw[`${base}${ext}`] = content;
+        raw[fileName] = content;
     }
 
     const out = {};
