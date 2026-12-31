@@ -6926,6 +6926,33 @@ index 296c8da27a0245af618ed2d444855b2c42b511af..005251ad5912945c7cccf91b043505d2
                  {{else}}
                      <li class="fleetops-live-ops-empty" data-test-operations-monitor-empty-state>
                          <span>{{this.emptyState.title}}</span>
+diff --git a/addon/components/layout/fleet-ops-sidebar/live-operations.js b/addon/components/layout/fleet-ops-sidebar/live-operations.js
+index 8e77aaf882c2f934439ab9c31bdf9fe011752089..b99f5fc5474571cc3366f55cd0b4044cfb764a21 100644
+--- a/addon/components/layout/fleet-ops-sidebar/live-operations.js
++++ b/addon/components/layout/fleet-ops-sidebar/live-operations.js
+@@ -60,18 +60,18 @@ export default class LayoutFleetOpsSidebarLiveOperationsComponent extends Operat
+         if (type === 'fleet') {
+             return { ...row, isFleet: true, detail: this.fleetSize(record), hasChildren: this.fleetHasChildren(record), isExpanded: this.hasQuery || this.isFleetExpanded(record) };
+         }
+-        return { ...row, isOnline: Boolean(record.online), detail: record.online ? 'Online' : 'Offline' };
++        return { ...row, isOnline: Boolean(record.online), detail: record.online ? 'On-line' : 'Off-line' };
+     }
+ 
+     /** "2 drivers · 8 vehicles", naming only what the fleet has. */
+     fleetSize(fleet) {
+         const counts = [
+-            [this.fleetDriverCount(fleet), 'driver'],
+-            [this.fleetVehicleCount(fleet), 'vehicle'],
++            [this.fleetDriverCount(fleet), 'motorista', 'motoristas'],
++            [this.fleetVehicleCount(fleet), 'veículo', 'veículos'],
+         ];
+         return counts
+             .filter(([count]) => count > 0)
+-            .map(([count, noun]) => `${count} ${noun}${count === 1 ? '' : 's'}`)
++            .map(([count, singular, plural]) => `${count} ${count === 1 ? singular : plural}`)
+             .join(' · ');
+     }
+ 
 diff --git a/addon/components/layout/fleet-ops-sidebar/operations-monitor.hbs b/addon/components/layout/fleet-ops-sidebar/operations-monitor.hbs
 index 83794fd138bf0009d16bbc1ae26f281bbe46630e..501f8d53ed6cbb1973c0470ba48d2e3b630cedac 100644
 --- a/addon/components/layout/fleet-ops-sidebar/operations-monitor.hbs
@@ -33703,7 +33730,7 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..5d6998143ac2efd942b5abff10fe3d83
 +    return `${nameOf(now)} é informado: ${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts.at(-1)}` : parts[0]}.`;
  }
 diff --git a/addon/utils/order-details.js b/addon/utils/order-details.js
-index 84db6adcd16211347563e5924f52627770fccf6b..d80d2a04fcf0faec1a18803779040cb672ad13b1 100644
+index 84db6adcd16211347563e5924f52627770fccf6b..c00e80a3420491e21ea961d0367b14d28259d899 100644
 --- a/addon/utils/order-details.js
 +++ b/addon/utils/order-details.js
 @@ -32,13 +32,13 @@ export function dayTime(value, now = new Date()) {
@@ -33998,6 +34025,14 @@ index 84db6adcd16211347563e5924f52627770fccf6b..d80d2a04fcf0faec1a18803779040cb6
                      }
                    : { line: row.window ?? null }),
          },
+@@ -502,6 +502,6 @@ export function driverCaption(driver, tracker = null) {
+         return null;
+     }
+     const online = driver.online ?? tracker?.online;
+-    const state = online === false ? 'Offline' : online === true ? 'Online' : null;
++    const state = online === false ? 'Off-line' : online === true ? 'On-line' : null;
+     return { title: name, line: [state, ageLine(tracker?.location_age_seconds)].filter(Boolean).join(' · ') };
+ }
 diff --git a/addon/utils/order-dispatch.js b/addon/utils/order-dispatch.js
 index f567505312a4aa969cad17fd96406179c51c1778..b78490c4a6b7ee73b929df3a80cc4a50b859aa22 100644
 --- a/addon/utils/order-dispatch.js
