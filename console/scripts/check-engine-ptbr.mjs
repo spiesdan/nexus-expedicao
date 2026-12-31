@@ -673,6 +673,9 @@ export function scanLegalChromeCss(distDir) {
     if (has(/#nexus-legal-links/) && !has(/--nexus-legal-height/)) {
         fail('CSS selo legal: variável --nexus-legal-height ausente');
     }
+    if (has(/#nexus-legal-links/) && !has(/\.fb-phone-tabbar\s*\{[^}]*bottom:\s*var\(--nexus-legal-height/)) {
+        fail('CSS selo legal: tabbar mobile sem bottom var(--nexus-legal-height)');
+    }
     if (!has(/\.fb-view-switch-count\s*\{[^}]*opacity:\s*1(?:\.0+)?\s*;?/)) {
         fail('CSS contraste: .fb-view-switch-count precisa opacity:1 (AA)');
     }

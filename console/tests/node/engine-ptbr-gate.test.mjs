@@ -632,6 +632,7 @@ test('gate varre o CSS do selo legal: reserva do canvas, contraste AA e tema sin
             .resource-summary .resource-summary-button.is-primary{color:var(--fb-primary-fg)}
             body[data-theme='dark'] .leaflet-control-attribution{background:rgba(23,23,23,.86)!important;color:#a1a1a1!important}
             body[data-theme='dark'] .leaflet-control-attribution a{color:#e5e5e5!important}
+            @media (max-width:640px){body:has(#nexus-legal-links) .fb-phone-tabbar{bottom:var(--nexus-legal-height,0px)}}
         `;
         writeFileSync(cssPath, goodCss);
         writeFileSync(dist.mainVendor, 'const sync=document.documentElement.dataset.theme; const ok={label:"Hoje"};');
@@ -646,6 +647,9 @@ test('gate varre o CSS do selo legal: reserva do canvas, contraste AA e tema sin
         const badHits = scanDist(dist.root).hits.map((hit) => hit.term).join('\n');
         assert.match(badHits, /fb-view-switch-count precisa opacity:1/);
         assert.match(badHits, /botão primário do popover precisa color:var\(--fb-primary-fg\)/);
+        // Tabbar mobile sem subir a altura do rodapé reprova.
+        writeFileSync(cssPath, goodCss.replace('body:has(#nexus-legal-links) .fb-phone-tabbar{bottom:var(--nexus-legal-height,0px)}', ''));
+        assert.ok(scanDist(dist.root).hits.some((hit) => hit.term.includes('tabbar mobile sem bottom')));
         // Atribuição Leaflet escura sem regras próprias reprova.
         writeFileSync(cssPath, goodCss.replace(/body\[data-theme='dark'\] \.leaflet-control-attribution[^}]+\}/g, ''));
         assert.ok(scanDist(dist.root).hits.some((hit) => hit.term.includes('atribuição do Leaflet no tema escuro')));

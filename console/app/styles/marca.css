@@ -342,3 +342,17 @@ body[data-theme='dark'] .leaflet-control-attribution {
 body[data-theme='dark'] .leaflet-control-attribution a {
     color: #e5e5e5 !important;
 }
+
+/* No telefone, a tabbar/lâminas/popovers são `position: fixed` na viewport: sobem a
+   mesma altura do rodapé legal para não ficarem cobertos por ele. */
+@media (max-width: 640px) {
+    body:has(#nexus-legal-links) .fb-phone-tabbar {
+        bottom: var(--nexus-legal-height, 0px);
+    }
+    body:has(#nexus-legal-links) .fb-phone-sheet,
+    body:has(#nexus-legal-links) .fb-canvas .fb-top-bar .fb-chrome-popover,
+    body:has(#nexus-legal-links) .fb-canvas .fb-top-bar .fb-chrome-popover.fb-chat-card {
+        bottom: calc(var(--fb-phone-tabbar) + var(--nexus-legal-height, 0px));
+    }
+}
+
