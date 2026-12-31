@@ -99,10 +99,10 @@ index b1794ec4f35c1c041dfd291d90ec9675a0aea29e..10437e49786659a5b77219f00b4b2296
  
      get initials() {
 diff --git a/addon/components/activity-log.hbs b/addon/components/activity-log.hbs
-index c3f5c60491ac7fd42e930258723f74ac13929e86..e0f32746b19933658dcbc047df8da48218ce54bd 100644
+index c3f5c60491ac7fd42e930258723f74ac13929e86..d1e338f9c6ea47afb77f9cf439b6bf94f7f8a711 100644
 --- a/addon/components/activity-log.hbs
 +++ b/addon/components/activity-log.hbs
-@@ -47,7 +47,7 @@
+@@ -47,10 +47,10 @@
                                  {{#if item.hasMultipleChanges}}
                                      {{#if item.targetPhrase}}
                                          <button type="button" class="activity-log-object" {{on "click" (fn this.onSubjectClick item.subject)}}>{{item.targetPhrase}}</button>
@@ -110,7 +110,11 @@ index c3f5c60491ac7fd42e930258723f74ac13929e86..e0f32746b19933658dcbc047df8da482
 +                                        <span class="activity-log-muted">com</span>
                                      {{/if}}
                                      <span class="activity-log-change-trigger">
-                                         <button type="button" class="activity-log-change-count">{{item.changeCount}} attributes</button>
+-                                        <button type="button" class="activity-log-change-count">{{item.changeCount}} attributes</button>
++                                        <button type="button" class="activity-log-change-count">{{item.changeCount}} atributos</button>
+ 
+                                         <Attach::Popover
+                                             @classNames="activity-log-changes-popover"
 @@ -62,13 +62,13 @@
                                              @shiftOptions={{hash padding=12}}
                                              @lazyRender={{true}}
@@ -255,7 +259,7 @@ index 395eaa924ef89c5566b4fbe1965515c95f1e86b5..ab44e1f9b51c1819da968d57f5aceb1a
                  </div>
              {{/each}}
 diff --git a/addon/components/aside-item-scroller.hbs b/addon/components/aside-item-scroller.hbs
-index 85bde0d66c5459b84c42562e1269f0158e6acc11..52ab161e29813df73d938ba972d5b5b19b22a059 100644
+index 85bde0d66c5459b84c42562e1269f0158e6acc11..30fdec86fd8266729255211593fa1efc65388c3c 100644
 --- a/addon/components/aside-item-scroller.hbs
 +++ b/addon/components/aside-item-scroller.hbs
 @@ -2,7 +2,7 @@
@@ -267,6 +271,15 @@ index 85bde0d66c5459b84c42562e1269f0158e6acc11..52ab161e29813df73d938ba972d5b5b1
          {{/if}}
      </div>
      <div>
+@@ -12,7 +12,7 @@
+             @buttonClass="w-full"
+             @icon="bars"
+             @iconPrefix="fas"
+-            @text={{concat "Select " this.resource}}
++            @text={{concat "Selecionar " this.resource}}
+             @matchTriggerWidth={{true}}
+             @verticalPosition="below"
+             @renderInPlace={{true}}
 @@ -36,7 +36,7 @@
                  {{else}}
                      <div class="flex flex-col items-center text-center my-4">
@@ -326,10 +339,17 @@ index d05343f647405bb8f742ca1f1c41bd4e4b5654ee..a4937cf8f12d6a89f83c20f83486bbc8
              </div>
          {{/if}}
 diff --git a/addon/components/bulk-search-dropdown.hbs b/addon/components/bulk-search-dropdown.hbs
-index b063520624c281c27ffd6dcd0471373bcb6ba0d7..e7bd8b7a2a5542df4eab00c04909173c038af536 100644
+index b063520624c281c27ffd6dcd0471373bcb6ba0d7..f899a9ba80dbef08ce3db30dbb5df4fb2b5360b8 100644
 --- a/addon/components/bulk-search-dropdown.hbs
 +++ b/addon/components/bulk-search-dropdown.hbs
-@@ -7,8 +7,8 @@
+@@ -1,14 +1,14 @@
+ <DropdownButton @icon={{or @icon "magnifying-glass"}} @buttonWrapperClass={{@buttonWrapperClass}} @size={{or @size "xs"}} as |dd|>
+     <div class="bulk-search-dropdown-container filters-dropdown-container">
+         <div class="filters-dropdown-header">
+-            <h4>{{or @title "Bulk Search"}}</h4>
++            <h4>{{or @title "Busca em lote"}}</h4>
+         </div>
+         <div class="filters-dropdown-body">
              <Textarea @value={{this.value}} class="form-input w-full" rows={{or @rows "8"}} placeholder={{or @placeholder "Input comma delimited ID's to perform a bulk search"}} />
          </div>
          <div class="filters-dropdown-footer space-x-2">
@@ -341,6 +361,19 @@ index b063520624c281c27ffd6dcd0471373bcb6ba0d7..e7bd8b7a2a5542df4eab00c04909173c
      </div>
  </DropdownButton>
 \ No newline at end of file
+diff --git a/addon/components/category/pill.hbs b/addon/components/category/pill.hbs
+index f5dae44a1b3659625510066de48fad5ad4242f53..d7bed90012b35143e188a17bb9a48b0752c28714 100644
+--- a/addon/components/category/pill.hbs
++++ b/addon/components/category/pill.hbs
+@@ -2,7 +2,7 @@
+     @resource={{or @category @resource}}
+     @resourceType="category"
+     @title={{@title}}
+-    @titleFallback={{or @titleFallback "No category"}}
++    @titleFallback={{or @titleFallback "Sem categoria"}}
+     @subtitle={{@subtitle}}
+     @showOnlineIndicator={{@showOnlineIndicator}}
+     @noPopover={{@noPopover}}
 diff --git a/addon/components/chart.hbs b/addon/components/chart.hbs
 index 5b7a5d1014b97601f37d0c155f959313f63740d4..10bdadb48ddc6579b94b41018678d2bd6a867d6c 100644
 --- a/addon/components/chart.hbs
@@ -448,7 +481,7 @@ index f655cb7d359550cb3262c104cdb42e11c1922777..b41990c2a3f2a917adf10cacc4a3e5ac
      }
  
 diff --git a/addon/components/chat-tray/assistant-pane.hbs b/addon/components/chat-tray/assistant-pane.hbs
-index d1e935fd539a920aa2c6a45c5dbe7ffecf6777ea..eeab8b60ade3230d4b22fdffb266a6d9bd5d5b45 100644
+index d1e935fd539a920aa2c6a45c5dbe7ffecf6777ea..12435894cb6925aac58e7cd75c6fd1d9b71ed6d8 100644
 --- a/addon/components/chat-tray/assistant-pane.hbs
 +++ b/addon/components/chat-tray/assistant-pane.hbs
 @@ -18,19 +18,19 @@
@@ -465,7 +498,8 @@ index d1e935fd539a920aa2c6a45c5dbe7ffecf6777ea..eeab8b60ade3230d4b22fdffb266a6d9
 -        <button type="button" class="fb-chat-icon-button" aria-label="Close chat" title="Close chat" data-test-assistant-close {{on "click" this.close}}>×</button>
 +        <button type="button" class="fb-chat-icon-button" aria-label="Fechar conversa" title="Fechar conversa" data-test-assistant-close {{on "click" this.close}}>×</button>
      </header>
-     <div class="fb-chat-log fb-assistant-log" role="log" aria-label="Conversation with {{@title}}" {{did-insert this.scrollToEnd}} {{did-update this.scrollToEnd @scrollKey}}>
+-    <div class="fb-chat-log fb-assistant-log" role="log" aria-label="Conversation with {{@title}}" {{did-insert this.scrollToEnd}} {{did-update this.scrollToEnd @scrollKey}}>
++    <div class="fb-chat-log fb-assistant-log" role="log" aria-label="Conversa com {{@title}}" {{did-insert this.scrollToEnd}} {{did-update this.scrollToEnd @scrollKey}}>
          {{yield}}
      </div>
      <form class="fb-chat-composer" data-test-assistant-composer {{on "submit" this.submit}}>
@@ -475,7 +509,14 @@ index d1e935fd539a920aa2c6a45c5dbe7ffecf6777ea..eeab8b60ade3230d4b22fdffb266a6d9
                  {{#each @suggestions as |suggestion|}}
                      <button
                          type="button"
-@@ -66,7 +66,7 @@
+@@ -60,13 +60,13 @@
+                 class="fb-chat-input-field"
+                 value={{@prompt}}
+                 placeholder={{or @placeholder (concat "Ask " @title "…")}}
+-                aria-label="Ask {{@title}}"
++                aria-label="Perguntar a {{@title}}"
+                 autocomplete="off"
+                 data-test-assistant-input
                  {{did-insert this.focusInput}}
                  {{on "input" this.updatePrompt}}
              />
@@ -818,12 +859,15 @@ index 69f17d26c21dc89e3b344304136acee5bb5c2577..cc12245ae5accb5427dc8413f4b186b8
  </a>
 \ No newline at end of file
 diff --git a/addon/components/click-to-copy.hbs b/addon/components/click-to-copy.hbs
-index 729d6b08a2b790c306b4a1e27cc5651baa7d6cae..0973007b978d7ecd4deb40b202c5d84447e61975 100644
+index 729d6b08a2b790c306b4a1e27cc5651baa7d6cae..82332a96305a032caa07344e123a88bc70bdc099 100644
 --- a/addon/components/click-to-copy.hbs
 +++ b/addon/components/click-to-copy.hbs
-@@ -10,7 +10,7 @@
+@@ -8,9 +8,9 @@
+     </span>
+     <span class="click-to-copy--tooltip">
          {{#if this.isCopied}}
-             Copied!
+-            Copied!
++            Copiado!
          {{else}}
 -            Click to copy
 +            Clique para copiar
@@ -832,7 +876,7 @@ index 729d6b08a2b790c306b4a1e27cc5651baa7d6cae..0973007b978d7ecd4deb40b202c5d844
  </div>
 \ No newline at end of file
 diff --git a/addon/components/click-to-reveal.hbs b/addon/components/click-to-reveal.hbs
-index d4c1116d489d29e3a9be2984ef9874b4d1d050e9..7900f5bfc549c30e42d1f991f4151c83c08a207e 100644
+index d4c1116d489d29e3a9be2984ef9874b4d1d050e9..c4c7c543a77c9baea0229864a706bd1fe5f5d987 100644
 --- a/addon/components/click-to-reveal.hbs
 +++ b/addon/components/click-to-reveal.hbs
 @@ -6,13 +6,13 @@
@@ -844,7 +888,8 @@ index d4c1116d489d29e3a9be2984ef9874b4d1d050e9..7900f5bfc549c30e42d1f991f4151c83
      {{#if this.canClickToCopy}}
          <span class="click-to-reveal--tooltip">
              {{#if this.isCopied}}
-                 Copied!
+-                Copied!
++                Copiado!
              {{else}}
 -                Click to copy
 +                Clique para copiar
@@ -1075,10 +1120,16 @@ index 8638e5205b0d32f3a6869a779483ea785149c69d..8249673584f0224ad20e3a9847b79da0
          </div>
      {{/if}}
 diff --git a/addon/components/comments/glance.hbs b/addon/components/comments/glance.hbs
-index a905beba055020d0fba1b68b3d697720bd09d8da..8dcf80a636e958bcf3f01a678193570ac3611925 100644
+index a905beba055020d0fba1b68b3d697720bd09d8da..d68f843f5f5045362ffca7b83c9b774c176c7581 100644
 --- a/addon/components/comments/glance.hbs
 +++ b/addon/components/comments/glance.hbs
-@@ -10,7 +10,7 @@
+@@ -5,12 +5,12 @@
+         {{#if this.earlier}}
+             <button type="button" class="fb-comments-earlier" data-test-comments-earlier {{on "click" (or @onOpen (noop))}}><FaIcon @icon="clock-rotate-left" @size="xs" />
+                 {{this.earlier}}
+-                earlier</button>
++                atrás</button>
+         {{/if}}
          {{#each this.latest key="comment.id" as |row|}}
              <Comments::Item @comment={{row.comment}} @source={{@source}} @isShort={{true}} @inReplyTo={{row.inReplyTo}} />
          {{else}}
@@ -1199,6 +1250,19 @@ index 19e732e22b9b1fc900eed64d6d15768fbf79f9ac..c134a990cc4533a175befcb8b951503e
              {{/each}}
          {{else}}
              <Comments::Loading />
+diff --git a/addon/components/company/pill.hbs b/addon/components/company/pill.hbs
+index dd2b815b176e13a9541ff666a9fdd3efc919b21d..d20644e1d4b95fd527cc474aaf2e0cb618d7e656 100644
+--- a/addon/components/company/pill.hbs
++++ b/addon/components/company/pill.hbs
+@@ -2,7 +2,7 @@
+     @resource={{or @company @resource}}
+     @resourceType="company"
+     @title={{@title}}
+-    @titleFallback={{or @titleFallback "No company"}}
++    @titleFallback={{or @titleFallback "Sem empresa"}}
+     @subtitle={{@subtitle}}
+     @showOnlineIndicator={{@showOnlineIndicator}}
+     @noPopover={{@noPopover}}
 diff --git a/addon/components/coordinates-input.hbs b/addon/components/coordinates-input.hbs
 index 3e0c7bdcb1d4d958740e2cf70468e2b4643acffc..3339af3f07eae0528de5988ff5bce7e7dc029935 100644
 --- a/addon/components/coordinates-input.hbs
@@ -1302,23 +1366,31 @@ index 299d8c015f9c2c1d75e338a7a178910f66b72fb1..ede69f94f353987160a8b219545f15bd
              {{#each this.widthOptions as |option|}}
                  <button
 diff --git a/addon/components/custom-field/form.js b/addon/components/custom-field/form.js
-index 73b0f8552fecb539ee213dc2e62c36bd9b564bb8..55185155e349de7d215953b45c74237cf6557cc2 100644
+index 73b0f8552fecb539ee213dc2e62c36bd9b564bb8..5a091f7fb257f90fb41bce661f7a7435667590cc 100644
 --- a/addon/components/custom-field/form.js
 +++ b/addon/components/custom-field/form.js
-@@ -21,7 +21,7 @@ export default class CustomFieldFormComponent extends Component {
+@@ -20,8 +20,8 @@ export default class CustomFieldFormComponent extends Component {
+         const current = Number(this.args.resource?.meta?.colSpan) || 3;
          return this.colSpanSizeOptions.map((span) => ({
              span,
-             label: span === 3 ? 'Full row' : `${span} column${span > 1 ? 's' : ''}`,
+-            label: span === 3 ? 'Full row' : `${span} column${span > 1 ? 's' : ''}`,
 -            hint: ['Beside other fields', 'Two of three columns', 'The whole row'][span - 1],
++            label: span === 3 ? 'Linha inteira' : `${span} coluna${span > 1 ? 's' : ''}`,
 +            hint: ['Ao lado de outros campos', 'Duas de três colunas', 'A linha inteira'][span - 1],
              isSelected: current === span,
              cells: [{ span, isField: true }, ...Array.from({ length: 3 - span }, () => ({ span: 1, isField: false }))],
          }));
 diff --git a/addon/components/custom-field/input.hbs b/addon/components/custom-field/input.hbs
-index d7290f003023824adb1a1c762aa5ae6274a91258..84f299cb030c1d7417bb9891a53395f4ca8dd3b9 100644
+index d7290f003023824adb1a1c762aa5ae6274a91258..001143a3262e7ae7e3b7fca03869b731724f2a31 100644
 --- a/addon/components/custom-field/input.hbs
 +++ b/addon/components/custom-field/input.hbs
-@@ -106,7 +106,7 @@
+@@ -101,12 +101,12 @@
+                         {{#if this.file}}
+                             <span class="custom-field-signature-status custom-field-signature-status-uploading inline-flex items-center text-xs dark:text-blue-400 text-blue-900">
+                                 <Spinner class="dark:text-blue-400 text-blue-900" />
+-                                <span class="ml-2">Uploading {{round this.file.progress}}%</span>
++                                <span class="ml-2">Enviando {{round this.file.progress}}%</span>
+                             </span>
                          {{else if this.uploadedFile}}
                              <span class="custom-field-signature-status custom-field-signature-status-saved inline-flex items-center text-xs text-green-600 dark:text-green-400">
                                  <FaIcon @icon="check" @size="sm" class="mr-1" />
@@ -1400,9 +1472,19 @@ index 96bf757b62523dcfe9c36b4b3fbf1e0a9e4e182f..a8a22aeae2ac002b0b1470d92e0a54f6
              {{/if}}
          </ContentPanel>
 diff --git a/addon/components/custom-fields-manager.hbs b/addon/components/custom-fields-manager.hbs
-index 23122c5dfaa8d7bad3a428d7bce0399c08f9bc40..0e1107d3a2b458bcd0840bd45cba55c76a8afb30 100644
+index 23122c5dfaa8d7bad3a428d7bce0399c08f9bc40..0116e4c788aa59c7d8f99c49600713466fff1b29 100644
 --- a/addon/components/custom-fields-manager.hbs
 +++ b/addon/components/custom-fields-manager.hbs
+@@ -1,7 +1,7 @@
+ {{! Custom fields: the record types on the left, the chosen one's field groups in the middle (columns, and each field's width), and its form as it will render on the right. }}
+ <div class="fb-cf-manager" data-settings-ignore ...attributes>
+-    <nav class="fb-cf-records" aria-label={{or @title "Records"}}>
+-        <div class="fb-cf-pane-title">{{or @title "Records"}}</div>
++    <nav class="fb-cf-records" aria-label={{or @title "Registros"}}>
++        <div class="fb-cf-pane-title">{{or @title "Registros"}}</div>
+         {{#each this.records as |record|}}
+             <button
+                 type="button"
 @@ -21,9 +21,9 @@
              {{#each this.layout as |entry|}}
                  <Settings::Section @title={{entry.group.name}} @count={{entry.fields.length}} class="fb-cf-group" data-test-cf-group={{entry.group.name}}>
@@ -1433,7 +1515,7 @@ index 23122c5dfaa8d7bad3a428d7bce0399c08f9bc40..0e1107d3a2b458bcd0840bd45cba55c7
                              @onClick={{fn this.deleteGroup entry.group this.currentSubject}}
                              @permission={{or @permission "fleet-ops update custom-field"}}
                              data-test-cf-delete-group
-@@ -59,14 +59,14 @@
+@@ -59,22 +59,22 @@
                                      <span class="fb-cf-field-icon"><FaIcon @icon={{item.icon}} @size="sm" /></span>
                                      <span class="fb-cf-field-label">
                                          {{item.field.label}}
@@ -1450,7 +1532,8 @@ index 23122c5dfaa8d7bad3a428d7bce0399c08f9bc40..0e1107d3a2b458bcd0840bd45cba55c7
                                      disabled={{cannot "fleet-ops update custom-field"}}
                                      data-test-cf-width
                                      {{on "click" (perform this.cycleFieldSpan item entry.columns)}}
-@@ -74,7 +74,7 @@
+-                                >{{if item.isFullRow "Full row" (concat item.span " col")}}</button>
++                                >{{if item.isFullRow "Linha inteira" (concat item.span " col")}}</button>
                                  <Button
                                      @size="xs"
                                      @icon="pencil"
@@ -1573,7 +1656,7 @@ index c208b92be85c1589c86e25533d0c9e0c66e140f6..bc41da7a1e29a108206d3aae4d6aa717
                  modal.startLoading();
  
 diff --git a/addon/components/dashboard.hbs b/addon/components/dashboard.hbs
-index a142d52e12fa9bde3b36f213c7f3c0fc63aa6729..ec0bc246d1851c66bb6850bdca83f33ce7ed40a4 100644
+index a142d52e12fa9bde3b36f213c7f3c0fc63aa6729..839b82dcf52ad8c327013f1324e140f3afd7e7bf 100644
 --- a/addon/components/dashboard.hbs
 +++ b/addon/components/dashboard.hbs
 @@ -151,11 +151,11 @@
@@ -1581,9 +1664,10 @@ index a142d52e12fa9bde3b36f213c7f3c0fc63aa6729..ec0bc246d1851c66bb6850bdca83f33c
      {{#if (and this.isCanvas this.dashboard.isEditingDashboard (not this.isSystemDashboard))}}
          {{! F2: while editing on the canvas, a bar at the bottom says so and holds the way out. }}
 -        <div class="fb-dashboard-edit-bar fb-chrome-surface" role="toolbar" aria-label="Editing dashboard" data-test-dashboard-edit-bar>
-+        <div class="fb-dashboard-edit-bar fb-chrome-surface" role="toolbar" aria-label="Editando painel" data-test-dashboard-edit-bar>
-             <strong class="fb-dashboard-edit-bar-title">Editing · {{this.dashboard.currentDashboard.name}}</strong>
+-            <strong class="fb-dashboard-edit-bar-title">Editing · {{this.dashboard.currentDashboard.name}}</strong>
 -            <span class="fb-dashboard-edit-bar-hint">Drag to move · drag a corner to resize</span>
++        <div class="fb-dashboard-edit-bar fb-chrome-surface" role="toolbar" aria-label="Editando painel" data-test-dashboard-edit-bar>
++            <strong class="fb-dashboard-edit-bar-title">Editando · {{this.dashboard.currentDashboard.name}}</strong>
 +            <span class="fb-dashboard-edit-bar-hint">Arraste para mover · arraste um canto para redimensionar</span>
              <button type="button" class="fb-dashboard-edit-bar-button" data-test-dashboard-edit-add {{on "click" this.addWidget}}>+ {{t "component.dashboard.widget"}}</button>
 -            <button type="button" class="fb-dashboard-edit-bar-button is-primary" data-test-dashboard-edit-save {{on "click" this.customize}}>Save layout</button>
@@ -1717,6 +1801,19 @@ index 9a0fee7f66a2b811a22213677b5ff52d4d3f8a6e..257db941299cb1674ed2f11f5d6a23a1
      </a>
  </div>
 \ No newline at end of file
+diff --git a/addon/components/file/pill.hbs b/addon/components/file/pill.hbs
+index 9e2bd7d250a9bffa4871db30314a1c193fccfb7f..2df79ce37136cf3cc37b8602221aa15d046913a8 100644
+--- a/addon/components/file/pill.hbs
++++ b/addon/components/file/pill.hbs
+@@ -2,7 +2,7 @@
+     @resource={{or @file @resource}}
+     @resourceType="file"
+     @title={{@title}}
+-    @titleFallback={{or @titleFallback "No file"}}
++    @titleFallback={{or @titleFallback "Sem arquivo"}}
+     @subtitle={{@subtitle}}
+     @showOnlineIndicator={{@showOnlineIndicator}}
+     @noPopover={{@noPopover}}
 diff --git a/addon/components/filter/model-multiple.hbs b/addon/components/filter/model-multiple.hbs
 index 05eb430c4da3c68347d3b199a49c4a6f9b969cbf..f0f9d0cb61ca567a6ae406a3da561e44e84b8b43 100644
 --- a/addon/components/filter/model-multiple.hbs
@@ -1731,9 +1828,18 @@ index 05eb430c4da3c68347d3b199a49c4a6f9b969cbf..f0f9d0cb61ca567a6ae406a3da561e44
      </button>
  </div>
 diff --git a/addon/components/filter/multi-input.hbs b/addon/components/filter/multi-input.hbs
-index 8bc7d457b631a0bfb21239925487e24659f6a519..04afd6f52c844b61e476baf4c9980f3e2afaa849 100644
+index 8bc7d457b631a0bfb21239925487e24659f6a519..8c9fec53b93b4f31e065501de0e879c52ee7317d 100644
 --- a/addon/components/filter/multi-input.hbs
 +++ b/addon/components/filter/multi-input.hbs
+@@ -1,7 +1,7 @@
+ <div class="filter-multi-input" ...attributes>
+     <TagInput
+         class="form-input form-input-sm flex-1"
+-        @placeholder={{or @placeholder "Add values..."}}
++        @placeholder={{or @placeholder "Adicionar valores..."}}
+         @allowSpacesInTags={{if (is-empty @allowSpacesInTags) true @allowSpacesInTags}}
+         @tags={{this.tags}}
+         @addTag={{this.addTag}}
 @@ -10,7 +10,7 @@
      >
          {{tag}}
@@ -2177,9 +2283,18 @@ index 410feba0e6a523c83f619ceca812918856231141..d552324eeaead247acdaf2df1f9deda3
          </div>
      {{/unless}}
 diff --git a/addon/components/kanban/column.js b/addon/components/kanban/column.js
-index a7d46c905d226b0851083e05cd277f6bfb1a007b..a2cfe87269d4e8ed0dd682b5d81e5a48fab0e760 100644
+index a7d46c905d226b0851083e05cd277f6bfb1a007b..e3ac1ce7fc3c615867585823328b389f852dd922 100644
 --- a/addon/components/kanban/column.js
 +++ b/addon/components/kanban/column.js
+@@ -36,7 +36,7 @@ export default class KanbanColumnComponent extends Component {
+             this.isDragOver = true;
+             this.calculateDropPosition(event);
+         } else {
+-            debug('No dragged card found');
++            debug('Nenhum cartão arrastado encontrado');
+         }
+     }
+ 
 @@ -165,7 +165,7 @@ export default class KanbanColumnComponent extends Component {
       * Get column title
       */
@@ -2204,18 +2319,31 @@ index 480ff64b3711b8874fcc03b20624d66ab6fca027..45dd1ac79272fe0d1f57653ac7cdf0df
      </footer>
  </div>
 diff --git a/addon/components/layout/auth-shell/locale.hbs b/addon/components/layout/auth-shell/locale.hbs
-index 0d2509554c166a2b3b0d51413d7097776422a641..99170743702a2e0a5a6b16b20b6825f54ea0fc3b 100644
+index 0d2509554c166a2b3b0d51413d7097776422a641..c63ba2b4290ffda13a50be49fdf99b0bacc0b1df 100644
 --- a/addon/components/layout/auth-shell/locale.hbs
 +++ b/addon/components/layout/auth-shell/locale.hbs
-@@ -7,7 +7,7 @@
+@@ -1,16 +1,16 @@
+-<Layout::ChromeMenu class="fb-auth-locale" @ariaLabel="Language" @align="right" @triggerClass="fb-auth-locale-trigger" data-test-auth-locale ...attributes>
++<Layout::ChromeMenu class="fb-auth-locale" @ariaLabel="Idioma" @align="right" @triggerClass="fb-auth-locale-trigger" data-test-auth-locale ...attributes>
+     <:trigger>
+         <FaIcon @icon="globe" @size="sm" aria-hidden="true" />
+-        <span>{{this.currentLanguageLabel}}</span>
++        <span>{{this.currentIdiomaLabel}}</span>
+         <FaIcon @icon="chevron-down" @size="xs" aria-hidden="true" />
+     </:trigger>
      <:panel as |menu|>
          <Layout::TopBar::Picker
-             @label="Language"
+-            @label="Language"
 -            @placeholder="Search languages"
++            @label="Idioma"
 +            @placeholder="Buscar idiomas"
              @options={{this.languageOptions}}
              @value={{this.currentLocale}}
-             @onPick={{fn this.pickLanguage menu}}
+-            @onPick={{fn this.pickLanguage menu}}
++            @onPick={{fn this.pickIdioma menu}}
+             @onClose={{menu.close}}
+         />
+     </:panel>
 diff --git a/addon/components/layout/auth-shell/steps.hbs b/addon/components/layout/auth-shell/steps.hbs
 index d7530a78d69f26becc821c7e211f975d640406eb..3a570c569ea1825d948ea5fb413450124850d7a4 100644
 --- a/addon/components/layout/auth-shell/steps.hbs
@@ -2364,6 +2492,19 @@ index 17167c5d137dc9f6366ab62ce63ecb72c3b4e796..b6d8ba582b7816fcd51359cea9e2400f
      {{/if}}
  </section>
 \ No newline at end of file
+diff --git a/addon/components/layout/canvas/split.js b/addon/components/layout/canvas/split.js
+index fbb9e3a521c10220c29be5b5755a249483338025..5f0621e16169ae0031941cf9f8b1b3c21a7e28c1 100644
+--- a/addon/components/layout/canvas/split.js
++++ b/addon/components/layout/canvas/split.js
+@@ -110,7 +110,7 @@ export default class LayoutCanvasSplitComponent extends Component {
+     }
+ 
+     get subtitle() {
+-        if (this.isLoading) return 'loading…';
++        if (this.isLoading) return 'carregando…';
+         return this.isFocused ? 'focused' : null;
+     }
+ 
 diff --git a/addon/components/layout/connection-banner.hbs b/addon/components/layout/connection-banner.hbs
 index 1cf7832e5a479c234c6100dbe3e0ac4864d1251d..1c581e7759df692556b65cd98fb896e6ba493404 100644
 --- a/addon/components/layout/connection-banner.hbs
@@ -3129,9 +3270,18 @@ index a49999fc60210ce40e6b7447a8477a21d89ba608..09de78d1cb7713653cb1a6465f8b1a33
  </a>
 \ No newline at end of file
 diff --git a/addon/components/layout/header/smart-nav-menu.hbs b/addon/components/layout/header/smart-nav-menu.hbs
-index 2bfc8e50d78ae6d5489aaf0f4d3c379772cff073..bcd3d8f52fced71bd72e7a9a7e288deed0d2c57d 100644
+index 2bfc8e50d78ae6d5489aaf0f4d3c379772cff073..ca4c1e9747ecd7e7a26a51d288de7867217d8329 100644
 --- a/addon/components/layout/header/smart-nav-menu.hbs
 +++ b/addon/components/layout/header/smart-nav-menu.hbs
+@@ -3,7 +3,7 @@
+     Smart, overflow-aware extension navigation bar.
+     Renders up to `@maxVisible` (default 5) extension items inline.  Any
+     additional items – or items that do not fit the available width – are
+-    collected inside a "More" dropdown.  A gear icon opens the customiser
++    collected inside a "Mais" dropdown.  A gear icon opens the customiser
+     panel where users can choose which extensions are pinned to the bar.
+ 
+     The overflow dropdown is rendered via EmberWormhole into
 @@ -14,7 +14,7 @@
  <div
      class="snm-container flex items-center"
@@ -3141,17 +3291,31 @@ index 2bfc8e50d78ae6d5489aaf0f4d3c379772cff073..bcd3d8f52fced71bd72e7a9a7e288dee
      {{did-insert this.setupContainer}}
      ...attributes
  >
-@@ -30,8 +30,8 @@
-             class="snm-more-btn next-view-header-item {{if this.isMoreOpen 'is-open'}}"
+@@ -23,17 +23,17 @@
+         <Layout::Header::SmartNavMenu::Item @item={{menuItem}} />
+     {{/each}}
+ 
+-    {{! ── "More" overflow button ─────────────────────────────────────────── }}
++    {{! ── "Mais" overflow button ─────────────────────────────────────────── }}
+     {{#if this.hasOverflow}}
+         <button
+             type="button"
+-            class="snm-more-btn next-view-header-item {{if this.isMoreOpen 'is-open'}}"
++            class="snm-more-btn next-view-header-item {{if this.isMaisOpen 'is-open'}}"
              aria-haspopup="true"
-             aria-expanded={{if this.isMoreOpen "true" "false"}}
+-            aria-expanded={{if this.isMoreOpen "true" "false"}}
 -            aria-label="More extensions"
 -            title="More extensions"
+-            {{did-insert this.registerMoreBtn}}
+-            {{on "click" this.toggleMore}}
++            aria-expanded={{if this.isMaisOpen "true" "false"}}
 +            aria-label="Mais extensões"
 +            title="Mais extensões"
-             {{did-insert this.registerMoreBtn}}
-             {{on "click" this.toggleMore}}
++            {{did-insert this.registerMaisBtn}}
++            {{on "click" this.toggleMais}}
          >
+             <FaIcon @icon="ellipsis" @size="sm" />
+         </button>
 @@ -44,8 +44,8 @@
          <button
              type="button"
@@ -3163,6 +3327,22 @@ index 2bfc8e50d78ae6d5489aaf0f4d3c379772cff073..bcd3d8f52fced71bd72e7a9a7e288dee
              {{on "click" this.openCustomizer}}
          >
              <FaIcon @icon="sliders" @size="sm" />
+@@ -54,13 +54,13 @@
+ </div>
+ 
+ {{! ── Overflow dropdown – rendered via wormhole to escape the 57px header ── }}
+-{{#if this.isMoreOpen}}
++{{#if this.isMaisOpen}}
+     <EmberWormhole @to="application-root-wormhole">
+         <Layout::Header::SmartNavMenu::Dropdown
+             @items={{this.allItems}}
+             @top={{this.dropdownTop}}
+             @left={{this.dropdownLeft}}
+-            @onClose={{this.closeMore}}
++            @onClose={{this.closeMais}}
+             @onOpenCustomizer={{this.openCustomizer}}
+             @onQuickPin={{this.quickPin}}
+             @atPinnedLimit={{this.atPinnedLimit}}
 diff --git a/addon/components/layout/header/smart-nav-menu/customizer.hbs b/addon/components/layout/header/smart-nav-menu/customizer.hbs
 index b11e316a42e6b6ddfeceee77f92e5c74dedc7a4c..8e2e546e5e77f356a11b078842172bca822863c4 100644
 --- a/addon/components/layout/header/smart-nav-menu/customizer.hbs
@@ -3458,9 +3638,17 @@ index 626515ec961071e133ea71ec4dae9f979ba174a6..738a6edfd292b91c3c283de54ee62168
  
      get roleName() {
 diff --git a/addon/components/layout/notification-panel.hbs b/addon/components/layout/notification-panel.hbs
-index a096280e9f898b363dff4dbf6907391189796f04..1bb57e7a36b26d5dd823025323fb24bbbe8bd37a 100644
+index a096280e9f898b363dff4dbf6907391189796f04..815922f55876860e2d9cc1e5ca4cc073d5cd1089 100644
 --- a/addon/components/layout/notification-panel.hbs
 +++ b/addon/components/layout/notification-panel.hbs
+@@ -1,6 +1,6 @@
+ <Layout::ChromeMenu
+     class="fb-notification-panel"
+-    @ariaLabel={{if this.unreadCount (concat "Notifications, " this.unreadCount " unread") "Notifications"}}
++    @ariaLabel={{if this.unreadCount (concat "Notificações, " this.unreadCount " unread") "Notificações"}}
+     @align="right"
+     @triggerClass="fb-top-bar-icon-button fb-notification-panel-trigger"
+     ...attributes
 @@ -15,20 +15,20 @@
          <div class="fb-notif" {{did-insert this.placeArrow}}>
              <span class="fb-notif-arrow" aria-hidden="true"></span>
@@ -3532,18 +3720,30 @@ index a096280e9f898b363dff4dbf6907391189796f04..1bb57e7a36b26d5dd823025323fb24bb
          </div>
      </:panel>
 diff --git a/addon/components/layout/notification-panel.js b/addon/components/layout/notification-panel.js
-index 6e8c1f406d085c60abd112e4b3cf01703fd3deb4..e92b8429583df7dedaa8a7391924639dc343db26 100644
+index 6e8c1f406d085c60abd112e4b3cf01703fd3deb4..8291954cbd062405e53e5dde7544e88c02de0a9a 100644
 --- a/addon/components/layout/notification-panel.js
 +++ b/addon/components/layout/notification-panel.js
-@@ -7,7 +7,7 @@ import NotificationTrayComponent from '../notification-tray';
+@@ -7,9 +7,9 @@ import NotificationTrayComponent from '../notification-tray';
  
  /** The panel's filter chips, in order. `all` lists everything. */
  export const NOTIFICATION_FILTERS = Object.freeze([
 -    { id: 'all', label: 'All' },
 +    { id: 'all', label: 'Todas' },
      { id: 'alert', label: 'Alerts' },
-     { id: 'order', label: 'Orders' },
+-    { id: 'order', label: 'Orders' },
++    { id: 'order', label: 'Pedidos' },
      { id: 'billing', label: 'Billing' },
+     { id: 'mention', label: 'Mentions' },
+ ]);
+@@ -109,7 +109,7 @@ export default class LayoutNotificationPanelComponent extends NotificationTrayCo
+                     notification,
+                     id: notification.id,
+                     category,
+-                    title: notification.data?.subject ?? notification.data?.title ?? 'Notification',
++                    title: notification.data?.subject ?? notification.data?.title ?? 'Notificação',
+                     message: notification.data?.message ?? notification.data?.body ?? null,
+                     meta: [module, createdAt ? `${formatDistanceToNowStrict(createdAt)} ago` : null].filter(Boolean).join(' · '),
+                     glyph: tile.glyph ?? (module ?? '•').charAt(0),
 @@ -126,7 +126,7 @@ export default class LayoutNotificationPanelComponent extends NotificationTrayCo
      get groups() {
          const rows = this.rows;
@@ -3563,19 +3763,23 @@ index 6e8c1f406d085c60abd112e4b3cf01703fd3deb4..e92b8429583df7dedaa8a7391924639d
              this.router.transitionTo('console.notifications');
          }
 diff --git a/addon/components/layout/org-invitation.hbs b/addon/components/layout/org-invitation.hbs
-index 5e85a9e9bd9773918713fa51b4a12ce79f257ff4..4deb9d8d8c61d4c7571b727e43a744ec6ecf29af 100644
+index 5e85a9e9bd9773918713fa51b4a12ce79f257ff4..69b9f205d180acd8a4b3f3ec975261fa6fea7b64 100644
 --- a/addon/components/layout/org-invitation.hbs
 +++ b/addon/components/layout/org-invitation.hbs
-@@ -4,7 +4,7 @@
+@@ -4,24 +4,24 @@
      <span class="fb-add-org-option-text">
          <strong>{{@invitation.organization.name}}</strong>
          {{#if @isCompact}}
 -            {{#if @invitation.invited_by}}<span>From {{@invitation.invited_by}}</span>{{/if}}
 +            {{#if @invitation.invited_by}}<span>De {{@invitation.invited_by}}</span>{{/if}}
          {{else if (and @invitation.role @invitation.invited_by)}}
-             <span>{{@invitation.role}}, invited by {{@invitation.invited_by}}</span>
+-            <span>{{@invitation.role}}, invited by {{@invitation.invited_by}}</span>
++            <span>{{@invitation.role}}, convidado por {{@invitation.invited_by}}</span>
          {{else if @invitation.invited_by}}
-@@ -14,14 +14,14 @@
+-            <span>Invited by {{@invitation.invited_by}}</span>
++            <span>Convidado por {{@invitation.invited_by}}</span>
+         {{else if @invitation.role}}
+             <span>{{@invitation.role}}</span>
          {{/if}}
      </span>
      {{#if @isCompact}}
@@ -3752,7 +3956,7 @@ index ed352c76cef8cb1b93296ea8223e8693b36af75a..f95ee1fbad19aeb338ec62f3a609da34
  
      get isAccount() {
 diff --git a/addon/components/layout/resource/cards-grid.hbs b/addon/components/layout/resource/cards-grid.hbs
-index 5315a3b570e5e3871cd3e7578f7a8257d4f83eae..a75db6824cca4841b1c07d73ba0578740928c389 100644
+index 5315a3b570e5e3871cd3e7578f7a8257d4f83eae..4d6aeacb71ce2ba5d6267bfe51ccba5cf3840ad8 100644
 --- a/addon/components/layout/resource/cards-grid.hbs
 +++ b/addon/components/layout/resource/cards-grid.hbs
 @@ -8,13 +8,13 @@
@@ -3762,7 +3966,8 @@ index 5315a3b570e5e3871cd3e7578f7a8257d4f83eae..a75db6824cca4841b1c07d73ba057874
 -            <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">No {{pluralize @resource}}</h3>
 +            <h3 class="mt-2 text-sm font-semibold text-gray-900 dark:text-white">Nenhum resultado</h3>
              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                 {{or @emptyStateText (concat "No " (pluralize @resource) " to display")}}
+-                {{or @emptyStateText (concat "No " (pluralize @resource) " to display")}}
++                {{or @emptyStateText "Nenhum resultado para exibir"}}
              </p>
              {{#if @onCreateNew}}
                  <div class="mt-6">
@@ -4372,6 +4577,17 @@ index 48a667a1f8d02e80c5be20d2561eaca5a924d813..594362e581484844a5dd0fe2a3e9105a
          {{/each}}
      </div>
      {{#if (has-block)}}
+diff --git a/addon/components/layout/view-switch.hbs b/addon/components/layout/view-switch.hbs
+index 0042b1a8a4820f4aa8088d859c9dad3e65232387..208bed87d5375bdb9966dc9891184e986095b924 100644
+--- a/addon/components/layout/view-switch.hbs
++++ b/addon/components/layout/view-switch.hbs
+@@ -1,5 +1,5 @@
+ <div class="fb-view-switch fb-chrome-surface" ...attributes>
+-    <div class="fb-view-switch-views" role="radiogroup" aria-label={{or @label "View"}} {{on "keydown" this.onKeydown}}>
++    <div class="fb-view-switch-views" role="radiogroup" aria-label={{or @label "Visualização"}} {{on "keydown" this.onKeydown}}>
+         {{#each this.views key="id" as |option|}}
+             <button
+                 type="button"
 diff --git a/addon/components/layout/view-switch.js b/addon/components/layout/view-switch.js
 index b3182b41f265dc604957bc4871a71333ce3f7965..0e85da5c5b8b604174276541f01aadd14bf2ea94 100644
 --- a/addon/components/layout/view-switch.js
@@ -4901,7 +5117,7 @@ index c30883ce487c3a1f961eb3e59209886acc319388..299a82f6f26ddcf23072b418679f8985
          </div>
      {{/unless}}
 diff --git a/addon/components/metadata-viewer.hbs b/addon/components/metadata-viewer.hbs
-index d91b085e772abb9bffe47ec45ac6b05122a57991..94ced6e6263af2a7256234258228d477708643a2 100644
+index d91b085e772abb9bffe47ec45ac6b05122a57991..0b236b02d102383fa7af092b90c5a67f83ea2861 100644
 --- a/addon/components/metadata-viewer.hbs
 +++ b/addon/components/metadata-viewer.hbs
 @@ -5,10 +5,10 @@
@@ -4928,6 +5144,15 @@ index d91b085e772abb9bffe47ec45ac6b05122a57991..94ced6e6263af2a7256234258228d477
                      </tr>
                  </thead>
                  <tbody>
+@@ -41,7 +41,7 @@
+             </table>
+         </div>
+         <div class="px-3 mt-2">
+-            <Button @text={{if this.displayRaw "Hide raw metadata" "View raw metadata"}} @onClick={{this.viewRaw}} @size="xs" />
++            <Button @text={{if this.displayRaw "Ocultar metadados brutos" "Ver metadados brutos"}} @onClick={{this.viewRaw}} @size="xs" />
+             {{#if this.displayRaw}}
+                 <div class="my-2">
+                     <div class="bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded p-2 dark:text-gray-300 text-gray-700 font-mono text-sm">
 diff --git a/addon/components/modal/default.hbs b/addon/components/modal/default.hbs
 index 03fc716a9c45623b2232996c0b28c133c1bf54b8..2f9dc0dd6cc04ad54be55aefedb278b348c22673 100644
 --- a/addon/components/modal/default.hbs
@@ -4960,6 +5185,16 @@ index 09cfa7eb0441918322f62cc46b09f3528f7a5b08..df3698441232c17d9cdedcd630e1a8d0
      <span aria-hidden="true">&times;</span>
  </button>
 \ No newline at end of file
+diff --git a/addon/components/modal/layouts/option-prompt.hbs b/addon/components/modal/layouts/option-prompt.hbs
+index d35a96cb28855efddcff79763460980983d6ea35..fd95fd9f1d77881a601fa744cbfa926e9936a5dc 100644
+--- a/addon/components/modal/layouts/option-prompt.hbs
++++ b/addon/components/modal/layouts/option-prompt.hbs
+@@ -1,4 +1,4 @@
+-<Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}} @eyebrow="Choose one" @tone="bulk">
++<Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}} @eyebrow="Escolha uma" @tone="bulk">
+     {{! B4: each option is a card; the chosen one takes a 2px accent border. }}
+     <div class="flb--modal-choices">
+         {{#each @options.promptOptions as |option index|}}
 diff --git a/addon/components/modals/bulk-action-model.hbs b/addon/components/modals/bulk-action-model.hbs
 index 124be9aba4cd0b2f86b9ccaa54d7e5405679201e..efc25448f8a84c9c3fae6ec53c7eed2347291719 100644
 --- a/addon/components/modals/bulk-action-model.hbs
@@ -5023,7 +5258,7 @@ index a26c5b172566fd9c0cd5616926f31cd38c916d4f..e3a5ea795f9f2970665cf06266b91f93
              .finally(() => {
                  this.isLoading = false;
 diff --git a/addon/components/modals/create-or-join-org.hbs b/addon/components/modals/create-or-join-org.hbs
-index fd0b6273c090947ebe1a773d075800c13fa58279..089e93828aed16897dae5b676063c32ae1532f4f 100644
+index fd0b6273c090947ebe1a773d075800c13fa58279..92e4fc5412b30040084c186f4d5b0b6174922a4f 100644
 --- a/addon/components/modals/create-or-join-org.hbs
 +++ b/addon/components/modals/create-or-join-org.hbs
 @@ -11,7 +11,7 @@
@@ -5145,8 +5380,9 @@ index fd0b6273c090947ebe1a773d075800c13fa58279..089e93828aed16897dae5b676063c32a
                          </div>
                          <label class="fb-add-org-field">
 -                            <span class="fb-add-org-label">Time zone</span>
+-                            <Select @options={{this.timezones}} @value={{this.timezone}} @placeholder={{unless this.timezone "Select a time zone"}} @onSelect={{this.setTimezone}} class="w-full" />
 +                            <span class="fb-add-org-label">Fuso horário</span>
-                             <Select @options={{this.timezones}} @value={{this.timezone}} @placeholder={{unless this.timezone "Select a time zone"}} @onSelect={{this.setTimezone}} class="w-full" />
++                            <Select @options={{this.timezones}} @value={{this.timezone}} @placeholder={{unless this.timezone "Selecione um fuso horário"}} @onSelect={{this.setTimezone}} class="w-full" />
                              {{#if this.timezoneError}}
                                  <span class="fb-add-org-error" role="alert"><FaIcon @icon="triangle-exclamation" @size="xs" aria-hidden="true" />{{this.timezoneError}}</span>
                              {{else if this.mustPickTimezone}}
@@ -5442,7 +5678,7 @@ index 90de5e0de38f5f1648d444ad6ee41286b937f1bb..f21acccc370171e941ea624a455bad33
          </div>
          {{#if @options.isInstalling}}
 diff --git a/addon/components/modals/query-builder-computed-column-editor.hbs b/addon/components/modals/query-builder-computed-column-editor.hbs
-index cf4e8d28433ce8b7db5a9beb75ab8a8295c2892f..ecdba1c42c265a79927587a925ad2f3d677876dd 100644
+index cf4e8d28433ce8b7db5a9beb75ab8a8295c2892f..34b01b7171db3655ad0c70b2a1a18385ce1bd581 100644
 --- a/addon/components/modals/query-builder-computed-column-editor.hbs
 +++ b/addon/components/modals/query-builder-computed-column-editor.hbs
 @@ -1,13 +1,13 @@
@@ -5450,12 +5686,13 @@ index cf4e8d28433ce8b7db5a9beb75ab8a8295c2892f..ecdba1c42c265a79927587a925ad2f3d
      <div class="modal-body-container">
          <div class="space-y-2">
 -            <InputGroup @name="Display Label" @value={{this.label}} @disabled={{this.isValidating}} @helpText="The human-readable label shown in reports" />
-+            <InputGroup @name="Display Label" @value={{this.label}} @disabled={{this.isValidating}} @helpText="O rótulo legível exibido nos relatórios" />
++            <InputGroup @name="Rótulo de exibição" @value={{this.label}} @disabled={{this.isValidating}} @helpText="O rótulo legível exibido nos relatórios" />
              <InputGroup
 -                @name="Column Name"
 +                @name="Nome da coluna"
                  @value={{this.name}}
-                 @placeholder={{or this.columnName "Column Name"}}
+-                @placeholder={{or this.columnName "Column Name"}}
++                @placeholder={{or this.columnName "Nome da coluna"}}
                  @disabled={{this.isValidating}}
 -                @helpText="The internal name for this column (lowercase letters, numbers and underscores). Leave it empty to use the label."
 +                @helpText="O nome interno desta coluna (letras minúsculas, números e sublinhados). Deixe em branco para usar o rótulo."
@@ -5523,7 +5760,7 @@ index cf4e8d28433ce8b7db5a9beb75ab8a8295c2892f..ecdba1c42c265a79927587a925ad2f3d
                      {{#each this.exampleExpressions as |example|}}
                          <div class="border-l-2 border-blue-400 pl-3">
 diff --git a/addon/components/modals/query-builder-computed-column-editor.js b/addon/components/modals/query-builder-computed-column-editor.js
-index 6b16bb8787daaf20f63ecda245ae1855cd18e4c2..8b822d8de5e952c6d6675000ef2019748f8f4878 100644
+index 6b16bb8787daaf20f63ecda245ae1855cd18e4c2..7cab3ca7e1f880e218ec3c323e8c1fa075686adb 100644
 --- a/addon/components/modals/query-builder-computed-column-editor.js
 +++ b/addon/components/modals/query-builder-computed-column-editor.js
 @@ -45,12 +45,12 @@ export default class ModalsQueryBuilderComputedColumnEditorComponent extends Com
@@ -5607,7 +5844,7 @@ index 6b16bb8787daaf20f63ecda245ae1855cd18e4c2..8b822d8de5e952c6d6675000ef201974
  
          return missing;
      }
-@@ -289,7 +289,7 @@ export default class ModalsQueryBuilderComputedColumnEditorComponent extends Com
+@@ -289,13 +289,13 @@ export default class ModalsQueryBuilderComputedColumnEditorComponent extends Com
                  this.validationErrors = [];
              } else {
                  this.isValid = false;
@@ -5616,6 +5853,13 @@ index 6b16bb8787daaf20f63ecda245ae1855cd18e4c2..8b822d8de5e952c6d6675000ef201974
              }
  
              return this.isValid;
+         } catch (error) {
+             this.isValid = false;
+-            this.validationErrors = error.errors ?? ['Failed to validate expression'];
++            this.validationErrors = error.errors ?? ['Falha ao validar expressão'];
+             return this.isValid;
+         } finally {
+             this.isValidating = false;
 diff --git a/addon/components/modals/resend-verification-email.hbs b/addon/components/modals/resend-verification-email.hbs
 index bf23e3452d789e8cdf39ecc4e6386122717544e5..3d9c3fedfb678281ebf3bc5fe5e2cc8b0dba2a98 100644
 --- a/addon/components/modals/resend-verification-email.hbs
@@ -5641,7 +5885,7 @@ index bf23e3452d789e8cdf39ecc4e6386122717544e5..3d9c3fedfb678281ebf3bc5fe5e2cc8b
          />
      </div>
 diff --git a/addon/components/modals/save-report.hbs b/addon/components/modals/save-report.hbs
-index f45e0c848e601eff0439cc3e5af43cf272ab98e4..902ce991123ce8ff4e4585ff6910e783c242df87 100644
+index f45e0c848e601eff0439cc3e5af43cf272ab98e4..ed7c0714365e145fe160d339db9d7b099bdf05c5 100644
 --- a/addon/components/modals/save-report.hbs
 +++ b/addon/components/modals/save-report.hbs
 @@ -1,15 +1,15 @@
@@ -5659,13 +5903,14 @@ index f45e0c848e601eff0439cc3e5af43cf272ab98e4..902ce991123ce8ff4e4585ff6910e783
 +            <Textarea @value={{@options.description}} placeholder="Descrição opcional..." class="form-input" rows="3" />
          </InputGroup>
  
-         <InputGroup @name="Category">
+-        <InputGroup @name="Category">
 -            <Select @value={{@options.category}} @options={{@options.categoryOptions}} @placeholder="Select category..." @onChange={{@options.setCategory}} class="form-input" />
++        <InputGroup @name="Categoria">
 +            <Select @value={{@options.category}} @options={{@options.categoryOptions}} @placeholder="Selecione a categoria..." @onChange={{@options.setCategory}} class="form-input" />
          </InputGroup>
  
          {{#if @options.showScheduling}}
-@@ -17,7 +17,7 @@
+@@ -17,17 +17,17 @@
                  <div class="flex items-center mb-3">
                      <input type="checkbox" checked={{@options.isScheduled}} {{on "change" (or @options.toggleScheduling (noop))}} class="form-checkbox fleetbase-checkbox" />
                      <label class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -5674,7 +5919,10 @@ index f45e0c848e601eff0439cc3e5af43cf272ab98e4..902ce991123ce8ff4e4585ff6910e783
                      </label>
                  </div>
  
-@@ -27,7 +27,7 @@
+                 {{#if @options.isScheduled}}
+                     <div class="grid grid-cols-2 gap-4">
+-                        <InputGroup @name="Frequency">
++                        <InputGroup @name="Frequência">
                              <Select @value={{@options.scheduleFrequency}} @options={{@options.frequencyOptions}} @onChange={{@options.setScheduleFrequency}} class="form-input" />
                          </InputGroup>
  
@@ -5700,14 +5948,14 @@ index 0373dac7d9251de867b751e527b8d6e17ceef3fb..c950246fddc127c67191a4d1e526aeca
  </Modal::Default>
 \ No newline at end of file
 diff --git a/addon/components/modals/tip-tap-editor-insert-youtube.hbs b/addon/components/modals/tip-tap-editor-insert-youtube.hbs
-index 61886c31692a48b66f83c50600c2dce5b608acb9..7cbeddfdf144ad70e1c8fa72ecc9871f054cd44c 100644
+index 61886c31692a48b66f83c50600c2dce5b608acb9..ef7d8dabdcf5a500a51172e2475666e63daa4b66 100644
 --- a/addon/components/modals/tip-tap-editor-insert-youtube.hbs
 +++ b/addon/components/modals/tip-tap-editor-insert-youtube.hbs
 @@ -1,9 +1,9 @@
  <Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}}>
      <div class="modal-body-container">
 -        <InputGroup @name="Youtube Video URL" @value={{@options.url}} @helpText="The URL to the Youtube video you want to insert" @inputClass="input-lg" />
-+        <InputGroup @name="Youtube Video URL" @value={{@options.url}} @helpText="A URL do vídeo do YouTube que deseja inserir" @inputClass="input-lg" />
++        <InputGroup @name="URL do vídeo do YouTube" @value={{@options.url}} @helpText="A URL do vídeo do YouTube que deseja inserir" @inputClass="input-lg" />
          <div class="mt-2 grid grid-cols-2 gap-2">
 -            <InputGroup @name="Height" @value={{@options.height}} @helpText="The Height of the Youtube video" @inputClass="input-lg" />
 -            <InputGroup @name="Width" @value={{@options.width}} @helpText="The Width of the Youtube video" @inputClass="input-lg" />
@@ -5736,7 +5984,7 @@ index 43fc9ef5816349d661e59cbf48ff00ee3da58f81..9851d626b879fbc6f3622af0d33e3640
          </InputGroup>
      </div>
 diff --git a/addon/components/modals/verify-email.hbs b/addon/components/modals/verify-email.hbs
-index 660a4b652754a7c2fa0ca894eb96f0b27ca1dcef..8258c5aeef0ed046cef6df5d1bf9e7193823d801 100644
+index 660a4b652754a7c2fa0ca894eb96f0b27ca1dcef..78364612e8b0b4eabd1c73ecf01a908fdaada945 100644
 --- a/addon/components/modals/verify-email.hbs
 +++ b/addon/components/modals/verify-email.hbs
 @@ -1,23 +1,23 @@
@@ -5751,7 +5999,8 @@ index 660a4b652754a7c2fa0ca894eb96f0b27ca1dcef..8258c5aeef0ed046cef6df5d1bf9e719
          {{#if @options.sent}}
              <InputGroup
                  @type="tel"
-                 @name="Enter verification code"
+-                @name="Enter verification code"
++                @name="Informe o código de verificação"
                  @value={{@options.code}}
 -                @helpText="Enter the code you received in your email, please check spam if not in inbox."
 +                @helpText="Informe o código recebido por e-mail; verifique o spam se não estiver na caixa de entrada."
@@ -5812,10 +6061,23 @@ index eecf49a2b2730112d225a13848b1083e9dd9acf6..7cd38e9f39acf6aad3a0584e71b53fa3
          @tags={{tags}}
          @addTag={{this.addTag}}
 diff --git a/addon/components/notification-tray.hbs b/addon/components/notification-tray.hbs
-index ffdc7ec658f820640c483c6ebac6325c9f92e94e..0da88597c8ed5ee8161f680d88be5db5baa31abf 100644
+index ffdc7ec658f820640c483c6ebac6325c9f92e94e..34a8e4bc18ce2bde8523689f2341f2bcf14ded87 100644
 --- a/addon/components/notification-tray.hbs
 +++ b/addon/components/notification-tray.hbs
-@@ -33,14 +33,14 @@
+@@ -22,25 +22,25 @@
+             <div class="notification-tray-panel">
+                 <div>
+                     <div class="px-4 py-2 border-b border-gray-200 dark:border-gray-700 flex flex-row space-x-4">
+-                        <h1 class="text-black dark:text-gray-100 text-sm font-bold">{{pluralize this.notifications.length "Unread Notification"}}</h1>
++                        <h1 class="text-black dark:text-gray-100 text-sm font-bold">{{this.notifications.length}} {{if (eq this.notifications.length 1) "notificação não lida" "notificações não lidas"}}</h1>
+                     </div>
+                     <div class="h-48 overflow-y-scroll p-2">
+                         {{#each this.notifications as |notification|}}
+                             <a href="javascript:;" class="notification-item {{if notification._isRemoving 'opacity-50'}}" {{on "click" (fn this.onClickNotification notification)}}>
+                                 <h3 class="font-semibold text-small truncate">{{notification.data.subject}}</h3>
+                                 <p class="text-xs mb-1.5 truncate">{{notification.data.message}}</p>
+-                                <span class="text-xs">Received: {{notification.createdAgo}}</span>
++                                <span class="text-xs">Recebido: {{notification.createdAgo}}</span>
                              </a>
                          {{else}}
                              <div class="flex flex-1 items-center justify-center w-full h-full">
@@ -5960,7 +6222,7 @@ index af2172fab29965a5a1fe89b039566fee35d65dd0..41464a6f52a77171a95546846c939cbf
  </div>
 \ No newline at end of file
 diff --git a/addon/components/query-builder/column-select.hbs b/addon/components/query-builder/column-select.hbs
-index 79b56912bc8b03a3657f16126af8e1c402b1e630..743fdafa0c6dbb900eb9b01593e6575c0c38879e 100644
+index 79b56912bc8b03a3657f16126af8e1c402b1e630..e878af26db5c7cbe9e0f76933d85007bcb68150f 100644
 --- a/addon/components/query-builder/column-select.hbs
 +++ b/addon/components/query-builder/column-select.hbs
 @@ -3,12 +3,12 @@
@@ -5979,11 +6241,13 @@ index 79b56912bc8b03a3657f16126af8e1c402b1e630..743fdafa0c6dbb900eb9b01593e6575c
          </div>
      </div>
  
-@@ -56,7 +56,7 @@
+@@ -55,8 +55,8 @@
+                     <div class="flex items-center justify-center border border-dashed border-gray-300 dark:border-gray-600 p-6 rounded-xl bg-gray-50 dark:bg-gray-800">
                          <div class="text-center">
                              <FaIcon @icon="table" @size="2x" class="text-gray-400 mb-2" />
-                             <div class="text-sm text-gray-600 dark:text-gray-400 font-medium">Select a data source</div>
+-                            <div class="text-sm text-gray-600 dark:text-gray-400 font-medium">Select a data source</div>
 -                            <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">Choose a table to see available fields</div>
++                            <div class="text-sm text-gray-600 dark:text-gray-400 font-medium">Selecione uma fonte de dados</div>
 +                            <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">Escolha uma tabela para ver os campos disponíveis</div>
                          </div>
                      </div>
@@ -6105,7 +6369,7 @@ index 43529d160a05843e02a021619d8d464dbf9f0418..f98ae9dba2fd42ef7240a37768e02894
              tableName: this.args.tableName ?? this.args.table?.name,
              keepOpen: true,
 diff --git a/addon/components/query-builder/conditions.hbs b/addon/components/query-builder/conditions.hbs
-index 5e8664fe7758bdcb6e4fd06b9f8b24203a79948a..b75fb7b1672be22077ee6a51bfbc360572034df9 100644
+index 5e8664fe7758bdcb6e4fd06b9f8b24203a79948a..78adcbef1060562b61ffca7dc3fe3a9f5a76cf4b 100644
 --- a/addon/components/query-builder/conditions.hbs
 +++ b/addon/components/query-builder/conditions.hbs
 @@ -4,10 +4,10 @@
@@ -6217,16 +6481,17 @@ index 5e8664fe7758bdcb6e4fd06b9f8b24203a79948a..b75fb7b1672be22077ee6a51bfbc3605
                              </div>
  
                              {{#if group.isNested}}
-@@ -217,7 +217,7 @@
+@@ -217,16 +217,16 @@
                          <div class="flex items-center justify-center border border-dashed border-gray-300 dark:border-gray-600 p-6 rounded-xl bg-gray-50 dark:bg-gray-800">
                              <div class="text-center">
                                  <FaIcon @icon="filter" @size="2x" class="text-gray-400 mb-2" />
 -                                <div class="text-sm text-gray-600 dark:text-gray-400 font-medium">No conditions set</div>
+-                                <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">Add conditions to filter your data</div>
 +                                <div class="text-sm text-gray-600 dark:text-gray-400 font-medium">Nenhuma condição definida</div>
-                                 <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">Add conditions to filter your data</div>
++                                <div class="text-xs text-gray-500 dark:text-gray-500 mt-1">Adicione condições para filtrar seus dados</div>
                              </div>
                          </div>
-@@ -225,8 +225,8 @@
+                     </div>
                  {{/if}}
  
                  <div class="condition-actions">
@@ -6320,7 +6585,7 @@ index eca1d9d6c4a6f396e6dfe28660d1c96f044cb37f..36e08623d5ca193b2a0385a049bb7b6f
  
          switch (field.type) {
 diff --git a/addon/components/query-builder/group-by.hbs b/addon/components/query-builder/group-by.hbs
-index ce1f21c51d952f5fb00b9449c1a5b1238ab01c80..638197b511583b78ce6bc3f2b8ffb1aa9bc86ef8 100644
+index ce1f21c51d952f5fb00b9449c1a5b1238ab01c80..1314c2a70f2cb2534c6f6de66ca36404d7182375 100644
 --- a/addon/components/query-builder/group-by.hbs
 +++ b/addon/components/query-builder/group-by.hbs
 @@ -4,10 +4,10 @@
@@ -6405,7 +6670,15 @@ index ce1f21c51d952f5fb00b9449c1a5b1238ab01c80..638197b511583b78ce6bc3f2b8ffb1aa
                      </div>
  
                      <DragSortList @items={{this.groupByItems}} @dragEndAction={{this.reorderGroupBy}} class="drag-sort-list" as |item index|>
-@@ -118,7 +118,7 @@
+@@ -111,14 +111,14 @@
+                             <div class="flex-1 min-w-0">
+                                 <div class="flex items-center space-x-2 text-sm">
+                                     <span class="font-medium text-gray-900 dark:text-gray-100">
+-                                        Group by
++                                        Agrupar por
+                                         {{item.groupBy.label}}
+                                     </span>
+                                     <span class="text-gray-500">→</span>
                                      <span class="text-indigo-600 dark:text-indigo-400 font-medium">
                                          {{item.aggregateFn.label}}
                                      </span>
@@ -6508,7 +6781,7 @@ index 737794ceb283184551ee3d91ee7b450c691c2515..e3f25107b182d31b2dfdc29d58d3f777
              }
  
 diff --git a/addon/components/query-builder/joins.hbs b/addon/components/query-builder/joins.hbs
-index 6970d08c8bbb5b1d0cb42961cd1c78427aa4e33d..bede009d7c370ebe54533302be0e382bb32654cd 100644
+index 6970d08c8bbb5b1d0cb42961cd1c78427aa4e33d..c3bf0c3ceede89cf3075c0c072574d21fc20815f 100644
 --- a/addon/components/query-builder/joins.hbs
 +++ b/addon/components/query-builder/joins.hbs
 @@ -2,10 +2,10 @@
@@ -6533,7 +6806,7 @@ index 6970d08c8bbb5b1d0cb42961cd1c78427aa4e33d..bede009d7c370ebe54533302be0e382b
                  </div>
  
                  <div class="grid grid-cols-1 gap-3">
-@@ -27,8 +27,7 @@
+@@ -27,15 +27,14 @@
                                              {{relationship.label}}
                                          </div>
                                          <div class="text-xs text-gray-500 dark:text-gray-400">
@@ -6543,6 +6816,14 @@ index 6970d08c8bbb5b1d0cb42961cd1c78427aa4e33d..bede009d7c370ebe54533302be0e382b
                                          </div>
                                      </div>
                                  </div>
+ 
+                                 <div class="join-type-badge">
+                                     {{uppercase relationship.type}}
+-                                    JOIN
++                                    JUNÇÃO
+                                 </div>
+                             </div>
+ 
 @@ -44,7 +43,7 @@
                                      <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-700">
                                          <div class="flex items-center justify-between mb-3">
@@ -6803,11 +7084,15 @@ index 1bcf75e0ac1f55cab70ae937dabe8115e9796330..499c5c8ff5c30d7dd5bb571998034faa
              }
  
 diff --git a/addon/components/query-builder/table-select.hbs b/addon/components/query-builder/table-select.hbs
-index cb0a20e6bc6f3dae8988f125d0a54279bf6060ce..74bca0765d78e543a0ca2b954127bc322a537971 100644
+index cb0a20e6bc6f3dae8988f125d0a54279bf6060ce..bdc69542ea04c7fb338046f7fa3d1c971d4125b5 100644
 --- a/addon/components/query-builder/table-select.hbs
 +++ b/addon/components/query-builder/table-select.hbs
-@@ -5,7 +5,7 @@
-             Data Source
+@@ -2,10 +2,10 @@
+     <div class="query-builder-panel-header">
+         <div class="query-builder-panel-title">
+             <FaIcon @icon="table" @size="sm" class="mr-2" />
+-            Data Source
++            Fonte de dados
          </div>
          <div class="text-xs text-gray-500">
 -            {{if this.primaryTable this.primaryTable.label "No source selected"}}
@@ -7085,8 +7370,21 @@ index 9fe418fd0c40afc3e4220c63e128dd061f3665c9..6266a7f8248867c75717a5ddd71ff739
      }
  
      @action setup(element) {
+diff --git a/addon/components/role/pill.hbs b/addon/components/role/pill.hbs
+index 1f68d19867bdf8d7a149ec34df3873290693cef0..0db641b5188113a0686f58b24c8a121a2bb3d03b 100644
+--- a/addon/components/role/pill.hbs
++++ b/addon/components/role/pill.hbs
+@@ -2,7 +2,7 @@
+     @resource={{or @role @resource}}
+     @resourceType="role"
+     @title={{@title}}
+-    @titleFallback={{or @titleFallback "No role"}}
++    @titleFallback={{or @titleFallback "Sem perfil"}}
+     @subtitle={{@subtitle}}
+     @showOnlineIndicator={{@showOnlineIndicator}}
+     @noPopover={{@noPopover}}
 diff --git a/addon/components/sheet-flyout.hbs b/addon/components/sheet-flyout.hbs
-index f0de283d8dbeba8b4cae28caa567a3bd166e9749..a6a957022657b2e32a0c6536c7b5f4dd7e836e87 100644
+index f0de283d8dbeba8b4cae28caa567a3bd166e9749..2abd7ca3e6aafc98d6c69a3f078bb151c9352916 100644
 --- a/addon/components/sheet-flyout.hbs
 +++ b/addon/components/sheet-flyout.hbs
 @@ -20,7 +20,7 @@
@@ -7104,20 +7402,20 @@ index f0de283d8dbeba8b4cae28caa567a3bd166e9749..a6a957022657b2e32a0c6536c7b5f4dd
                          class="fb-flyout-button"
 -                        aria-label={{if this.isPopped "Put back beside the sheet" "Open in its own window"}}
 -                        title={{if this.isPopped "Put back beside the sheet" "Open in its own window"}}
-+                        aria-label={{if this.isPopped "Put back beside the sheet" "Abrir em janela própria"}}
-+                        title={{if this.isPopped "Put back beside the sheet" "Abrir em janela própria"}}
++                        aria-label={{if this.isPopped "Recolocar ao lado da janela" "Abrir em janela própria"}}
++                        title={{if this.isPopped "Recolocar ao lado da janela" "Abrir em janela própria"}}
                          data-test-sheet-flyout-pop
                          {{on "click" this.togglePopped}}
                      >
                          <FaIcon @icon={{if this.isPopped "compress" "expand"}} @size="sm" aria-hidden="true" />
                      </button>
 -                    <button type="button" class="fb-flyout-button" aria-label="Close {{@title}}" title="Close" data-test-sheet-flyout-close {{on "click" this.close}}>
-+                    <button type="button" class="fb-flyout-button" aria-label="Close {{@title}}" title="Fechar" data-test-sheet-flyout-close {{on "click" this.close}}>
++                    <button type="button" class="fb-flyout-button" aria-label="Fechar {{@title}}" title="Fechar" data-test-sheet-flyout-close {{on "click" this.close}}>
                          <FaIcon @icon="xmark" @size="sm" aria-hidden="true" />
                      </button>
                  {{/unless}}
 diff --git a/addon/components/sheet.hbs b/addon/components/sheet.hbs
-index be5ee16b2c03343ea0e2c27f99205a5c9151f930..ecb73db88d7ec04f31596a3f45a47bf9cc5a3316 100644
+index be5ee16b2c03343ea0e2c27f99205a5c9151f930..45c0bdd9e78bebb390e43d250482effb8d1588b0 100644
 --- a/addon/components/sheet.hbs
 +++ b/addon/components/sheet.hbs
 @@ -25,10 +25,10 @@
@@ -7167,11 +7465,13 @@ index be5ee16b2c03343ea0e2c27f99205a5c9151f930..ecb73db88d7ec04f31596a3f45a47bf9
                          <FaIcon @icon="xmark" @size="sm" aria-hidden="true" />
                      </button>
                  </div>
-@@ -87,19 +87,19 @@
+@@ -86,20 +86,20 @@
+                         <button
                              type="button"
                              class="fb-sheet-control fb-sheet-open-tab"
-                             aria-label={{if @opensBeside (concat "Pop out " this.label) (concat "Open " this.label " as tab")}}
+-                            aria-label={{if @opensBeside (concat "Pop out " this.label) (concat "Open " this.label " as tab")}}
 -                            title={{if @opensBeside "Pop out beside" "Open as tab"}}
++                            aria-label={{if @opensBeside (concat "Abrir " this.label " em nova janela") (concat "Abrir " this.label " em aba")}}
 +                            title={{if @opensBeside "Abrir ao lado" "Abrir em aba"}}
                              {{on "click" this.openAsTab}}
                          >
@@ -7191,7 +7491,7 @@ index be5ee16b2c03343ea0e2c27f99205a5c9151f930..ecb73db88d7ec04f31596a3f45a47bf9
                          </button>
                      {{/if}}
 diff --git a/addon/components/signature-pad.js b/addon/components/signature-pad.js
-index efa126e6f716cc77aa547c278f71dcf8d5f6569c..27135a22fb42eb486b7b26b8ad7582077dc09651 100644
+index efa126e6f716cc77aa547c278f71dcf8d5f6569c..bd7e49ca1a39942ce9f243717b4a13d916a87709 100644
 --- a/addon/components/signature-pad.js
 +++ b/addon/components/signature-pad.js
 @@ -152,7 +152,7 @@ export default class SignaturePadComponent extends Component {
@@ -7203,7 +7503,12 @@ index efa126e6f716cc77aa547c278f71dcf8d5f6569c..27135a22fb42eb486b7b26b8ad758207
      }
  
      get undoLabel() {
-@@ -168,7 +168,7 @@ export default class SignaturePadComponent extends Component {
+@@ -164,11 +164,11 @@ export default class SignaturePadComponent extends Component {
+     }
+ 
+     get placeholder() {
+-        return this.args.placeholder ?? 'Sign here';
++        return this.args.placeholder ?? 'Assine aqui';
      }
  
      get emptyText() {
@@ -7297,6 +7602,15 @@ index 42f37899cdfb9409baf893193b3c92dc70b5795d..da939cd2953c4da10b63ba20a2866847
  
      @computed('args.column.ddButtonText', 'defaultButtonText') get buttonText() {
          const { ddButtonText } = this.args.column ?? {};
+diff --git a/addon/components/table/cell/status.hbs b/addon/components/table/cell/status.hbs
+index a83cfa272d20343cab2aff1df77f5bb012acdf9f..346eb9a0672dc4de1c714ce6571bda198176ed2d 100644
+--- a/addon/components/table/cell/status.hbs
++++ b/addon/components/table/cell/status.hbs
+@@ -1 +1 @@
+-<Badge @status={{get-default-value @value "Pending"}} />
+\ No newline at end of file
++<Badge @status={{get-default-value @value "Pendente"}} />
+\ No newline at end of file
 diff --git a/addon/components/table/column-menu.hbs b/addon/components/table/column-menu.hbs
 index 944c1a8db4d3cb0b68ecf2c64cea786924e60fff..b95326b6c7b838c2b05f0f49cb87f8a25227497d 100644
 --- a/addon/components/table/column-menu.hbs
@@ -7425,9 +7739,27 @@ index 533692a0192eca8269d2c3dfbb79092ca5be576e..c0f34186408c02ef25993a6d85afa556
                  class="next-table-no-results-remove"
              />
 diff --git a/addon/components/taskbar/jobs-panel.hbs b/addon/components/taskbar/jobs-panel.hbs
-index 2a617baac4a273a37b723428aca4e9b02873de0b..4722ea733ae42c2c163e5e4444692185d89b9612 100644
+index 2a617baac4a273a37b723428aca4e9b02873de0b..b1edef377889310a9e6b5f786b018f5016d5edea 100644
 --- a/addon/components/taskbar/jobs-panel.hbs
 +++ b/addon/components/taskbar/jobs-panel.hbs
+@@ -2,7 +2,7 @@
+ <div
+     class="fb-jobs-panel"
+     role="dialog"
+-    aria-label={{or @title "Jobs"}}
++    aria-label={{or @title "Tarefas"}}
+     data-test-jobs-panel
+     {{on "keydown" this.onKeydown}}
+     {{did-insert this.setup}}
+@@ -10,7 +10,7 @@
+     ...attributes
+ >
+     <div class="fb-jobs-panel-head">
+-        <strong class="fb-jobs-panel-title">{{or @title "Jobs"}}</strong>
++        <strong class="fb-jobs-panel-title">{{or @title "Tarefas"}}</strong>
+         <span class="fb-jobs-panel-count" data-test-jobs-panel-count>{{this.jobs.length}}</span>
+         {{#if @note}}
+             <span class="fb-jobs-panel-note">{{@note}}</span>
 @@ -39,7 +39,7 @@
                              type="button"
                              class="fb-jobs-panel-open"
@@ -7472,6 +7804,31 @@ index e43dba1b373f0d48e5ab0af958ac62c597e87b3f..46509ce1257ce678590a86372ab2e438
      }
  
      @action previous() {
+diff --git a/addon/components/taskbar/status.hbs b/addon/components/taskbar/status.hbs
+index 50f5f7280597b9d4176ee06bb7bd242f675c4850..9dded4c49d75384fcc35709661a2f54b71a2b019 100644
+--- a/addon/components/taskbar/status.hbs
++++ b/addon/components/taskbar/status.hbs
+@@ -4,7 +4,7 @@
+         {{#if this.showLive}}
+             <span class="fb-taskbar-live {{if @live 'is-live' 'is-offline'}}">
+                 <span class="fb-taskbar-live-dot" aria-hidden="true"></span>
+-                {{if @live "Live" "Offline"}}
++                {{if @live "Ao vivo" "Off-line"}}
+             </span>
+         {{/if}}
+         {{#each this.warnings as |warning|}}
+@@ -48,9 +48,9 @@
+                         {{/if}}
+                     {{else}}
+                         <FaIcon @icon="download" @size="xs" aria-hidden="true" />
+-                        <span class="fb-taskbar-job-label">{{group.jobs.length}} jobs</span>
++                        <span class="fb-taskbar-job-label">{{group.jobs.length}} tarefas</span>
+                         {{#if group.failed}}
+-                            <span class="fb-taskbar-job-failed" title="{{group.failed}} failed" data-test-taskbar-jobs-failed>{{group.failed}}</span>
++                            <span class="fb-taskbar-job-failed" title="{{group.failed}} falharam" data-test-taskbar-jobs-failed>{{group.failed}}</span>
+                         {{/if}}
+                     {{/if}}
+                 </button>
 diff --git a/addon/components/taskbar/tab.hbs b/addon/components/taskbar/tab.hbs
 index 5b04716f41977943c501d281ed749d30392f2508..742dc941c70e8b68cae4bd349f5a8fd8dbfcff54 100644
 --- a/addon/components/taskbar/tab.hbs
@@ -7772,7 +8129,7 @@ index 7550eafcc9b0bebdd036209a60ed259d6d0c4f18..7216c3f6ba86626fd543c4cba7d8f8e8
  
      // ── Private helpers ───────────────────────────────────────────────────────
 diff --git a/addon/components/template-builder/layers-panel.hbs b/addon/components/template-builder/layers-panel.hbs
-index 44b31c2926943200218e67c82ade69c84a9d7907..03a8b1e82e5537492b77d5364d79350bb35e79dc 100644
+index 44b31c2926943200218e67c82ade69c84a9d7907..b7baf99cd95cabe737d351b4ad7a486ec4dcfff7 100644
 --- a/addon/components/template-builder/layers-panel.hbs
 +++ b/addon/components/template-builder/layers-panel.hbs
 @@ -2,7 +2,7 @@
@@ -7802,6 +8159,15 @@ index 44b31c2926943200218e67c82ade69c84a9d7907..03a8b1e82e5537492b77d5364d79350b
                              >
                                  {{this.elementLabel element}}
                              </span>
+@@ -53,7 +53,7 @@
+                         <button
+                             type="button"
+                             class="p-0.5 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-muted hover:text-gray-600 dark:hover:text-gray-300"
+-                            title={{if (this.isVisible element) "Hide element" "Show element"}}
++                            title={{if (this.isVisible element) "Ocultar elemento" "Mostrar elemento"}}
+                             {{on "click" (fn this.toggleVisibility element)}}
+                         >
+                             <FaIcon @icon={{if (this.isVisible element) "eye" "eye-slash"}} class="w-3 h-3" />
 @@ -63,7 +63,7 @@
                          <button
                              type="button"
@@ -7869,10 +8235,17 @@ index ae3aae33423d82cac0de8f1c26fbd121a7b310e4..526a0f495dcda3f35071e44215b39608
  
      @action
 diff --git a/addon/components/template-builder/properties-panel.hbs b/addon/components/template-builder/properties-panel.hbs
-index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044d6a33a8f 100644
+index 0fd202f95f39eb26337414c7a6293471b24dc942..ec89d2a3b7928b40d24cbff8ff8b82b634944fb4 100644
 --- a/addon/components/template-builder/properties-panel.hbs
 +++ b/addon/components/template-builder/properties-panel.hbs
-@@ -16,7 +16,7 @@
+@@ -10,13 +10,13 @@
+         <div class="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-900 z-10">
+             <div class="flex items-center space-x-2">
+                 <FaIcon @icon={{this.elementType}} class="w-3.5 h-3.5 text-blue-500" />
+-                <span class="text-xs font-semibold text-gray-700 dark:text-gray-300 capitalize">{{this.elementType}} Properties</span>
++                <span class="text-xs font-semibold text-gray-700 dark:text-gray-300 capitalize">Propriedades: {{this.elementType}}</span>
+             </div>
+         </div>
  
          {{! POSITION SECTION }}
          <TemplateBuilder::PropertiesPanel::Section
@@ -7881,7 +8254,24 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
              @icon="arrows-up-down-left-right"
              @isOpen={{this.isSectionOpen "position"}}
              @onToggle={{fn this.toggleSection "position"}}
-@@ -42,7 +42,7 @@
+@@ -28,13 +28,13 @@
+                 <TemplateBuilder::PropertiesPanel::Field @label="Y">
+                     <input type="number" class="tb-input" value={{this.element.y}} placeholder="0" {{on "change" (fn this.updateNumericProp "y")}} />
+                 </TemplateBuilder::PropertiesPanel::Field>
+-                <TemplateBuilder::PropertiesPanel::Field @label="Rotation">
++                <TemplateBuilder::PropertiesPanel::Field @label="Rotação">
+                     <input type="number" class="tb-input" value={{this.element.rotation}} placeholder="0" min="-360" max="360" {{on "change" (fn this.updateNumericProp "rotation")}} />
+                 </TemplateBuilder::PropertiesPanel::Field>
+-                <TemplateBuilder::PropertiesPanel::Field @label="Z-Index">
++                <TemplateBuilder::PropertiesPanel::Field @label="Índice Z">
+                     <input type="number" class="tb-input" value={{this.element.z_index}} placeholder="1" min="1" {{on "change" (fn this.updateNumericProp "z_index")}} />
+                 </TemplateBuilder::PropertiesPanel::Field>
+-                <TemplateBuilder::PropertiesPanel::Field @label="Opacity" @span="2">
++                <TemplateBuilder::PropertiesPanel::Field @label="Opacidade" @span="2">
+                     <input type="range" class="w-full" value={{this.element.opacity}} min="0" max="1" step="0.05" {{on "input" (fn this.updateNumericProp "opacity")}} />
+                 </TemplateBuilder::PropertiesPanel::Field>
+             </div>
+@@ -42,16 +42,16 @@
  
          {{! SIZE SECTION }}
          <TemplateBuilder::PropertiesPanel::Section
@@ -7890,6 +8280,17 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
              @icon="ruler-combined"
              @isOpen={{this.isSectionOpen "size"}}
              @onToggle={{fn this.toggleSection "size"}}
+         >
+             <div class="grid grid-cols-2 gap-2">
+-                <TemplateBuilder::PropertiesPanel::Field @label="Width">
++                <TemplateBuilder::PropertiesPanel::Field @label="Largura">
+                     <input type="number" class="tb-input" value={{this.element.width}} placeholder="100" min="1" {{on "change" (fn this.updateNumericProp "width")}} />
+                 </TemplateBuilder::PropertiesPanel::Field>
+-                <TemplateBuilder::PropertiesPanel::Field @label="Height">
++                <TemplateBuilder::PropertiesPanel::Field @label="Altura">
+                     <input type="number" class="tb-input" value={{this.element.height}} placeholder="100" min="1" {{on "change" (fn this.updateNumericProp "height")}} />
+                 </TemplateBuilder::PropertiesPanel::Field>
+             </div>
 @@ -60,7 +60,7 @@
          {{! TEXT CONTENT SECTION (text elements only) }}
          {{#if this.hasTextContent}}
@@ -7899,6 +8300,15 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                  @icon="align-left"
                  @isOpen={{this.isSectionOpen "content"}}
                  @onToggle={{fn this.toggleSection "content"}}
+@@ -69,7 +69,7 @@
+                     <div class="relative">
+                         <textarea
+                             class="tb-input w-full min-h-20 resize-y font-mono text-xs"
+-                            placeholder="Enter text or use {variable.name} syntax..."
++                            placeholder="Digite o texto ou use a sintaxe {variable.name}..."
+                             {{on "input" (fn this.updateProp "content")}}
+                         >{{this.element.content}}</textarea>
+                     </div>
 @@ -79,7 +79,7 @@
                          {{on "click" (fn this.openVariablePicker "content")}}
                      >
@@ -7984,15 +8394,35 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                                      <div class="flex-1 h-px bg-gray-200 dark:bg-gray-700"></div>
                                  </div>
                                  <button
-@@ -172,7 +172,7 @@
+@@ -165,23 +165,23 @@
+                                     {{on "click" (fn this.openVariablePicker "src")}}
+                                 >
+                                     <FaIcon @icon="code" class="w-3 h-3" />
+-                                    <span>Use variable (e.g. {company.logo})</span>
++                                    <span>Use variável (ex.: {company.logo})</span>
+                                 </button>
+                             </div>
+                         {{/if}}
                      </TemplateBuilder::PropertiesPanel::Field>
  
-                     <TemplateBuilder::PropertiesPanel::Field @label="Alt Text">
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Alt Text">
 -                        <input type="text" class="tb-input" value={{this.element.alt}} placeholder="Describe the image" {{on "change" (fn this.updateProp "alt")}} />
++                    <TemplateBuilder::PropertiesPanel::Field @label="Texto alternativo">
 +                        <input type="text" class="tb-input" value={{this.element.alt}} placeholder="Descrever a imagem" {{on "change" (fn this.updateProp "alt")}} />
                      </TemplateBuilder::PropertiesPanel::Field>
-                     <TemplateBuilder::PropertiesPanel::Field @label="Object Fit">
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Object Fit">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Ajuste do objeto">
                          <select class="tb-input" {{on "change" (fn this.updateProp "object_fit")}}>
+                             {{#each this.objectFitOptions as |opt|}}
+                                 <option value={{opt.value}} selected={{eq this.element.object_fit opt.value}}>{{opt.label}}</option>
+                             {{/each}}
+                         </select>
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Border Radius">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Raio da borda">
+                         <input type="number" class="tb-input" value={{this.element.border_radius}} placeholder="0" min="0" {{on "change" (fn this.updateNumericProp "border_radius")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+                 </div>
 @@ -192,7 +192,7 @@
          {{#if this.isTable}}
              {{! Columns }}
@@ -8029,7 +8459,7 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                      {{/if}}
                      <button
                          type="button"
-@@ -233,7 +233,7 @@
+@@ -233,14 +233,14 @@
                          {{on "click" this.addColumn}}
                      >
                          <FaIcon @icon="plus" class="w-3 h-3" />
@@ -8038,6 +8468,14 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                      </button>
                  </div>
              </TemplateBuilder::PropertiesPanel::Section>
+ 
+             {{! Data Source }}
+             <TemplateBuilder::PropertiesPanel::Section
+-                @title="Data Source"
++                @title="Fonte de dados"
+                 @icon="database"
+                 @isOpen={{this.isSectionOpen "table-data"}}
+                 @onToggle={{fn this.toggleSection "table-data"}}
 @@ -256,7 +256,7 @@
                                      'bg-blue-500 text-white'
                                      'bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700'}}"
@@ -8056,7 +8494,16 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                          <button
                              type="button"
                              class="flex-1 py-1 font-medium border-l border-gray-200 dark:border-gray-700 transition-colors
-@@ -286,13 +286,13 @@
+@@ -277,7 +277,7 @@
+ 
+                     {{! ── VARIABLE MODE ── }}
+                     {{#if (eq this.tableDataMode "variable")}}
+-                        <TemplateBuilder::PropertiesPanel::Field @label="Data Variable">
++                        <TemplateBuilder::PropertiesPanel::Field @label="Variável de dados">
+                             <div class="flex space-x-1">
+                                 <input
+                                     type="text"
+@@ -286,17 +286,17 @@
                                      value={{this.element.data_source}}
                                      {{on "change" (fn this.updateProp "data_source")}}
                                  />
@@ -8072,7 +8519,12 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
  
                      {{! ── QUERY MODE ── }}
                      {{else if this.isTableQueryMode}}
-@@ -308,7 +308,7 @@
+-                        <TemplateBuilder::PropertiesPanel::Field @label="API Endpoint">
++                        <TemplateBuilder::PropertiesPanel::Field @label="Endpoint da API">
+                             <input
+                                 type="text"
+                                 class="tb-input tb-query-endpoint"
+@@ -308,10 +308,10 @@
                          {{#if this.queryEndpointError}}
                              <p class="tb-query-endpoint-error text-xs text-red-500">{{this.queryEndpointError}}</p>
                          {{else}}
@@ -8080,7 +8532,11 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
 +                            <p class="text-xs text-gray-400 dark:text-gray-500">Um caminho na API do sistema. As requisições usam sua sessão, então URLs completas para outros hosts não são aceitas.</p>
                          {{/if}}
  
-                         <TemplateBuilder::PropertiesPanel::Field @label="Query Parameters">
+-                        <TemplateBuilder::PropertiesPanel::Field @label="Query Parameters">
++                        <TemplateBuilder::PropertiesPanel::Field @label="Parâmetros da consulta">
+                             <div class="tb-query-params space-y-1">
+                                 {{#each this.queryParams as |param index|}}
+                                     <div class="tb-query-param flex items-center space-x-1">
 @@ -332,14 +332,14 @@
                                          <button
                                              type="button"
@@ -8098,7 +8554,7 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                                  {{/each}}
                                  <button
                                      type="button"
-@@ -347,11 +347,11 @@
+@@ -347,13 +347,13 @@
                                      {{on "click" this.addQueryParam}}
                                  >
                                      <FaIcon @icon="plus" class="w-3 h-3" />
@@ -8110,8 +8566,11 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
 -                        <p class="text-xs text-gray-400 dark:text-gray-500">Values may hold variable tokens such as <code>{order.uuid}</code>, resolved when the template is rendered.</p>
 +                        <p class="text-xs text-gray-400 dark:text-gray-500">Os valores podem conter tokens de variável como <code>{order.uuid}</code>, resolvido quando o modelo é renderizado.</p>
  
-                         <TemplateBuilder::PropertiesPanel::Field @label="Response Path">
+-                        <TemplateBuilder::PropertiesPanel::Field @label="Response Path">
++                        <TemplateBuilder::PropertiesPanel::Field @label="Caminho da resposta">
                              <input
+                                 type="text"
+                                 class="tb-input tb-query-response-path"
 @@ -362,7 +362,7 @@
                                  {{on "change" (fn this.updateProp "query_response_path")}}
                              />
@@ -8200,7 +8659,7 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                              </button>
                          </div>
                      {{/if}}
-@@ -460,7 +460,7 @@
+@@ -460,25 +460,25 @@
  
              {{! Table Style }}
              <TemplateBuilder::PropertiesPanel::Section
@@ -8209,8 +8668,22 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                  @icon="palette"
                  @isOpen={{this.isSectionOpen "table-style"}}
                  @onToggle={{fn this.toggleSection "table-style"}}
-@@ -478,7 +478,7 @@
-                     <TemplateBuilder::PropertiesPanel::Field @label="Cell Padding">
+             >
+                 <div class="grid grid-cols-2 gap-2">
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Header BG">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Fundo do cabeçalho">
+                         <input type="color" class="tb-color-input" value={{this.element.header_background}} {{on "input" (fn this.updateProp "header_background")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Header Text">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Texto do cabeçalho">
+                         <input type="color" class="tb-color-input" value={{this.element.header_color}} {{on "input" (fn this.updateProp "header_color")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Border Color">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Cor da borda">
+                         <input type="color" class="tb-color-input" value={{this.element.border_color}} {{on "input" (fn this.updateProp "border_color")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Cell Padding">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Espaçamento das células">
                          <input type="number" class="tb-input" value={{this.element.cell_padding}} placeholder="4" min="0" {{on "change" (fn this.updateNumericProp "cell_padding")}} />
                      </TemplateBuilder::PropertiesPanel::Field>
 -                    <TemplateBuilder::PropertiesPanel::Field @label="Row Alt Color" @span="2">
@@ -8238,7 +8711,7 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                              <select class="tb-input" {{on "change" (fn this.updateProp "barcode_format")}}>
                                  <option value="CODE128" selected={{eq this.element.barcode_format "CODE128"}}>CODE128</option>
                                  <option value="CODE39"  selected={{eq this.element.barcode_format "CODE39"}}>CODE39</option>
-@@ -520,7 +520,7 @@
+@@ -520,19 +520,19 @@
          {{! LINE SECTION }}
          {{#if this.isLine}}
              <TemplateBuilder::PropertiesPanel::Section
@@ -8247,7 +8720,22 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                  @icon="minus"
                  @isOpen={{this.isSectionOpen "line"}}
                  @onToggle={{fn this.toggleSection "line"}}
-@@ -546,13 +546,13 @@
+             >
+                 <div class="grid grid-cols-2 gap-2">
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Color">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Cor">
+                         <input type="color" class="tb-color-input" value={{this.element.color}} {{on "input" (fn this.updateProp "color")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Width (px)">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Largura (px)">
+                         <input type="number" class="tb-input" value={{this.element.line_width}} placeholder="1" min="1" {{on "change" (fn this.updateNumericProp "line_width")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Style" @span="2">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Estilo" @span="2">
+                         <select class="tb-input" {{on "change" (fn this.updateProp "line_style")}}>
+                             {{#each this.lineStyleOptions as |opt|}}
+                                 <option value={{opt.value}} selected={{eq this.element.line_style opt.value}}>{{opt.label}}</option>
+@@ -546,23 +546,23 @@
          {{! SHAPE SECTION }}
          {{#if this.isShape}}
              <TemplateBuilder::PropertiesPanel::Section
@@ -8263,7 +8751,19 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                          <select class="tb-input" {{on "change" (fn this.updateProp "shape")}}>
                              {{#each this.shapeOptions as |opt|}}
                                  <option value={{opt.value}} selected={{eq this.element.shape opt.value}}>{{opt.label}}</option>
-@@ -572,7 +572,7 @@
+                             {{/each}}
+                         </select>
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Fill Color">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Cor de preenchimento">
+                         <input type="color" class="tb-color-input" value={{this.element.background_color}} {{on "input" (fn this.updateProp "background_color")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Border Radius">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Raio da borda">
+                         <input type="number" class="tb-input" value={{this.element.border_radius}} placeholder="0" min="0" {{on "change" (fn this.updateNumericProp "border_radius")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+                 </div>
+@@ -572,13 +572,13 @@
          {{! TEXT STYLE SECTION (text elements only) }}
          {{#if this.isText}}
              <TemplateBuilder::PropertiesPanel::Section
@@ -8272,7 +8772,61 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                  @icon="font"
                  @isOpen={{this.isSectionOpen "text"}}
                  @onToggle={{fn this.toggleSection "text"}}
-@@ -632,7 +632,7 @@
+             >
+                 <div class="space-y-2">
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Font Family">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Família da fonte">
+                         <select class="tb-input" {{on "change" (fn this.updateProp "font_family")}}>
+                             {{#each this.fontFamilyOptions as |opt|}}
+                                 <option value={{opt.value}} selected={{eq this.element.font_family opt.value}}>{{opt.label}}</option>
+@@ -586,27 +586,27 @@
+                         </select>
+                     </TemplateBuilder::PropertiesPanel::Field>
+                     <div class="grid grid-cols-2 gap-2">
+-                        <TemplateBuilder::PropertiesPanel::Field @label="Size (px)">
++                        <TemplateBuilder::PropertiesPanel::Field @label="Tamanho (px)">
+                             <input type="number" class="tb-input" value={{this.element.font_size}} placeholder="14" min="6" max="200" {{on "change" (fn this.updateNumericProp "font_size")}} />
+                         </TemplateBuilder::PropertiesPanel::Field>
+-                        <TemplateBuilder::PropertiesPanel::Field @label="Weight">
++                        <TemplateBuilder::PropertiesPanel::Field @label="Peso">
+                             <select class="tb-input" {{on "change" (fn this.updateProp "font_weight")}}>
+                                 {{#each this.fontWeightOptions as |opt|}}
+                                     <option value={{opt.value}} selected={{eq this.element.font_weight opt.value}}>{{opt.label}}</option>
+                                 {{/each}}
+                             </select>
+                         </TemplateBuilder::PropertiesPanel::Field>
+-                        <TemplateBuilder::PropertiesPanel::Field @label="Line Height">
++                        <TemplateBuilder::PropertiesPanel::Field @label="Altura da linha">
+                             <input type="number" class="tb-input" value={{this.element.line_height}} placeholder="1.5" min="0.5" max="5" step="0.1" {{on "change" (fn this.updateNumericProp "line_height")}} />
+                         </TemplateBuilder::PropertiesPanel::Field>
+-                        <TemplateBuilder::PropertiesPanel::Field @label="Letter Spacing">
++                        <TemplateBuilder::PropertiesPanel::Field @label="Espaçamento entre letras">
+                             <input type="number" class="tb-input" value={{this.element.letter_spacing}} placeholder="0" step="0.5" {{on "change" (fn this.updateNumericProp "letter_spacing")}} />
+                         </TemplateBuilder::PropertiesPanel::Field>
+                     </div>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Color">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Cor">
+                         <input type="color" class="tb-color-input" value={{this.element.color}} {{on "input" (fn this.updateProp "color")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Alignment">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Alinhamento">
+                         <div class="flex space-x-1">
+                             {{#each this.textAlignOptions as |opt|}}
+                                 <button
+@@ -619,10 +619,10 @@
+                             {{/each}}
+                         </div>
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Background">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Fundo">
+                         <input type="color" class="tb-color-input" value={{this.element.background_color}} {{on "input" (fn this.updateProp "background_color")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Padding (px)">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Espaçamento (px)">
+                         <input type="number" class="tb-input" value={{this.element.padding}} placeholder="0" min="0" {{on "change" (fn this.updateNumericProp "padding")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+                 </div>
+@@ -632,26 +632,26 @@
          {{! BORDER SECTION (non-line elements) }}
          {{#if this.hasBorderOptions}}
              <TemplateBuilder::PropertiesPanel::Section
@@ -8281,7 +8835,30 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
                  @icon="border-all"
                  @isOpen={{this.isSectionOpen "border"}}
                  @onToggle={{fn this.toggleSection "border"}}
-@@ -664,12 +664,12 @@
+             >
+                 <div class="grid grid-cols-2 gap-2">
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Width (px)">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Largura (px)">
+                         <input type="number" class="tb-input" value={{this.element.border_width}} placeholder="0" min="0" {{on "change" (fn this.updateNumericProp "border_width")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Color">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Cor">
+                         <input type="color" class="tb-color-input" value={{this.element.border_color}} {{on "input" (fn this.updateProp "border_color")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Style">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Estilo">
+                         <select class="tb-input" {{on "change" (fn this.updateProp "border_style")}}>
+                             {{#each this.lineStyleOptions as |opt|}}
+                                 <option value={{opt.value}} selected={{eq this.element.border_style opt.value}}>{{opt.label}}</option>
+                             {{/each}}
+                         </select>
+                     </TemplateBuilder::PropertiesPanel::Field>
+-                    <TemplateBuilder::PropertiesPanel::Field @label="Radius (px)">
++                    <TemplateBuilder::PropertiesPanel::Field @label="Raio (px)">
+                         <input type="number" class="tb-input" value={{this.element.border_radius}} placeholder="0" min="0" {{on "change" (fn this.updateNumericProp "border_radius")}} />
+                     </TemplateBuilder::PropertiesPanel::Field>
+                 </div>
+@@ -664,32 +664,32 @@
          {{! ============================================================ }}
  
          <div class="flex items-center justify-between px-3 py-2 border-b border-gray-200 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-900 z-10">
@@ -8295,10 +8872,24 @@ index 0fd202f95f39eb26337414c7a6293471b24dc942..6c6f5edf57b8090707a7671995f9c044
 +            <TemplateBuilder::PropertiesPanel::Field @label="Nome do modelo">
 +                <input type="text" class="tb-input" value={{@template.name}} placeholder="Nome do modelo" {{on "change" (fn this.updateTemplateProp "name")}} />
              </TemplateBuilder::PropertiesPanel::Field>
-             <TemplateBuilder::PropertiesPanel::Field @label="Paper Size">
+-            <TemplateBuilder::PropertiesPanel::Field @label="Paper Size">
++            <TemplateBuilder::PropertiesPanel::Field @label="Tamanho do papel">
                  <select class="tb-input" {{on "change" (fn this.updateTemplateProp "paper_size")}}>
-@@ -688,8 +688,8 @@
-             <TemplateBuilder::PropertiesPanel::Field @label="Background Color">
+                     {{#each this.paperSizeOptions as |opt|}}
+                         <option value={{opt.value}} selected={{eq @template.paper_size opt.value}}>{{opt.label}}</option>
+                     {{/each}}
+                 </select>
+             </TemplateBuilder::PropertiesPanel::Field>
+-            <TemplateBuilder::PropertiesPanel::Field @label="Orientation">
++            <TemplateBuilder::PropertiesPanel::Field @label="Orientação">
+                 <select class="tb-input" {{on "change" (fn this.updateTemplateProp "orientation")}}>
+                     {{#each this.orientationOptions as |opt|}}
+                         <option value={{opt.value}} selected={{eq @template.orientation opt.value}}>{{opt.label}}</option>
+                     {{/each}}
+                 </select>
+             </TemplateBuilder::PropertiesPanel::Field>
+-            <TemplateBuilder::PropertiesPanel::Field @label="Background Color">
++            <TemplateBuilder::PropertiesPanel::Field @label="Cor de fundo">
                  <input type="color" class="tb-color-input" value={{@template.background_color}} {{on "input" (fn this.updateTemplateProp "background_color")}} />
              </TemplateBuilder::PropertiesPanel::Field>
 -            <TemplateBuilder::PropertiesPanel::Field @label="Description">
@@ -8433,7 +9024,7 @@ index c5be18e29860e8ecdd0dd266892428f64d348ae3..de388a7c1f0f20ef6583297425d26cef
      }
  }
 diff --git a/addon/components/template-builder/queries-panel.hbs b/addon/components/template-builder/queries-panel.hbs
-index 1c5fb140ae95612e9e49cd605c9a98286daf705b..552bc058a62ee703944f104eb923692be4d42dac 100644
+index 1c5fb140ae95612e9e49cd605c9a98286daf705b..9ffbdbbc70829c9d400163770cebf9121b3aa005 100644
 --- a/addon/components/template-builder/queries-panel.hbs
 +++ b/addon/components/template-builder/queries-panel.hbs
 @@ -3,15 +3,15 @@
@@ -8485,17 +9076,19 @@ index 1c5fb140ae95612e9e49cd605c9a98286daf705b..552bc058a62ee703944f104eb923692b
                              {{on "click" (fn this.deleteQuery query)}}
                          >
                              <FaIcon @icon="trash" class="w-3 h-3" />
-@@ -66,7 +66,7 @@
+@@ -66,8 +66,8 @@
          {{else}}
              <div class="flex flex-col items-center justify-center py-8 px-4 text-center">
                  <FaIcon @icon="database" class="w-6 h-6 text-gray-300 dark:text-gray-600 mb-2" />
 -                <p class="text-xs text-gray-400 dark:text-gray-500">No queries yet.</p>
+-                <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Queries load data from Fleetbase models at render time and are saved with the template.</p>
 +                <p class="text-xs text-gray-400 dark:text-gray-500">Nenhuma consulta ainda.</p>
-                 <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Queries load data from Fleetbase models at render time and are saved with the template.</p>
++                <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">As consultas carregam dados dos modelos do sistema no momento da renderização e são salvas com o modelo.</p>
              </div>
          {{/if}}
+ 
 diff --git a/addon/components/template-builder/query-form.hbs b/addon/components/template-builder/query-form.hbs
-index 1cbaee78ee424de95d700f0ed4a81d816651df07..8f18af7c9146790e1bdf427f8fd5ecd7b4e12c45 100644
+index 1cbaee78ee424de95d700f0ed4a81d816651df07..f18f04b0e6dea4e0827cd97b39c4d227fed32f28 100644
 --- a/addon/components/template-builder/query-form.hbs
 +++ b/addon/components/template-builder/query-form.hbs
 @@ -15,7 +15,7 @@
@@ -8507,7 +9100,7 @@ index 1cbaee78ee424de95d700f0ed4a81d816651df07..8f18af7c9146790e1bdf427f8fd5ecd7
                      </h3>
                  </div>
                  <button type="button" class="p-1 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400" {{on "click" this.cancel}}>
-@@ -28,12 +28,12 @@
+@@ -28,23 +28,23 @@
  
                  {{! ── Basic Info ── }}
                  <div>
@@ -8522,7 +9115,11 @@ index 1cbaee78ee424de95d700f0ed4a81d816651df07..8f18af7c9146790e1bdf427f8fd5ecd7
                              </label>
                              <input
                                  type="text"
-@@ -44,7 +44,7 @@
+                                 class="tb-input w-full"
+-                                placeholder="e.g. Recent Orders"
++                                placeholder="ex.: Pedidos recentes"
+                                 value={{this.label}}
+                                 {{on "input" this.updateLabel}}
                              />
                          </div>
                          <div>
@@ -8591,6 +9188,15 @@ index 1cbaee78ee424de95d700f0ed4a81d816651df07..8f18af7c9146790e1bdf427f8fd5ecd7
                                      />
                                      <select
                                          class="tb-input flex-shrink-0 tb-select-operator"
+@@ -132,7 +132,7 @@
+                                         <input
+                                             type="text"
+                                             class="tb-input min-w-0 flex-1"
+-                                            placeholder="value or {variable}"
++                                            placeholder="valor ou {variable}"
+                                             value={{condition.value}}
+                                             {{on "input" (fn this.updateConditionField condIndex "value")}}
+                                         />
 @@ -140,7 +140,7 @@
                                      <button
                                          type="button"
@@ -8652,7 +9258,7 @@ index 1cbaee78ee424de95d700f0ed4a81d816651df07..8f18af7c9146790e1bdf427f8fd5ecd7
                                          {{on "click" (fn this.removeSort sortIndex)}}
                                      >
                                          <FaIcon @icon="xmark" class="w-3 h-3" />
-@@ -197,26 +197,26 @@
+@@ -197,34 +197,34 @@
                              {{/each}}
                          </div>
                      {{else}}
@@ -8684,7 +9290,8 @@ index 1cbaee78ee424de95d700f0ed4a81d816651df07..8f18af7c9146790e1bdf427f8fd5ecd7
                          <input
                              type="text"
                              class="tb-input w-full"
-@@ -224,7 +224,7 @@
+-                            placeholder="e.g. driver,vehicle"
++                            placeholder="ex.: motorista,veículo"
                              value={{this.withString}}
                              {{on "input" this.updateWith}}
                          />
@@ -8703,7 +9310,7 @@ index 1cbaee78ee424de95d700f0ed4a81d816651df07..8f18af7c9146790e1bdf427f8fd5ecd7
                      <Button
                          @type="primary"
 -                        @text={{if this.isEditing "Save Changes" "Create Query"}}
-+                        @text={{if this.isEditing "Save Changes" "Criar consulta"}}
++                        @text={{if this.isEditing "Salvar alterações" "Criar consulta"}}
                          @icon="floppy-disk"
                          @size="xs"
                          @onClick={{this.save}}
@@ -8905,7 +9512,7 @@ index 18ecf9c1626f6804de5bd47df6c1aa38c933abae..716fdca3ff97227808160dfe9349c08f
  
      get zoomPercent() {
 diff --git a/addon/components/template-builder/variable-picker.hbs b/addon/components/template-builder/variable-picker.hbs
-index 58519684546809a20a7d13ce4c8455a81481a2ad..c030937de6341bbf1685dc0cd8f7806fe624c061 100644
+index 58519684546809a20a7d13ce4c8455a81481a2ad..65459f3dbae1af849c8e7fe58722486b7c6e01bd 100644
 --- a/addon/components/template-builder/variable-picker.hbs
 +++ b/addon/components/template-builder/variable-picker.hbs
 @@ -11,7 +11,7 @@
@@ -8953,6 +9560,15 @@ index 58519684546809a20a7d13ce4c8455a81481a2ad..c030937de6341bbf1685dc0cd8f7806f
                              </div>
                              <FaIcon @icon={{if (this.isExpanded "__global__") "chevron-up" "chevron-down"}} class="w-3 h-3 text-gray-400" />
                          </button>
+@@ -100,7 +100,7 @@
+                                     <div class="flex items-center space-x-2">
+                                         <FaIcon @icon={{schema.icon}} class="w-3.5 h-3.5 text-blue-500" />
+                                         <span class="text-xs font-semibold text-gray-700 dark:text-gray-300 capitalize">{{schema.label}}</span>
+-                                        <span class="text-xs text-gray-400 dark:text-gray-500">{{schema.variables.length}} variables</span>
++                                        <span class="text-xs text-gray-400 dark:text-gray-500">{{schema.variables.length}} variáveis</span>
+                                     </div>
+                                     <FaIcon @icon={{if (this.isExpanded schema.namespace) "chevron-up" "chevron-down"}} class="w-3 h-3 text-gray-400" />
+                                 </button>
 @@ -125,7 +125,7 @@
                      {{else}}
                          <div class="flex flex-col items-center justify-center py-10 text-center">
@@ -9052,7 +9668,7 @@ index 50282c428b1766325d3096a1c8f56ac072a99fe3..45ccc8f79c5971078c42f41f23407187
      }
  
 diff --git a/addon/components/tip-tap-editor.hbs b/addon/components/tip-tap-editor.hbs
-index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..a82a2b15dbe6f69ecdf16e438d33024e78ca465a 100644
+index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..c5d3e536fe9239972108bd99c34b963d87f26960 100644
 --- a/addon/components/tip-tap-editor.hbs
 +++ b/addon/components/tip-tap-editor.hbs
 @@ -2,11 +2,11 @@
@@ -9070,6 +9686,15 @@ index 432c8c151f4a8f6cc6f15a72d0f6ea457f49bb6b..a82a2b15dbe6f69ecdf16e438d33024e
                  <div class="next-dd-menu" aria-labelledby="editor-format-menu">
                      {{#each this.formatControls as |formatControl|}}
                          <a href="javascript:;" class="next-dd-item" {{on "click" (dropdown-fn dd formatControl.fn)}}>
+@@ -52,7 +52,7 @@
+             </DropdownButton>
+             <div class="tip-tap-colorpicker">
+                 <Input @type="color" @value={{this.color}} {{did-insert this.setColorPickerNode}} {{on "change" this.fontColor}} class="tip-tap-colorpicker-input" />
+-                <Button class="tip-tap-control-button" @helpText="Clear Color" @onClick={{this.clearFontColor}} @icon="eraser" />
++                <Button class="tip-tap-control-button" @helpText="Limpar cor" @onClick={{this.clearFontColor}} @icon="eraser" />
+             </div>
+         </div>
+         <div class="tip-tap-editor-control-group grouped-buttons">
 @@ -72,12 +72,12 @@
              <Button class="tip-tap-control-button" @onClick={{this.strikethrough}} @icon="strikethrough" @helpText="Strikethrough" />
          </div>
@@ -9160,11 +9785,15 @@ index 606450dd37c81dd9ad4c7451497f176b1c7780af..c3f75a311edb8caa6e46711d44718622
              columns: 3,
              confirm: (modal) => {
 diff --git a/addon/components/translations-editor.hbs b/addon/components/translations-editor.hbs
-index 46fe9247ed62744703f9c05ca3984862b40295f7..7357029b41afe00ea4abfd055c85c17953c606b5 100644
+index 46fe9247ed62744703f9c05ca3984862b40295f7..5dd1e4e85aff201b2deea0358531d6cd47a0cf6f 100644
 --- a/addon/components/translations-editor.hbs
 +++ b/addon/components/translations-editor.hbs
-@@ -5,7 +5,7 @@
-                 <div class="{{@labelClass}} dark:text-gray-100">{{or @label "Translations"}}</div>
+@@ -2,10 +2,10 @@
+     <div class="translation-editor-input-header border border-gray-200 dark:border-gray-700 border-b-0 rounded-t-md">
+         <div class="flex items-center justify-between px-3 py-2">
+             <div>
+-                <div class="{{@labelClass}} dark:text-gray-100">{{or @label "Translations"}}</div>
++                <div class="{{@labelClass}} dark:text-gray-100">{{or @label "Traduções"}}</div>
              </div>
              <div class="flex flex-row">
 -                <CountrySelect @selected={{this.language}} @onChange={{this.addLanguage}} @placeholder="Add Language" @triggerClass="form-input-sm w-40" />
@@ -9200,10 +9829,10 @@ index 46fe9247ed62744703f9c05ca3984862b40295f7..7357029b41afe00ea4abfd055c85c179
                              class="form-input w-full"
                          />
 diff --git a/addon/components/upload-button.hbs b/addon/components/upload-button.hbs
-index d006adfc3c2ce6a8d127195da0e2393a3615dc9e..e6ce1cc93a92c7efeee63c21e78c9022937fe000 100644
+index d006adfc3c2ce6a8d127195da0e2393a3615dc9e..37811efbe550a25f20609bda6f1abb83010282d9 100644
 --- a/addon/components/upload-button.hbs
 +++ b/addon/components/upload-button.hbs
-@@ -13,7 +13,7 @@
+@@ -13,14 +13,14 @@
              <Spinner class={{unless @hideButtonText "mr-2"}} />
              {{#unless @hideButtonText}}
                  <span>
@@ -9212,6 +9841,27 @@ index d006adfc3c2ce6a8d127195da0e2393a3615dc9e..e6ce1cc93a92c7efeee63c21e78c9022
                  </span>
              {{/unless}}
          {{else}}
+             <FaIcon @icon={{or @icon "image"}} class="{{@iconClass}} {{unless @hideButtonText 'mr-2'}}" />
+             {{#unless @hideButtonText}}
+                 <span>
+-                    {{or @buttonText "Upload new"}}
++                    {{or @buttonText "Enviar novo"}}
+                 </span>
+             {{/unless}}
+         {{/if}}
+diff --git a/addon/components/user/pill.hbs b/addon/components/user/pill.hbs
+index bb544832e8ab6b91b05057ab0f8f17656d088a3c..8acef6a7d92288897b6eaea19d37be1b145d9802 100644
+--- a/addon/components/user/pill.hbs
++++ b/addon/components/user/pill.hbs
+@@ -2,7 +2,7 @@
+     @resource={{this.resource}}
+     @resourceType="user"
+     @title={{@title}}
+-    @titleFallback={{or @titleFallback "No user"}}
++    @titleFallback={{or @titleFallback "Sem usuário"}}
+     @subtitle={{this.subtitle}}
+     @showOnlineIndicator={{this.showOnlineIndicator}}
+     @online={{this.online}}
 diff --git a/addon/components/widget/report.hbs b/addon/components/widget/report.hbs
 index 832fb7d46b1449d25532ee490844f2933e06f8ed..ed97c896bcfa802c8004c41b7c315c3dd6c2992c 100644
 --- a/addon/components/widget/report.hbs
@@ -9441,7 +10091,7 @@ index ab2673f2143a22707c2d66ad30fff5d2a43e4011..07b6319422ef8e02622603bdf8350d04
  
          if (!slotDashboards.length) {
 diff --git a/addon/services/modals-manager.js b/addon/services/modals-manager.js
-index dcf426c350cdd0ecd43438595892c2ea4f7a4d35..8fa6e4f048513e3aa9acc360d82cf66bee2e31a1 100644
+index dcf426c350cdd0ecd43438595892c2ea4f7a4d35..cb90d1a863017db917a7087ed2cfef0a22f5a267 100644
 --- a/addon/services/modals-manager.js
 +++ b/addon/services/modals-manager.js
 @@ -21,15 +21,15 @@ export default class ModalsManagerService extends Service {
@@ -9465,6 +10115,15 @@ index dcf426c350cdd0ecd43438595892c2ea4f7a4d35..8fa6e4f048513e3aa9acc360d82cf66b
          backdrop: true,
          backdropClose: true,
          backdropTransitionDuration: 150,
+@@ -217,7 +217,7 @@ export default class ModalsManagerService extends Service {
+     @action async displayLoader(options = {}) {
+         await this.done();
+ 
+-        this.show('modal/layouts/loading', { title: 'Loading...', ...options });
++        this.show('modal/layouts/loading', { title: 'Carregando...', ...options });
+     }
+ 
+     /**
 diff --git a/addon/services/template-builder.js b/addon/services/template-builder.js
 index de404e19f7f509637b08ca4a3df8158a93bd5cb2..6fb9977d60659ba0c33fe69734abd1cb91fe100d 100644
 --- a/addon/services/template-builder.js
@@ -9722,10 +10381,10 @@ index 0bf1011bceb87abf2937df65e5d8310d930536bf..48dd3b46a36d75d118bb0a857d830a4b
  
  export default mapReportExecution;
 diff --git a/addon/utils/resource-descriptors/core.js b/addon/utils/resource-descriptors/core.js
-index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..5781c964c67c3105a27a09deca2497f65d2ed89b 100644
+index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..6ec8441ad3cd15d6909b4c00a196a4d95575530c 100644
 --- a/addon/utils/resource-descriptors/core.js
 +++ b/addon/utils/resource-descriptors/core.js
-@@ -117,7 +117,7 @@ export function buildCoreResourceDescriptors() {
+@@ -117,10 +117,10 @@ export function buildCoreResourceDescriptors() {
              selectDetails: (user) => [first(user, 'email'), first(user, 'phone')],
              facts: (user) => [
                  { labelKey: 'resource-summary.facts.email', label: 'Email', value: first(user, 'email') },
@@ -9733,7 +10392,11 @@ index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..5781c964c67c3105a27a09deca2497f6
 +                { labelKey: 'resource-summary.facts.phone', label: 'Telefone', value: first(user, 'phone') },
                  { labelKey: 'resource-summary.facts.role', label: 'Role', value: first(user, 'role_name', 'role.name', 'type') },
                  { labelKey: 'resource-summary.facts.company', label: 'Company', value: first(user, 'company_name', 'company.name') },
-                 { labelKey: 'resource-summary.facts.last-seen', label: 'Last seen', value: get(user, 'last_seen_at') ?? get(user, 'last_login') ?? get(user, 'created_at'), format: 'date' },
+-                { labelKey: 'resource-summary.facts.last-seen', label: 'Last seen', value: get(user, 'last_seen_at') ?? get(user, 'last_login') ?? get(user, 'created_at'), format: 'date' },
++                { labelKey: 'resource-summary.facts.last-seen', label: 'Visto por último', value: get(user, 'last_seen_at') ?? get(user, 'last_login') ?? get(user, 'created_at'), format: 'date' },
+                 { labelKey: 'resource-summary.facts.status', label: 'Status', value: first(user, 'status', 'session_status'), format: 'humanize' },
+             ],
+         },
 @@ -165,9 +165,9 @@ export function buildCoreResourceDescriptors() {
              image: () => ({ icon: 'users' }),
              selectDetails: (group) => [first(group, 'description')],
@@ -9755,7 +10418,7 @@ index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..5781c964c67c3105a27a09deca2497f6
                  { labelKey: 'resource-summary.facts.guard', label: 'Guard', value: first(role, 'guard_name', 'type') },
                  { labelKey: 'resource-summary.facts.policies', label: 'Policies', value: count(role, 'policies', 'policies_count') },
                  { labelKey: 'resource-summary.facts.permissions', label: 'Permissions', value: count(role, 'permissions', 'permissions_count') },
-@@ -198,11 +198,11 @@ export function buildCoreResourceDescriptors() {
+@@ -198,16 +198,16 @@ export function buildCoreResourceDescriptors() {
              image: (file) => (isImageFile(file) && present(get(file, 'url')) ? { url: get(file, 'url'), shape: 'square' } : { icon: fileIcon(file) }),
              selectDetails: (file) => [first(file, 'content_type', 'type'), typeof get(file, 'file_size') === 'number' ? get(file, 'file_size') : null].filter(present),
              facts: (file) => [
@@ -9769,6 +10432,12 @@ index bf6f8cef2f1d396b39085a0a8096c2b5599ff9d8..5781c964c67c3105a27a09deca2497f6
                      related: relationValue(file, 'uploader'),
                      relatedType: 'user',
                      value: first(file, 'uploader.name', 'uploader_name'),
+                 },
+-                { labelKey: 'resource-summary.facts.created', label: 'Uploaded', value: get(file, 'created_at'), format: 'date' },
++                { labelKey: 'resource-summary.facts.created', label: 'Enviado', value: get(file, 'created_at'), format: 'date' },
+             ],
+             canOpen: (file) => present(get(file ?? {}, 'url')),
+             open: (file) => {
 @@ -249,10 +249,10 @@ export function buildCoreResourceDescriptors() {
                      relatedType: 'category',
                      value: first(category, 'parent.name', 'parent_name'),

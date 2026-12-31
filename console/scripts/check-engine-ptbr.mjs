@@ -354,6 +354,8 @@ export const KNOWN_LEDGER_ENGLISH = [
     'No report data available. Select a period and refresh.',
     'Share this refund URI with the customer so they can open it with their GNU Taler wallet and accept the refund.',
     'A new tab',
+    '"Balanced"',
+    '"Unbalanced"',
 ];
 
 export const KNOWN_LEDGER_PATTERNS = [
@@ -377,14 +379,14 @@ export const KNOWN_LEDGER_PATTERNS = [
  * que não estejam catalogadas. Ignora catálogos de tradução e trechos em pt-BR.
  */
 const ENGLISH_HINT_WORDS = new Set(
-    'the and you your to for of with this that these those from will can cannot could should would please select choose click view all new delete save cancel search loading load failed failure unable error empty none not yes no try again open close show hide edit create update remove add copy download upload import export refresh back next previous details settings notification notifications message messages account accounts invoice invoices order orders driver drivers record records report reports field fields value values column columns row rows table tables list lists item items file files image images attachment attachments password email name title description type status date time start end total subtotal amount amounts payment payments number numbers default custom more less first last only here there where when what which who how why does did was were been being have has had are is it its'.split(' ')
+    'the and you your to for of with this that these those from will can cannot could should would please select choose click view all new delete save cancel search filter conditions loading load failed failure unable error empty none not yes no try again open close show hide edit editing create update remove add copy copied download upload uploading import export refresh back next previous details properties settings notification notifications message messages account accounts invoice invoices order orders driver drivers record records report reports field fields value values column columns row rows table tables list lists items file files image images attachment attachments password name title description type date time start end amount amounts payment payments number numbers default custom more less first last only here there where when what which who how why does did was were been being have has had are is it its invited queries models template received source variable variables attribute attributes jobs frozen manage test unnamed connected configured profitable loss net revenue wallet wallets warnings entries balanced unbalanced refundable remaining reference earlier'.split(' ')
 );
 const ENGLISH_STRONG_SINGLE = new Set(
     'cancel delete save close open search loading loading… refresh download upload import export submit continue apply clear remove edit create update add copy view select confirm yes no none'.split(' ')
 );
 const PORTUGUESE_DIACRITICS = /[ãõáéíóúâêôàçÃÕÁÉÍÓÚÂÊÔÀÇ]/;
 const PORTUGUESE_WORDS = new Set(
-    'não você seu sua seus suas para com uma um pelo pela que quando onde está estão foi será serão são mais menos todos todas nenhum nenhuma este esta estes estas isso isto já também sem sobre entre até depois antes criar adicionar salvar cancelar excluir editar buscar selecionar selecione abrir fechar enviar mostrar ocultar carregando erro falha sucesso fatura faturas conta contas cliente pedido pedidos motorista motoristas veículo valor valores data relatório arquivo campo campos senha chave chaves copiar baixar importar exportar atualizar configurações conversa mensagens usuário usuários contato contatos histórico anexo anexos modelo modelos camada camadas função função função fórmulas consulta consultas coluna colunas linha linhas ordenação condição condições título títulos descrição descrições ação ações aplicar limpar padrão personalizar personalizado prévia próximos próximo anterior conteúdo primeiro últimos última direção crescente decrescente ordem classificação agrupamento agrupar junções junção status total subtotal checkout online offline email menu item licenciamento aberto aberta ativos passivos despesas receita'.split(' ')
+    'não você seu sua seus suas para com uma um pelo pela que quando onde está estão foi será serão são mais menos todos todas nenhum nenhuma este esta estes estas isso isto já também sem sobre entre até depois antes criar adicionar salvar cancelar excluir editar buscar selecionar selecione abrir fechar enviar mostrar ocultar carregando erro falha sucesso fatura faturas conta contas cliente pedido pedidos motorista motoristas veículo valor valores relatório arquivo campo campos senha chave chaves copiar baixar importar exportar atualizar configurações conversa mensagens usuário usuários contato contatos histórico anexo anexos modelo modelos camada camadas função função função fórmulas consulta consultas coluna colunas linha linhas ordenação condição condições título títulos descrição descrições ação ações aplicar limpar padrão personalizar personalizado prévia próximos próximo anterior conteúdo primeiro últimos última direção crescente decrescente ordem classificação agrupamento agrupar junções junção licenciamento aberto aberta ativos passivos despesas receita provedor provedores'.split(' ')
 );
 
 export function englishTextNodeCandidates(text) {
@@ -402,6 +404,7 @@ export function englishTextNodeCandidates(text) {
         const phrase = value.replace(/\s+/g, ' ').trim();
         if (!/[A-Za-z]{2,}/.test(phrase)) continue;
         if (/[{}]/.test(phrase)) continue;
+        if (/^__.*__$/.test(phrase)) continue;
         if (/open source/i.test(phrase)) continue;
         if (PORTUGUESE_DIACRITICS.test(phrase)) continue;
         const words = (phrase.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) ?? []);

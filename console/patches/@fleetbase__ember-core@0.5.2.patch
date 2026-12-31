@@ -232,9 +232,18 @@ index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe154
  
                  const files = uploadedFiles.map((file) => file.id);
 diff --git a/addon/services/current-user.js b/addon/services/current-user.js
-index 840f2ce69fe2fd5a4331391f0dc05c7d9e5c7ffb..90f7dce4ec7fa96dc0473acfa4b94cc39da0ac0b 100644
+index 840f2ce69fe2fd5a4331391f0dc05c7d9e5c7ffb..750e51b78903805100826e519678ca1f38bd4462 100644
 --- a/addon/services/current-user.js
 +++ b/addon/services/current-user.js
+@@ -129,7 +129,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
+     }
+ 
+     async promiseUser(options = {}) {
+-        const NoUserAuthenticatedError = new Error('Failed to authenticate user.');
++        const NoUserAuthenticatedError = new Error('Falha ao autenticar usuário.');
+         if (!this.session.isAuthenticated) {
+             throw NoUserAuthenticatedError;
+         }
 @@ -227,7 +227,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
          // lookupUserIp absorbs its own failures and hands back a fallback rather than
          // rejecting, so the result, not an exception, says the location is unknown.
@@ -412,7 +421,7 @@ index a4ac5b2071b35016b40d58c6e9135193102b9b79..90b29810a064e84cb90193bf5b3b0e5d
          return `${baseAssetUrl}/${importTemplatePath}/${importTemplateName}`;
      }
 diff --git a/addon/services/session.js b/addon/services/session.js
-index c33aaaed1bed4a62281174307fa555a2d01ebc38..14852f6bb2eae80e7ee4b46d603bf0f19464928d 100644
+index c33aaaed1bed4a62281174307fa555a2d01ebc38..6a8b2af6d2ec04d1509910d36cd4ad9d5e106054 100644
 --- a/addon/services/session.js
 +++ b/addon/services/session.js
 @@ -15,7 +15,7 @@ import bootReport, { waitToRetry } from '../utils/boot-report';
@@ -424,6 +433,39 @@ index c33aaaed1bed4a62281174307fa555a2d01ebc38..14852f6bb2eae80e7ee4b46d603bf0f1
  
  /**
   * Whether a failed request means the server could not answer (network failure, timeout,
+@@ -203,12 +203,12 @@ export default class SessionService extends SimpleAuthSessionService {
+             const user = await this.currentUser.load();
+ 
+             if (!user) {
+-                return this.invalidateWithLoader('Session authentication failed...');
++                return this.invalidateWithLoader('Falha na autenticação da sessão...');
+             }
+ 
+             return user;
+         } catch (error) {
+-            await this.invalidateWithLoader(getWithDefault(error, 'message', 'Session authentication failed...'));
++            await this.invalidateWithLoader(getWithDefault(error, 'message', 'Falha na autenticação da sessão...'));
+         }
+     }
+ 
+@@ -227,7 +227,7 @@ export default class SessionService extends SimpleAuthSessionService {
+                 transition.abort();
+             }
+ 
+-            await invalidateWithLoader(error.message ?? 'Session authentication failed...');
++            await invalidateWithLoader(error.message ?? 'Falha na autenticação da sessão...');
+             throw error;
+         };
+ 
+@@ -255,7 +255,7 @@ export default class SessionService extends SimpleAuthSessionService {
+         bootReport('workspace');
+ 
+         if (!user) {
+-            return fail(new Error('Session authentication failed...'));
++            return fail(new Error('Falha na autenticação da sessão...'));
+         }
+ 
+         return user;
 diff --git a/addon/services/workspace.js b/addon/services/workspace.js
 index 36bcab9faf00454d85cd9e4e04f753e4aff89ddc..c1c0ef0b8a82f0d39df0ceffbdf6f539baed6262 100644
 --- a/addon/services/workspace.js

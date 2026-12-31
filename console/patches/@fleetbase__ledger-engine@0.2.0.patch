@@ -507,8 +507,30 @@ index 8fc4d54115977fbcb326431df30eb22e11745126..0c0908138593c77d749d5eb831b96524
              ]);
          }
          const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+diff --git a/addon/components/gateway/catalog-card.hbs b/addon/components/gateway/catalog-card.hbs
+index 0523b8c8863a342b17a0a21b748f7a1fbd8cb365..85e1a42c71a61230cc2aa4d9249b2be0568fdc4a 100644
+--- a/addon/components/gateway/catalog-card.hbs
++++ b/addon/components/gateway/catalog-card.hbs
+@@ -14,7 +14,7 @@
+                 <div class="truncate text-[10px] uppercase ledger-muted">{{@driver.type}}</div>
+             </div>
+         </div>
+-        <Badge @status={{if @driver.connected "success" "info"}} @hideStatusDot={{true}}>{{if @driver.connected "Connected" "Available"}}</Badge>
++        <Badge @status={{if @driver.connected "success" "info"}} @hideStatusDot={{true}}>{{if @driver.connected "Conectado" "Available"}}</Badge>
+     </div>
+ 
+     <p class="mt-3 line-clamp-2 text-xs leading-5 ledger-muted">{{@driver.description}}</p>
+@@ -28,7 +28,7 @@
+     </div>
+ 
+     <div class="mt-auto flex items-center justify-between pt-3 text-xs font-semibold ledger-accent">
+-        <span>{{if @driver.connected "Manage gateway" "Connect gateway"}}</span>
++        <span>{{if @driver.connected "Gerenciar gateway" "Conectar gateway"}}</span>
+         <FaIcon @icon="arrow-right" class="transition group-hover:translate-x-0.5" />
+     </div>
+ </button>
 diff --git a/addon/components/gateway/details.hbs b/addon/components/gateway/details.hbs
-index e63033b9df7339d262941dae201d08d875ae4350..493134809b248bca59ddba2f3e9ec5bb965babd5 100644
+index e63033b9df7339d262941dae201d08d875ae4350..5765d7a46457a7c5cc743a32dac52f21d7ff0659 100644
 --- a/addon/components/gateway/details.hbs
 +++ b/addon/components/gateway/details.hbs
 @@ -10,8 +10,8 @@
@@ -632,7 +654,16 @@ index e63033b9df7339d262941dae201d08d875ae4350..493134809b248bca59ddba2f3e9ec5bb
              </div>
  
              {{#if this.diagnosticActions.length}}
-@@ -245,8 +245,8 @@
+@@ -228,7 +228,7 @@
+                                             <h3 class="text-sm font-semibold ledger-ink">{{diagnosticAction.title}}</h3>
+                                         </div>
+                                         <p class="mt-1 text-xs leading-5 ledger-muted">{{diagnosticAction.description}}</p>
+-                                        <p class="mt-1 text-xs ledger-muted">Expected result: {{diagnosticAction.expectedResult}}</p>
++                                        <p class="mt-1 text-xs ledger-muted">Resultado esperado: {{diagnosticAction.expectedResult}}</p>
+                                     </div>
+                                     <Button
+                                         class="whitespace-nowrap md:flex-shrink-0"
+@@ -245,14 +245,14 @@
                          {{/each}}
                      </div>
  
@@ -643,6 +674,13 @@ index e63033b9df7339d262941dae201d08d875ae4350..493134809b248bca59ddba2f3e9ec5bb
                          <div class="mt-3 space-y-3">
                              {{#each this.diagnosticsResults as |result|}}
                                  <div class="grid gap-1 text-xs">
+                                     <div class="flex items-center justify-between gap-2">
+                                         <span class="font-semibold ledger-ink">{{result.label}}</span>
+-                                        <Badge @status={{result.status}}>{{#if result.date}}{{format-date-fns result.date "MMM d, HH:mm"}}{{else}}Pending{{/if}}</Badge>
++                                        <Badge @status={{result.status}}>{{#if result.date}}{{format-date-fns result.date "MMM d, HH:mm"}}{{else}}Pendente{{/if}}</Badge>
+                                     </div>
+                                     <p class="leading-5 ledger-muted">{{result.value}}</p>
+                                 </div>
 @@ -273,7 +273,7 @@
                      </aside>
                  </div>
@@ -653,7 +691,7 @@ index e63033b9df7339d262941dae201d08d875ae4350..493134809b248bca59ddba2f3e9ec5bb
          </section>
      {{/if}}
 diff --git a/addon/components/gateway/details.js b/addon/components/gateway/details.js
-index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca9712558718a607 100644
+index 62964272787c9baa006f5267011c1c11a14480fb..30b24874f7b35f078a234982e7bbff4b0bd19168 100644
 --- a/addon/components/gateway/details.js
 +++ b/addon/components/gateway/details.js
 @@ -47,7 +47,7 @@ export default class GatewayDetailsComponent extends Component {
@@ -678,7 +716,12 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
      }
  
      get credentialAccentClass() {
-@@ -147,28 +147,28 @@ export default class GatewayDetailsComponent extends Component {
+@@ -143,48 +143,48 @@ export default class GatewayDetailsComponent extends Component {
+ 
+     get webhookRegistrationResultMessage() {
+         if (this.lastWebhookRegistrationAt) {
+-            return 'Provider webhook registration completed.';
++            return 'Registro de webhook do provedor concluído.';
          }
  
          if (this.webhookStatus === 'configured') {
@@ -709,11 +752,16 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
                  status: this.args.resource?.environment ?? 'unknown',
                  icon: 'server',
 -                caption: this.args.resource?.environment === 'live' ? 'Production payments' : 'Testing and sandbox use',
-+                caption: this.args.resource?.environment === 'live' ? 'Production payments' : 'Testes e uso de sandbox',
++                caption: this.args.resource?.environment === 'live' ? 'Pagamentos em produção' : 'Testes e uso de sandbox',
                  accentClass: this.args.resource?.environment === 'live' ? 'ledger-gateway-kpi-accent-blue' : 'ledger-gateway-kpi-accent-amber',
              },
              {
-@@ -180,11 +180,11 @@ export default class GatewayDetailsComponent extends Component {
+                 label: 'Webhook',
+-                value: this.webhookStatus === 'configured' ? 'Configured' : 'Needs Setup',
++                value: this.webhookStatus === 'configured' ? 'Configurado' : 'Pendente de configuração',
+                 status: this.webhookStatus === 'configured' ? 'configured' : 'needs setup',
+                 icon: 'link',
+                 caption: this.webhookStatus === 'configured' ? 'Provider callback ready' : 'Registration needed',
                  accentClass: this.webhookStatus === 'configured' ? 'ledger-gateway-kpi-accent-green' : 'ledger-gateway-kpi-accent-amber',
              },
              {
@@ -750,7 +798,14 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
                  caption: this.lastCredentialTestMessage,
                  date: this.lastCredentialTestedAt,
                  icon: 'key',
-@@ -218,22 +218,22 @@ export default class GatewayDetailsComponent extends Component {
+@@ -212,28 +212,28 @@ export default class GatewayDetailsComponent extends Component {
+             },
+             {
+                 label: 'Webhook',
+-                value: this.webhookStatus === 'configured' ? 'Configured' : 'Needs setup',
++                value: this.webhookStatus === 'configured' ? 'Configurado' : 'Pendente de configuração',
+                 date: this.lastWebhookRegistrationAt ?? this.lastWebhookAt,
+                 icon: 'link',
                  status: this.webhookStatus === 'configured' ? 'success' : 'warning',
              },
              {
@@ -807,7 +862,19 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
                  value: this.args.resource?.createdAt ?? this.args.resource?.created_at,
                  date: true,
              },
-@@ -292,11 +292,11 @@ export default class GatewayDetailsComponent extends Component {
+@@ -282,21 +282,21 @@ export default class GatewayDetailsComponent extends Component {
+                 copyable: true,
+             },
+             {
+-                label: 'Ledger webhook URL',
++                label: 'URL de webhook do Financeiro',
+                 value: this.args.resource?.system_webhook_url,
+                 mono: true,
+                 copyable: true,
+             },
+             {
+-                label: 'Provider registered callback',
++                label: 'Callback registrado pelo provedor',
                  value: this.args.resource?.webhook_url,
                  displayValue:
                      this.args.resource?.webhook_url && this.args.resource?.webhook_url === this.args.resource?.system_webhook_url
@@ -843,7 +910,7 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
          ].filter(Boolean);
      }
  
-@@ -334,8 +334,8 @@ export default class GatewayDetailsComponent extends Component {
+@@ -334,22 +334,22 @@ export default class GatewayDetailsComponent extends Component {
          return [
              {
                  key: 'test-credentials',
@@ -854,7 +921,13 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
                  date: this.lastCredentialTestedAt,
                  status: this.credentialStatus === 'success' || this.credentialStatus === 'ok' ? 'success' : this.credentialStatus === 'failed' ? 'danger' : 'warning',
              },
-@@ -348,8 +348,8 @@ export default class GatewayDetailsComponent extends Component {
+             {
+                 key: 'register-webhook',
+-                label: 'Webhook registration',
++                label: 'Registro de webhook',
+                 value: this.webhookRegistrationResultMessage,
+                 date: this.lastWebhookRegistrationAt,
+                 status: this.lastWebhookRegistrationAt ? 'success' : 'warning',
              },
              {
                  key: 'create-test-order',
@@ -877,9 +950,12 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
                  icon: this.testCredentials.isRunning ? 'spinner' : 'check-circle',
                  isLoading: this.testCredentials.isRunning,
                  task: this.testCredentials,
-@@ -389,7 +389,7 @@ export default class GatewayDetailsComponent extends Component {
+@@ -387,9 +387,9 @@ export default class GatewayDetailsComponent extends Component {
+             },
+             {
                  key: 'register-webhook',
-                 title: 'Register Webhook',
+-                title: 'Register Webhook',
++                title: 'Registrar webhook',
                  description: `Creates or updates the ${provider} webhook so payment events route back to this exact gateway.`,
 -                expectedResult: 'Stores the registered webhook URL and routing payload.',
 +                expectedResult: 'Armazena a URL de webhook registrada e o payload de roteamento.',
@@ -899,21 +975,25 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
                  icon: this.createTestOrder.isRunning ? 'spinner' : 'flask',
                  isLoading: this.createTestOrder.isRunning,
                  task: this.createTestOrder,
-@@ -414,7 +414,7 @@ export default class GatewayDetailsComponent extends Component {
+@@ -413,8 +413,8 @@ export default class GatewayDetailsComponent extends Component {
+             .filter((diagnosticAction) => supported.includes(diagnosticAction.key))
              .concat({
                  key: 'refresh',
-                 title: 'Refresh Diagnostics',
+-                title: 'Refresh Diagnostics',
 -                description: 'Reloads the latest credential, webhook, payment, refund, and settlement diagnostic data from Ledger.',
++                title: 'Atualizar diagnósticos',
 +                description: 'Recarrega do Ledger os dados de diagnóstico mais recentes de credenciais, webhook, pagamento, reembolso e liquidação.',
                  expectedResult: 'No provider mutation; refreshes this screen only.',
                  icon: this.loadDiagnostics.isRunning ? 'spinner' : 'rotate',
                  isLoading: this.loadDiagnostics.isRunning,
-@@ -429,17 +429,17 @@ export default class GatewayDetailsComponent extends Component {
+@@ -428,18 +428,18 @@ export default class GatewayDetailsComponent extends Component {
+             ...this.diagnosticActions.filter((diagnosticAction) => diagnosticAction.key !== 'refresh'),
              {
                  key: 'copy-webhook-url',
-                 title: 'Copy Webhook URL',
+-                title: 'Copy Webhook URL',
 -                description: 'Copies the Ledger callback URL for manual provider setup.',
 -                expectedResult: 'Use this when provider webhook registration is handled outside Ledger.',
++                title: 'Copiar URL do webhook',
 +                description: 'Copia a URL de callback do Ledger para configuração manual no provedor.',
 +                expectedResult: 'Use quando o registro do webhook do provedor for feito fora do Ledger.',
                  icon: 'copy',
@@ -949,14 +1029,15 @@ index 62964272787c9baa006f5267011c1c11a14480fb..2bc3b740e819e07bdf3d7c3aca971255
          }
  
          copyToClipboard(url)
-             .then(() => this.notifications.success('System webhook URL copied.'))
+-            .then(() => this.notifications.success('System webhook URL copied.'))
 -            .catch(() => this.notifications.error('Unable to copy webhook URL.'));
++            .then(() => this.notifications.success('URL de webhook do sistema copiada.'))
 +            .catch(() => this.notifications.error('Não foi possível copiar a URL do webhook.'));
      }
  
      *runGatewayAction(action, successMessage) {
 diff --git a/addon/components/gateway/form.hbs b/addon/components/gateway/form.hbs
-index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..d83d2297d31e3bd6bdaee06f12a503e4f8e0e682 100644
+index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..93406c24023dcea40d9e7478db6590ecb09a973e 100644
 --- a/addon/components/gateway/form.hbs
 +++ b/addon/components/gateway/form.hbs
 @@ -22,8 +22,8 @@
@@ -1074,7 +1155,7 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..d83d2297d31e3bd6bdaee06f12a503e4
  
 -                            <InputGroup @name="Webhook / Callback URL" @helpText="The registered provider webhook endpoint for this gateway." @wrapperClass="lg:col-span-2">
 -                                <Input @value={{@resource.webhook_url}} @type="url" class="w-full form-input" placeholder="https://api.example.com/ledger/webhooks/taler" disabled={{cannot-write @resource}} />
-+                            <InputGroup @name="Webhook / Callback URL" @helpText="O endpoint de webhook do provedor registrado para este gateway." @wrapperClass="lg:col-span-2">
++                            <InputGroup @name="URL de webhook / callback" @helpText="O endpoint de webhook do provedor registrado para este gateway." @wrapperClass="lg:col-span-2">
 +                                <Input @value={{@resource.webhook_url}} @type="url" class="w-full form-input" placeholder="https://api.exemplo.com/ledger/webhooks/taler" disabled={{cannot-write @resource}} />
                                  {{#if @resource.system_webhook_url}}
                                      <div class="mt-2 flex flex-col gap-2 rounded-md border ledger-line ledger-subtle p-2 text-[11px] sm:flex-row sm:items-center sm:justify-between">
@@ -1130,8 +1211,9 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..d83d2297d31e3bd6bdaee06f12a503e4
                          <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
                              <div class="rounded-md border ledger-line p-3">
 -                                <div class="text-[11px] font-semibold uppercase ledger-muted">Gateway</div>
+-                                <div class="mt-2 text-sm font-bold ledger-ink">{{or @resource.name "Unnamed gateway"}}</div>
 +                                <div class="text-[11px] font-semibold uppercase ledger-muted">Portal</div>
-                                 <div class="mt-2 text-sm font-bold ledger-ink">{{or @resource.name "Unnamed gateway"}}</div>
++                                <div class="mt-2 text-sm font-bold ledger-ink">{{or @resource.name "Gateway sem nome"}}</div>
                                  <div class="mt-1 text-xs ledger-muted">{{or this.selectedDriver.name @resource.driver}}</div>
                              </div>
                              <div class="rounded-md border ledger-line p-3">
@@ -1140,6 +1222,15 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..d83d2297d31e3bd6bdaee06f12a503e4
                                  <div class="mt-2 text-sm font-bold capitalize ledger-ink">{{or @resource.environment "sandbox"}}</div>
                                  <div class="mt-1 text-xs capitalize ledger-muted">{{or @resource.status "active"}}</div>
                              </div>
+@@ -285,7 +285,7 @@
+                                 <div class="flex flex-shrink-0 justify-end">
+                                     <Button
+                                         @icon="plug"
+-                                        @text={{if (eq this.connectionState "success") "Test Again" "Test Credentials"}}
++                                        @text={{if (eq this.connectionState "success") "Testar novamente" "Testar credenciais"}}
+                                         @size="xs"
+                                         @isLoading={{this.testCredentials.isRunning}}
+                                         @disabled={{or this.testCredentials.isRunning (not this.canTestCredentials)}}
 @@ -297,11 +297,11 @@
                          </div>
                      </div>
@@ -1174,7 +1265,7 @@ index 33c7ba943e71fc9505d3d210090ec15a450d8ef4..d83d2297d31e3bd6bdaee06f12a503e4
      </div>
  </div>
 diff --git a/addon/components/gateway/form.js b/addon/components/gateway/form.js
-index a1c08af101e8a536fd1b3ba048bcf918ab800892..d334606a00e64865b21aa9b211d4d51c636887b4 100644
+index a1c08af101e8a536fd1b3ba048bcf918ab800892..2c5d4552644dc2a11f16eb98a40d75464770d89c 100644
 --- a/addon/components/gateway/form.js
 +++ b/addon/components/gateway/form.js
 @@ -22,13 +22,13 @@ export default class GatewayFormComponent extends Component {
@@ -1194,9 +1285,18 @@ index a1c08af101e8a536fd1b3ba048bcf918ab800892..d334606a00e64865b21aa9b211d4d51c
          }
  
          return steps.map((step, index) => ({
-@@ -94,20 +94,20 @@ export default class GatewayFormComponent extends Component {
+@@ -88,26 +88,26 @@ export default class GatewayFormComponent extends Component {
+     get connectionStateTitle() {
+         switch (this.connectionState) {
+             case 'testing':
+-                return 'Testing gateway credentials...';
++                return 'Testando credenciais do gateway...';
+             case 'success':
+-                return 'Gateway verified';
++                return 'Gateway verificado';
              case 'failed':
-                 return 'Gateway test failed';
+-                return 'Gateway test failed';
++                return 'Falha no teste do gateway';
              default:
 -                return this.canTestCredentials ? 'Ready to verify' : 'Complete credentials to verify';
 +                return this.canTestCredentials ? 'Pronto para verificar' : 'Preencha as credenciais para verificar';
@@ -1246,7 +1346,16 @@ index a1c08af101e8a536fd1b3ba048bcf918ab800892..d334606a00e64865b21aa9b211d4d51c
              return;
          }
  
-@@ -277,19 +277,19 @@ export default class GatewayFormComponent extends Component {
+@@ -242,7 +242,7 @@ export default class GatewayFormComponent extends Component {
+         } catch (error) {
+             this.connectionTestResult = {
+                 success: false,
+-                message: error.message ?? 'Gateway credential test failed.',
++                message: error.message ?? 'Falha no teste de credenciais do gateway.',
+                 metadata: {},
+             };
+             this.notifications.serverError(error);
+@@ -277,22 +277,22 @@ export default class GatewayFormComponent extends Component {
      @action copyWebhookUrl() {
          const url = this.args.resource?.system_webhook_url ?? this.args.resource?.webhook_url;
          if (!url) {
@@ -1255,22 +1364,30 @@ index a1c08af101e8a536fd1b3ba048bcf918ab800892..d334606a00e64865b21aa9b211d4d51c
          }
  
          copyToClipboard(url)
-             .then(() => this.notifications.success('Webhook URL copied.'))
+-            .then(() => this.notifications.success('Webhook URL copied.'))
 -            .catch(() => this.notifications.error('Unable to copy webhook URL.'));
++            .then(() => this.notifications.success('URL de webhook copiada.'))
 +            .catch(() => this.notifications.error('Não foi possível copiar a URL do webhook.'));
      }
  
      driverCategory(code) {
          return (
              {
-                 taler: 'Wallet payment',
+-                taler: 'Wallet payment',
 -                stripe: 'Cards and wallets',
+-                cash: 'Manual payment',
+-                qpay: 'Regional payment',
+-            }[code] ?? 'Payment gateway'
++                taler: 'Pagamento por carteira',
 +                stripe: 'Cartões e carteiras',
-                 cash: 'Manual payment',
-                 qpay: 'Regional payment',
-             }[code] ?? 'Payment gateway'
++                cash: 'Pagamento manual',
++                qpay: 'Pagamento regional',
++            }[code] ?? 'Gateway de pagamento'
+         );
+     }
+ 
 diff --git a/addon/components/gateway/hub.hbs b/addon/components/gateway/hub.hbs
-index c8fc021ee2b4db76c0de13708d7e33e3424e24e9..9c4dbccd212069b3cf937d220d911b558ce7bf44 100644
+index c8fc021ee2b4db76c0de13708d7e33e3424e24e9..31c91b25703ac06bad31cd734050a2a43cb7ddba 100644
 --- a/addon/components/gateway/hub.hbs
 +++ b/addon/components/gateway/hub.hbs
 @@ -4,16 +4,16 @@
@@ -1278,8 +1395,9 @@ index c8fc021ee2b4db76c0de13708d7e33e3424e24e9..9c4dbccd212069b3cf937d220d911b55
                  <div class="min-w-0">
                      <div class="flex flex-wrap items-center gap-2">
 -                        <h1 class="text-lg font-bold ledger-ink">Payment Gateways</h1>
+-                        <Badge @status={{if this.warningCount "warning" "success"}} @hideStatusDot={{true}}>{{this.warningCount}} warnings</Badge>
 +                        <h1 class="text-lg font-bold ledger-ink">Gateways de pagamento</h1>
-                         <Badge @status={{if this.warningCount "warning" "success"}} @hideStatusDot={{true}}>{{this.warningCount}} warnings</Badge>
++                        <Badge @status={{if this.warningCount "warning" "success"}} @hideStatusDot={{true}}>{{this.warningCount}} avisos</Badge>
                      </div>
                      <p class="mt-1 max-w-3xl text-sm leading-5 ledger-muted">
 -                        Configure checkout providers, manual methods, webhooks, refunds, and settlement readiness from one workflow.
@@ -1326,14 +1444,16 @@ index c8fc021ee2b4db76c0de13708d7e33e3424e24e9..9c4dbccd212069b3cf937d220d911b55
                  </div>
  
 diff --git a/addon/components/gateway/hub.js b/addon/components/gateway/hub.js
-index d507267f61bf8b9b15b6a556b8673b3d311205ab..45a8057a657ba2c57cd0600e772108737fd9d931 100644
+index d507267f61bf8b9b15b6a556b8673b3d311205ab..d80516a19074b5f342917653175317c6603be55d 100644
 --- a/addon/components/gateway/hub.js
 +++ b/addon/components/gateway/hub.js
-@@ -8,25 +8,25 @@ const DRIVER_COPY = {
+@@ -7,26 +7,26 @@ const DRIVER_COPY = {
+     taler: {
          name: 'GNU Taler',
          icon: 'wallet',
-         type: 'Wallet payment',
+-        type: 'Wallet payment',
 -        description: 'Privacy-preserving wallet payments, QR checkout, webhook confirmation, refunds, and settlement verification.',
++        type: 'Pagamento por carteira',
 +        description: 'Pagamentos por carteira com privacidade, checkout por QR, confirmação por webhook, reembolsos e verificação de liquidação.',
      },
      stripe: {
@@ -1347,15 +1467,17 @@ index d507267f61bf8b9b15b6a556b8673b3d311205ab..45a8057a657ba2c57cd0600e77210873
      cash: {
          name: 'Cash',
          icon: 'money-bill-wave',
-         type: 'Manual payment',
+-        type: 'Manual payment',
 -        description: 'Record offline or in-person payments without external webhook provisioning.',
++        type: 'Pagamento manual',
 +        description: 'Registre pagamentos offline ou presenciais sem provisionamento de webhook externo.',
      },
      qpay: {
          name: 'QPay',
          icon: 'qrcode',
-         type: 'Regional payment',
+-        type: 'Regional payment',
 -        description: 'Regional gateway support for QR and local payment collection flows.',
++        type: 'Pagamento regional',
 +        description: 'Suporte regional a gateways para QR e fluxos locais de cobrança.',
      },
  };
@@ -1369,9 +1491,12 @@ index d507267f61bf8b9b15b6a556b8673b3d311205ab..45a8057a657ba2c57cd0600e77210873
                  icon: 'plug',
                  accentClass: Number(this.summary.active_gateways ?? 0) > 0 ? 'ledger-gateway-kpi-accent-green' : 'ledger-gateway-kpi-accent-blue',
              },
-@@ -103,14 +103,14 @@ export default class GatewayHubComponent extends Component {
+@@ -101,16 +101,16 @@ export default class GatewayHubComponent extends Component {
+                 accentClass: Number(this.summary.live_gateways ?? 0) > 0 ? 'ledger-gateway-kpi-accent-blue' : 'ledger-gateway-kpi-accent-slate',
+             },
              {
-                 label: 'Webhook issues',
+-                label: 'Webhook issues',
++                label: 'Problemas de webhook',
                  value: this.warningCount,
 -                caption: this.warningCount > 0 ? 'Need provisioning review' : 'No open warnings',
 +                caption: this.warningCount > 0 ? 'Need provisioning review' : 'Sem avisos em aberto',
@@ -2197,9 +2322,18 @@ index 32ff971a9ad244efac8732d4cc560362904a2eac..a5994a4c41c966f218530a94e2af4240
          if (!this.link?.id) {
              return [];
 diff --git a/addon/components/modals/issue-refund.hbs b/addon/components/modals/issue-refund.hbs
-index c9049a629f16aec5a4fa62f975e58e9b9aad903b..b5c88514f4a028ad764056379aabd97371dda750 100644
+index c9049a629f16aec5a4fa62f975e58e9b9aad903b..63f36acbcf32555ddde5c454836993d7646aa6f5 100644
 --- a/addon/components/modals/issue-refund.hbs
 +++ b/addon/components/modals/issue-refund.hbs
+@@ -11,7 +11,7 @@
+                         {{format-currency summary.total_amount summary.currency}}
+                     </span>
+                     <span class="text-xs ledger-muted">
+-                        Remaining refundable:
++                        Restante reembolsável:
+                         {{format-currency summary.remaining_refundable_amount summary.currency}}
+                     </span>
+                 </div>
 @@ -19,20 +19,20 @@
  
              <div class="ledger-action-figures">
@@ -2234,7 +2368,14 @@ index c9049a629f16aec5a4fa62f975e58e9b9aad903b..b5c88514f4a028ad764056379aabd973
                  />
              </InputGroup>
  
-@@ -57,7 +57,7 @@
+@@ -51,13 +51,13 @@
+                         <span>{{format-currency this.selectedOption.refundable_amount this.selectedOption.currency}}</span>
+                     </div>
+                     <div class="mt-1 ledger-muted">
+-                        Reference:
++                        Referência:
+                         {{n-a this.selectedOption.gateway_transaction_id}}
+                     </div>
                  </div>
              {{/if}}
  
@@ -2254,7 +2395,7 @@ index c9049a629f16aec5a4fa62f975e58e9b9aad903b..b5c88514f4a028ad764056379aabd973
  
 -            <InputGroup @name="Reason" @helpText="Optional note recorded with the gateway refund and Ledger reversal.">
 -                <Textarea @value={{this.reason}} class="w-full form-input" rows="3" placeholder="Reason for refund" {{on "input" this.setReason}} />
-+            <InputGroup @name="Reason" @helpText="Observação opcional registrada com o reembolso no gateway e a reversão no Livro razão.">
++            <InputGroup @name="Motivo" @helpText="Observação opcional registrada com o reembolso no gateway e a reversão no Livro razão.">
 +                <Textarea @value={{this.reason}} class="w-full form-input" rows="3" placeholder="Motivo do reembolso" {{on "input" this.setReason}} />
              </InputGroup>
  
@@ -2266,14 +2407,16 @@ index c9049a629f16aec5a4fa62f975e58e9b9aad903b..b5c88514f4a028ad764056379aabd973
              {{/if}}
          {{/let}}
 diff --git a/addon/components/modals/issue-refund.js b/addon/components/modals/issue-refund.js
-index 2488adffcb102672c4278224cfabebb82329a803..74777d5821b8b14f0ae346120243270944b80e16 100644
+index 2488adffcb102672c4278224cfabebb82329a803..b7024244c94628c0bc295e008ae37ac10818d7cb 100644
 --- a/addon/components/modals/issue-refund.js
 +++ b/addon/components/modals/issue-refund.js
-@@ -11,7 +11,7 @@ export default class ModalsIssueRefundComponent extends Component {
+@@ -10,8 +10,8 @@ export default class ModalsIssueRefundComponent extends Component {
+ 
      get refundModes() {
          return [
-             { label: 'Full remaining amount', value: 'full' },
+-            { label: 'Full remaining amount', value: 'full' },
 -            { label: 'Custom partial amount', value: 'partial' },
++            { label: 'Valor restante total', value: 'full' },
 +            { label: 'Valor parcial personalizado', value: 'partial' },
          ];
      }
@@ -2337,7 +2480,7 @@ index ea3d4fc00aec0a868e79da4803734e797cade93b..3ba50341bc6f921104d4629ac2ab06f8
          {{/if}}
      </div>
 diff --git a/addon/components/modals/refund-result.hbs b/addon/components/modals/refund-result.hbs
-index e098a34798893bcb7b2fa9fa45f57133a1305a75..d0f98f1de186c63420a9ea625e6abb25dee3c38d 100644
+index e098a34798893bcb7b2fa9fa45f57133a1305a75..66168ac811bf64ab5132b8be0d18c24f60ded36b 100644
 --- a/addon/components/modals/refund-result.hbs
 +++ b/addon/components/modals/refund-result.hbs
 @@ -5,7 +5,7 @@
@@ -2349,7 +2492,7 @@ index e098a34798893bcb7b2fa9fa45f57133a1305a75..d0f98f1de186c63420a9ea625e6abb25
              <div class="flex min-w-0 items-center justify-between gap-3 rounded-md border ledger-line ledger-surface px-3 py-2">
                  <ClickToCopy @value={{@options.refundUrl}} class="min-w-0 flex-1">
                      <a href={{@options.refundUrl}} target="_blank" rel="noopener noreferrer" class="block truncate font-mono text-xs ledger-accent hover:underline">
-@@ -13,38 +13,38 @@
+@@ -13,44 +13,44 @@
                      </a>
                  </ClickToCopy>
                  <ClickToCopy @value={{@options.refundUrl}} class="flex-shrink-0">
@@ -2361,7 +2504,7 @@ index e098a34798893bcb7b2fa9fa45f57133a1305a75..d0f98f1de186c63420a9ea625e6abb25
  
          {{#if @options.talerRefundUri}}
 -            <InputGroup @name="Wallet URI" @helpText="Advanced fallback for copying directly into a GNU Taler wallet.">
-+            <InputGroup @name="Wallet URI" @helpText="Alternativa avançada para copiar diretamente para uma carteira GNU Taler.">
++            <InputGroup @name="URI da carteira" @helpText="Alternativa avançada para copiar diretamente para uma carteira GNU Taler.">
                  <div class="flex min-w-0 items-center justify-between gap-3 rounded-md border ledger-line ledger-surface px-3 py-2">
                      <ClickToCopy @value={{@options.talerRefundUri}} class="min-w-0 flex-1">
                          <span class="block truncate font-mono text-xs ledger-muted">{{@options.talerRefundUri}}</span>
@@ -2395,6 +2538,13 @@ index e098a34798893bcb7b2fa9fa45f57133a1305a75..d0f98f1de186c63420a9ea625e6abb25
                  <div class="text-sm font-semibold ledger-ink">{{n-a @options.walletStatus}}</div>
              </div>
          </div>
+ 
+         <div class="mt-3 text-xs ledger-muted">
+-            Gateway refund transaction:
++            Transação de reembolso do gateway:
+             {{n-a @options.gatewayTransactionId}}
+         </div>
+     </div>
 diff --git a/addon/components/modals/refund-result.js b/addon/components/modals/refund-result.js
 index 14d3580de85a0b0a99a514b5d2f54130ca24c7f8..b1d6a8a7e0f22678b844aaba95e2780fbff33f2d 100644
 --- a/addon/components/modals/refund-result.js
@@ -2729,7 +2879,7 @@ index fc803fe026c5ab13752bff7d1bb3b2659f78c5ae..aadd0afcdf4c36aedbc024329391fae7
                      <td colspan="2"></td>
                  </tr>
 diff --git a/addon/components/report/balance-sheet.hbs b/addon/components/report/balance-sheet.hbs
-index be262a799e510500768769aa731a0b2d3463b10f..ca888ee87d23dd34864e958f7389548a2a017555 100644
+index be262a799e510500768769aa731a0b2d3463b10f..4a064ee96518617e670e099062e6d6671ecf902b 100644
 --- a/addon/components/report/balance-sheet.hbs
 +++ b/addon/components/report/balance-sheet.hbs
 @@ -1,15 +1,15 @@
@@ -2741,7 +2891,8 @@ index be262a799e510500768769aa731a0b2d3463b10f..ca888ee87d23dd34864e958f7389548a
 -            <span class="text-sm ledger-muted">As of {{format-date-fns @data.as_of "MMMM d, yyyy"}}</span>
 +            <span class="text-sm ledger-muted">Em {{format-date-fns @data.as_of "dd/MM/yyyy"}}</span>
          {{/if}}
-         <Badge @color={{if @data.balanced "green" "red"}}>{{if @data.balanced "Balanced" "Unbalanced"}}</Badge>
+-        <Badge @color={{if @data.balanced "green" "red"}}>{{if @data.balanced "Balanced" "Unbalanced"}}</Badge>
++        <Badge @color={{if @data.balanced "green" "red"}}>{{if @data.balanced "Equilibrado" "Desequilibrado"}}</Badge>
      </div>
  
      {{! Assets }}
@@ -2877,16 +3028,18 @@ index 8ccd7e80e5c865ceffd2754e06da6578baf9ebad..df22a27bb06466febed3e263277a308e
              {{yield}}
          {{/if}}
 diff --git a/addon/components/report/frame.js b/addon/components/report/frame.js
-index 7c837b509ffbf3b2756aff23ce5c627a89ba0b61..934cdb3511b872267ce6c370ff2491654eb13def 100644
+index 7c837b509ffbf3b2756aff23ce5c627a89ba0b61..ff4f4ce102cdf38b1bf71f0e93d06b7e6c7106ea 100644
 --- a/addon/components/report/frame.js
 +++ b/addon/components/report/frame.js
-@@ -3,11 +3,11 @@ import Component from '@glimmer/component';
+@@ -2,12 +2,12 @@ import Component from '@glimmer/component';
+ 
  /** The statements and books one report window moves between (H6). */
  export const REPORT_TABS = [
-     { route: 'reports.income-statement', label: 'Profit & loss' },
+-    { route: 'reports.income-statement', label: 'Profit & loss' },
 -    { route: 'reports.balance-sheet', label: 'Balance sheet' },
 -    { route: 'reports.cash-flow', label: 'Cash flow' },
 -    { route: 'reports.trial-balance', label: 'Trial balance' },
++    { route: 'reports.income-statement', label: 'Resultado do exercício' },
 +    { route: 'reports.balance-sheet', label: 'Balanço patrimonial' },
 +    { route: 'reports.cash-flow', label: 'Fluxo de caixa' },
 +    { route: 'reports.trial-balance', label: 'Balancete' },
@@ -2897,10 +3050,10 @@ index 7c837b509ffbf3b2756aff23ce5c627a89ba0b61..934cdb3511b872267ce6c370ff249165
  ];
  
 diff --git a/addon/components/report/income-statement.hbs b/addon/components/report/income-statement.hbs
-index 2332317be1f73c2f30125ae22b8e198f7bea4132..6ed0196859777ec23f1df81240277cff9d957836 100644
+index 2332317be1f73c2f30125ae22b8e198f7bea4132..d2a254fb162c21a9e1c9f058c4f9dad1ed08fb6d 100644
 --- a/addon/components/report/income-statement.hbs
 +++ b/addon/components/report/income-statement.hbs
-@@ -1,6 +1,6 @@
+@@ -1,15 +1,15 @@
  <div class="space-y-6">
      <div class="flex items-center justify-between">
 -        <h2 class="text-lg font-semibold ledger-ink">Income Statement</h2>
@@ -2908,7 +3061,9 @@ index 2332317be1f73c2f30125ae22b8e198f7bea4132..6ed0196859777ec23f1df81240277cff
          {{#if @data.period}}
              <span class="text-sm ledger-muted">{{@data.period}}</span>
          {{/if}}
-@@ -9,7 +9,7 @@
+-        <Badge @color={{if @data.profitable "green" "red"}}>{{if @data.profitable "Profitable" "Net Loss"}}</Badge>
++        <Badge @color={{if @data.profitable "green" "red"}}>{{if @data.profitable "Lucrativo" "Prejuízo líquido"}}</Badge>
+     </div>
  
      {{! Revenue }}
      <div>
@@ -2954,12 +3109,24 @@ index 2332317be1f73c2f30125ae22b8e198f7bea4132..6ed0196859777ec23f1df81240277cff
                  {{format-currency @data.net_income @data.currency}}
              </span>
 diff --git a/addon/components/report/period.hbs b/addon/components/report/period.hbs
-index 231372e7001ae88414579cd8e178de070b2f03da..4d9d136ef0a094950f09e7d5d3fadce8f907bbb5 100644
+index 231372e7001ae88414579cd8e178de070b2f03da..ba0410ea12adf7ce7755aad705eb848941fd60ef 100644
 --- a/addon/components/report/period.hbs
 +++ b/addon/components/report/period.hbs
-@@ -21,20 +21,20 @@
+@@ -6,7 +6,7 @@
+         <FaIcon @icon="chevron-down" @size="xs" />
+     </dd.Trigger>
+     <dd.Content class="ledger-statement-popover">
+-        <div class="ledger-statement-presets" role="listbox" aria-label={{if this.isAsOf "As of" "Period"}}>
++        <div class="ledger-statement-presets" role="listbox" aria-label={{if this.isAsOf "Em" "Period"}}>
+             {{#each this.presets as |preset|}}
+                 <button
+                     type="button"
+@@ -19,22 +19,22 @@
+             {{/each}}
+         </div>
          <div class="ledger-statement-compare">
-             <span class="ledger-statement-heading">{{if this.isAsOf "On a day" "Custom range"}}</span>
+-            <span class="ledger-statement-heading">{{if this.isAsOf "On a day" "Custom range"}}</span>
++            <span class="ledger-statement-heading">{{if this.isAsOf "On a day" "Período personalizado"}}</span>
              {{#if this.isAsOf}}
 -                <input type="date" class="ledger-statement-date" aria-label="As of" value={{@day}} {{on "change" (fn this.chooseDay dd)}} />
 +                <input type="date" class="ledger-statement-date" aria-label="Em" value={{@day}} {{on "change" (fn this.chooseDay dd)}} />
@@ -2986,7 +3153,7 @@ index 231372e7001ae88414579cd8e178de070b2f03da..4d9d136ef0a094950f09e7d5d3fadce8
                          <button
                              type="button"
 diff --git a/addon/components/report/period.js b/addon/components/report/period.js
-index 72a60ee86aaa88589481da6fc9d268ef6c96c94e..a26524cbc705c7b492a14e5742bee93ecdd95199 100644
+index 72a60ee86aaa88589481da6fc9d268ef6c96c94e..f697c61dabadd4d4ea6a7de38d700820298cae1f 100644
 --- a/addon/components/report/period.js
 +++ b/addon/components/report/period.js
 @@ -4,16 +4,16 @@ import { action } from '@ember/object';
@@ -2994,18 +3161,21 @@ index 72a60ee86aaa88589481da6fc9d268ef6c96c94e..a26524cbc705c7b492a14e5742bee93e
  
  export const PRESET_LABELS = {
 -    'this-month': 'This month',
-+    'this-month': 'Este mês',
-     'last-month': 'Last month',
+-    'last-month': 'Last month',
 -    'this-quarter': 'This quarter',
-+    'this-quarter': 'Este trimestre',
-     'last-quarter': 'Last quarter',
+-    'last-quarter': 'Last quarter',
 -    'year-to-date': 'Year to date',
-+    'year-to-date': 'Ano até a data',
-     'last-year': 'Last year',
+-    'last-year': 'Last year',
 -    today: 'Today',
 -    'end-of-last-month': 'End of last month',
 -    'end-of-last-quarter': 'End of last quarter',
 -    'end-of-last-year': 'End of last year',
++    'this-month': 'Este mês',
++    'last-month': 'Mês passado',
++    'this-quarter': 'Este trimestre',
++    'last-quarter': 'Trimestre passado',
++    'year-to-date': 'Ano até a data',
++    'last-year': 'Ano passado',
 +    today: 'Hoje',
 +    'end-of-last-month': 'Fim do mês passado',
 +    'end-of-last-quarter': 'Fim do trimestre passado',
@@ -3044,7 +3214,7 @@ index f09a314a5aada10397575f6b581348dd6e05629c..2ce3af781271e55b679934cd53b26e34
              </div>
              {{#each this.rows as |row|}}
 diff --git a/addon/components/report/statement.js b/addon/components/report/statement.js
-index 9746918781de96b6954c5ac20c067d87dfcaf1a3..8f106fb5f63169c4f6f72dab9bbe55cf3964ac24 100644
+index 9746918781de96b6954c5ac20c067d87dfcaf1a3..ad020f7d81bac92187afcfee9e3a47fa4eb47f0e 100644
 --- a/addon/components/report/statement.js
 +++ b/addon/components/report/statement.js
 @@ -7,7 +7,7 @@ import { presetRange, comparisonRange, percentChange, formatChange, rangeLabel }
@@ -3052,19 +3222,21 @@ index 9746918781de96b6954c5ac20c067d87dfcaf1a3..8f106fb5f63169c4f6f72dab9bbe55cf
  export const COMPARE_MODES = ['previous', 'last-year', 'none'];
  
 -const COMPARE_LABELS = { previous: 'Previous period', 'last-year': 'Same period last year', none: 'None' };
-+const COMPARE_LABELS = { previous: 'Período anterior', 'last-year': 'Same period last year', none: 'Nenhum' };
++const COMPARE_LABELS = { previous: 'Período anterior', 'last-year': 'Mesmo período do ano passado', none: 'Nenhum' };
  
  const amountOf = (item) => Number(item?.amount ?? item?.balance ?? 0);
  const keyOf = (item) => item?.code || item?.id || item?.name;
-@@ -39,7 +39,7 @@ export function profitAndLossRows(current, previous = null) {
+@@ -39,8 +39,8 @@ export function profitAndLossRows(current, previous = null) {
      };
  
      section('Income', current?.revenues ?? current?.revenue, previous?.revenues ?? previous?.revenue, current?.total_revenue, previous?.total_revenue, 'income');
 -    section('Expenses', current?.expenses, previous?.expenses, current?.total_expenses, previous?.total_expenses, 'expense');
+-    rows.push({ ...line('Net income', null, Number(current?.net_income ?? 0), previous ? Number(previous?.net_income ?? 0) : null, 'income'), kind: 'total' });
 +    section('Despesas', current?.expenses, previous?.expenses, current?.total_expenses, previous?.total_expenses, 'expense');
-     rows.push({ ...line('Net income', null, Number(current?.net_income ?? 0), previous ? Number(previous?.net_income ?? 0) : null, 'income'), kind: 'total' });
++    rows.push({ ...line('Resultado líquido', null, Number(current?.net_income ?? 0), previous ? Number(previous?.net_income ?? 0) : null, 'income'), kind: 'total' });
  
      return rows;
+ }
 diff --git a/addon/components/table/cell/accounting-sync-status.js b/addon/components/table/cell/accounting-sync-status.js
 index 0e74eb1dc6b2820880c8678582248f2f2aafef97..856b75bb597fcecbc9316f2572c25dca609bf685 100644
 --- a/addon/components/table/cell/accounting-sync-status.js
@@ -3078,6 +3250,13 @@ index 0e74eb1dc6b2820880c8678582248f2f2aafef97..856b75bb597fcecbc9316f2572c25dca
   * invoice was sent to, with the reason as its tooltip. The rows of a page ask
   * for their status together, in one request.
   */
+diff --git a/addon/components/table/cell/invoice-due.hbs b/addon/components/table/cell/invoice-due.hbs
+index ad437ff8c7da2ba87f08d0125c1ae322e6c8dcbe..64e506699e61900a45f6934843254d9586e28c10 100644
+--- a/addon/components/table/cell/invoice-due.hbs
++++ b/addon/components/table/cell/invoice-due.hbs
+@@ -1 +1 @@
+-<span class={{if this.due.isLate "ledger-iv-late"}} data-test-invoice-due>{{or this.due.text "None"}}</span>
++<span class={{if this.due.isLate "ledger-iv-late"}} data-test-invoice-due>{{or this.due.text "Sem vencimento"}}</span>
 diff --git a/addon/components/transaction/details.hbs b/addon/components/transaction/details.hbs
 index 5140d3634b47f5bce7f7840b868e714a3f9b0100..8243a3286045e401eb78376b8de4b0c41a38777d 100644
 --- a/addon/components/transaction/details.hbs
@@ -3321,7 +3500,7 @@ index 5140d3634b47f5bce7f7840b868e714a3f9b0100..8243a3286045e401eb78376b8de4b0c4
              </div>
  
 diff --git a/addon/components/transaction/form.hbs b/addon/components/transaction/form.hbs
-index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..8f2007fd3b9f1d166228c1b6ac96c0ce55f75596 100644
+index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..78853c3324f0fec5cb8a1a9c72bfedee2388b26b 100644
 --- a/addon/components/transaction/form.hbs
 +++ b/addon/components/transaction/form.hbs
 @@ -1,20 +1,20 @@
@@ -3415,8 +3594,9 @@ index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..8f2007fd3b9f1d166228c1b6ac96c0ce
 +                <Input @value={{@resource.gateway}} @type="text" class="w-full form-input" placeholder="ex.: stripe" disabled={{cannot-write @resource}} />
              </InputGroup>
  
-             <InputGroup @name="Gateway Transaction ID">
+-            <InputGroup @name="Gateway Transaction ID">
 -                <Input @value={{@resource.gateway_transaction_id}} @type="text" class="w-full form-input" placeholder="Gateway transaction reference" disabled={{cannot-write @resource}} />
++            <InputGroup @name="ID da transação do gateway">
 +                <Input @value={{@resource.gateway_transaction_id}} @type="text" class="w-full form-input" placeholder="Referência da transação no gateway" disabled={{cannot-write @resource}} />
              </InputGroup>
  
@@ -3432,11 +3612,13 @@ index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..8f2007fd3b9f1d166228c1b6ac96c0ce
                          @triggerClass="form-select form-input"
                          @disabled={{cannot-write @resource}}
                          as |option|
-@@ -159,20 +159,20 @@
+@@ -158,21 +158,21 @@
+                 </div>
              </InputGroup>
  
-             <InputGroup @name="Reference">
+-            <InputGroup @name="Reference">
 -                <Input @value={{@resource.reference}} @type="text" class="w-full form-input" placeholder="External reference" disabled={{cannot-write @resource}} />
++            <InputGroup @name="Referência">
 +                <Input @value={{@resource.reference}} @type="text" class="w-full form-input" placeholder="Referência externa" disabled={{cannot-write @resource}} />
              </InputGroup>
  
@@ -3452,14 +3634,15 @@ index 2fc674c0b364cc6e14215c57b11990b3feb6e5de..8f2007fd3b9f1d166228c1b6ac96c0ce
 +                <Input @value={{@resource.description}} @type="text" class="w-full form-input" placeholder="Descrição curta desta transação" disabled={{cannot-write @resource}} />
              </InputGroup>
  
-             <InputGroup @name="Notes" @wrapperClass="col-span-2">
+-            <InputGroup @name="Notes" @wrapperClass="col-span-2">
 -                <Textarea @value={{@resource.notes}} class="w-full form-input" rows="3" placeholder="Internal notes..." disabled={{cannot-write @resource}} />
++            <InputGroup @name="Observações" @wrapperClass="col-span-2">
 +                <Textarea @value={{@resource.notes}} class="w-full form-input" rows="3" placeholder="Observações internas..." disabled={{cannot-write @resource}} />
              </InputGroup>
  
              <RegistryYield @registry="ledger:component:transaction:form:details" as |RegistryComponent|>
 diff --git a/addon/components/wallet/details.hbs b/addon/components/wallet/details.hbs
-index 924418e58e92a9d7a952917fe1ece1637767e37e..5b88625097d1fe97fa3209bae2e93a2822496ef7 100644
+index 924418e58e92a9d7a952917fe1ece1637767e37e..09da8b63f76413af1a44ffa20471acff598c6971 100644
 --- a/addon/components/wallet/details.hbs
 +++ b/addon/components/wallet/details.hbs
 @@ -1,24 +1,24 @@
@@ -3497,8 +3680,9 @@ index 924418e58e92a9d7a952917fe1ece1637767e37e..5b88625097d1fe97fa3209bae2e93a28
  
              <div class="field-info-container">
 -                <div class="field-name">Frozen</div>
+-                <div class="field-value">{{if @resource.is_frozen "Yes" "No"}}</div>
 +                <div class="field-name">Congelado</div>
-                 <div class="field-value">{{if @resource.is_frozen "Yes" "No"}}</div>
++                <div class="field-value">{{if @resource.is_frozen "Sim" "Não"}}</div>
              </div>
  
              <div class="col-span-2 text-[11px] uppercase tracking-wide ledger-muted font-semibold mt-3">
@@ -3564,7 +3748,7 @@ index 924418e58e92a9d7a952917fe1ece1637767e37e..5b88625097d1fe97fa3209bae2e93a28
              </div>
  
 diff --git a/addon/components/wallet/form.hbs b/addon/components/wallet/form.hbs
-index 663a712f8b9be6066d9631986e85826565eb4291..7f10f191386fd550c70601c88ec3a090d0b9024a 100644
+index 663a712f8b9be6066d9631986e85826565eb4291..5f0f21b7d0e8018f6c77d93775eb538672b01393 100644
 --- a/addon/components/wallet/form.hbs
 +++ b/addon/components/wallet/form.hbs
 @@ -1,24 +1,24 @@
@@ -3641,7 +3825,7 @@ index 663a712f8b9be6066d9631986e85826565eb4291..7f10f191386fd550c70601c88ec3a090
                          @triggerClass="form-select form-input"
                          @disabled={{cannot-write @resource}}
                          as |option|
-@@ -123,13 +123,13 @@
+@@ -123,14 +123,14 @@
  
              {{! Settings }}
              <div class="col-span-1 lg:col-span-2 text-[11px] uppercase tracking-wide ledger-muted font-semibold mt-3">
@@ -3649,14 +3833,17 @@ index 663a712f8b9be6066d9631986e85826565eb4291..7f10f191386fd550c70601c88ec3a090
 +                Configurações
              </div>
  
-             <InputGroup @name="Frozen" @wrapperClass="col-span-2">
+-            <InputGroup @name="Frozen" @wrapperClass="col-span-2">
++            <InputGroup @name="Congelada" @wrapperClass="col-span-2">
                  <Toggle
                      @isToggled={{@resource.is_frozen}}
 -                    @label="Freeze this wallet"
+-                    @helpText="Frozen wallets cannot send or receive funds."
 +                    @label="Congelar esta carteira"
-                     @helpText="Frozen wallets cannot send or receive funds."
++                    @helpText="Carteiras congeladas não podem enviar nem receber fundos."
                      @onToggle={{fn (mut @resource.is_frozen)}}
                      @disabled={{cannot-write @resource}}
+                 />
 diff --git a/addon/components/wallet/panel-header.hbs b/addon/components/wallet/panel-header.hbs
 index baa5e3b538c48fbc062c3b87a22f6151f8d6d38b..abee819be1b246d9b075d233094d955840bb3ecf 100644
 --- a/addon/components/wallet/panel-header.hbs
@@ -3785,18 +3972,20 @@ index 47d7a09852e7ef373262ef110ffae088158ca737..59ef23127544773021b6e0102628ca08
  </div>
 \ No newline at end of file
 diff --git a/addon/components/widget/cash-flow-summary.hbs b/addon/components/widget/cash-flow-summary.hbs
-index c93445f111e10401afadf4deaa25177d9b2097d3..6ef729c77a3f33e3076c58ec33f20df1f26f54ec 100644
+index c93445f111e10401afadf4deaa25177d9b2097d3..cb22e08c8c670a65a5e0917f917b1b0daccbd7a9 100644
 --- a/addon/components/widget/cash-flow-summary.hbs
 +++ b/addon/components/widget/cash-flow-summary.hbs
-@@ -1,7 +1,7 @@
+@@ -1,8 +1,8 @@
  <div class="ledger-dashboard-widget ledger-chart-widget flex h-full flex-col rounded-md border ledger-surface shadow-sm" ...attributes>
      <div class="ledger-widget-header">
          <div class="min-w-0">
 -            <div class="ledger-widget-title">Cash Flow Summary</div>
+-            <div class="ledger-widget-subtitle">{{this.formattedNetChange}} net cash change</div>
 +            <div class="ledger-widget-title">Resumo do fluxo de caixa</div>
-             <div class="ledger-widget-subtitle">{{this.formattedNetChange}} net cash change</div>
++            <div class="ledger-widget-subtitle">{{this.formattedNetChange}} de variação líquida de caixa</div>
          </div>
          <button type="button" class="ledger-icon-button" {{on "click" (perform this.load)}}><FaIcon @icon="rotate" /></button>
+     </div>
 @@ -17,7 +17,7 @@
                  <Chart @type="bar" @labels={{this.labels}} @datasets={{this.datasets}} @options={{this.chartOptions}} />
              </div>
@@ -3807,9 +3996,18 @@ index c93445f111e10401afadf4deaa25177d9b2097d3..6ef729c77a3f33e3076c58ec33f20df1
      </div>
  </div>
 diff --git a/addon/components/widget/cash-flow-summary.js b/addon/components/widget/cash-flow-summary.js
-index 363d766ea19356e70098ec0fbeee5eb100714ded..55b1f2df4dee2692157f85ea802f0e6b747312a5 100644
+index 363d766ea19356e70098ec0fbeee5eb100714ded..5d664a3bfcb4fa6a8460fabba3c4bb2a4a82344d 100644
 --- a/addon/components/widget/cash-flow-summary.js
 +++ b/addon/components/widget/cash-flow-summary.js
+@@ -28,7 +28,7 @@ export default class WidgetCashFlowSummaryComponent extends Component {
+     get datasets() {
+         return [
+             {
+-                label: 'Net cash flow',
++                label: 'Fluxo de caixa líquido',
+                 data: [this.data?.operating ?? 0, this.data?.financing ?? 0, this.data?.investing ?? 0],
+                 backgroundColor: ['rgba(5, 150, 105, 0.72)', 'rgba(59, 130, 246, 0.72)', 'rgba(245, 158, 11, 0.72)'],
+                 borderColor: ['#059669', '#2563eb', '#d97706'],
 @@ -55,7 +55,7 @@ export default class WidgetCashFlowSummaryComponent extends Component {
              this.data = response?.data ?? response;
              this.error = null;
@@ -3935,9 +4133,18 @@ index 3d06ec239e8f4ce8e6b2ce40edfd131ee8a35548..3d0c076fb2da82a15bdde9e28f8eee73
 -<Widget::LedgerKpiTile @metric="wallet_balance" @title="Wallet Balance" @icon="wallet" @accent="violet" ...attributes />
 +<Widget::LedgerKpiTile @metric="wallet_balance" @title="Saldo da carteira" @icon="wallet" @accent="violet" ...attributes />
 diff --git a/addon/components/widget/ledger-kpi-tile.js b/addon/components/widget/ledger-kpi-tile.js
-index 73f7e2912bc06685aa2e0a1173f7ac768606ab44..a6f39abfb173097633bbe333c5e013d9ccfbf8e7 100644
+index 73f7e2912bc06685aa2e0a1173f7ac768606ab44..b2f2020a8147b2412a973ca55703a2f158d32a12 100644
 --- a/addon/components/widget/ledger-kpi-tile.js
 +++ b/addon/components/widget/ledger-kpi-tile.js
+@@ -45,7 +45,7 @@ export default class WidgetLedgerKpiTileComponent extends Component {
+     get deltaText() {
+         const delta = this.metric.delta_percent;
+         if (typeof delta !== 'number') {
+-            return 'Current';
++            return 'Atual';
+         }
+ 
+         return `${delta > 0 ? '+' : ''}${delta}%`;
 @@ -76,10 +76,10 @@ export default class WidgetLedgerKpiTileComponent extends Component {
  
      get footnote() {
@@ -4066,18 +4273,20 @@ index 40b9678268b849396430d779c742a6df58d199fa..f98a771bdbaf435d7610840ca012dabf
  </div>
 \ No newline at end of file
 diff --git a/addon/components/widget/revenue-trend.hbs b/addon/components/widget/revenue-trend.hbs
-index bfdd7c473fadfa9625905a3f2179fc2bab5ddb76..c06f717d88d0daaeabfd674bdfd89d96ecb3befb 100644
+index bfdd7c473fadfa9625905a3f2179fc2bab5ddb76..7b374e7603260763d4d8ec60368f3c3107d95abd 100644
 --- a/addon/components/widget/revenue-trend.hbs
 +++ b/addon/components/widget/revenue-trend.hbs
-@@ -1,7 +1,7 @@
+@@ -1,8 +1,8 @@
  <div class="ledger-dashboard-widget ledger-chart-widget flex h-full flex-col rounded-md border ledger-surface shadow-sm" ...attributes>
      <div class="ledger-widget-header">
          <div class="min-w-0">
 -            <div class="ledger-widget-title">Revenue Trend</div>
+-            <div class="ledger-widget-subtitle">{{this.formattedRevenue}} revenue · {{this.formattedNet}} net</div>
 +            <div class="ledger-widget-title">Tendência de receita</div>
-             <div class="ledger-widget-subtitle">{{this.formattedRevenue}} revenue · {{this.formattedNet}} net</div>
++            <div class="ledger-widget-subtitle">{{this.formattedRevenue}} de receita · {{this.formattedNet}} líquido</div>
          </div>
          <button type="button" class="ledger-icon-button" {{on "click" (perform this.load)}}><FaIcon @icon="rotate" /></button>
+     </div>
 @@ -17,7 +17,7 @@
                  <Chart @type="line" @labels={{this.data.labels}} @datasets={{this.chartDatasets}} @options={{this.chartOptions}} />
              </div>
@@ -4132,7 +4341,7 @@ index c279756e3cbd916c8c44635dfbec41944da9e977..3921188a4ac80b31ccf7c9a80149dbba
  </div>
 \ No newline at end of file
 diff --git a/addon/components/widget/wallet-balances.hbs b/addon/components/widget/wallet-balances.hbs
-index b7988f95823f1f0f87ff5fa20e1444969ec2b02f..6c817391d991c18383ef164c8b17ab539034f237 100644
+index b7988f95823f1f0f87ff5fa20e1444969ec2b02f..714a38dbbd2255e61f99022739d3a7a9dd6cc1e8 100644
 --- a/addon/components/widget/wallet-balances.hbs
 +++ b/addon/components/widget/wallet-balances.hbs
 @@ -1,8 +1,8 @@
@@ -4146,6 +4355,15 @@ index b7988f95823f1f0f87ff5fa20e1444969ec2b02f..6c817391d991c18383ef164c8b17ab53
          </div>
          <button type="button" class="ledger-icon-button" {{on "click" (perform this.loadData)}}><FaIcon @icon="rotate" /></button>
      </div>
+@@ -18,7 +18,7 @@
+                     <div class="ledger-animated-row ledger-balance-row">
+                         <div>
+                             <div class="font-mono text-xs font-bold ledger-ink">{{row.currency}}</div>
+-                            <div class="text-[11px] ledger-muted">{{row.count}} wallet{{if (gt row.count 1) "s"}}</div>
++                            <div class="text-[11px] ledger-muted">{{row.count}} carteira{{if (gt row.count 1) "s"}}</div>
+                         </div>
+                         <div class="text-sm font-bold ledger-ink">{{format-currency row.total (or row.currency this.companyCurrency)}}</div>
+                     </div>
 @@ -26,7 +26,7 @@
              </div>
              {{#if this.topWallets.length}}
@@ -4646,9 +4864,18 @@ index 5f341058040016d637f6d782c83f5b6258d78833..6b1aad8d40ef1292d41f45d7a7006ef8
              confirm: async () => {
                  template.rollbackAttributes();
 diff --git a/addon/controllers/billing/invoice-templates/index/new.js b/addon/controllers/billing/invoice-templates/index/new.js
-index ddd97ed404c11fc86bd9987eb0ab8a08dce8dff7..6b270d690750dec4de2c9c965013d0dfb1e10c5e 100644
+index ddd97ed404c11fc86bd9987eb0ab8a08dce8dff7..1772abb5b22b1e42131336ffe02d6b0bec937bf5 100644
 --- a/addon/controllers/billing/invoice-templates/index/new.js
 +++ b/addon/controllers/billing/invoice-templates/index/new.js
+@@ -26,7 +26,7 @@ export default class BillingInvoiceTemplatesIndexNewController extends Controlle
+         // For a brand-new record, treat it as dirty if the user has given it a
+         // name other than the route's default or added any canvas elements.
+         const hasContent = template?.content?.length > 0;
+-        const hasName = template?.name && template.name !== 'New Invoice Template';
++        const hasName = template?.name && template.name !== 'Novo modelo de fatura';
+ 
+         if (hasContent || hasName) {
+             return this.#confirmContinueWithUnsavedChanges(template);
 @@ -42,7 +42,7 @@ export default class BillingInvoiceTemplatesIndexNewController extends Controlle
      #confirmContinueWithUnsavedChanges(template, options = {}) {
          return this.modalsManager.confirm({
@@ -4659,7 +4886,7 @@ index ddd97ed404c11fc86bd9987eb0ab8a08dce8dff7..6b270d690750dec4de2c9c965013d0df
              confirm: async () => {
                  if (template?.isNew) {
 diff --git a/addon/controllers/billing/invoices/index.js b/addon/controllers/billing/invoices/index.js
-index 86423d3e0a2c135a5a4565e0d09ae2560e547f1f..58ad8cdf7dd6d9ce29d19a736725fc0f116ca6f6 100644
+index 86423d3e0a2c135a5a4565e0d09ae2560e547f1f..b72781193b17b81ce1825ca5983f2def3552e261 100644
 --- a/addon/controllers/billing/invoices/index.js
 +++ b/addon/controllers/billing/invoices/index.js
 @@ -289,7 +289,7 @@ export default class BillingInvoicesIndexController extends Controller {
@@ -4702,18 +4929,21 @@ index 86423d3e0a2c135a5a4565e0d09ae2560e547f1f..58ad8cdf7dd6d9ce29d19a736725fc0f
 -                    { label: 'Draft', value: 'draft' },
 -                    { label: 'Sent', value: 'sent' },
 -                    { label: 'Viewed', value: 'viewed' },
-+                    { label: 'Rascunho', value: 'draft' },
-+                    { label: 'Enviado', value: 'sent' },
-+                    { label: 'Visto', value: 'viewed' },
-                     { label: 'Partial', value: 'partial' },
+-                    { label: 'Partial', value: 'partial' },
 -                    { label: 'Paid', value: 'paid' },
-+                    { label: 'Pago', value: 'paid' },
-                     { label: 'Partial Refund Pending', value: 'partial_refund_pending' },
-                     { label: 'Refund Pending', value: 'refund_pending' },
+-                    { label: 'Partial Refund Pending', value: 'partial_refund_pending' },
+-                    { label: 'Refund Pending', value: 'refund_pending' },
 -                    { label: 'Refunded', value: 'refunded' },
 -                    { label: 'Overdue', value: 'overdue' },
 -                    { label: 'Void', value: 'void' },
 -                    { label: 'Cancelled', value: 'cancelled' },
++                    { label: 'Rascunho', value: 'draft' },
++                    { label: 'Enviado', value: 'sent' },
++                    { label: 'Visto', value: 'viewed' },
++                    { label: 'Parcial', value: 'partial' },
++                    { label: 'Pago', value: 'paid' },
++                    { label: 'Reembolso parcial pendente', value: 'partial_refund_pending' },
++                    { label: 'Reembolso pendente', value: 'refund_pending' },
 +                    { label: 'Reembolsado', value: 'refunded' },
 +                    { label: 'Atrasado', value: 'overdue' },
 +                    { label: 'Vazio', value: 'void' },
@@ -4965,7 +5195,7 @@ index 8720d6b23cd7f53da09ddecd1635834ef97911f3..4002b9dd450f4b980d93867dfe9ffc98
  
      get actionButtons() {
 diff --git a/addon/controllers/payments/gateways/details.js b/addon/controllers/payments/gateways/details.js
-index f608ca758fff1c66e44f3b95d33c92a1c868d7f2..cc539148508074d8cfe86c7d5820e27888f6b716 100644
+index f608ca758fff1c66e44f3b95d33c92a1c868d7f2..35a7fc9d88ee6c0a458043eb48058e17e41dafff 100644
 --- a/addon/controllers/payments/gateways/details.js
 +++ b/addon/controllers/payments/gateways/details.js
 @@ -18,10 +18,10 @@ export default class PaymentsGatewaysDetailsController extends Controller {
@@ -4998,7 +5228,7 @@ index f608ca758fff1c66e44f3b95d33c92a1c868d7f2..cc539148508074d8cfe86c7d5820e278
                  onClick: this.deleteGateway,
              },
          ];
-@@ -88,7 +88,7 @@ export default class PaymentsGatewaysDetailsController extends Controller {
+@@ -88,13 +88,13 @@ export default class PaymentsGatewaysDetailsController extends Controller {
          const gateway = this.model;
          this.modalsManager.confirm({
              title: `Delete Gateway ${gateway.name}?`,
@@ -5007,6 +5237,13 @@ index f608ca758fff1c66e44f3b95d33c92a1c868d7f2..cc539148508074d8cfe86c7d5820e278
              confirm: async (modal) => {
                  modal.startLoading();
                  try {
+                     await gateway.destroyRecord();
+                     this.events.trackResourceDeleted(gateway);
+-                    this.notifications.success('Gateway deleted.');
++                    this.notifications.success('Gateway excluído.');
+                     this.hostRouter.transitionTo('console.ledger.payments.gateways.index');
+                     modal.done();
+                 } catch (error) {
 diff --git a/addon/controllers/payments/gateways/edit.js b/addon/controllers/payments/gateways/edit.js
 index 02f33f3c6b26a5cbcbb67477feaa5ec0a219e061..d6b7c472a03b5cdea5bc6e9b0d0c3fbc91afbbcb 100644
 --- a/addon/controllers/payments/gateways/edit.js
@@ -5156,7 +5393,7 @@ index 865e8ee54306f8a9ed7a94742f3f0b931611c8f3..a8dacafc0df42afdf5d3e80113328a97
                  ],
              },
 diff --git a/addon/controllers/payments/wallets/index/details.js b/addon/controllers/payments/wallets/index/details.js
-index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..80de88c2b503915dc4a254830bf5507432cd9cd6 100644
+index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..4a3e63acf6f2ce333499a3310c7cc1ab21d7af60 100644
 --- a/addon/controllers/payments/wallets/index/details.js
 +++ b/addon/controllers/payments/wallets/index/details.js
 @@ -12,8 +12,8 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
@@ -5188,24 +5425,28 @@ index 5cf3eb7ae178f9f56d326a7572ea60ee0f2619c7..80de88c2b503915dc4a254830bf55074
                  onClick: frozen ? this.unfreezeWallet : this.freezeWallet,
              },
          ];
-@@ -41,7 +41,7 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+@@ -41,8 +41,8 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
  
          this.modalsManager.confirm({
              title: `Freeze ${wallet.name}?`,
 -            body: 'Freezing this wallet will block all debit transactions. Credits will still be accepted. You can unfreeze it at any time.',
+-            acceptButtonText: 'Freeze Wallet',
 +            body: 'Congelar esta carteira bloqueará todas as transações de débito. Créditos continuarão sendo aceitos. Você pode descongelá-la a qualquer momento.',
-             acceptButtonText: 'Freeze Wallet',
++            acceptButtonText: 'Congelar carteira',
              acceptButtonIcon: 'lock',
              acceptButtonScheme: 'danger',
-@@ -65,7 +65,7 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
+             confirm: async (modal) => {
+@@ -65,8 +65,8 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
  
          this.modalsManager.confirm({
              title: `Unfreeze ${wallet.name}?`,
 -            body: 'Unfreezing this wallet will restore normal operation and allow debit transactions.',
+-            acceptButtonText: 'Unfreeze Wallet',
 +            body: 'Descongelar esta carteira restaurará a operação normal e permitirá transações de débito.',
-             acceptButtonText: 'Unfreeze Wallet',
++            acceptButtonText: 'Descongelar carteira',
              acceptButtonIcon: 'unlock',
              confirm: async (modal) => {
+                 modal.startLoading();
 @@ -88,7 +88,7 @@ export default class PaymentsWalletsIndexDetailsController extends Controller {
  
          const options = {
@@ -5326,10 +5567,10 @@ index 9fa8ac867a51d8e5c54edcb61b4bd2dca9556776..761e7c588af505c6149a1adddaf2ae3a
              this.notifications.serverError(error);
          }
 diff --git a/addon/controllers/settings/gateways/index.js b/addon/controllers/settings/gateways/index.js
-index b7a0baf929c630cb114a65fe7c2d12dc2aa1642e..145820cc9594ecd86a886a88aec04251352cfd41 100644
+index b7a0baf929c630cb114a65fe7c2d12dc2aa1642e..0ddec030155bf3ba5de62f9141ec8c2137a4986d 100644
 --- a/addon/controllers/settings/gateways/index.js
 +++ b/addon/controllers/settings/gateways/index.js
-@@ -15,9 +15,9 @@ export default class SettingsGatewaysIndexController extends Controller {
+@@ -15,14 +15,14 @@ export default class SettingsGatewaysIndexController extends Controller {
      @tracked availableDrivers = [];
  
      columns = [
@@ -5342,11 +5583,40 @@ index b7a0baf929c630cb114a65fe7c2d12dc2aa1642e..145820cc9594ecd86a886a88aec04251
          { label: 'Status', valuePath: 'status_label', width: '90px', cellComponent: 'table/cell/status' },
      ];
  
+     get actionButtons() {
+-        return [{ label: 'Add Gateway', icon: 'plus', type: 'primary', onClick: this.addGateway }];
++        return [{ label: 'Adicionar gateway', icon: 'plus', type: 'primary', onClick: this.addGateway }];
+     }
+ 
+     @task({ restartable: true }) *search(query) {
+@@ -44,13 +44,13 @@ export default class SettingsGatewaysIndexController extends Controller {
+ 
+     @action async deleteGateway(gateway) {
+         this.modalsManager.confirm({
+-            title: 'Remove Payment Gateway?',
++            title: 'Remover gateway de pagamento?',
+             body: `This will remove "${gateway.name}". Any active integrations using this gateway will stop working.`,
+             confirm: async (modal) => {
+                 modal.startLoading();
+                 try {
+                     await gateway.destroyRecord();
+-                    this.notifications.success('Gateway removed.');
++                    this.notifications.success('Gateway removido.');
+                     this.hostRouter.refresh();
+                     modal.done();
+                 } catch (error) {
 diff --git a/addon/controllers/settings/gateways/index/details.js b/addon/controllers/settings/gateways/index/details.js
-index 9c7b41649e4bdf41d0458a33673944fc2c3a2b50..d5970cc3cfa04a7a4f14fe709fa8950f85c77fec 100644
+index 9c7b41649e4bdf41d0458a33673944fc2c3a2b50..931af23017601184e4b7c9a6c99d3aaefd6c0291 100644
 --- a/addon/controllers/settings/gateways/index/details.js
 +++ b/addon/controllers/settings/gateways/index/details.js
-@@ -17,8 +17,8 @@ export default class SettingsGatewaysIndexDetailsController extends Controller {
+@@ -11,14 +11,14 @@ export default class SettingsGatewaysIndexDetailsController extends Controller {
+     get tabs() {
+         return [
+             { label: 'Configuration', route: 'console.ledger.settings.gateways.index.details.index' },
+-            { label: 'Webhook Events', route: 'console.ledger.settings.gateways.index.details.webhooks' },
++            { label: 'Eventos de webhook', route: 'console.ledger.settings.gateways.index.details.webhooks' },
+         ];
+     }
  
      get actionButtons() {
          return [
@@ -5357,8 +5627,24 @@ index 9c7b41649e4bdf41d0458a33673944fc2c3a2b50..d5970cc3cfa04a7a4f14fe709fa8950f
          ];
      }
  
+@@ -28,13 +28,13 @@ export default class SettingsGatewaysIndexDetailsController extends Controller {
+ 
+     @action async deleteGateway() {
+         this.modalsManager.confirm({
+-            title: 'Remove Payment Gateway?',
++            title: 'Remover gateway de pagamento?',
+             body: `This will remove "${this.model.name}". Any active integrations using this gateway will stop working.`,
+             confirm: async (modal) => {
+                 modal.startLoading();
+                 try {
+                     await this.model.destroyRecord();
+-                    this.notifications.success('Gateway removed.');
++                    this.notifications.success('Gateway removido.');
+                     this.hostRouter.transitionTo('console.ledger.payments.gateways.index');
+                     modal.done();
+                 } catch (error) {
 diff --git a/addon/controllers/settings/invoice.js b/addon/controllers/settings/invoice.js
-index 14283d4ca3b43a1298879a9401f462881f8fea28..73871ced9f579c9f2cc043b77c4a68e5d351ad94 100644
+index 14283d4ca3b43a1298879a9401f462881f8fea28..279ab728ef376be7ac44358c917bc1660db9b263 100644
 --- a/addon/controllers/settings/invoice.js
 +++ b/addon/controllers/settings/invoice.js
 @@ -12,7 +12,7 @@ export default class SettingsInvoiceController extends Controller {
@@ -5370,15 +5656,29 @@ index 14283d4ca3b43a1298879a9401f462881f8fea28..73871ced9f579c9f2cc043b77c4a68e5
      @tracked default_currency = null; // null = "use company default"
      @tracked payment_terms_days = 30;
      @tracked due_date_offset_days = 30;
-@@ -33,7 +33,7 @@ export default class SettingsInvoiceController extends Controller {
+@@ -33,14 +33,14 @@ export default class SettingsInvoiceController extends Controller {
      currencies = getCurrency();
  
      paymentTermsOptions = [
 -        { label: 'Due on Receipt', value: 0 },
+-        { label: 'Net 7', value: 7 },
+-        { label: 'Net 14', value: 14 },
+-        { label: 'Net 15', value: 15 },
+-        { label: 'Net 30', value: 30 },
+-        { label: 'Net 45', value: 45 },
+-        { label: 'Net 60', value: 60 },
+-        { label: 'Net 90', value: 90 },
 +        { label: 'Vencimento no recebimento', value: 0 },
-         { label: 'Net 7', value: 7 },
-         { label: 'Net 14', value: 14 },
-         { label: 'Net 15', value: 15 },
++        { label: '7 dias', value: 7 },
++        { label: '14 dias', value: 14 },
++        { label: '15 dias', value: 15 },
++        { label: '30 dias', value: 30 },
++        { label: '45 dias', value: 45 },
++        { label: '60 dias', value: 60 },
++        { label: '90 dias', value: 90 },
+     ];
+ 
+     constructor() {
 @@ -96,7 +96,7 @@ export default class SettingsInvoiceController extends Controller {
              const { invoiceSettings, hasPallet } = yield this.fetch.get('settings/invoice-settings', {}, { namespace: 'ledger/int/v1' });
              this.hasPallet = Boolean(hasPallet);
@@ -5411,7 +5711,7 @@ index ea8e87c6bd21b1237df15749d852e700de2c3cf6..88ff0f24d431f4a42788b9196768bc20
              this.notifications.serverError(error);
          }
 diff --git a/addon/controllers/wallets/index.js b/addon/controllers/wallets/index.js
-index 1996f2703e6e32ffbcecc5676456d28b5d53605f..c8332a184b254c6ece847fb54bd396b979955b3f 100644
+index 1996f2703e6e32ffbcecc5676456d28b5d53605f..fced12ece327eaf90c9df17af3b1c243b552f16a 100644
 --- a/addon/controllers/wallets/index.js
 +++ b/addon/controllers/wallets/index.js
 @@ -20,10 +20,10 @@ export default class WalletsIndexController extends Controller {
@@ -5429,8 +5729,26 @@ index 1996f2703e6e32ffbcecc5676456d28b5d53605f..c8332a184b254c6ece847fb54bd396b9
          { label: 'Status', valuePath: 'status_label', width: '100px', component: 'table/cell/status' },
      ];
  
+@@ -47,7 +47,7 @@ export default class WalletsIndexController extends Controller {
+     @action async freezeWallet(wallet) {
+         try {
+             await this.fetch.post(`wallets/${wallet.id}/freeze`, {}, { namespace: 'ledger/int/v1' });
+-            this.notifications.success('Wallet frozen.');
++            this.notifications.success('Carteira congelada.');
+             this.hostRouter.refresh();
+         } catch (error) {
+             this.notifications.serverError(error);
+@@ -57,7 +57,7 @@ export default class WalletsIndexController extends Controller {
+     @action async unfreezeWallet(wallet) {
+         try {
+             await this.fetch.post(`wallets/${wallet.id}/unfreeze`, {}, { namespace: 'ledger/int/v1' });
+-            this.notifications.success('Wallet unfrozen.');
++            this.notifications.success('Carteira descongelada.');
+             this.hostRouter.refresh();
+         } catch (error) {
+             this.notifications.serverError(error);
 diff --git a/addon/controllers/wallets/index/details.js b/addon/controllers/wallets/index/details.js
-index a2fa3d4d0e24dc39d1dd09ae77877c9c9905ed42..1e1fa82e39992e25df2a909d9de13d5a4ead7dee 100644
+index a2fa3d4d0e24dc39d1dd09ae77877c9c9905ed42..319f9844a9d3f19ef36f74f2afc407c9f59196ad 100644
 --- a/addon/controllers/wallets/index/details.js
 +++ b/addon/controllers/wallets/index/details.js
 @@ -10,8 +10,8 @@ export default class WalletsIndexDetailsController extends Controller {
@@ -5444,6 +5762,24 @@ index a2fa3d4d0e24dc39d1dd09ae77877c9c9905ed42..1e1fa82e39992e25df2a909d9de13d5a
          ];
      }
  
+@@ -40,7 +40,7 @@ export default class WalletsIndexDetailsController extends Controller {
+     @action async freezeWallet() {
+         try {
+             await this.fetch.post(`wallets/${this.model.id}/freeze`, {}, { namespace: 'ledger/int/v1' });
+-            this.notifications.success('Wallet frozen.');
++            this.notifications.success('Carteira congelada.');
+             this.hostRouter.refresh();
+         } catch (error) {
+             this.notifications.serverError(error);
+@@ -50,7 +50,7 @@ export default class WalletsIndexDetailsController extends Controller {
+     @action async unfreezeWallet() {
+         try {
+             await this.fetch.post(`wallets/${this.model.id}/unfreeze`, {}, { namespace: 'ledger/int/v1' });
+-            this.notifications.success('Wallet unfrozen.');
++            this.notifications.success('Carteira descongelada.');
+             this.hostRouter.refresh();
+         } catch (error) {
+             this.notifications.serverError(error);
 diff --git a/addon/extension.js b/addon/extension.js
 index 267222e8c7ff52d002b98e0cb468f396d70cbe88..e31089c6e555547d53bd0a48049e0488215da431 100644
 --- a/addon/extension.js
@@ -5880,7 +6216,7 @@ index 00d6bfb29d4ceeebabc430118cfbb5bb5fd334a3..d96048cfd935c69f6dd33df45b6b53dc
      }
  
 diff --git a/addon/models/ledger-journal.js b/addon/models/ledger-journal.js
-index f7884a009206aeafd571c7c49efb5ba166224080..a9d4a006a9b35d1de24c191229b7a2aa164ff835 100644
+index f7884a009206aeafd571c7c49efb5ba166224080..08bd4de463951c1e28d41d2f92d5377bd45d36d5 100644
 --- a/addon/models/ledger-journal.js
 +++ b/addon/models/ledger-journal.js
 @@ -24,7 +24,7 @@ export default class LedgerJournalModel extends Model {
@@ -5892,6 +6228,19 @@ index f7884a009206aeafd571c7c49efb5ba166224080..a9d4a006a9b35d1de24c191229b7a2aa
      }
  
      get type_label() {
+@@ -35,9 +35,9 @@ export default class LedgerJournalModel extends Model {
+             closing: 'Closing',
+             reversing: 'Reversing',
+             opening: 'Opening',
+-            wallet_transfer: 'Wallet Transfer',
+-            wallet_deposit: 'Wallet Deposit',
+-            wallet_withdrawal: 'Wallet Withdrawal',
++            wallet_transfer: 'Transferência entre carteiras',
++            wallet_deposit: 'Depósito em carteira',
++            wallet_withdrawal: 'Saque da carteira',
+         };
+         return labels[this.type] ?? this.type ?? null;
+     }
 diff --git a/addon/models/ledger-wallet.js b/addon/models/ledger-wallet.js
 index e6669a625951de81ff5e4f9e98ee7ffd0b78a1d9..bd88ddb0897badbfd3603dc88381a1b19eda32b1 100644
 --- a/addon/models/ledger-wallet.js
@@ -6049,11 +6398,51 @@ index 22dde227feccdc4b75fa3f15307871a2235778a9..11ba9c768ef3a0334275b988cf93413a
      }
  
      get dateRangeValue() {
+diff --git a/addon/templates/accounting/accounts/index/new.hbs b/addon/templates/accounting/accounts/index/new.hbs
+index 7db6fb99902bdaee6281dccff367bc9fe98a2be1..827199128b38e133786c91df304eda19f7cf65ed 100644
+--- a/addon/templates/accounting/accounts/index/new.hbs
++++ b/addon/templates/accounting/accounts/index/new.hbs
+@@ -1,7 +1,7 @@
+ <Layout::Resource::Panel
+     @resource={{this.account}}
+     @controller={{this}}
+-    @headerTitle="Create New Account"
++    @headerTitle="Criar nova conta"
+     @actionButtons={{this.actionButtons}}
+     @saveTask={{this.save}}
+     @onPressCancel={{transition-to "accounting.accounts.index"}}
 diff --git a/addon/templates/accounting/general-ledger.hbs b/addon/templates/accounting/general-ledger.hbs
-index 17587aa7e3b185c0bab9df71ad46d3ead8384201..99b0ebd75f1d62648b04a4e26ae09adf174f8e57 100644
+index 17587aa7e3b185c0bab9df71ad46d3ead8384201..d7d2e6dbda3fa6c9ab970554b5533e428d99b6d8 100644
 --- a/addon/templates/accounting/general-ledger.hbs
 +++ b/addon/templates/accounting/general-ledger.hbs
-@@ -37,12 +37,12 @@
+@@ -1,7 +1,7 @@
+ {{#if this.isCanvas}}
+     <Report::Frame @isLoading={{this.loadGeneralLedger.isRunning}}>
+         <:controls>
+-            <select class="ledger-statement-button ledger-statement-select" aria-label="Account type" {{on "change" this.chooseType}}>
++            <select class="ledger-statement-button ledger-statement-select" aria-label="Tipo de conta" {{on "change" this.chooseType}}>
+                 {{#each this.accountTypes as |accountType|}}
+                     <option value={{or accountType.value ""}} selected={{eq accountType.value this.type}}>{{accountType.label}}</option>
+                 {{/each}}
+@@ -10,8 +10,8 @@
+             <button
+                 type="button"
+                 class="ledger-statement-button is-icon"
+-                title={{if this.allExpanded "Collapse all" "Expand all"}}
+-                aria-label={{if this.allExpanded "Collapse all" "Expand all"}}
++                title={{if this.allExpanded "Recolher tudo" "Expandir tudo"}}
++                aria-label={{if this.allExpanded "Recolher tudo" "Expandir tudo"}}
+                 {{on "click" this.toggleExpandAll}}
+             ><FaIcon @icon={{if this.allExpanded "chevron-up" "chevron-down"}} /></button>
+         </:controls>
+@@ -31,18 +31,18 @@
+                                 <span class="ledger-statement-code">{{acct.code}}</span>
+                                 <span class="ledger-statement-muted is-capitalized">· {{acct.type}}</span>
+                             </span>
+-                            <span class="ledger-statement-muted is-amount">{{#if row.summary.entry_count}}{{row.summary.entry_count}} entries{{/if}}</span>
++                            <span class="ledger-statement-muted is-amount">{{#if row.summary.entry_count}}{{row.summary.entry_count}} lançamentos{{/if}}</span>
+                             <span class="is-amount">{{format-currency row.summary.net_balance acct.currency}}</span>
+                         </button>
                          {{#if (get this.expandedMap acct.id)}}
                              <div role="table" aria-label={{acct.name}} class="ledger-statement-table is-entries">
                                  <div role="row" class="ledger-statement-row is-head">
@@ -6112,6 +6501,24 @@ index 17587aa7e3b185c0bab9df71ad46d3ead8384201..99b0ebd75f1d62648b04a4e26ae09adf
                  class="w-52"
              />
              <div class="fleetbase-model-select fleetbase-power-select ember-model-select w-40">
+@@ -113,7 +113,7 @@
+                 @size="sm"
+                 @type="default"
+                 @icon={{if this.allExpanded "chevron-up" "chevron-down"}}
+-                @helpText={{if this.allExpanded "Collapse All" "Expand All"}}
++                @helpText={{if this.allExpanded "Recolher tudo" "Expandir tudo"}}
+                 {{on "click" this.toggleExpandAll}}
+             />
+         </div>
+@@ -145,7 +145,7 @@
+                                 </div>
+                                 <div class="flex items-center gap-6 text-right">
+                                     {{#if row.summary.entry_count}}
+-                                        <span class="text-xs ledger-muted">{{row.summary.entry_count}} entries</span>
++                                        <span class="text-xs ledger-muted">{{row.summary.entry_count}} lançamentos</span>
+                                     {{/if}}
+                                     <div class="text-sm font-semibold ledger-ink">
+                                         {{format-currency row.summary.net_balance acct.currency}}
 @@ -160,12 +160,12 @@
                                          <table class="w-full text-sm">
                                              <thead>
@@ -6160,6 +6567,32 @@ index 17587aa7e3b185c0bab9df71ad46d3ead8384201..99b0ebd75f1d62648b04a4e26ae09adf
                  </div>
              {{/if}}
          </div>
+diff --git a/addon/templates/accounting/journal/index/new.hbs b/addon/templates/accounting/journal/index/new.hbs
+index f015621d59e84c860f20865f76e4f81788ee6c53..16617fb20fa6e7ce0f207100ceb41fe20d92fa91 100644
+--- a/addon/templates/accounting/journal/index/new.hbs
++++ b/addon/templates/accounting/journal/index/new.hbs
+@@ -1,7 +1,7 @@
+ <Layout::Resource::Panel
+     @resource={{this.journalEntry}}
+     @controller={{this}}
+-    @headerTitle="Create Journal Entry"
++    @headerTitle="Criar lançamento contábil"
+     @actionButtons={{this.actionButtons}}
+     @saveTask={{this.save}}
+     @onPressCancel={{transition-to "accounting.journal.index"}}
+diff --git a/addon/templates/application.hbs b/addon/templates/application.hbs
+index bdde2b3add2dcccad9a7e1c205e91305a92ba0d4..c45aaa6a80204109e3e5ada0304c81d9dacf41d2 100644
+--- a/addon/templates/application.hbs
++++ b/addon/templates/application.hbs
+@@ -1,7 +1,7 @@
+ {{! Canvas shell: Ledger's pages are in the dock flyout (registered in extension.js), not a yielded sidebar. }}
+ {{#unless this.isCanvas}}
+     <EmberWormhole @to="sidebar-menu-items">
+-        <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder="Search Ledger..." @searchProvider={{this.searchNavigation}}>
++        <Layout::Sidebar::Navigator @items={{this.navigationItems}} @searchPlaceholder="Buscar no Financeiro..." @searchProvider={{this.searchNavigation}}>
+             <:footer as |state|>
+                 {{#each (get this.footerRegistryComponents (or state.currentParent.id "root")) as |menuItem|}}
+                     {{component (lazy-engine-component menuItem.component) params=menuItem.componentParams}}
 diff --git a/addon/templates/billing/invoice-templates/index.hbs b/addon/templates/billing/invoice-templates/index.hbs
 index 01a530d3ca328ec0513b23cc3a11ac45abac6ce5..084611f6f16d780898515e3d619b5c113c97a5de 100644
 --- a/addon/templates/billing/invoice-templates/index.hbs
@@ -6173,11 +6606,35 @@ index 01a530d3ca328ec0513b23cc3a11ac45abac6ce5..084611f6f16d780898515e3d619b5c11
      @searchQuery={{this.query}}
      @onSearch={{fn (mut this.query)}}
      @data={{@model}}
+diff --git a/addon/templates/billing/invoices/index/new.hbs b/addon/templates/billing/invoices/index/new.hbs
+index da815bd94a396f6efb74de018ee5a7ce05a39a18..5b8b1d4291b892f5bfd1c9042b16425baaba121e 100644
+--- a/addon/templates/billing/invoices/index/new.hbs
++++ b/addon/templates/billing/invoices/index/new.hbs
+@@ -26,7 +26,7 @@
+     <Layout::Resource::Panel
+         @resource={{this.invoice}}
+         @controller={{this}}
+-        @headerTitle="Create New Invoice"
++        @headerTitle="Criar nova fatura"
+         @actionButtons={{this.actionButtons}}
+         @saveTask={{this.save}}
+         @onPressCancel={{transition-to "billing.invoices.index"}}
 diff --git a/addon/templates/payments/gateways/details.hbs b/addon/templates/payments/gateways/details.hbs
-index 5b9e4051f9eb4e24b1aa4b2e23e13679b892cf93..095b8038c5e4ae0682b9a2c64876917f33022618 100644
+index 5b9e4051f9eb4e24b1aa4b2e23e13679b892cf93..2aa8db1ec914e60178c2a6c157bc535e620286f8 100644
 --- a/addon/templates/payments/gateways/details.hbs
 +++ b/addon/templates/payments/gateways/details.hbs
-@@ -28,13 +28,13 @@
+@@ -20,21 +20,21 @@
+                             {{/if}}
+                         </div>
+                         <div class="mt-2 flex flex-wrap gap-2 text-xs ledger-muted">
+-                            <span>Webhook: {{if @model.webhook_url "configured" "not registered"}}</span>
+-                            <span>Created: {{n-a @model.createdAtShort}}</span>
+-                            <span>Updated: {{n-a @model.updatedAtShort}}</span>
++                            <span>Webhook: {{if @model.webhook_url "configurado" "não registrado"}}</span>
++                            <span>Criado em: {{n-a @model.createdAtShort}}</span>
++                            <span>Atualizado em: {{n-a @model.updatedAtShort}}</span>
+                         </div>
+                     </div>
                  </div>
  
                  <div class="flex flex-shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap">
@@ -6196,7 +6653,7 @@ index 5b9e4051f9eb4e24b1aa4b2e23e13679b892cf93..095b8038c5e4ae0682b9a2c64876917f
                      <LinkTo
                          @route={{tab.route}}
 diff --git a/addon/templates/payments/gateways/edit.hbs b/addon/templates/payments/gateways/edit.hbs
-index f793c20af2032da6abcc4b252c446cf7f738f87c..69ef47cb41e47e78e0d55ad6330c6aa26db23954 100644
+index f793c20af2032da6abcc4b252c446cf7f738f87c..38c7bde6effb75ab557213b95f568c8a0d802aa4 100644
 --- a/addon/templates/payments/gateways/edit.hbs
 +++ b/addon/templates/payments/gateways/edit.hbs
 @@ -2,13 +2,13 @@
@@ -6218,8 +6675,17 @@ index f793c20af2032da6abcc4b252c446cf7f738f87c..69ef47cb41e47e78e0d55ad6330c6aa2
              </div>
          </div>
      </section>
+@@ -16,7 +16,7 @@
+     <Gateway::Form
+         @controller={{this}}
+         @resource={{@model}}
+-        @saveLabel="Save Gateway"
++        @saveLabel="Salvar gateway"
+         @footerHelp="Changes affect future invoice checkout, refunds, webhook routing, and diagnostics."
+         @isSaving={{this.save.isRunning}}
+         @onCancel={{this.cancel}}
 diff --git a/addon/templates/payments/gateways/new.hbs b/addon/templates/payments/gateways/new.hbs
-index e636110f7cb8681209f3455682485768f87906db..c5c8bafdb203bcd678a3c5bf50f55468b931c5b9 100644
+index e636110f7cb8681209f3455682485768f87906db..c4b27d592eba9feff0964eba05a04097faccbbb1 100644
 --- a/addon/templates/payments/gateways/new.hbs
 +++ b/addon/templates/payments/gateways/new.hbs
 @@ -2,11 +2,11 @@
@@ -6238,6 +6704,28 @@ index e636110f7cb8681209f3455682485768f87906db..c5c8bafdb203bcd678a3c5bf50f55468
          </div>
      </section>
  
+@@ -15,7 +15,7 @@
+         @resource={{this.gateway}}
+         @initialDriverCode={{this.driver}}
+         @saveLabel="Create Gateway"
+-        @footerHelp="After saving, open diagnostics to test credentials, register webhooks, and create a test order."
++        @footerHelp="Após salvar, abra os diagnósticos para testar credenciais, registrar webhooks e criar um pedido de teste."
+         @isSaving={{this.save.isRunning}}
+         @onCancel={{this.cancel}}
+         @onSave={{perform this.save this.gateway}}
+diff --git a/addon/templates/payments/wallets/index/new.hbs b/addon/templates/payments/wallets/index/new.hbs
+index 000ff24c87d58e21e62e0d2492dc245e24055ba7..3323cb2bae1c7bb4360dd76a620ba69ad2d96840 100644
+--- a/addon/templates/payments/wallets/index/new.hbs
++++ b/addon/templates/payments/wallets/index/new.hbs
+@@ -1,7 +1,7 @@
+ <Layout::Resource::Panel
+     @resource={{this.wallet}}
+     @controller={{this}}
+-    @headerTitle="Create New Wallet"
++    @headerTitle="Criar nova carteira"
+     @actionButtons={{this.actionButtons}}
+     @saveTask={{this.save}}
+     @onPressCancel={{transition-to "payments.wallets.index"}}
 diff --git a/addon/templates/reports/ar-aging.hbs b/addon/templates/reports/ar-aging.hbs
 index 3a36a9aa0ef5e177ee6f1fe3c269079cb6610819..4f206c3fce02a37c0560e7757826591894ffdab7 100644
 --- a/addon/templates/reports/ar-aging.hbs
@@ -6470,7 +6958,7 @@ index bc9af0e080c0038972289f773c26bdaa05a02fb5..793d8736e6588ece969dc95ed57e2260
              {{/if}}
          </div>
 diff --git a/addon/templates/reports/cash-flow.hbs b/addon/templates/reports/cash-flow.hbs
-index bbf3b6456edd95726613910bd2000fd75dddcd5c..99250d98660eec07e251d710ce6e2a5e38fcb83a 100644
+index bbf3b6456edd95726613910bd2000fd75dddcd5c..28a41f3689ceab919449e1c90d53dd9e6e868037 100644
 --- a/addon/templates/reports/cash-flow.hbs
 +++ b/addon/templates/reports/cash-flow.hbs
 @@ -5,10 +5,10 @@
@@ -6487,7 +6975,7 @@ index bbf3b6456edd95726613910bd2000fd75dddcd5c..99250d98660eec07e251d710ce6e2a5e
                      </div>
                      {{#each
                          (array
-@@ -26,7 +26,7 @@
+@@ -26,25 +26,25 @@
                                  <span role="cell" class="is-amount {{if (lt item.net 0) 'is-bad'}}">{{format-currency item.net (or item.currency this.companyCurrency)}}</span>
                              </div>
                          {{else}}
@@ -6495,8 +6983,9 @@ index bbf3b6456edd95726613910bd2000fd75dddcd5c..99250d98660eec07e251d710ce6e2a5e
 +                            <div role="row" class="ledger-statement-row is-line is-empty"><span role="cell">Sem {{lowercase section.label}}</span></div>
                          {{/each}}
                          <div role="row" class="ledger-statement-row is-subtotal">
-                             <span role="rowheader">Net {{lowercase section.label}}</span>
-@@ -34,17 +34,17 @@
+-                            <span role="rowheader">Net {{lowercase section.label}}</span>
++                            <span role="rowheader">Líquido: {{lowercase section.label}}</span>
+                             <span role="cell" class="is-amount">{{format-currency section.total this.companyCurrency}}</span>
                          </div>
                      {{/each}}
                      <div role="row" class="ledger-statement-row is-total">
@@ -6606,7 +7095,7 @@ index bbf3b6456edd95726613910bd2000fd75dddcd5c..99250d98660eec07e251d710ce6e2a5e
              {{/if}}
          </div>
 diff --git a/addon/templates/reports/income-statement.hbs b/addon/templates/reports/income-statement.hbs
-index 4b80df949e9c3c903c445b2d5a5f8ccda0a67882..7f06640d9343bb22177aaeb82e85471de67a1ef7 100644
+index 4b80df949e9c3c903c445b2d5a5f8ccda0a67882..73e6bcf1bb895518820e87af3f83d168184025f1 100644
 --- a/addon/templates/reports/income-statement.hbs
 +++ b/addon/templates/reports/income-statement.hbs
 @@ -2,7 +2,7 @@
@@ -6631,7 +7120,7 @@ index 4b80df949e9c3c903c445b2d5a5f8ccda0a67882..7f06640d9343bb22177aaeb82e85471d
          </div>
      </Layout::Section::Header>
      <Layout::Section::Body class="overflow-y-auto h-full">
-@@ -23,7 +23,7 @@
+@@ -23,18 +23,18 @@
              {{else if this.data}}
                  <div class="flex items-center justify-between mb-6">
                      <div>
@@ -6640,7 +7129,11 @@ index 4b80df949e9c3c903c445b2d5a5f8ccda0a67882..7f06640d9343bb22177aaeb82e85471d
                          {{#if this.data.period}}
                              <p class="text-sm ledger-muted mt-0.5">{{this.data.period}}</p>
                          {{/if}}
-@@ -34,7 +34,7 @@
+                     </div>
+-                    <Badge @color={{if this.data.profitable "green" "red"}}>{{if this.data.profitable "Profitable" "Net Loss"}}</Badge>
++                    <Badge @color={{if this.data.profitable "green" "red"}}>{{if this.data.profitable "Lucrativo" "Prejuízo líquido"}}</Badge>
+                 </div>
+ 
                  {{! Revenue }}
                  <div class="mb-6 border ledger-line rounded-lg overflow-hidden">
                      <div class="ledger-subtle px-4 py-2 border-b ledger-line">
@@ -6735,10 +7228,17 @@ index 3cb3fb83303668040f0be9af927dd44c2c8448c6..10b5fa18f2cb9b17bf07162b182ef68c
          {{/if}}
      </div>
 diff --git a/addon/templates/reports/trial-balance.hbs b/addon/templates/reports/trial-balance.hbs
-index b95a18f8e52fa93c83ba6a21b4fe6dffc43bd1c3..436f3a25b02d836a835d7daf96cc9476e2c40c32 100644
+index b95a18f8e52fa93c83ba6a21b4fe6dffc43bd1c3..17597e8cdbb5f7d4dbadea3395270ed7f3c7a73d 100644
 --- a/addon/templates/reports/trial-balance.hbs
 +++ b/addon/templates/reports/trial-balance.hbs
-@@ -8,12 +8,12 @@
+@@ -2,18 +2,18 @@
+     <Report::Frame @currency={{this.companyCurrency}} @isLoading={{this.loadReport.isRunning}}>
+         <:controls>
+             {{#if this.data}}
+-                <span class="ledger-statement-pill {{if this.data.balanced 'is-ok' 'is-bad'}}">{{if this.data.balanced "Balanced" "Unbalanced"}}</span>
++                <span class="ledger-statement-pill {{if this.data.balanced 'is-ok' 'is-bad'}}">{{if this.data.balanced "Equilibrado" "Desequilibrado"}}</span>
+             {{/if}}
+             <Report::Period @mode="as-of" @day={{this.as_of}} @preset={{this.asOfPreset}} @onChoose={{this.chooseAsOf}} />
          </:controls>
          <:default>
              {{#if this.data}}
@@ -6795,7 +7295,7 @@ index b95a18f8e52fa93c83ba6a21b4fe6dffc43bd1c3..436f3a25b02d836a835d7daf96cc9476
          </div>
      </Layout::Section::Header>
      <Layout::Section::Body class="overflow-y-auto h-full">
-@@ -58,9 +58,9 @@
+@@ -58,23 +58,23 @@
              {{else if this.data}}
                  <div class="flex items-center justify-between mb-6">
                      <div>
@@ -6806,8 +7306,11 @@ index b95a18f8e52fa93c83ba6a21b4fe6dffc43bd1c3..436f3a25b02d836a835d7daf96cc9476
 +                            <p class="text-sm ledger-muted mt-0.5">Em {{format-date-fns this.data.as_of_date "dd/MM/yyyy"}}</p>
                          {{/if}}
                      </div>
-                     <Badge @color={{if this.data.balanced "green" "red"}}>{{if this.data.balanced "Balanced" "Unbalanced"}}</Badge>
-@@ -70,11 +70,11 @@
+-                    <Badge @color={{if this.data.balanced "green" "red"}}>{{if this.data.balanced "Balanced" "Unbalanced"}}</Badge>
++                    <Badge @color={{if this.data.balanced "green" "red"}}>{{if this.data.balanced "Equilibrado" "Desequilibrado"}}</Badge>
+                 </div>
+ 
+                 <div class="border ledger-line rounded-lg overflow-hidden">
                      <table class="w-full text-sm overflow-hidden">
                          <thead>
                              <tr class="ledger-subtle border-b ledger-line">
@@ -6849,7 +7352,7 @@ index b95a18f8e52fa93c83ba6a21b4fe6dffc43bd1c3..436f3a25b02d836a835d7daf96cc9476
              {{/if}}
          </div>
 diff --git a/addon/templates/reports/wallet-summary.hbs b/addon/templates/reports/wallet-summary.hbs
-index 9b8f566385a4f612d2907e23c9b592f31e254cae..851918ce4decc21f866e76da24419fa941d7d52d 100644
+index 9b8f566385a4f612d2907e23c9b592f31e254cae..7c27346b119a7bb620157eee583622a13af362d5 100644
 --- a/addon/templates/reports/wallet-summary.hbs
 +++ b/addon/templates/reports/wallet-summary.hbs
 @@ -5,11 +5,11 @@
@@ -6894,7 +7397,7 @@ index 9b8f566385a4f612d2907e23c9b592f31e254cae..851918ce4decc21f866e76da24419fa9
                          </div>
                          {{#each this.periodStats as |stat|}}
                              <div role="row" class="ledger-statement-row is-line is-flat">
-@@ -45,12 +45,12 @@
+@@ -45,17 +45,17 @@
                  {{/if}}
  
                  {{#if this.data.top_wallets}}
@@ -6912,6 +7415,12 @@ index 9b8f566385a4f612d2907e23c9b592f31e254cae..851918ce4decc21f866e76da24419fa9
                          </div>
                          {{#each this.data.top_wallets as |wallet|}}
                              <div role="row" class="ledger-statement-row is-line is-flat">
+                                 <span role="rowheader" class="ledger-statement-account">{{or wallet.subject.name "—"}}</span>
+-                                <span role="cell" class="ledger-statement-muted is-capitalized">{{or wallet.type "wallet"}}</span>
++                                <span role="cell" class="ledger-statement-muted is-capitalized">{{or wallet.type "carteira"}}</span>
+                                 <span role="cell" class="ledger-statement-account ledger-statement-mono ledger-statement-muted">{{or wallet.wallet_public_id wallet.name "—"}}</span>
+                                 <span role="cell" class="is-amount">{{format-currency wallet.balance (or wallet.currency this.companyCurrency)}}</span>
+                             </div>
 @@ -63,12 +63,12 @@
                      </div>
                  {{/if}}
@@ -7032,7 +7541,15 @@ index 9b8f566385a4f612d2907e23c9b592f31e254cae..851918ce4decc21f866e76da24419fa9
                                  </tr>
                              </thead>
                              <tbody>
-@@ -198,7 +198,7 @@
+@@ -191,14 +191,14 @@
+                                         <td class="px-4 py-2 font-mono text-xs ledger-muted">{{or wallet.wallet_public_id wallet.name "—"}}</td>
+                                         <td class="px-4 py-2 ledger-ink">{{or wallet.subject.name "—"}}</td>
+                                         <td class="px-4 py-2">
+-                                            <Badge @color="blue">{{or wallet.type "wallet"}}</Badge>
++                                            <Badge @color="blue">{{or wallet.type "carteira"}}</Badge>
+                                         </td>
+                                         <td class="px-4 py-2 text-right font-medium ledger-ink">
+                                             {{format-currency wallet.balance (or wallet.currency this.companyCurrency)}}
                                          </td>
                                      </tr>
                                  {{else}}
@@ -7103,7 +7620,7 @@ index 82a052068784d3f33278e00e2324185e949aa74b..2915681d8de03456606a45836999c5cb
  export const MENU_SECTIONS = ['billing', 'payments', 'accounting', 'reports', 'settings'];
  
 diff --git a/addon/utils/invoice-state.js b/addon/utils/invoice-state.js
-index 127939901a72f53fdca56e8fa2f3c3e82fc6fc09..8d0df12ddb05063c35e06cdd8233852118108db6 100644
+index 127939901a72f53fdca56e8fa2f3c3e82fc6fc09..a1b9d0ee2915d37e88da66757d8a326420be7d22 100644
 --- a/addon/utils/invoice-state.js
 +++ b/addon/utils/invoice-state.js
 @@ -6,20 +6,20 @@ const CLOSED_STATUSES = ['paid', 'credited', 'refunded', 'refund_pending', 'part
@@ -7117,6 +7634,13 @@ index 127939901a72f53fdca56e8fa2f3c3e82fc6fc09..8d0df12ddb05063c35e06cdd82338521
 -    overdue: 'Overdue',
 -    paid: 'Paid',
 -    credited: 'Credited',
+-    partial_refund_pending: 'Part refund pending',
+-    refund_pending: 'Refund pending',
+-    refunded: 'Refunded',
+-    void: 'Void',
+-    voided: 'Void',
+-    cancelled: 'Cancelled',
+-    canceled: 'Cancelled',
 +    draft: 'Rascunho',
 +    sent: 'Enviado',
 +    viewed: 'Visto',
@@ -7124,13 +7648,7 @@ index 127939901a72f53fdca56e8fa2f3c3e82fc6fc09..8d0df12ddb05063c35e06cdd82338521
 +    overdue: 'Atrasado',
 +    paid: 'Pago',
 +    credited: 'Creditado',
-     partial_refund_pending: 'Part refund pending',
--    refund_pending: 'Refund pending',
--    refunded: 'Refunded',
--    void: 'Void',
--    voided: 'Void',
--    cancelled: 'Cancelled',
--    canceled: 'Cancelled',
++    partial_refund_pending: 'Reembolso parcial pendente',
 +    refund_pending: 'Reembolso pendente',
 +    refunded: 'Reembolsado',
 +    void: 'Vazio',
@@ -7140,7 +7658,28 @@ index 127939901a72f53fdca56e8fa2f3c3e82fc6fc09..8d0df12ddb05063c35e06cdd82338521
  };
  const TONES = { sent: 'info', viewed: 'info', partial: 'warn', partial_refund_pending: 'warn', refund_pending: 'warn', paid: 'ok', overdue: 'critical' };
  
-@@ -166,10 +166,10 @@ export function invoiceSteps(invoice, { money = (cents) => String(cents), now =
+@@ -105,7 +105,7 @@ export function dueLine(invoice, now = new Date()) {
+ }
+ 
+ export function lateWords(days) {
+-    return `${days} ${days === 1 ? 'day' : 'days'} late`;
++    return `${days} ${days === 1 ? 'dia' : 'dias'} em atraso`;
+ }
+ 
+ /** Money received, or a credit against it: the lines can no longer change underneath it. */
+@@ -156,20 +156,20 @@ export function invoiceSteps(invoice, { money = (cents) => String(cents), now =
+     const isViewed = Boolean(invoice?.viewed_at) || status === 'viewed';
+     const due = shortDate(invoice?.due_date, now);
+ 
+-    let last = { state: 'next', note: isSent && due && !stopped ? `Due ${due}` : null };
++    let last = { state: 'next', note: isSent && due && !stopped ? `Vencimento ${due}` : null };
+     if (isSettled) {
+         last = { state: 'done', note: shortDate(invoice?.paid_at, now) };
+     } else if (late) {
+         last = { state: 'late', note: lateWords(late) };
+     } else if (paid > 0) {
+-        last = { state: 'now', note: `${money(paid)} so far` };
++        last = { state: 'now', note: `${money(paid)} até agora` };
      }
  
      const steps = [
@@ -7164,7 +7703,7 @@ index 127939901a72f53fdca56e8fa2f3c3e82fc6fc09..8d0df12ddb05063c35e06cdd82338521
  export function taxLabel(items) {
      const rates = [...new Set(items.map((item) => Number(item.tax_rate) || 0).filter(Boolean))];
 -    return rates.length === 1 ? `Tax ${rates[0]}%` : 'Tax';
-+    return rates.length === 1 ? `Tax ${rates[0]}%` : 'Imposto';
++    return rates.length === 1 ? `Imposto ${rates[0]}%` : 'Imposto';
  }
  
  /** "Bank transfer" for `bank_transfer`. */
