@@ -6,11 +6,18 @@
 // Fleetbase e o roteador público OSRM. Roda sobre o `dist` depois do build e
 // antes da precompressão; falha se sobrar qualquer host proibido.
 //
+// P3.0.3: (1) recalcula os `integrity` (SRI) de dist/index.html depois de
+// reescrever vendor/chunks/console — o build gera os hashes antes desta passagem
+// e o Chromium recusava os scripts com "Failed to find a valid digest in the
+// 'integrity' attribute"; (2) protege a atribuição/copyright aprovados (que
+// citam "Fleetbase" por nome) da troca geral de marca `\bFleetbase\b`.
+//
 // Uso:
 //   node scripts/sanitize-dist-hosts.mjs <dist>
 
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { extname, join, relative, resolve } from 'node:path';
+import { extname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
@@ -43,6 +50,38 @@ const REPLACEMENTS = [
     [/\bFleetbase\b/g, 'Expedicao'],
 ];
 
+// Frases legais aprovadas (AC-08) que citam o fornecedor por nome. A troca geral
+// `\bFleetbase\b -> Expedicao` não pode atingi-las; o mask/unmask abaixo as
+// preserva byte a byte em qualquer arquivo do dist.
+export const LEGAL_PROTECTED = [
+    'Derivado de Fleetbase/Fleet-Ops (copyright Fleetbase Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Fleetbase.',
+    'Fleetbase/Fleet-Ops',
+    'Fleetbase Pte Ltd.',
+    'pela Fleetbase.',
+];
+
+const LEGAL_PLACEHOLDER = (index) => `__NEXUS_LEGAL_KEEP_${index}__`;
+
+function maskLegalText(text) {
+    let next = text;
+    for (let index = 0; index < LEGAL_PROTECTED.length; index += 1) {
+        const phrase = LEGAL_PROTECTED[index];
+        if (!next.includes(phrase)) {
+            continue;
+        }
+        next = next.split(phrase).join(LEGAL_PLACEHOLDER(index));
+    }
+    return next;
+}
+
+function unmaskLegalText(text) {
+    let next = text;
+    for (let index = 0; index < LEGAL_PROTECTED.length; index += 1) {
+        next = next.split(LEGAL_PLACEHOLDER(index)).join(LEGAL_PROTECTED[index]);
+    }
+    return next;
+}
+
 const FORBIDDEN = /flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates\/status|ember_simple_auth-session/i;
 
 function walk(dir) {
@@ -50,6 +89,82 @@ function walk(dir) {
     return readdirSync(dir, { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile() && TEXT_EXTENSIONS.has(extname(entry.name).toLowerCase()))
         .map((entry) => join(entry.parentPath, entry.name));
+}
+
+const INTEGRITY_ALGORITHMS = ['sha256', 'sha384', 'sha512'];
+
+function sriDigest(file, algorithms) {
+    const content = readFileSync(file);
+    return algorithms.map((algorithm) => `${algorithm}-${createHash(algorithm).update(content).digest('base64')}`).join(' ');
+}
+
+function parseAttributes(tag) {
+    const attributes = {};
+    const attribute = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*"([^"]*)"/g;
+    let match;
+    while ((match = attribute.exec(tag))) {
+        attributes[match[1].toLowerCase()] = match[2];
+    }
+    return attributes;
+}
+
+/**
+ * Recalcula os `integrity` de dist/index.html com o conteúdo final dos arquivos
+ * (depois do sanitize). Mantém os algoritmos que o build já usava no atributo;
+ * atributos vazios (`integrity=""`) ficam intocados; URL local ausente reprova.
+ *
+ * @returns {{checked: number, updated: number}}
+ */
+export function recomputeIntegrity(dist) {
+    dist = resolve(dist);
+    const indexPath = join(dist, 'index.html');
+    const html = readFileSync(indexPath, 'utf8');
+    let checked = 0;
+    let updated = 0;
+
+    const next = html.replace(/<(script|link)\b[^>]*>/gi, (tag) => {
+        const attributes = parseAttributes(tag);
+        if (!('integrity' in attributes) || attributes.integrity.trim() === '') {
+            return tag;
+        }
+        const rawUrl = attributes.src || attributes.href;
+        if (!rawUrl || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(rawUrl)) {
+            return tag;
+        }
+        const cleanUrl = rawUrl.replace(/[?#].*$/, '');
+        let urlPath;
+        try {
+            urlPath = decodeURIComponent(cleanUrl);
+        } catch {
+            urlPath = cleanUrl;
+        }
+        const filePath = urlPath.startsWith('/') ? join(dist, urlPath.slice(1)) : resolve(dist, urlPath);
+        if (filePath !== dist && !filePath.startsWith(dist + sep)) {
+            throw new Error(`index.html: integrity para caminho fora do dist: ${rawUrl}`);
+        }
+        if (!existsSync(filePath) || !statSync(filePath).isFile()) {
+            throw new Error(`index.html: integrity aponta para arquivo ausente no dist: ${rawUrl}`);
+        }
+        checked += 1;
+        const declared = attributes.integrity
+            .trim()
+            .split(/\s+/)
+            .map((token) => token.split('-', 1)[0].toLowerCase())
+            .filter((algorithm) => INTEGRITY_ALGORITHMS.includes(algorithm));
+        const algorithms = declared.length ? [...new Set(declared)] : ['sha256', 'sha512'];
+        const value = sriDigest(filePath, algorithms);
+        if (value === attributes.integrity.trim()) {
+            return tag;
+        }
+        updated += 1;
+        return tag.replace(/(\bintegrity\s*=\s*")([^"]*)(")/i, (_all, start, _previous, end) => `${start}${value}${end}`);
+    });
+
+    if (next !== html) {
+        writeFileSync(indexPath, next);
+    }
+
+    return { checked, updated };
 }
 
 export function sanitizeDistHosts(dist) {
@@ -64,13 +179,14 @@ export function sanitizeDistHosts(dist) {
 
     for (const file of walk(dist)) {
         const original = readFileSync(file, 'utf8');
-        let next = original;
+        let next = maskLegalText(original);
         for (const [pattern, replacement] of REPLACEMENTS) {
             next = next.replace(pattern, () => {
                 replacements += 1;
                 return replacement;
             });
         }
+        next = unmaskLegalText(next);
         if (next !== original) {
             writeFileSync(file, next);
             filesChanged += 1;
@@ -83,7 +199,9 @@ export function sanitizeDistHosts(dist) {
         }
     }
 
-    return { filesChanged, replacements, remaining };
+    const integrity = recomputeIntegrity(dist);
+
+    return { filesChanged, replacements, remaining, integrity };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -99,7 +217,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
             for (const file of result.remaining.slice(0, 20)) console.error(`  - ${file}`);
             process.exit(1);
         }
-        console.log(`sanitize-dist-hosts OK: ${result.filesChanged} arquivo(s), ${result.replacements} ocorrência(s) removida(s)`);
+        console.log(
+            `sanitize-dist-hosts OK: ${result.filesChanged} arquivo(s), ${result.replacements} ocorrência(s) removida(s), ${result.integrity.updated} integrity recalculado(s) de ${result.integrity.checked}`
+        );
     } catch (error) {
         console.error(`sanitize-dist-hosts FALHOU: ${error.message}`);
         process.exit(1);

@@ -269,6 +269,10 @@ jobs:
         working-directory: console
         run: pnpm install --frozen-lockfile --ignore-scripts
 
+      - name: Self-test dos fixes de boot/SRI/atribuição (node:test)
+        working-directory: console
+        run: node --test tests/node/sanitize-dist-hosts.test.mjs tests/node/initializers-contract.test.mjs
+
       - name: Build de produção do console (sem runtime config hospedado)
         working-directory: console
         env:
@@ -287,6 +291,17 @@ jobs:
           ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates/status|ember_simple_auth-session' dist
           test -f dist/assets/nexus-boot-screen-*.css
           ! grep -RInE '<script[^>]*>[^<]|<style[^>]*>' dist/index.html
+
+      - name: Instalar playwright-core para o smoke de boot (usa o Chrome do runner)
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw"
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright-core@1.49.1
+
+      - name: Smoke de boot do console no Chromium headless (artifact real)
+        working-directory: console
+        env:
+          PW_MODULE_DIR: ${{ runner.temp }}/pw/node_modules
+        run: node scripts/smoke-console-boot.mjs dist
 
       - name: Gerar SBOM CycloneDX do console (PR e main)
         working-directory: console
