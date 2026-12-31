@@ -1,3 +1,4 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P3.2, ver MODIFICATIONS.md). */
 /**
  * The 2FA methods a user can pick.
  *
@@ -10,15 +11,15 @@
  */
 export default function getTwoFaMethods({ includeAuthenticatorApp = false } = {}) {
     const methods = [
-        { key: 'sms', name: 'SMS', description: 'Receive a unique code via SMS' },
-        { key: 'email', name: 'Email', description: 'Receive a unique code via Email' },
+        { key: 'sms', name: 'SMS', description: 'Receber um código único por SMS' },
+        { key: 'email', name: 'E-mail', description: 'Receber um código único por e-mail' },
     ];
 
     if (includeAuthenticatorApp) {
         methods.unshift({
             key: 'authenticator_app',
-            name: 'Authenticator App',
-            description: 'Get codes from an app like Authy, 1Password, Microsoft Authenticator, or Google Authenticator',
+            name: 'Aplicativo autenticador',
+            description: 'Gerar códigos em um aplicativo como Authy, 1Password, Microsoft Authenticator ou Google Authenticator',
             recommended: true,
         });
     }

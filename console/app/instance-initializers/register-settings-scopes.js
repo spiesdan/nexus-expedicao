@@ -92,7 +92,6 @@ export function initialize(appInstance) {
         },
         pages: () => [
             { id: 'organization', title: intl.t('common.organization'), route: 'console.settings.index', icon: 'building' },
-            { id: 'two-fa', title: intl.t('common.two-factor'), route: 'console.settings.two-fa', icon: 'shield-halved' },
             { id: 'auth', title: intl.t('common.authentication'), route: 'console.settings.auth', icon: 'key' },
             { id: 'notifications', title: intl.t('common.notifications'), route: 'console.settings.notifications', icon: 'bell' },
             ...registryPages(appInstance, 'console:settings', 'console.settings.virtual'),
@@ -105,27 +104,13 @@ export function initialize(appInstance) {
         },
         pages: () => [
             { id: 'profile', title: intl.t('common.profile'), route: 'console.account.index', icon: 'user' },
-            { id: 'auth', title: 'Sign-in & security', route: 'console.account.auth', icon: 'key' },
-            { id: 'organizations', title: 'Organizations', route: 'console.account.organizations', icon: 'building' },
+            { id: 'auth', title: intl.t('console.account-auth.page-title'), route: 'console.account.auth', icon: 'key' },
             ...registryPages(appInstance, 'console:account', 'console.account.virtual'),
         ],
     });
 
-    registerSettingsScope('console.admin', {
-        title: 'System admin',
-        heading: 'System admin',
-        // Each page (and each section an extension adds to one) reports its own edits to the settings bar with `Settings::Draft`.
-        reportsDrafts: true,
-        // Looked up on render, like the menu service above; badges (Overview's, the scheduler's) are tracked there.
-        pages: () => {
-            const navigation = appInstance.lookup('service:admin-navigation');
-            return [
-                ...navigation.groups.flatMap((group) => group.pages.map((page) => adminPage(page, group.title ?? null))),
-                ...navigation.extensions.flatMap((extension) => extension.pages.map((page) => adminPage(page, extension.title))),
-            ];
-        },
-    });
-    registerWindowDocs('console.admin', adminDocsFor);
+    // P3.2 (segurança): o escopo admin e o registro de rotas admin/2FA/orgs saíram do
+    // console (o BFF é a autoridade); ficam apenas os escopos de conta e configurações.
 }
 
 export default {

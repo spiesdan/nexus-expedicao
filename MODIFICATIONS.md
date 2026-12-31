@@ -12,9 +12,19 @@ segurança já aprovado (admin/2FA/orgs). Sem tokens de layout/fonte/raio/tipogr
 componentes próprios, sem tela "Sobre e licenças" nova.
 
 **Arquivos (diff real vs `main` c6d56106):**
-- Tradução PT-BR: `console/translations/pt-br.yaml` (1041 chaves; cobre as 977 do `en-us.yaml` + 64 de
-  apoio, 0 faltando), `console/lib/locale-files/index.js` (pt-br e en-us no bundle), `console/app/routes/application.js`
-  (locale padrão `pt-BR`), textos fixos traduzidos em `console/app/templates/console/{account.hbs,account/index.hbs,account/auth.hbs,settings/auth.hbs,settings/index.hbs,settings/notifications.hbs}`.
+- Tradução PT-BR: `console/translations/pt-br.yaml` (5.575 chaves no catálogo do app; **0 chaves sem
+  pt-BR no bundle efetivo** contra as 7.810 do `en-US` — suplementa as 4.493 chaves ausentes dos engines
+  `@fleetbase/fleetops-engine`, `@fleetbase/iam-engine`, `@fleetbase/ledger-engine`, `valhalla`/`vroom`,
+  preservando as existentes e neutralizando nomes do fornecedor em 15 valores herdados; 0 valores vazios),
+  `console/lib/locale-files/index.js` (pt-br e en-us no bundle; o app só opera em pt-BR), `console/app/routes/application.js`
+  (locale fixo `pt-BR`, ignora preferência legada en-US), `console/app/services/language.js` (novo: seletor
+  oferece só pt-BR, sem `/lookup/countries` e sem trocar para en-US) e `console/app/components/layout/auth-shell/locale.js`
+  (opção única "Português (Brasil)", sem hint em inglês), textos fixos traduzidos em
+  `console/app/templates/console/{account.hbs,account/index.hbs,account/auth.hbs,settings/auth.hbs,settings/index.hbs,settings/notifications.hbs}`.
+- Textos hardcoded ativos traduzidos (PT-BR, chaves novas em `en-us.yaml`/`pt-br.yaml`): `console/app/components/two-fa-settings.hbs`,
+  `console/app/components/modals/authenticator-app.{hbs,js}`, `console/app/components/modals/leave-organization.hbs`,
+  `console/app/controllers/console/account/auth.js` (notificações/erros), `console/app/utils/get-two-fa-methods.js`
+  (métodos 2FA) e os modais `create-dashboard.hbs`, `edit-organization.hbs`, `validate-password.{hbs,js}`.
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,
@@ -41,6 +51,14 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   nem `settings.two-fa`; `router.map.js` também remove `install`, `onboard`, `invite`, `oauth`/`oauth-callback` e
   `portal-login`. Ficam só `auth.login`, `console.home/notifications`, `account`/`settings` virtuais e a página
   pública `/~/...`; `/source`, `/licenses` e `/legal/*` são páginas do Nexus fora do console.
+- Escopos de Configurações (`console/app/instance-initializers/register-settings-scopes.js`): removidos
+  `console.settings.two-fa`, `console.account.organizations` e o escopo/`registerWindowDocs` de `console.admin`;
+  o item de conta usa `console.account-auth.page-title` (PT-BR).
+- Bundle/chunk admin (O1): `console/lib/admin-file/index.js` deixa de gerar `assets/@fleetbase/console-admin-*.js`
+  e `<meta name="fleetbase:admin">`; em produção os componentes de `console/app/components/admin` saem do bundle
+  do console (em dev/testes continuam como antes).
+- Link legal literal restaurado: "Sobre e licenças" (`/licenses`) em `console/app/index.html` e
+  `console/app/components/layout/auth-shell.hbs` (igual ao baseline P3.0.3).
 - `MODIFICATIONS.md` (esta entrada).
 
 **Fora do diff:** boot/SRI (PR #17, `c6d56106`); rota `/sobre-e-licencas`; tokens/ícones/componentes do escopo anterior.
