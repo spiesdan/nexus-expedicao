@@ -176,8 +176,8 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
         assert.deepEqual(this.posted, [{ path: 'auth/verify-email', payload: { token: 'tok', code: '123456', email: 'ron@fleetbase.io', authenticate: true } }]);
         assert.deepEqual(this.owner.lookup('service:session').authenticated, ['auth-token']);
         assert.deepEqual(this.transitions, ['console']);
-        assert.deepEqual(this.notifications().successes, ['Email successfully verified!']);
-        assert.deepEqual(this.notifications().infos, ['Welcome to Fleetbase']);
+        assert.deepEqual(this.notifications().successes, [controller.intl.t('auth.verification.email-verified')]);
+        assert.deepEqual(this.notifications().infos, [controller.intl.t('auth.verification.welcome', { name: controller.intl.t('app.name') })]);
     });
 
     test('verifyCode sends the user to login when no token comes back', async function (assert) {
@@ -222,7 +222,7 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
 
         const { name, options } = this.owner.lookup('service:modals-manager').shown[0];
         assert.strictEqual(name, 'modals/verify-by-sms');
-        assert.strictEqual(options.title, 'Verify Account by Phone');
+        assert.strictEqual(options.title, controller.intl.t('auth.verification.verify-phone-title'));
         assert.strictEqual(options.phone, controller.currentUser.phone);
 
         const modal = this.modal({ phone: '+15550001111' });
@@ -230,7 +230,7 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
 
         assert.deepEqual(this.posted.at(-1), { path: 'onboard/send-verification-sms', payload: { phone: '+15550001111', session: 'session-token' } });
         assert.deepEqual(modal.calls, ['startLoading', 'done']);
-        assert.deepEqual(this.notifications().successes, ['Verification code SMS sent!']);
+        assert.deepEqual(this.notifications().successes, [controller.intl.t('auth.verification.sms-sent')]);
     });
 
     test('confirming the sms modal without a number reports it', async function (assert) {
@@ -239,7 +239,7 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
 
         await this.owner.lookup('service:modals-manager').shown[0].options.confirm(this.modal({ phone: '' }));
 
-        assert.deepEqual(this.notifications().errors, ['No phone number provided.']);
+        assert.deepEqual(this.notifications().errors, [controller.intl.t('auth.verification.no-phone')]);
     });
 
     test('a failed sms send leaves the modal open', async function (assert) {
@@ -270,7 +270,7 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
 
         assert.deepEqual(this.posted.at(-1), { path: 'onboard/send-verification-email', payload: { email: 'ron@fleetbase.io', session: 'session-token' } });
         assert.deepEqual(modal.calls, ['startLoading', 'done']);
-        assert.deepEqual(this.notifications().successes, ['Verification code email sent!']);
+        assert.deepEqual(this.notifications().successes, [controller.intl.t('auth.verification.email-sent')]);
     });
 
     test('resendEmail starts with the address that was signed in with', function (assert) {
@@ -288,7 +288,7 @@ module('Unit | Controller | auth/verification | resend and verify', function (ho
 
         await this.owner.lookup('service:modals-manager').shown[0].options.confirm(this.modal({ email: '' }));
 
-        assert.deepEqual(this.notifications().errors, ['No email number provided.']);
+        assert.deepEqual(this.notifications().errors, [controller.intl.t('auth.verification.no-email')]);
     });
 
     test('a failed email send leaves the modal open', async function (assert) {

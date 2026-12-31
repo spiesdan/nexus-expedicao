@@ -30,7 +30,7 @@ componentes próprios, sem tela "Sobre e licenças" nova.
 - Patch AGPL do engine `@fleetbase/fleetops-engine@0.8.1` (`console/patches/@fleetbase__fleetops-engine@0.8.1.patch`,
   registrado em `console/pnpm-workspace.yaml` `patchedDependencies` e `console/pnpm-lock.yaml`): tradução PT-BR dos
   textos visíveis hardcoded do engine, sem tocar identificadores de código. Cobre:
-  (a) 276 `.hbs` (literais visíveis e branches `{{if ...}}`) — mantendo intactos `@name` de `FileUpload`/`UploadButton`
+  (a) 274 `.hbs` (literais visíveis e branches `{{if ...}}`) — mantendo intactos `@name` de `FileUpload`/`UploadButton`
   (fila de upload: `files`, `photos`/`Photos`, `serviceQuote`, `contact-photo`, `order-details-files`, `order-update-proof`,
   `orchestrator-import`, `orchestrator-import-sheet`, `issue-files`), `name` de inputs radio (`fleetops-late-fit`,
   `tp-channel`, `vehicle-papers-kind-ends`, `vehicle-papers-kind-needed`) e os comentários `{{!-- ... --}}` originais
@@ -71,8 +71,14 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   neutraliza "Fleet-Ops" visível residual (toasts, fallback, menu de topo e mensagem de carregamento).
 - Conta/segurança: `console/app/controllers/console/account/organizations.js` passa a usar chaves
   `console.account-organizations.*` (PT-BR em `translations/pt-br.yaml`; textos en-US preservados em
-  `translations/en-us.yaml` como fallback dos testes); seletor de idioma restrito a pt-BR (`locale.js`,
+  `translations/en-us.yaml` como fallback dos testes); `console/app/controllers/auth/verification.js`
+  usa `auth.verification.*` (PT-BR/en-US); valores EN restantes no `pt-br.yaml`
+  (`auth.confirm-email-change.message-text`, `install.not-configured-{title,message}`,
+  `vehicle-papers.form.renew-note{,-no-end}`) traduzidos; seletor de idioma restrito a pt-BR (`locale.js`,
   `language.js`) para não expor o catálogo en-US com nomes do fornecedor.
+- Guarda A-1: `scripts/ci/license_gate.py` exige a atribuição legal literal AGPL/upstream nos 3 pontos do
+  patch do engine (`public-inspection.hbs` ×2, `tracking-page.hbs` ×1) e em `app/index.html`/`auth-shell.hbs`,
+  e reprova `Expedição Pte`/`Expedição/Expedição`/`Expedição's dual AGPL` (self-test com 13 mutações).
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,

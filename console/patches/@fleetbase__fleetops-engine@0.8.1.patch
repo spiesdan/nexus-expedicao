@@ -7066,7 +7066,7 @@ index f758f89ee25ce3852004f5b7e5ca259710441187..92c627a4c9ce31e3562c8133d51ae417
                  badge: this.intl.t('vehicle-papers.new'),
              },
 diff --git a/addon/components/maintenance/cost-panel.hbs b/addon/components/maintenance/cost-panel.hbs
-index a395cf220132b82a551f22b3e75369122e216a82..f000d0323886ec63ea4d415dfaa9bdc9733667ab 100644
+index a395cf220132b82a551f22b3e75369122e216a82..c7818c9038eb5da9469318fadb8c29845401a47f 100644
 --- a/addon/components/maintenance/cost-panel.hbs
 +++ b/addon/components/maintenance/cost-panel.hbs
 @@ -1,26 +1,26 @@
@@ -7141,7 +7141,7 @@ index a395cf220132b82a551f22b3e75369122e216a82..f000d0323886ec63ea4d415dfaa9bdc9
                              <td class="py-1.5">
                                  <div class="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
 -                                    <button type="button" class="text-muted hover:text-accent transition-colors" title="Edit" {{on "click" (fn this.startEdit index)}}>
-+                                    <button type="button" class="text-muted hover:text-accent transition-colors" title="Editar" {{on "click" (fn this.startEditar index)}}>
++                                    <button type="button" class="text-muted hover:text-accent transition-colors" title="Editar" {{on "click" (fn this.startEdit index)}}>
                                          <FaIcon @icon="pencil" @size="xs" />
                                      </button>
 -                                    <button type="button" class="text-muted hover:text-critical transition-colors" title="Remove" {{on "click" (fn this.removeLineItem index)}}>
@@ -12246,13 +12246,10 @@ index 3b24f85e47d7a14a0186ac9aae2ea4a2a339d423..f703d5d16127c128fb9ed8c91a2ea26a
      }
  }
 diff --git a/addon/components/order/details/photo-picker.hbs b/addon/components/order/details/photo-picker.hbs
-index 00f91bcb0d152801b30f09ba9e6486e3382d3925..e7fce62847c61787258d102540032b34f2b516e7 100644
+index 00f91bcb0d152801b30f09ba9e6486e3382d3925..fce1f3ea7f52de29c8e25f0c29478deae6dd8232 100644
 --- a/addon/components/order/details/photo-picker.hbs
 +++ b/addon/components/order/details/photo-picker.hbs
-@@ -1,15 +1,15 @@
--{{#let (file-queue name=@name onFileAdded=@onAdd accept=@types) as |queue|}}
-+{{#let (file-queue name=@name onFileAdded=@onAdicionar accept=@types) as |queue|}}
-     <FileDropzone @queue={{queue}} class="fleetops-od-photos" data-test-photo-picker as |dropzone|>
+@@ -3,13 +3,13 @@
          {{#each @photos key="url" as |photo|}}
              <figure>
                  <img src={{photo.url}} alt={{photo.name}} />
@@ -12269,7 +12266,7 @@ index 00f91bcb0d152801b30f09ba9e6486e3382d3925..e7fce62847c61787258d102540032b34
          </FileUpload>
      </FileDropzone>
 diff --git a/addon/components/order/details/proof-flyout.hbs b/addon/components/order/details/proof-flyout.hbs
-index be884b569c6cea049e5f66e7a1594c03e8360cfb..fe6dd37be443367a8f5aaa7ef5d7a4365ea3706d 100644
+index be884b569c6cea049e5f66e7a1594c03e8360cfb..6c99d6c41fe9406d21be8a86e41073c1ef1172af 100644
 --- a/addon/components/order/details/proof-flyout.hbs
 +++ b/addon/components/order/details/proof-flyout.hbs
 @@ -1,4 +1,4 @@
@@ -12278,15 +12275,6 @@ index be884b569c6cea049e5f66e7a1594c03e8360cfb..fe6dd37be443367a8f5aaa7ef5d7a436
      <:body>
          {{#each this.proof.sections key="stop.key" as |part|}}
              <section class="fleetops-od-section" data-test-proof-of={{part.stop.label}}>
-@@ -9,7 +9,7 @@
-                 </h3>
-                 {{#if part.tiles.length}}<Order::Details::ProofTiles @proofs={{part.tiles}} />{{/if}}
-                 {{#if part.line}}<p class="fleetops-od-none">{{part.line}}</p>{{/if}}
--                {{#if (and part.canAdd (not (cannot-write @order)))}}
-+                {{#if (and part.canAdicionar (not (cannot-write @order)))}}
-                     {{#let (concat "order-proof-" part.stop.key) as |name|}}
-                         {{#let (file-queue name=name onFileAdded=(fn (perform this.addProof) part.stop) accept=this.photoTypes) as |queue|}}
-                             <FileDropzone @queue={{queue}} class="fleetops-od-row">
 @@ -18,7 +18,7 @@
                                  {{else}}
                                      <FileUpload @name={{name}} @for={{name}} @accept={{this.photoTypes}} @multiple={{true}} @onFileAdded={{fn (perform this.addProof) part.stop}}>
@@ -12493,7 +12481,7 @@ index 41db3034948293d874e703acda2a85076261fa6d..ee1a699b9797af80d3ea30cd3929d473
              @disabled={{not this.changes.length}}
              @isLoading={{this.save.isRunning}}
 diff --git a/addon/components/order/details/route-edit.js b/addon/components/order/details/route-edit.js
-index b68c8b0a3d5fddd2ec676c22030ef9cf50ba4df1..6a274f28e58e523e1d5c164db077853825a15f46 100644
+index b68c8b0a3d5fddd2ec676c22030ef9cf50ba4df1..60ddf6068b4d7f1aeefd71f5dfc734bf7cd3edf4 100644
 --- a/addon/components/order/details/route-edit.js
 +++ b/addon/components/order/details/route-edit.js
 @@ -149,7 +149,7 @@ export default class OrderDetailsRouteEditComponent extends OrderFormCanvasRoute
@@ -12533,7 +12521,7 @@ index b68c8b0a3d5fddd2ec676c22030ef9cf50ba4df1..6a274f28e58e523e1d5c164db0778538
 +                { key: 'then', label: 'Otimizado', isNew: true, ...found },
              ].map((row) => ({ ...row, km: kmLine(row.km), minutes: minuteLine(row.minutes) }));
 -            const doneLine = this.doneRows.length ? `${stopsLine(this.doneRows.map(({ label }) => label))} ${this.doneRows.length > 1 ? 'are' : 'is'} done and not touched.` : null;
-+            const doneLine = this.doneRows.length ? `${stopsLine(this.doneRows.map(({ label }) => label))} ${this.doneRows.length > 1 ? 'are' : 'is'} feito e não tocado.` : null;
++            const doneLine = this.doneRows.length ? `${stopsLine(this.doneRows.map(({ label }) => label))} ${this.doneRows.length > 1 ? 'foram concluídas e não tocadas' : 'foi concluída e não tocada'}.` : null;
              this.proposal = {
                  ...base,
                  rows,
@@ -14122,7 +14110,7 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..7453aa14ba046cd5f2a37dbc7c740d7c
                  </section>
              {{/if}}
 diff --git a/addon/components/order/details-view.js b/addon/components/order/details-view.js
-index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..7f3fe2cafbabdc6f1d8044994fd803232d959681 100644
+index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..936fb6718a8653111c2d155caa592d6dba8ae9e2 100644
 --- a/addon/components/order/details-view.js
 +++ b/addon/components/order/details-view.js
 @@ -157,11 +157,11 @@ export default class OrderDetailsViewComponent extends Component {
@@ -14240,13 +14228,15 @@ index d59cd88ca1a18bcbe09d62e44fd0c53a6e05ca53..7f3fe2cafbabdc6f1d8044994fd80323
          };
      }
  
-@@ -445,18 +445,18 @@ export default class OrderDetailsViewComponent extends Component {
+@@ -444,19 +444,19 @@ export default class OrderDetailsViewComponent extends Component {
+         const ends = clock(tracker.eta?.completion_at);
          const late = this.stops.filter(({ mark }) => mark === 'late');
          const warnings = [
-             late.length ? `${stopsLine(late.map(({ label }) => label))} ${late.length === 1 ? 'is' : 'are'} late` : null,
+-            late.length ? `${stopsLine(late.map(({ label }) => label))} ${late.length === 1 ? 'is' : 'are'} late` : null,
 -            tracker.insights?.is_location_stale ? 'The driver’s location is old' : null,
 -            tracker.insights?.is_off_route ? 'The driver is off the route' : null,
 -            tracker.warnings?.includes('missing_driver_location') && this.driver ? 'No location from the driver yet' : null,
++            late.length ? `${stopsLine(late.map(({ label }) => label))} ${late.length === 1 ? 'está atrasada' : 'estão atrasadas'}` : null,
 +            tracker.insights?.is_location_stale ? 'A localização do motorista é antiga' : null,
 +            tracker.insights?.is_off_route ? 'O motorista está fora da rota' : null,
 +            tracker.warnings?.includes('missing_driver_location') && this.driver ? 'Ainda sem localização do motorista' : null,
@@ -17183,19 +17173,6 @@ index d4ad97b40ce7d1f8fdaaddbd131c58c6abf9c778..0237304c6a4bbf6c8708cfde4e01f80d
      }
  
      @action setFilter(id) {
-diff --git a/addon/components/order-config/trigger-list.hbs b/addon/components/order-config/trigger-list.hbs
-index 5d555bcec1b357c7fca21dd035df5827a67a8e10..a35652e5608401cafb1554b2641882412baaf635 100644
---- a/addon/components/order-config/trigger-list.hbs
-+++ b/addon/components/order-config/trigger-list.hbs
-@@ -113,7 +113,7 @@
-             {{#unless @hideQuickAdd}}
-                 <div class="flex flex-wrap gap-1.5 items-center">
-                     <span class="oc-line__help">{{t "order-config-manager.step.quick-add"}}</span>
--                    {{#each this.quickAdd as |quick|}}
-+                    {{#each this.quickAdicionar as |quick|}}
-                         <button type="button" class="oc-token oc-token--pill" {{on "click" (fn this.add quick.name)}}>{{quick.label}}</button>
-                     {{/each}}
-                 </div>
 diff --git a/addon/components/order-config-manager/activity-flow.js b/addon/components/order-config-manager/activity-flow.js
 index c41a82662a52772072178fb1fd5f69fde52c829c..65dac3ed78010c4183d560b2b0eed1b619352af7 100644
 --- a/addon/components/order-config-manager/activity-flow.js
@@ -22025,23 +22002,6 @@ index f336cc87373977612a1afb28ba19106f4b527c77..3aef0887ee958abf41323edfc33b109e
      get allInOrder() {
          return this.loaded && this.filter === 'all' && !this.query && this.counts.total_vehicles > 0 && !this.counts.ended && !this.counts.missing && !this.counts.ending;
      }
-diff --git a/addon/components/vehicle-papers/paper-row.hbs b/addon/components/vehicle-papers/paper-row.hbs
-index d451cfedbd13221adf3ec1ea95c957583dc4203b..604c03964f4fa83a529d31f758adbc73f59718da 100644
---- a/addon/components/vehicle-papers/paper-row.hbs
-+++ b/addon/components/vehicle-papers/paper-row.hbs
-@@ -38,10 +38,10 @@
-         <span class="vehicle-papers-slot__actions">
-             {{#if @row.isMissing}}
-                 <Button
--                    @type={{if @row.primaryAdd "primary" "default"}}
-+                    @type={{if @row.primaryAdicionar "primary" "default"}}
-                     @size="xs"
-                     @text={{t "vehicle-papers.add"}}
--                    @onClick={{fn @onAdd @row}}
-+                    @onClick={{fn @onAdicionar @row}}
-                     @permission="fleet-ops update vehicle"
-                     @wrapperClass="shrink-0"
-                     class="whitespace-nowrap"
 diff --git a/addon/components/vehicle-papers/settings.js b/addon/components/vehicle-papers/settings.js
 index 19bc0f5c0a9c623113211c13033d7b7951502ab7..a04b9a2cd4a557a6d7feb5f141e8db144d9f4a3f 100644
 --- a/addon/components/vehicle-papers/settings.js
@@ -34279,7 +34239,7 @@ index e0d877adac825002c9db6cb4d69da7a520e591ee..3fe7b469621d7f5bf706523ec369dd0c
          const meta = data?.meta;
          if (event === 'chat_channel.created' && meta && (meta.order_public_id === this.#order.public_id || meta.storefront_order_uuid === this.#order.id)) {
 diff --git a/addon/utils/order-details.js b/addon/utils/order-details.js
-index 84db6adcd16211347563e5924f52627770fccf6b..daae85747d3e47b51d6a6a3646fa856f9fdd60b8 100644
+index 84db6adcd16211347563e5924f52627770fccf6b..e3d5e507a4322ffd94aeeb60398435c589f78e0f 100644
 --- a/addon/utils/order-details.js
 +++ b/addon/utils/order-details.js
 @@ -32,13 +32,13 @@ export function dayTime(value, now = new Date()) {
@@ -34570,7 +34530,7 @@ index 84db6adcd16211347563e5924f52627770fccf6b..daae85747d3e47b51d6a6a3646fa856f
  export function stopMarker(row, { isOpen = false } = {}) {
      const color = { done: '#15803d', late: '#b91c1c' }[row.mark] ?? '#2563eb';
 -    const doneWord = isPickup(row) ? 'Picked up' : 'Delivered';
-+    const doneWord = isPickup(row) ? 'Coletado' : 'Delivered';
++    const doneWord = isPickup(row) ? 'Coletado' : 'Entregue';
      return {
          waypointLabel: row.mark === 'done' ? '✓' : row.label,
          waypointColor: color,
@@ -34586,7 +34546,7 @@ index 84db6adcd16211347563e5924f52627770fccf6b..daae85747d3e47b51d6a6a3646fa856f
                    : { line: row.window ?? null }),
          },
 diff --git a/addon/utils/order-dispatch.js b/addon/utils/order-dispatch.js
-index f567505312a4aa969cad17fd96406179c51c1778..238e0fc361025c17fd7b1829b3089b5ffbfe6d13 100644
+index f567505312a4aa969cad17fd96406179c51c1778..ad6c6651e2cb3abf2d17ba651da83b21fce83805 100644
 --- a/addon/utils/order-dispatch.js
 +++ b/addon/utils/order-dispatch.js
 @@ -85,7 +85,7 @@ export class OrderDispatch {
@@ -34606,7 +34566,7 @@ index f567505312a4aa969cad17fd96406179c51c1778..238e0fc361025c17fd7b1829b3089b5f
 +            let state = { label: 'Pendente', tone: 'neutral' };
              if (completed) {
 -                state = { label: point.role === 'pickup' ? 'Picked up' : 'Delivered', tone: 'ok' };
-+                state = { label: point.role === 'pickup' ? 'Coletado' : 'Delivered', tone: 'ok' };
++                state = { label: point.role === 'pickup' ? 'Coletado' : 'Entregue', tone: 'ok' };
              } else if (spare !== null && spare < 0) {
 -                state = { label: 'Late', tone: 'critical' };
 +                state = { label: 'Tarde', tone: 'critical' };

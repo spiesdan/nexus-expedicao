@@ -609,6 +609,15 @@ auth:
     heading: Confirm your email
     sent: We emailed you a 6-digit code.
     sent-to: We sent a 6-digit code to
+    email-verified: Email successfully verified!
+    welcome: "Welcome to {name}"
+    verify-phone-title: Verify Account by Phone
+    send: Send
+    no-phone: No phone number provided.
+    sms-sent: Verification code SMS sent!
+    resend-code-title: Resend Verification Code
+    no-email: No email number provided.
+    email-sent: Verification code email sent!
     title: Verify your email address
     message-text: <strong>Almost done!</strong><br> Check your email for a verification code.
     verification-code-text: Enter the verification code you received via email.

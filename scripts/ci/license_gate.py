@@ -10,7 +10,10 @@ Valida:
   - SECURITY.md sem canal herdado da Fleetbase;
   - api/composer.json AGPL-3.0-or-later e lockfiles só com licenças conhecidas
     (sem NOASSERTION/UNLICENSED/proprietárias; vazias só na lista resolvida);
-  - THIRD_PARTY_NOTICES.md com os componentes obrigatórios citados.
+  - THIRD_PARTY_NOTICES.md com os componentes obrigatórios citados;
+  - atribuição legal AGPL/upstream literal no patch do fleetops-engine
+    (3 pontos: public-inspection.hbs ×2 e tracking-page.hbs ×1) e proibição
+    de reescrever a origem como "Expedição Pte"/"Expedição/Expedição".
 """
 from __future__ import annotations
 
@@ -40,7 +43,18 @@ REQUIRED_FILES = [
     "console/package.json",
     "console/pnpm-lock.yaml",
     "console/licenses-inventory.json",
+    "console/patches/@fleetbase__fleetops-engine@0.8.1.patch",
+    "console/app/index.html",
+    "console/app/components/layout/auth-shell.hbs",
 ]
+
+ENGINE_PATCH = "console/patches/@fleetbase__fleetops-engine@0.8.1.patch"
+APPROVED_ATTRIBUTION = (
+    "Derivado de Fleetbase/Fleet-Ops (copyright Fleetbase Pte Ltd. e autores), "
+    "sob AGPL-3.0-or-later; não afiliado nem endossado pela Fleetbase."
+)
+FORBIDDEN_ATTRIBUTION = ("Expedição Pte", "Expedição/Expedição", "Expedição's dual AGPL")
+ATTRIBUTION_FILES = ("console/app/index.html", "console/app/components/layout/auth-shell.hbs")
 
 ALLOWED_LICENSES = {
     "MIT", "MIT-0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "BSD-4-Clause",
@@ -218,6 +232,35 @@ def check(root: Path) -> list[str]:
         if token not in notices:
             errors.append(f"THIRD_PARTY_NOTICES.md não cita {token!r}")
 
+    # A-1: a atribuição legal AGPL/upstream é literal e não se reescreve como marca própria.
+    patch_text = (root / ENGINE_PATCH).read_text(encoding="utf-8")
+    for marker in FORBIDDEN_ATTRIBUTION:
+        if marker in patch_text:
+            errors.append(f"{ENGINE_PATCH}: atribuição legal reescrita com {marker!r}")
+    added_by_file: dict[str, int] = {}
+    current = None
+    for line in patch_text.splitlines():
+        if line.startswith("diff --git a/"):
+            current = line.split(" b/", 1)[1] if " b/" in line else None
+        elif current and line.startswith("+") and not line.startswith("+++"):
+            if APPROVED_ATTRIBUTION in line:
+                added_by_file[current] = added_by_file.get(current, 0) + 1
+    expected_attribution = {
+        "addon/components/public-inspection.hbs": 2,
+        "addon/components/tracking-page.hbs": 1,
+    }
+    for rel, expected in expected_attribution.items():
+        got = added_by_file.get(rel, 0)
+        if got != expected:
+            errors.append(f"{ENGINE_PATCH}: atribuição legal literal em {rel} deve aparecer {expected}x, achei {got}")
+    for rel in ATTRIBUTION_FILES:
+        text = (root / rel).read_text(encoding="utf-8")
+        if APPROVED_ATTRIBUTION not in text:
+            errors.append(f"{rel}: atribuição legal literal ausente")
+        for marker in FORBIDDEN_ATTRIBUTION:
+            if marker in text:
+                errors.append(f"{rel}: atribuição legal reescrita com {marker!r}")
+
     return errors
 
 
@@ -298,7 +341,31 @@ def self_test() -> int:
         must_fail("notices-incompleto", lambda r: (r / "THIRD_PARTY_NOTICES.md").write_text("# vazio\n", encoding="utf-8"))
         must_fail("modifications-ausente", lambda r: (r / "MODIFICATIONS.md").unlink())
 
-    print("license_gate self-test OK: cópia íntegra passa; 10 mutações proibidas reprovam.")
+        def corrupt_engine_attribution(r: Path) -> None:
+            p = r / ENGINE_PATCH
+            p.write_text(p.read_text(encoding="utf-8").replace("Fleetbase Pte", "Expedição Pte"), encoding="utf-8")
+
+        must_fail("atribuicao-engine-reescrita", corrupt_engine_attribution)
+
+        def remove_engine_attribution(r: Path) -> None:
+            p = r / ENGINE_PATCH
+            p.write_text(
+                p.read_text(encoding="utf-8").replace(APPROVED_ATTRIBUTION, "texto removido"),
+                encoding="utf-8",
+            )
+
+        must_fail("atribuicao-engine-ausente", remove_engine_attribution)
+        must_fail(
+            "atribuicao-auth-shell-reescrita",
+            lambda r: (r / ATTRIBUTION_FILES[1]).write_text(
+                (r / ATTRIBUTION_FILES[1]).read_text(encoding="utf-8").replace(
+                    "Derivado de Fleetbase/Fleet-Ops", "Derivado de Expedição/Expedição"
+                ),
+                encoding="utf-8",
+            ),
+        )
+
+    print("license_gate self-test OK: cópia íntegra passa; 13 mutações proibidas reprovam.")
     return 0
 
 

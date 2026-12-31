@@ -618,6 +618,15 @@ auth:
     heading: Confirme seu e-mail
     sent: Enviamos um código de 6 dígitos por e-mail.
     sent-to: Enviamos um código de 6 dígitos para
+    email-verified: E-mail verificado com sucesso!
+    welcome: "Bem-vindo à {name}"
+    verify-phone-title: Verificar conta por telefone
+    send: Enviar
+    no-phone: Nenhum número de telefone informado.
+    sms-sent: Código de verificação enviado por SMS!
+    resend-code-title: Reenviar código de verificação
+    no-email: Nenhum e-mail informado.
+    email-sent: Código de verificação enviado por e-mail!
   two-fa:
     verify-code:
       verification-code: Código de Verificação
@@ -774,7 +783,7 @@ auth:
     success-message: Seu endereço de e-mail foi atualizado.
     invalid-verification-code: Este link de alteração de e-mail é inválido ou expirou.
     title: Confirmar alteração de e-mail
-    message-text: Confirm this change to update the login email for your Expedição account.
+    message-text: Confirme esta alteração para atualizar o e-mail de entrada da sua conta Expedição.
     form:
       code:
         label: Código de confirmação
@@ -1144,8 +1153,8 @@ onboard:
       title: Verifique seu e-mail
       description: Digite o código que enviamos por e-mail
 install:
-  not-configured-title: Expedição is not installed or configured
-  not-configured-message: Complete setup from the Expedição CLI or application container, then reload this page once the database, migrations, and seed data are ready.
+  not-configured-title: A Expedição não está instalada ou configurada
+  not-configured-message: Conclua a configuração pela CLI ou pelo contêiner da aplicação da Expedição e recarregue esta página quando o banco de dados, as migrações e os dados de exemplo estiverem prontos.
   running-locally-docs: Ver documentação de execução local
   cloud-docs: Ver documentação de implantação em nuvem
   refreshing: Instalação concluída, recarregando...
@@ -2734,8 +2743,8 @@ vehicle-papers:
     add-other-title: Adicione outro papel
     renew-title: Renove o {name}
     correct-title: Corrija o {name}
-    renew-note: O actual {name} ({number}, termina {date}) permanece arquivado como histórico.
-    renew-note-no-end: O actual {name} ({number}) permanece arquivado como histórico.
+    renew-note: O {name} atual ({number}, termina {date}) permanece arquivado como histórico.
+    renew-note-no-end: O {name} atual ({number}) permanece arquivado como histórico.
     save-renewal: Salve o novo papel
     renewed: Novo {name} salvo. O antigo é mantido na história.
     something-else: Outra coisa
