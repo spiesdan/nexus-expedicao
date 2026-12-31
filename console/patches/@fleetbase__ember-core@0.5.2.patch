@@ -1,5 +1,31 @@
+diff --git a/addon/adapters/application.js b/addon/adapters/application.js
+index 857a5f8bec0e7b8c179239e2a0c2d09eb732b4ac..bf148003aeaeafa048249adde0fb4c342e09ad77 100644
+--- a/addon/adapters/application.js
++++ b/addon/adapters/application.js
+@@ -17,7 +17,7 @@ import config from 'ember-get-config';
+ if (isBlank(config.API.host)) {
+     config.API.host = `${window.location.protocol}//${window.location.hostname}`;
+ }
+-const DEFAULT_ERROR_MESSAGE = 'Oops! Something went wrong. Please try again or contact support if the issue persists.';
++const DEFAULT_ERROR_MESSAGE = 'Ops! Algo deu errado. Tente novamente ou entre em contato com o suporte se o problema persistir.';
+ export default class ApplicationAdapter extends RESTAdapter {
+     /**
+      * Inject the `session` service
+diff --git a/addon/authenticators/fleetbase.js b/addon/authenticators/fleetbase.js
+index f6469f3d6d626cc850bd18553161e47a9a14ed4f..17f315e54d3748757292d1b799427f1d8a5c5b3d 100644
+--- a/addon/authenticators/fleetbase.js
++++ b/addon/authenticators/fleetbase.js
+@@ -101,7 +101,7 @@ export default class FleetbaseAuthenticator extends Base {
+     authenticate(credentials = {}, remember = false, path = 'auth/login', options = {}) {
+         return this.fetch.post(path, { ...credentials, remember }, options).then((response) => {
+             if (response.errors) {
+-                const errorMessage = getWithDefault(response.errors, '0', 'Authentication failed!');
++                const errorMessage = getWithDefault(response.errors, '0', 'Falha na autenticação!');
+                 const errorCode = getWithDefault(response, 'code');
+ 
+                 return Promise.reject(new AuthenticationError(errorMessage, errorCode));
 diff --git a/addon/services/context-bar.js b/addon/services/context-bar.js
-index 0e4b32b6897a8b4c03384151a4af546bc9b66fd3..9b321d767195b6479af760733f57f5a7c265870a 100644
+index 0e4b32b6897a8b4c03384151a4af546bc9b66fd3..652d0d7216abed61c37d81a41363f58e4c4560d2 100644
 --- a/addon/services/context-bar.js
 +++ b/addon/services/context-bar.js
 @@ -31,8 +31,38 @@ const ACRONYMS = { api: 'API', oauth: 'OAuth', sms: 'SMS', id: 'ID', url: 'URL',
@@ -41,6 +67,21 @@ index 0e4b32b6897a8b4c03384151a4af546bc9b66fd3..9b321d767195b6479af760733f57f5a7
      return segment
          .split(/[-_]/)
          .filter(Boolean)
+@@ -66,12 +96,12 @@ export function recordLabel(model) {
+ /** "New" plus the singular of a list's label: 'Vehicles' → 'New Vehicle', 'Fuel Reports' → 'New Fuel Report'. */
+ function newLabel(listLabel) {
+     if (!listLabel || typeof listLabel !== 'string') {
+-        return 'New';
++        return 'Novo';
+     }
+ 
+     const words = listLabel.trim().split(' ');
+     const last = words.pop();
+-    return ['New', ...words, singularize(last)].join(' ');
++    return ['Novo', ...words, singularize(last)].join(' ');
+ }
+ 
+ function normalizeCrumb(crumb) {
 @@ -215,8 +245,10 @@ export default class ContextBarService extends Service {
                  continue;
              }
@@ -63,6 +104,326 @@ index 0e4b32b6897a8b4c03384151a4af546bc9b66fd3..9b321d767195b6479af760733f57f5a7
                  record = crumb;
              }
  
+diff --git a/addon/services/crud.js b/addon/services/crud.js
+index b83a84c0dd82f4dc947e72b000183e29b22232d6..14ccbeb06a6f6d25c4ba62956f0fe15403227cf4 100644
+--- a/addon/services/crud.js
++++ b/addon/services/crud.js
+@@ -20,6 +20,22 @@ function displayModelName(model, options) {
+     return getModelName(modelName ? null : model, modelName, { humanize: true, capitalizeWords: true });
+ }
+ 
++function actionVerbLabel(verb) {
++    const labels = {
++        delete: 'Excluir',
++        update: 'Atualizar',
++        archive: 'Arquivar',
++        unarchive: 'Desarquivar',
++        restore: 'Restaurar',
++        export: 'Exportar',
++        approve: 'Aprovar',
++        reject: 'Rejeitar',
++        complete: 'Concluir',
++        cancel: 'Cancelar',
++    };
++    return labels[String(verb).toLowerCase()] ?? smartHumanize(verb);
++}
++
+ export default class CrudService extends Service {
+     @service fetch;
+     @service modalsManager;
+@@ -38,10 +54,10 @@ export default class CrudService extends Service {
+      */
+     @action delete(model, options = {}) {
+         const modelName = displayModelName(model, options);
+-        const successNotification = options?.successNotification || `${model.name ? modelName + " '" + model.name + "'" : "'" + modelName + "'"} has been deleted.`;
++        const successNotification = options?.successNotification || `${model.name ? modelName + " '" + model.name + "'" : "'" + modelName + "'"} foi excluído.`;
+ 
+         this.modalsManager.confirm({
+-            title: `Are you sure to delete this ${modelName}?`,
++            title: `Tem certeza de que deseja excluir este ${modelName}?`,
+             args: ['model'],
+             model,
+             confirm: async (modal) => {
+@@ -124,7 +140,7 @@ export default class CrudService extends Service {
+         const count = selected.length;
+         const actionMethod = (typeof options.actionMethod === 'string' ? options.actionMethod : `POST`).toLowerCase();
+         const modalTemplate = getWithDefault(options, 'template', 'modals/bulk-action-model');
+-        const successMessage = options?.successNotification ?? `${pluralize(count, modelName)} were updated successfully.`;
++        const successMessage = options?.successNotification ?? `${pluralize(count, modelName)} foram atualizados com sucesso.`;
+ 
+         if (typeof options.resolveModelName === 'function') {
+             selected = selected.map((model) => {
+@@ -138,8 +154,8 @@ export default class CrudService extends Service {
+         }
+ 
+         this.modalsManager.show(modalTemplate, {
+-            title: `Bulk ${verb} ${pluralize(smartHumanize(modelName))}`,
+-            acceptButtonText: smartHumanize(verb),
++            title: `Ação em massa: ${actionVerbLabel(verb)} ${pluralize(smartHumanize(modelName))}`,
++            acceptButtonText: actionVerbLabel(verb),
+             args: ['selected'],
+             modelNamePath: 'name',
+             verb,
+@@ -221,8 +237,8 @@ export default class CrudService extends Service {
+         const exportEndpoint = options?.exportEndpoint ?? options?.actionPath ?? `${modelEndpoint}/export`;
+ 
+         this.modalsManager.show('modals/export-form', {
+-            title: `Export ${pluralize(smartHumanize(modelName))}`,
+-            acceptButtonText: 'Download',
++            title: `Exportar ${pluralize(smartHumanize(modelName))}`,
++            acceptButtonText: 'Baixar',
+             modalClass: 'modal-sm',
+             format: 'xlsx',
+             formatOptions: ['csv', 'xlsx', 'xls', 'html', 'pdf'],
+@@ -259,7 +275,7 @@ export default class CrudService extends Service {
+                     })
+                     .catch((error) => {
+                         modal.stopLoading();
+-                        this.notifications.serverError(error, 'Unable to download API credentials export.');
++                        this.notifications.serverError(error, 'Não foi possível baixar a exportação de credenciais da API.');
+                     });
+             },
+             ...options,
+@@ -295,18 +311,18 @@ export default class CrudService extends Service {
+         };
+ 
+         this.modalsManager.show('modals/import-form', {
+-            title: `Import ${pluralize(smartHumanize(modelName))} with spreadsheets`,
+-            acceptButtonText: 'Start Import',
++            title: `Importar ${pluralize(smartHumanize(modelName))} com planilhas`,
++            acceptButtonText: 'Iniciar importação',
+             acceptButtonScheme: 'magic',
+             acceptButtonIcon: 'upload',
+             acceptButtonDisabled: true,
+             isProcessing: false,
+             uploadQueue: A([]),
+             fileQueueColumns: [
+-                { name: 'Type', valuePath: 'extension', key: 'type' },
+-                { name: 'File Name', valuePath: 'name', key: 'fileName' },
+-                { name: 'File Size', valuePath: 'size', key: 'fileSize' },
+-                { name: 'Upload Date', valuePath: 'file.lastModifiedDate', key: 'uploadDate' },
++                { name: 'Tipo', valuePath: 'extension', key: 'type' },
++                { name: 'Nome do arquivo', valuePath: 'name', key: 'fileName' },
++                { name: 'Tamanho do arquivo', valuePath: 'size', key: 'fileSize' },
++                { name: 'Data de envio', valuePath: 'file.lastModifiedDate', key: 'uploadDate' },
+                 { name: '', valuePath: '', key: 'delete' },
+             ],
+             acceptedFileTypes: ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'text/csv'],
+@@ -345,18 +361,18 @@ export default class CrudService extends Service {
+                 };
+ 
+                 if (!uploadQueue.length) {
+-                    return this.notifications.warning('No spreadsheets uploaded for import to process.');
++                    return this.notifications.warning('Nenhuma planilha enviada para processar a importação.');
+                 }
+ 
+                 modal.startLoading();
+-                modal.setOption('acceptButtonText', 'Uploading...');
++                modal.setOption('acceptButtonText', 'Enviando...');
+ 
+                 for (let i = 0; i < uploadQueue.length; i++) {
+                     const file = uploadQueue.objectAt(i);
+                     await uploadTask(file);
+                 }
+ 
+-                this.modalsManager.setOption('acceptButtonText', 'Processing...');
++                this.modalsManager.setOption('acceptButtonText', 'Processando...');
+                 this.modalsManager.setOption('isProcessing', true);
+ 
+                 const files = uploadedFiles.map((file) => file.id);
+diff --git a/addon/services/current-user.js b/addon/services/current-user.js
+index 840f2ce69fe2fd5a4331391f0dc05c7d9e5c7ffb..90f7dce4ec7fa96dc0473acfa4b94cc39da0ac0b 100644
+--- a/addon/services/current-user.js
++++ b/addon/services/current-user.js
+@@ -227,7 +227,7 @@ export default class CurrentUserService extends Service.extend(Evented) {
+         // lookupUserIp absorbs its own failures and hands back a fallback rather than
+         // rejecting, so the result, not an exception, says the location is unknown.
+         if (whois._source === 'fallback') {
+-            this.notifications.warning('Unable to detect your location. Some features may use default settings.');
++            this.notifications.warning('Não foi possível detectar sua localização. Alguns recursos podem usar configurações padrão.');
+         }
+ 
+         this.whoisData = whois;
+diff --git a/addon/services/custom-fields-registry.js b/addon/services/custom-fields-registry.js
+index 37b4ac3e635cf718288551b7ce902538ae6dbf21..337fe48126dc3e4bc69c411c68fff98f5ae410d7 100644
+--- a/addon/services/custom-fields-registry.js
++++ b/addon/services/custom-fields-registry.js
+@@ -28,7 +28,7 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             const customField = this.createNewInstance(attributes);
+             return this.resourceContextPanel.open({
+                 content: 'custom-field/form',
+-                title: 'Create a new custom field',
++                title: 'Criar um novo campo personalizado',
+                 panelContentClass: 'py-2 px-4',
+                 useDefaultSaveTask: true,
+                 customField,
+@@ -61,8 +61,8 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             const customField = this.createNewInstance(attributes);
+             return this.modalsManager.show('modals/resource', {
+                 resource: customField,
+-                title: 'Create a new custom field',
+-                acceptButtonText: 'Create Custom Field',
++                title: 'Criar um novo campo personalizado',
++                acceptButtonText: 'Criar campo personalizado',
+                 component: 'custom-field/form',
+                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', customField, { refresh: true, ...saveOptions }),
+                 ...options,
+@@ -73,7 +73,7 @@ export default class CustomFieldsRegistryService extends ResourceActionService {
+             return this.modalsManager.show('modals/resource', {
+                 resource: customField,
+                 title: `Edit custom field: ${customField.label}`,
+-                acceptButtonText: 'Save Changes',
++                acceptButtonText: 'Salvar alterações',
+                 saveButtonIcon: 'save',
+                 component: 'custom-field/form',
+                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', customField, { refresh: true, ...saveOptions }),
+diff --git a/addon/services/dock.js b/addon/services/dock.js
+index b20685d27f2b175315ddb4310fed45fb5e552998..e02e9edb9eb6e42de6dadf3afc01b52606f812f8 100644
+--- a/addon/services/dock.js
++++ b/addon/services/dock.js
+@@ -232,7 +232,7 @@ export default class DockService extends Service {
+      */
+     async setRoleDefaults(roleId, { order = [], locked = [] } = {}) {
+         if (!this.canManageRoles) {
+-            throw new Error('You do not have permission to change role dock defaults.');
++            throw new Error('Você não tem permissão para alterar os padrões de dock por cargo.');
+         }
+ 
+         if (!roleId) {
+diff --git a/addon/services/fetch.js b/addon/services/fetch.js
+index fc5f5a1f9c21ddccc2bc3c06ce4493a04f5e0008..23f1fa2db4ae72b2d5a6176cd0f8c5995abc7105 100644
+--- a/addon/services/fetch.js
++++ b/addon/services/fetch.js
+@@ -700,7 +700,7 @@ export default class FetchService extends Service {
+         return new Promise((resolve, reject) => {
+             corslite(url, (container, xhr) => {
+                 if (!xhr || !xhr.response) {
+-                    reject(new Error('Request failed.'));
++                    reject(new Error('A requisição falhou.'));
+                     return;
+                 }
+ 
+@@ -740,7 +740,7 @@ export default class FetchService extends Service {
+                 })
+                 .then((response) => response.json())
+                 .catch((error) => {
+-                    this.notifications.serverError(error, 'File upload failed.');
++                    this.notifications.serverError(error, 'Falha no envio do arquivo.');
+ 
+                     if (typeof errorCallback === 'function') {
+                         errorCallback(error);
+@@ -761,7 +761,7 @@ export default class FetchService extends Service {
+             return null;
+         } catch (error) {
+             queue.remove(file);
+-            this.notifications.serverError(error, 'File upload failed.');
++            this.notifications.serverError(error, 'Falha no envio do arquivo.');
+ 
+             if (typeof errorCallback === 'function') {
+                 errorCallback(error);
+diff --git a/addon/services/loader.js b/addon/services/loader.js
+index 17d9409826ba00a6dc0437c65dee6dd2c6f2ce40..ddc1fcc1fc2cd08a095f0edaba9536d3cbcdf92c 100644
+--- a/addon/services/loader.js
++++ b/addon/services/loader.js
+@@ -46,7 +46,7 @@ export default class LoaderService extends Service {
+      * @param {String|HTMLElement} target - The loader target.
+      * @param {Object} options - Options for controlling the loader.
+      */
+-    showOnInitialTransition(transition, target, options = { loadingMessage: 'Loading...', opacity: 0.1 }) {
++    showOnInitialTransition(transition, target, options = { loadingMessage: 'Carregando...', opacity: 0.1 }) {
+         const route = transition.to.name;
+ 
+         // On the canvas a window shows its own page loading (the bar's sweep, a pane's
+@@ -87,7 +87,7 @@ export default class LoaderService extends Service {
+             target = document.body;
+         }
+ 
+-        const loadingMessage = typeof options.loadingMessage === 'string' ? options.loadingMessage : 'Loading...';
++        const loadingMessage = typeof options.loadingMessage === 'string' ? options.loadingMessage : 'Carregando...';
+         const opacity = typeof options.opacity === 'number' ? options.opacity : 0;
+         const isDarkMode = document.body.dataset.theme ? document.body.dataset.theme === 'dark' : true;
+         const preserveTargetPosition = options.preserveTargetPosition === true;
+@@ -120,7 +120,7 @@ export default class LoaderService extends Service {
+      * @param {Object} options - Options for controlling the loader.
+      * @returns {HTMLElement} - The loader element.
+      */
+-    show(options = { loadingMessage: 'Loading...', opacity: 0.1 }) {
++    show(options = { loadingMessage: 'Carregando...', opacity: 0.1 }) {
+         return this.showLoader(document.body, options);
+     }
+ 
+diff --git a/addon/services/notifications.js b/addon/services/notifications.js
+index 303e2098fd84968143ba868f14191ea13de4130c..63826b20599ce4434ff58398ba8effbefac606e6 100644
+--- a/addon/services/notifications.js
++++ b/addon/services/notifications.js
+@@ -3,7 +3,7 @@ import { isArray } from '@ember/array';
+ import getWithDefault from '../utils/get-with-default';
+ 
+ export default class NotificationsService extends EmberNotificationsService {
+-    serverError(error, fallbackMessage = 'Oops! Something went wrong with your request.', options = {}) {
++    serverError(error, fallbackMessage = 'Ops! Algo deu errado com sua solicitação.', options = {}) {
+         if (error && isArray(error.errors)) {
+             const errors = getWithDefault(error, 'errors');
+             const errorMessage = getWithDefault(errors, '0', fallbackMessage);
+diff --git a/addon/services/report-actions.js b/addon/services/report-actions.js
+index b5e1de372c49f832295a6ef1c430071c616e7b12..0167bfae2fe855f51bf4664790a2d1a775ce79a4 100644
+--- a/addon/services/report-actions.js
++++ b/addon/services/report-actions.js
+@@ -13,7 +13,7 @@ export default class ReportActionsService extends ResourceActionService {
+             const report = this.createNewInstance(attributes);
+             return this.resourceContextPanel.open({
+                 content: 'report/form',
+-                title: 'Create a new report',
++                title: 'Criar um novo relatório',
+                 panelContentClass: 'px-4',
+                 saveOptions: {
+                     callback: this.refresh,
+@@ -51,8 +51,8 @@ export default class ReportActionsService extends ResourceActionService {
+             const report = this.createNewInstance(attributes);
+             return this.modalsManager.show('modals/resource', {
+                 resource: report,
+-                title: 'Create a new report',
+-                acceptButtonText: 'Create report',
++                title: 'Criar um novo relatório',
++                acceptButtonText: 'Criar relatório',
+                 component: 'report/form',
+                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', report, { refresh: true, ...saveOptions }),
+                 ...options,
+@@ -62,7 +62,7 @@ export default class ReportActionsService extends ResourceActionService {
+             return this.modalsManager.show('modals/resource', {
+                 resource: report,
+                 title: `Edit: ${report.name}`,
+-                acceptButtonText: 'Save Changes',
++                acceptButtonText: 'Salvar alterações',
+                 saveButtonIcon: 'save',
+                 component: 'report/form',
+                 confirm: (modal) => this.modalTask.perform(modal, 'saveTask', report, { refresh: true, ...saveOptions }),
+diff --git a/addon/services/resource-action.js b/addon/services/resource-action.js
+index a4ac5b2071b35016b40d58c6e9135193102b9b79..90b29810a064e84cb90193bf5b3b0e5dee786c2c 100644
+--- a/addon/services/resource-action.js
++++ b/addon/services/resource-action.js
+@@ -633,7 +633,7 @@ export default class ResourceActionService extends Service {
+             .join('_');
+         const baseAssetUrl = this.baseAssetUrl ?? 'https://flb-assets.s3.ap-southeast-1.amazonaws.com';
+         const importTemplatePath = this.importTemplatePath ?? 'import-templates';
+-        const importTemplateName = this.importTemplateName ?? `Fleetbase_${templateModelName}_Import_Template.xlsx`;
++        const importTemplateName = this.importTemplateName ?? `Expedicao_${templateModelName}_Import_Template.xlsx`;
+ 
+         return `${baseAssetUrl}/${importTemplatePath}/${importTemplateName}`;
+     }
+diff --git a/addon/services/session.js b/addon/services/session.js
+index c33aaaed1bed4a62281174307fa555a2d01ebc38..14852f6bb2eae80e7ee4b46d603bf0f19464928d 100644
+--- a/addon/services/session.js
++++ b/addon/services/session.js
+@@ -15,7 +15,7 @@ import bootReport, { waitToRetry } from '../utils/boot-report';
+ export const USER_RETRY_DELAYS = [1000, 2000, 4000, 8000, 15000];
+ 
+ /** Shown on the startup loader while the server cannot be reached. */
+-export const RECONNECTING_MESSAGE = 'Can’t reach the server · retrying…';
++export const RECONNECTING_MESSAGE = 'Não é possível alcançar o servidor · tentando novamente…';
+ 
+ /**
+  * Whether a failed request means the server could not answer (network failure, timeout,
 diff --git a/addon/services/workspace.js b/addon/services/workspace.js
 index 36bcab9faf00454d85cd9e4e04f753e4aff89ddc..c1c0ef0b8a82f0d39df0ceffbdf6f539baed6262 100644
 --- a/addon/services/workspace.js
@@ -76,3 +437,16 @@ index 36bcab9faf00454d85cd9e4e04f753e4aff89ddc..c1c0ef0b8a82f0d39df0ceffbdf6f539
  
  /**
   * Tab statuses; anything else becomes null.
+diff --git a/addon/utils/corslite.js b/addon/utils/corslite.js
+index dc44a2368e87d9fd9966de523611b274981d111d..7ca3d3cc7675636e58275614333667e5c32ec82d 100644
+--- a/addon/utils/corslite.js
++++ b/addon/utils/corslite.js
+@@ -4,7 +4,7 @@ function corslite(url, callback, cors) {
+     var sent = false;
+ 
+     if (typeof window.XMLHttpRequest === 'undefined') {
+-        return callback(Error('Browser not supported'));
++        return callback(Error('Navegador não suportado'));
+     }
+ 
+     if (typeof cors === 'undefined') {

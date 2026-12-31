@@ -11675,7 +11675,7 @@ index 6024ef4ff1a5d9ddf019ebf6905276f5f2825295..8b2813027e7c8e1f7bbcb5468c1b250b
                  </InputInfo>
              </Attach::Tooltip>
 diff --git a/addon/components/order/details-view.hbs b/addon/components/order/details-view.hbs
-index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..7453aa14ba046cd5f2a37dbc7c740d7c0e8508bd 100644
+index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..a8a52b20daf4a9d44daeaaebf754ad48d88c302a 100644
 --- a/addon/components/order/details-view.hbs
 +++ b/addon/components/order/details-view.hbs
 @@ -26,7 +26,7 @@
@@ -11707,7 +11707,7 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..7453aa14ba046cd5f2a37dbc7c740d7c
 +                    <section class="fleetops-od-progress" aria-label="Progresso" data-test-order-progress>
                          <div class="fleetops-od-progress-line">
 -                            <strong>{{progress.done}} of {{progress.total}} {{if (eq progress.total 1) "stop" "stops"}} done</strong>
-+                            <strong>{{progress.done}} de {{progress.total}} {{if (eq progress.total 1) "parada" "paradas"}} feito</strong>
++                            <strong>{{progress.done}} de {{progress.total}} {{if (eq progress.total 1) "parada" "paradas"}} {{if (eq progress.total 1) "feita" "feitas"}}</strong>
                              {{#if progress.ends}}<span>{{progress.endsLabel}} <b>{{progress.ends}}</b></span>{{/if}}
                          </div>
                          <div class="fleetops-od-segments" aria-hidden="true">

@@ -3,7 +3,21 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KNOWN_CONSOLE_ENGLISH, KNOWN_ENGLISH, KNOWN_ENGLISH_PATTERNS, KNOWN_FLEETOPS_ENGLISH, KNOWN_FLEETOPS_PATTERNS, KNOWN_VENDOR_ENGLISH, KNOWN_VENDOR_PATTERNS, bundleFiles, scanDist } from '../../scripts/check-engine-ptbr.mjs';
+import {
+    KNOWN_CONSOLE_ENGLISH,
+    KNOWN_ENGLISH,
+    KNOWN_ENGLISH_PATTERNS,
+    KNOWN_FLEETOPS_ENGLISH,
+    KNOWN_FLEETOPS_PATTERNS,
+    KNOWN_LEDGER_ENGLISH,
+    KNOWN_LEDGER_PATTERNS,
+    KNOWN_VENDOR_ENGLISH,
+    KNOWN_VENDOR_PATTERNS,
+    bundleFiles,
+    englishTextNodeCandidates,
+    scanDist,
+    stripTranslationCatalogs,
+} from '../../scripts/check-engine-ptbr.mjs';
 
 function fixtureDist() {
     const root = mkdtempSync(join(tmpdir(), 'nexus-engine-ptbr-'));
@@ -204,6 +218,8 @@ test('a lista cobre os exemplos do TL, os achados RQA/Design e os 14 resíduos d
     assert.ok(KNOWN_VENDOR_ENGLISH.length >= 30);
     assert.ok(KNOWN_VENDOR_PATTERNS.length >= 4);
     assert.ok(KNOWN_CONSOLE_ENGLISH.includes('"Invoice"'));
+    assert.ok(KNOWN_LEDGER_ENGLISH.length >= 30);
+    assert.ok(KNOWN_LEDGER_PATTERNS.length >= 8);
     ['All records', 'Click to copy', 'Comments did not load', 'Find a setting', 'More actions', 'New tab'].forEach((term) => assert.ok(KNOWN_VENDOR_ENGLISH.includes(term), `lista vendor deve conter ${term}`));
     ['\"Dispatched\"', 'Navigator app', 'Fall Back to Google', 'Bill to', 'Bed Length', 'Body Type', 'Review unmatched'].forEach((term) => assert.ok(KNOWN_FLEETOPS_ENGLISH.includes(term), `lista B-03 deve conter ${term}`));
     ['"Cancelled"', '"Needs info"', '"Run Test"', '"Routes"', '"Entered"', '"Length"', '"Late"', '"Book"', '" Border Color"'].forEach((term) => assert.ok(KNOWN_FLEETOPS_ENGLISH.includes(term), `lista B-02 deve conter ${term}`));
@@ -248,4 +264,149 @@ test('o gate cobre o vendor principal, mas não cobra literais do console no eng
     } finally {
         dist.cleanup();
     }
+});
+
+
+test('o gate falha para os resíduos vendor da rodada 907f8216 (hunks parciais, componentes, chrome)', () => {
+    const dist = fixtureDist();
+    try {
+        const residuals = [
+            'Comments couldn’t load.',
+            'This page cannot be embedded here, but you can open it in a new tab.',
+            'Default dock for this role',
+            'Just for you',
+            'Role: {{role.name}}',
+            'Are you sure you want to delete these',
+            'Click to upload image',
+            'Select from map',
+            'View all notifications',
+            'Select All',
+            'Select None',
+            'Waiting for you',
+            'Select one or more teammates',
+            'None yet. Write what your team should know.',
+            'You are not in this conversation.',
+            'Re-verify your email address and click Send to continue.',
+            'Configure the report and press the execute button to preview the results.',
+            'Open source and commercial licensing',
+            'New Chat',
+            'Search Input',
+            'Canvas Settings',
+            'Organization settings',
+        ];
+        writeFileSync(dist.mainVendor, residuals.map((s) => `const x=${JSON.stringify(s)};`).join('\n'));
+        const found = scanDist(dist.root).hits.map((hit) => hit.term).join('\n');
+        for (const term of [
+            'Comments couldn’t load.',
+            'open it in a new tab.',
+            'Default dock for this role',
+            'Just for you',
+            'Role:',
+            'Are you sure you want to delete these',
+            'Click to upload image',
+            'Select from map',
+            'View all notifications',
+            'Select All',
+            'Waiting for you',
+            'Select one or more teammates',
+            'None yet. Write what your team should know.',
+            'You are not in this conversation.',
+            'Re-verify your email address and click Send to continue.',
+            'Configure the report and press the execute button to preview the results.',
+            'Open source and commercial licensing',
+            'New Chat',
+            'Search Input',
+            'Canvas Settings',
+            'Organization settings',
+        ]) {
+            assert.ok(found.includes(term), `gate vendor deve detectar ${JSON.stringify(term)}`);
+        }
+    } finally {
+        dist.cleanup();
+    }
+});
+
+test('o gate falha para ledger-engine com famílias e fallbacks JS próprios', () => {
+    const dist = fixtureDist();
+    try {
+        const ledgerDir = join(dist.root, 'engines-dist', '@fleetbase', 'ledger-engine', 'assets');
+        mkdirSync(ledgerDir, { recursive: true });
+        const ledger = join(ledgerDir, 'engine-ledger.js');
+        writeFileSync(
+            ledger,
+            [
+                'const a="Open this refund with your GNU Taler wallet.";',
+                'const b="The report couldn’t load.";',
+                'const c="Try again";',
+                'const d="Select the provider Ledger should use for invoice checkout, payment confirmation, refunds, and settlement tracking.";',
+                'const e="Use the gateway details screen to register webhooks, create test orders, and inspect diagnostics.";',
+                'const f="Create accounts in the Chart of Accounts to see entries here.";',
+                'const g="Latest journal entries posted to the ledger";',
+                'const h="Wallets by Owner Type"; const i="Activity in the period";',
+                'const j="Failed to load invoice. Please try again later.";',
+                'const k="Unable to load AR aging";',
+                'const l="Payment failed. Please try again.";',
+                'const m="Select a refundable payment.";',
+            ].join('\n')
+        );
+        writeFileSync(dist.engine, 'const ok="Tudo em português"; const x="Try again";');
+        const hits = scanDist(dist.root).hits;
+        const found = hits.map((hit) => hit.term).join('\n');
+        for (const term of [
+            'Open this refund with your GNU Taler wallet.',
+            'The report couldn’t load.',
+            'Try again',
+            'Select the provider Ledger should use',
+            'Use the gateway details screen',
+            'Create accounts in the Chart of Accounts',
+            'Latest journal entries posted to the ledger',
+            'Wallets by Owner Type',
+            'Activity in the period',
+            'Failed to load invoice. Please try again later.',
+            'Unable to load AR aging',
+            'Payment failed. Please try again.',
+            'Select a refundable payment.',
+        ]) {
+            assert.ok(found.includes(term) || hits.some((hit) => hit.term.includes(term.slice(0, 24))), `gate ledger deve detectar ${JSON.stringify(term)}`);
+        }
+        assert.ok(hits.every((hit) => hit.file.endsWith('engine-ledger.js')), 'famílias do ledger não podem vazar para o engine Fleet-Ops');
+    } finally {
+        dist.cleanup();
+    }
+});
+
+test('heurística fora da lista fecha B-04 e ignora catálogo de tradução e pt-BR', () => {
+    const dist = fixtureDist();
+    try {
+        const catalog = 'e.default=[["ar-ae",{}],["en-us",{"x":"The page could not be loaded"}]];';
+        const nodes = 'const t=[1,"The widget could not load"]; const u=[1,"Não foi possível carregar o widget."]; const v=[1,"Tudo certo aqui"];';
+        assert.deepEqual(englishTextNodeCandidates(stripTranslationCatalogs(catalog + nodes)), ['The widget could not load']);
+        writeFileSync(dist.mainVendor, catalog + nodes);
+        writeFileSync(dist.engine, '[1,"The engine widget could not load"]');
+        const hits = scanDist(dist.root).hits;
+        assert.ok(hits.some((hit) => hit.file.includes('vendor-') && hit.term.includes('heurística inglês: "The widget could not load"')));
+        assert.ok(!hits.some((hit) => hit.term.includes('The page could not be loaded')), 'catálogo en-us não pode gerar falso positivo');
+        assert.ok(!hits.some((hit) => hit.term.includes('Não foi possível')), 'pt-BR não pode gerar falso positivo');
+        assert.ok(!hits.some((hit) => hit.term.includes('engine widget')), 'heurística é restrita a vendor/console/ledger');
+    } finally {
+        dist.cleanup();
+    }
+});
+
+
+test('helper format-date-fns aplica patch sem TDZ e formata em pt-BR', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const { format, parse, parseISO, isValid } = await import('date-fns');
+    const ptBR = (await import('date-fns/locale/pt-BR/index.js')).default;
+    const source = readFileSync(resolve(process.cwd(), 'node_modules/@fleetbase/ember-ui/addon/helpers/format-date-fns.js'), 'utf8');
+    assert.ok(!source.includes('const chosenLocale = locale ?? ptBR;\n    const {'), 'chosenLocale deve vir depois da desestruturação (TDZ)');
+    const body = source
+        .replace(/^import .*$/gm, '')
+        .replace(/export default helper\(/, 'return helper(');
+    const helper = (fn) => fn;
+    const formatDateFns = new Function('helper', 'parse', 'parseISO', 'format', 'isValid', 'ptBR', body)(helper, parse, parseISO, format, isValid, ptBR);
+    const out = formatDateFns([new Date(2026, 11, 31), 'PPP'], {});
+    assert.match(out, /31 de dezembro de 2026/);
+    assert.equal(formatDateFns([null, 'PPP'], { fallback: '—' }), '—');
 });
