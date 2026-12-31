@@ -262,7 +262,7 @@ index 3e27ed729a023e7affcf0fce296c862d2b2901f1..2159fce4cc7ff1b4e31405b92e4282b7
                  inputCount: 1,
                  leftOperand: false,
 diff --git a/addon/components/admin/geocoder-settings.hbs b/addon/components/admin/geocoder-settings.hbs
-index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..86b7ec26131bc0ba2023d880629c6e3a329cb280 100644
+index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..f67788af086b03548e0d31a4dc8a792ff90fd1d7 100644
 --- a/addon/components/admin/geocoder-settings.hbs
 +++ b/addon/components/admin/geocoder-settings.hbs
 @@ -3,11 +3,11 @@
@@ -270,9 +270,10 @@ index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..86b7ec26131bc0ba2023d880629c6e3a
          <Settings::Draft @onSave={{perform this.saveSettings}} @onDiscard={{perform this.loadSettings}}>
              <Settings::Section
 -                @title="Geocoder"
-+                @title="Geocodificador"
-                 @badge="Fleet-Ops"
+-                @badge="Fleet-Ops"
 -                @tip="Turns addresses into map points and points into addresses, for place search, imports, orders and the driver app. Changes apply on every server within 30 seconds."
++                @title="Geocodificador"
++                @badge="Expedição"
 +                @tip="Transforma endereços em pontos do mapa e pontos em endereços, para busca de locais, importações, pedidos e aplicativo de motorista. As alterações se aplicam a todos os servidores em 30 segundos."
              >
 -                <Settings::Row @label="Geocoding provider" @sub={{this.providerSub}} @for="fleetops-admin-geocoder-provider">
@@ -300,9 +301,10 @@ index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..86b7ec26131bc0ba2023d880629c6e3a
  
              <Settings::Section
 -                @title="Organization geocoders"
-+                @title="Geocodificadores de organização"
-                 @badge="Fleet-Ops"
+-                @badge="Fleet-Ops"
 -                @tip="An organization that is allowed its own geocoder sets it under Fleet-Ops Settings › Routing. Its server must be a public address. Google is not offered: its key is a system setting."
++                @title="Geocodificadores de organização"
++                @badge="Expedição"
 +                @tip="Uma organização que tem permissão para ter seu próprio geocodificador o define em Configurações de operações de frota › Roteamento. Seu servidor deve ser um endereço público. O Google não é oferecido: sua chave é uma configuração do sistema."
              >
 -                <Settings::Row @label="Organizations may use their own geocoder" @sub={{this.organizationsSub}} data-test-geocoder-organizations>
@@ -327,7 +329,7 @@ index 763f9d5415e2b9a1f68b91bdddf633e39881aef8..86b7ec26131bc0ba2023d880629c6e3a
 -        <Settings::Section @title="Test lookup" @badge="Fleet-Ops" @tip="Looks one address up with the provider and settings above, saved or not. Google is not asked as a fallback, so the answer is this provider's own.">
 -            <Settings::Row @label="Address" @sub="Looked up with the settings above, saved or not" @for="fleetops-admin-geocoder-test-address">
 -                <Input id="fleetops-admin-geocoder-test-address" class="form-input" @value={{this.testAddress}} placeholder="1 Main Street, Springfield" data-settings-ignore data-test-geocoder-test-address />
-+        <Settings::Section @title="Pesquisa de teste" @badge="Fleet-Ops" @tip="Procura um endereço com o provedor e as configurações acima, salvos ou não. O Google não é solicitado como alternativa, portanto a resposta é do próprio provedor.">
++        <Settings::Section @title="Pesquisa de teste" @badge="Expedição" @tip="Procura um endereço com o provedor e as configurações acima, salvos ou não. O Google não é solicitado como alternativa, portanto a resposta é do próprio provedor.">
 +            <Settings::Row @label="Endereço" @sub="Procurei com as configurações acima, salvas ou não" @for="fleetops-admin-geocoder-test-address">
 +                <Input id="fleetops-admin-geocoder-test-address" class="form-input" @value={{this.testAddress}} placeholder="Av. Paulista, 1000, São Paulo" data-settings-ignore data-test-geocoder-test-address />
                  <Button
@@ -490,7 +492,7 @@ index ec80875ab4b92a885533b673731d1cd4b660ae28..cd96bbfb0d3ae2cb4f1434b823256e4c
  
      get testOk() {
 diff --git a/addon/components/admin/map-settings.hbs b/addon/components/admin/map-settings.hbs
-index 6023843f030ca399f664ea4e6806c0f088ad477f..e6e8e461fdc51ef66c6676eccd774f2c0cca7769 100644
+index 6023843f030ca399f664ea4e6806c0f088ad477f..410fd3f998d56cebe342851dffa58dc34d066ee5 100644
 --- a/addon/components/admin/map-settings.hbs
 +++ b/addon/components/admin/map-settings.hbs
 @@ -1,33 +1,33 @@
@@ -499,7 +501,7 @@ index 6023843f030ca399f664ea4e6806c0f088ad477f..e6e8e461fdc51ef66c6676eccd774f2c
      <Settings::Draft @onSave={{perform this.saveSettings}} @onDiscard={{perform this.loadSettings}}>
 -        <Settings::Section @title="Map provider" @badge="Fleet-Ops" data-test-fleetops-admin-map>
 -            <Settings::Row @label="Map provider" @sub="Tiles in the console and tracking pages · organizations can override it" @for="fleetops-admin-map-provider">
-+        <Settings::Section @title="Provedor de mapas" @badge="Fleet-Ops" data-test-fleetops-admin-map>
++        <Settings::Section @title="Provedor de mapas" @badge="Expedição" data-test-fleetops-admin-map>
 +            <Settings::Row @label="Provedor de mapas" @sub="Blocos no console e páginas de rastreamento · as organizações podem substituí-los" @for="fleetops-admin-map-provider">
                  <select id="fleetops-admin-map-provider" class="form-select form-input" {{on "change" this.selectMapProvider}}>
                      {{#each this.mapProviderOptions as |providerOption|}}
@@ -517,7 +519,7 @@ index 6023843f030ca399f664ea4e6806c0f088ad477f..e6e8e461fdc51ef66c6676eccd774f2c
 -    <ContentPanel @title="Configure Map" @open={{true}} @wrapperClass="bordered-classic">
 -        <InputGroup @name="Default Map Provider" @helpText="Sets the default map provider for all organizations unless they override it in their own Fleet-Ops map settings.">
 +    <ContentPanel @title="Configurar mapa" @open={{true}} @wrapperClass="bordered-classic">
-+        <InputGroup @name="Provedor de mapa padrão" @helpText="Define o provedor de mapa padrão para todas as organizações, a menos que elas o substituam em suas próprias configurações de mapa Fleet-Ops.">
++        <InputGroup @name="Provedor de mapa padrão" @helpText="Define o provedor de mapa padrão para todas as organizações, a menos que elas o substituam em suas próprias configurações de mapa Expedição.">
              <Select
                  class="w-full flex-1"
                  @value={{this.mapProvider}}
@@ -557,7 +559,7 @@ index 42bc2797a7771364b16fb63b39b046655ea1ece4..0dd82b1df111faec041c8a05a5179f4c
              this.notifications.serverError(error);
          }
 diff --git a/addon/components/admin/navigator-app.hbs b/addon/components/admin/navigator-app.hbs
-index 453ed1769283e2392d130bbf4da10faafcc53573..b6dace9f776939cfa45af6b91d6cc75b70014e88 100644
+index 453ed1769283e2392d130bbf4da10faafcc53573..4c81da9c4a1edaa0eca6b1809d3abe1414128214 100644
 --- a/addon/components/admin/navigator-app.hbs
 +++ b/addon/components/admin/navigator-app.hbs
 @@ -1,60 +1,60 @@
@@ -611,7 +613,7 @@ index 453ed1769283e2392d130bbf4da10faafcc53573..b6dace9f776939cfa45af6b91d6cc75b
 +                        <span class="console-admin-pill is-ok"><span class="console-admin-pill-dot"></span>Partidas</span>
                      {{/if}}
 -                    <Button @size="xs" @text="Override…" @disabled={{true}} @helpText="Needs a host override setting on the server (backend gap). Today the link uses url()->secure." />
-+                    <Button @size="xs" @text="Substituir…" @disabled={{true}} @helpText="Needs a host override setting on the server (backend gap). Today the link uses url()->secure." />
++                    <Button @size="xs" @text="Substituir…" @disabled={{true}} @helpText="Precisa de uma configuração de substituição de host no servidor (lacuna de back-end). Hoje o link usa url()->secure." />
                  </:default>
              </Settings::Row>
 -            <Settings::Row @label="Platform token" @sub={{this.tokenSub}}>
@@ -662,6 +664,50 @@ index 453ed1769283e2392d130bbf4da10faafcc53573..b6dace9f776939cfa45af6b91d6cc75b
                          </tr>
                      </thead>
                      <tbody>
+@@ -78,7 +78,7 @@
+                                     <td><input
+                                             type="text"
+                                             class="form-input"
+-                                            aria-label="{{platform.title}} minimum version"
++                                            aria-label="{{platform.title}} versão mínima"
+                                             placeholder="3.0.0"
+                                             value={{platform.values.minimum_version}}
+                                             {{on "input" (fn this.setField platform.key "minimum_version")}}
+@@ -86,7 +86,7 @@
+                                     <td><input
+                                             type="text"
+                                             class="form-input"
+-                                            aria-label="{{platform.title}} latest version"
++                                            aria-label="{{platform.title}} versão mais recente"
+                                             placeholder="3.1.0"
+                                             value={{platform.values.latest_version}}
+                                             {{on "input" (fn this.setField platform.key "latest_version")}}
+@@ -94,14 +94,14 @@
+                                     <td><input
+                                             type="date"
+                                             class="form-input"
+-                                            aria-label="{{platform.title}} required from"
++                                            aria-label="{{platform.title}} obrigatória a partir de"
+                                             value={{platform.values.required_from}}
+                                             {{on "input" (fn this.setField platform.key "required_from")}}
+                                         /></td>
+                                     <td><input
+                                             type="url"
+                                             class="form-input"
+-                                            aria-label="{{platform.title}} store link"
++                                            aria-label="{{platform.title}} link da loja"
+                                             placeholder={{platform.storePlaceholder}}
+                                             value={{platform.values.store_url}}
+                                             {{on "input" (fn this.setField platform.key "store_url")}}
+@@ -109,7 +109,7 @@
+                                     <td><input
+                                             type="url"
+                                             class="form-input"
+-                                            aria-label="{{platform.title}} direct install link"
++                                            aria-label="{{platform.title}} link de instalação direta"
+                                             placeholder="https://…"
+                                             value={{platform.values.install_url}}
+                                             {{on "input" (fn this.setField platform.key "install_url")}}
 @@ -126,7 +126,7 @@
                      </tbody>
                  </table>
@@ -671,9 +717,12 @@ index 453ed1769283e2392d130bbf4da10faafcc53573..b6dace9f776939cfa45af6b91d6cc75b
                  {{#if this.isEditingPolicy}}
                      <div class="fleetops-version-notes">
                          {{#each this.notes as |note index|}}
-@@ -136,7 +136,7 @@
+@@ -134,9 +134,9 @@
+                                 type="text"
+                                 maxlength="120"
                                  class="form-input"
-                                 aria-label="What's new line {{index}}"
+-                                aria-label="What's new line {{index}}"
++                                aria-label="Novidades da linha {{index}}"
                                  value={{note}}
 -                                placeholder="Faster sign-in"
 +                                placeholder="Login mais rápido"
@@ -693,7 +742,7 @@ index 453ed1769283e2392d130bbf4da10faafcc53573..b6dace9f776939cfa45af6b91d6cc75b
              </Settings::Row>
 -            <Settings::Row @label="Organizations overriding this" @sub="Fleet-Ops org settings › Navigator app › App version">
 -                <span class="console-admin-pill" title="No endpoint counts the organizations with their own version override yet (backend gap)">Unknown</span>
-+            <Settings::Row @label="Organizações que ignoram isso" @sub="Configurações da organização Fleet-Ops › Aplicativo Navigator › Versão do aplicativo">
++            <Settings::Row @label="Organizações que ignoram isso" @sub="Configurações da organização Expedição › Aplicativo Navigator › Versão do aplicativo">
 +                <span class="console-admin-pill" title="Nenhum endpoint ainda conta as organizações com sua própria substituição de versão (lacuna de back-end)">Desconhecido</span>
              </Settings::Row>
          </:default>
@@ -761,7 +810,7 @@ index 9f1f893a37f3eac88e06ae7151818fd7ef6d8dc6..3a4e84fb36b49a975ca690c8b03b339d
              this.notifications.serverError(error);
          }
 diff --git a/addon/components/admin/routing-settings.hbs b/addon/components/admin/routing-settings.hbs
-index c71580d4cb37966ff4458413222eb9e215ff80ab..73221d0eafaf63421a199c992baf00f771e16fe8 100644
+index c71580d4cb37966ff4458413222eb9e215ff80ab..eda31426f84b1d4b54fbab53c0271893790e2b84 100644
 --- a/addon/components/admin/routing-settings.hbs
 +++ b/addon/components/admin/routing-settings.hbs
 @@ -3,43 +3,43 @@
@@ -769,21 +818,23 @@ index c71580d4cb37966ff4458413222eb9e215ff80ab..73221d0eafaf63421a199c992baf00f7
          <Settings::Draft class="fleetops-admin-sections" @onSave={{perform this.saveSettings}} @onDiscard={{perform this.loadSettings}}>
              <Settings::Section
 -                @title="Provider access"
-+                @title="Acesso do provedor"
-                 @badge="Fleet-Ops"
+-                @badge="Fleet-Ops"
 -                @tip="System-wide routing defaults. Organizations can override them from their own routing settings, but only with providers switched on here. A provider switched off is never called, even if an organization selected it; they fall back to the defaults below. Changes apply on every server within 30 seconds."
++                @title="Acesso do provedor"
++                @badge="Expedição"
 +                @tip="Padrões de roteamento para todo o sistema. As organizações podem substituí-los em suas próprias configurações de roteamento, mas apenas com provedores ativados aqui. Um provedor desligado nunca é chamado, mesmo que uma organização o tenha selecionado; eles voltam aos padrões abaixo. As alterações se aplicam a todos os servidores em 30 segundos."
              >
                  {{#each this.providerAccessRows as |provider|}}
 -                    <Settings::Row @label={{provider.label}} @sub={{if provider.billed "Billed per request to the platform's Google Maps key"}} data-test-provider-access={{provider.key}}>
+-                        <Toggle @isToggled={{provider.enabled}} @onToggle={{fn this.toggleProvider provider.key}} aria-label="Allow {{provider.label}}" />
 +                    <Settings::Row @label={{provider.label}} @sub={{if provider.billed "Faturado por solicitação à chave do Google Maps da plataforma"}} data-test-provider-access={{provider.key}}>
-                         <Toggle @isToggled={{provider.enabled}} @onToggle={{fn this.toggleProvider provider.key}} aria-label="Allow {{provider.label}}" />
++                        <Toggle @isToggled={{provider.enabled}} @onToggle={{fn this.toggleProvider provider.key}} aria-label="Permitir {{provider.label}}" />
                      </Settings::Row>
                  {{/each}}
              </Settings::Section>
  
 -            <Settings::Section @title="Routing defaults" @badge="Fleet-Ops" @tip="For organizations that have not chosen their own engines.">
-+            <Settings::Section @title="Padrões de roteamento" @badge="Fleet-Ops" @tip="Para organizações que não escolheram seus próprios motores.">
++            <Settings::Section @title="Padrões de roteamento" @badge="Expedição" @tip="Para organizações que não escolheram seus próprios motores.">
                  <Settings::Row
 -                    @label="Default routing engine"
 -                    @sub="Map routes, order distance and time, live ETAs"
@@ -827,7 +878,7 @@ index c71580d4cb37966ff4458413222eb9e215ff80ab..73221d0eafaf63421a199c992baf00f7
  
 -            <Settings::Section @title="OSRM server" @badge="Fleet-Ops">
 -                <Settings::Row @label="OSRM host" @sub={{this.osrmSub}} @tip={{this.osrmHelpText}} @for="fleetops-admin-osrm-host">
-+            <Settings::Section @title="Servidor OSRM" @badge="Fleet-Ops">
++            <Settings::Section @title="Servidor OSRM" @badge="Expedição">
 +                <Settings::Row @label="Anfitrião OSRM" @sub={{this.osrmSub}} @tip={{this.osrmHelpText}} @for="fleetops-admin-osrm-host">
                      <Input id="fleetops-admin-osrm-host" class="form-input" @value={{this.osrmHost}} placeholder="https://osrm.example.com" data-test-osrm-host />
                  </Settings::Row>
@@ -835,8 +886,9 @@ index c71580d4cb37966ff4458413222eb9e215ff80ab..73221d0eafaf63421a199c992baf00f7
  
              <Settings::Section
 -                @title="Organization exceptions"
+-                @badge="Fleet-Ops"
 +                @title="Exceções da organização"
-                 @badge="Fleet-Ops"
++                @badge="Expedição"
                  @count={{this.providerExceptions.length}}
 -                @tip="Switch a provider on for specific organizations only, for example Google for a customer who pays for it. Only providers switched off in Provider access can be granted."
 +                @tip="Ative um provedor apenas para organizações específicas, por exemplo, o Google, para um cliente que paga por ele. Somente provedores desligados em Acesso de provedor podem ser concedidos."
@@ -875,9 +927,10 @@ index c71580d4cb37966ff4458413222eb9e215ff80ab..73221d0eafaf63421a199c992baf00f7
  
              <Settings::Section
 -                @title="Live tracking"
-+                @title="Rastreamento ao vivo"
-                 @badge="Fleet-Ops"
+-                @badge="Fleet-Ops"
 -                @tip="Live ETAs, remaining distance and route lines come from each organization's routing engine. These settings only tune their behaviour."
++                @title="Rastreamento ao vivo"
++                @badge="Expedição"
 +                @tip="ETAs em tempo real, distância restante e linhas de rota vêm do mecanismo de roteamento de cada organização. Essas configurações apenas ajustam seu comportamento."
              >
                  <:actions>
@@ -1132,7 +1185,7 @@ index 7ac2b2e4feb9c0550eff03d0fc68cd630417e35e..ba53f23b848c6661e73a69d2b2039d11
  
      applyProviderPolicy(policy = {}) {
 diff --git a/addon/components/admin/telematics-settings.hbs b/addon/components/admin/telematics-settings.hbs
-index 144e5625fb051182f96498303360127f0e760c8d..631305db1d14ccea96fb7b55c5f0f991f0919036 100644
+index 144e5625fb051182f96498303360127f0e760c8d..d2c7186534ba274aeb00e6f3cee985060e2defd3 100644
 --- a/addon/components/admin/telematics-settings.hbs
 +++ b/addon/components/admin/telematics-settings.hbs
 @@ -3,14 +3,14 @@
@@ -1140,10 +1193,11 @@ index 144e5625fb051182f96498303360127f0e760c8d..631305db1d14ccea96fb7b55c5f0f991
          <Settings::Draft class="fleetops-admin-sections" @onSave={{perform this.saveSettings}} @onDiscard={{perform this.loadSettings}}>
              <Settings::Section
 -                @title="Device events and position history"
-+                @title="Eventos do dispositivo e histórico de posição"
-                 @badge="Fleet-Ops"
+-                @badge="Fleet-Ops"
 -                @tip="The telematics retention policy for all organizations. Organizations choose device event and position history retention within these limits from Fleet-Ops › Settings › Telematics. A maximum takes precedence over organization preferences, inherited defaults and requests to keep history forever. Reducing a maximum can delete existing history at the next cleanup."
-+                @tip="A política de retenção telemática para todas as organizações. As organizações escolhem a retenção do histórico de eventos e posições do dispositivo dentro desses limites em Fleet-Ops › Configurações › Telemática. Um máximo tem precedência sobre as preferências da organização, os padrões herdados e as solicitações para manter o histórico para sempre. Reduzir um máximo pode excluir o histórico existente na próxima limpeza."
++                @title="Eventos do dispositivo e histórico de posição"
++                @badge="Expedição"
++                @tip="A política de retenção telemática para todas as organizações. As organizações escolhem a retenção do histórico de eventos e posições do dispositivo dentro desses limites em Expedição › Configurações › Telemática. Um máximo tem precedência sobre as preferências da organização, os padrões herdados e as solicitações para manter o histórico para sempre. Reduzir um máximo pode excluir o histórico existente na próxima limpeza."
              >
                  <Settings::Row
 -                    @label="Default device event retention"
@@ -1212,7 +1266,7 @@ index 144e5625fb051182f96498303360127f0e760c8d..631305db1d14ccea96fb7b55c5f0f991
              </Settings::Section>
  
 -            <Settings::Section @title="Delivery inbox and sync runs" @badge="Fleet-Ops" @tip="Saved with the policy above.">
-+            <Settings::Section @title="Caixa de entrada de entrega e execuções de sincronização" @badge="Fleet-Ops" @tip="Salvo com a política acima.">
++            <Settings::Section @title="Caixa de entrada de entrega e execuções de sincronização" @badge="Expedição" @tip="Salvo com a política acima.">
                  <Settings::Row
 -                    @label="Processed deliveries"
 -                    @sub="Delivery envelopes once processed · 0 keeps them forever"
@@ -1249,12 +1303,12 @@ index 144e5625fb051182f96498303360127f0e760c8d..631305db1d14ccea96fb7b55c5f0f991
                      @for="fleetops-admin-sync-run-retention"
                  >
                      <Settings::Unit @unit="days">
-@@ -92,19 +92,19 @@
+@@ -92,20 +92,20 @@
                  </Settings::Row>
              </Settings::Section>
  
 -            <Settings::Section @title="Activity logging" @badge="Fleet-Ops" @tip="Saved with the policy above.">
-+            <Settings::Section @title="Registro de atividades" @badge="Fleet-Ops" @tip="Salvo com a política acima.">
++            <Settings::Section @title="Registro de atividades" @badge="Expedição" @tip="Salvo com a política acima.">
                  <Settings::Row
 -                    @label="Log telemetry activity"
 -                    @sub="Every poll can add several activity rows per device"
@@ -1271,10 +1325,21 @@ index 144e5625fb051182f96498303360127f0e760c8d..631305db1d14ccea96fb7b55c5f0f991
  
          <Settings::Section
 -            @title="Storage usage"
+-            @badge="Fleet-Ops"
 +            @title="Uso de armazenamento"
-             @badge="Fleet-Ops"
++            @badge="Expedição"
              @tip={{concat
                  "Storage usage includes telematics data across all organizations. Cleanup applies system-wide, using the saved system policy and each organization's history preferences within that policy. "
+                 (t "settings.telematics.space-reclaim-note")
+@@ -167,7 +167,7 @@
+                     {{#each this.usageRows as |row|}}
+                         {{#if row.raw_payload_rows}}
+                             <Settings::Row
+-                                @label="{{row.label}} raw payloads"
++                                @label="{{row.label}} cargas úteis brutas"
+                                 @sub={{t "settings.telematics.raw-payload-rows" count=(format-number row.raw_payload_rows) compactable=(format-number row.compactable_rows)}}
+                             />
+                         {{/if}}
 @@ -183,81 +183,79 @@
  {{else}}
      <div class="space-y-6">
@@ -1282,7 +1347,7 @@ index 144e5625fb051182f96498303360127f0e760c8d..631305db1d14ccea96fb7b55c5f0f991
 -            Configure telematics retention policy and activity logging for all organizations. Organizations can choose device event and position history retention within these limits from
 -            Fleet-Ops &rsaquo; Settings &rsaquo; Telematics. A maximum takes precedence over organization preferences, inherited defaults and requests to keep history forever. Reducing a
 -            maximum can delete existing history at the next cleanup.
-+            Configure a política de retenção telemática e o registro de atividades para todas as organizações. As organizações podem escolher a retenção de eventos do dispositivo e histórico de posição dentro desses limites de Fleet-Ops &rsaquo; Configurações &rsaquo; Telemática. Um máximo tem precedência sobre as preferências da organização, os padrões herdados e as solicitações para manter o histórico para sempre. Reduzindo um máximo pode excluir o histórico existente na próxima limpeza.
++            Configure a política de retenção telemática e o registro de atividades para todas as organizações. As organizações podem escolher a retenção de eventos do dispositivo e histórico de posição dentro desses limites de Expedição &rsaquo; Configurações &rsaquo; Telemática. Um máximo tem precedência sobre as preferências da organização, os padrões herdados e as solicitações para manter o histórico para sempre. Reduzindo um máximo pode excluir o histórico existente na próxima limpeza.
          </InfoBlock>
  
 -        <ContentPanel @title="System Device Events Retention Policy" @open={{true}} @wrapperClass="bordered-classic">
@@ -1414,7 +1479,7 @@ index f2d19d9ba8b514c9a62e16a56fb5a0034aa63500..078ec246a95007c815865c83e4edc59a
              this.notifications.serverError(error);
          }
 diff --git a/addon/components/admin/tracking-page-settings.hbs b/addon/components/admin/tracking-page-settings.hbs
-index d79858929c596427f03c9341bbee575c6df96992..e84123331b2ae988c1052b65072e32c6ede43854 100644
+index d79858929c596427f03c9341bbee575c6df96992..89f0c8dc34c56637414cccbae5bd4d61ec420875 100644
 --- a/addon/components/admin/tracking-page-settings.hbs
 +++ b/addon/components/admin/tracking-page-settings.hbs
 @@ -2,22 +2,22 @@
@@ -1422,10 +1487,11 @@ index d79858929c596427f03c9341bbee575c6df96992..e84123331b2ae988c1052b65072e32c6
      <Settings::Draft @onSave={{perform this.saveSettings}} @onDiscard={{perform this.loadSettings}}>
          <Settings::Section
 -            @title="Tracking page"
-+            @title="Página de rastreamento"
-             @badge="Fleet-Ops"
+-            @badge="Fleet-Ops"
 -            @tip="Instance-wide defaults for the generic customer tracking page. Organizations can also run their own page from their Fleet-Ops settings. The logo comes from the instance branding."
-+            @tip="Padrões para toda a instância da página genérica de rastreamento do cliente. As organizações também podem executar sua própria página nas configurações do Fleet-Ops. O logotipo vem da marca da instância."
++            @title="Página de rastreamento"
++            @badge="Expedição"
++            @tip="Padrões para toda a instância da página genérica de rastreamento do cliente. As organizações também podem executar sua própria página nas configurações do Expedição. O logotipo vem da marca da instância."
              data-test-fleetops-admin-tracking-page
          >
 -            <Settings::Row @label="Generic tracking page" @sub="Serves /~/track for every organization that allows it">
@@ -1470,8 +1536,8 @@ index d79858929c596427f03c9341bbee575c6df96992..e84123331b2ae988c1052b65072e32c6
              </Settings::Row>
 -            <Settings::Row @label="Show “Powered by Fleetbase”" @sub="The default for organizations that haven't chosen">
 -                <Toggle @isToggled={{this.poweredBy}} @onToggle={{fn (mut this.poweredBy)}} aria-label="Show Powered by Fleetbase" />
-+            <Settings::Row @label="Mostrar “Desenvolvido por Fleetbase”" @sub="O padrão para organizações que não escolheram">
-+                <Toggle @isToggled={{this.poweredBy}} @onToggle={{fn (mut this.poweredBy)}} aria-label="Programa desenvolvido pela Fleetbase" />
++            <Settings::Row @label="Mostrar “Desenvolvido por Expedição”" @sub="O padrão para organizações que não escolheram">
++                <Toggle @isToggled={{this.poweredBy}} @onToggle={{fn (mut this.poweredBy)}} aria-label="Programa desenvolvido pela Expedição" />
              </Settings::Row>
          </Settings::Section>
      </Settings::Draft>
@@ -1484,7 +1550,7 @@ index d79858929c596427f03c9341bbee575c6df96992..e84123331b2ae988c1052b65072e32c6
 -                    <div class="text-sm font-semibold">Enable the generic tracking page</div>
 -                    <div class="text-xs text-muted">Serves /~/track for every organization that allows it. Organizations can also run their own page from their Fleet-Ops settings.</div>
 +                    <div class="text-sm font-semibold">Habilite a página de rastreamento genérica</div>
-+                    <div class="text-xs text-muted">Serve /~/track para todas as organizações que permitem isso. As organizações também podem executar sua própria página nas configurações do Fleet-Ops.</div>
++                    <div class="text-xs text-muted">Serve /~/track para todas as organizações que permitem isso. As organizações também podem executar sua própria página nas configurações do Expedição.</div>
                  </div>
                  <Toggle @isToggled={{this.genericEnabled}} @onToggle={{fn (mut this.genericEnabled)}} />
              </div>
@@ -1546,7 +1612,7 @@ index d79858929c596427f03c9341bbee575c6df96992..e84123331b2ae988c1052b65072e32c6
                  <div>
 -                    <div class="text-sm font-semibold">Show "Powered by Fleetbase"</div>
 -                    <div class="text-xs text-muted">The default for organizations that haven't chosen.</div>
-+                    <div class="text-sm font-semibold">Mostrar "Desenvolvido por Fleetbase"</div>
++                    <div class="text-sm font-semibold">Mostrar "Desenvolvido por Expedição"</div>
 +                    <div class="text-xs text-muted">O padrão para organizações que não escolheram.</div>
                  </div>
                  <Toggle @isToggled={{this.poweredBy}} @onToggle={{fn (mut this.poweredBy)}} />
@@ -1574,7 +1640,7 @@ index daf8eb563afb680f9da2eff38819807a4fa05de7..520abe480f96caf1f0670076b9f26a15
              this.notifications.serverError(error);
          }
 diff --git a/addon/components/ai/create-order-preview.hbs b/addon/components/ai/create-order-preview.hbs
-index 9126e3bcaa15d3fa15a1a4ac43cbb8a4d5a877c6..7b2e00820a4d44c95b0be61a043068879025450e 100644
+index 9126e3bcaa15d3fa15a1a4ac43cbb8a4d5a877c6..5c7e65acfe6d65db675fba6e7c10f0c79a326653 100644
 --- a/addon/components/ai/create-order-preview.hbs
 +++ b/addon/components/ai/create-order-preview.hbs
 @@ -4,7 +4,7 @@
@@ -1591,7 +1657,7 @@ index 9126e3bcaa15d3fa15a1a4ac43cbb8a4d5a877c6..7b2e00820a4d44c95b0be61a04306887
                  <span></span>
              </span>
 -            <span>Creating Fleet-Ops order...</span>
-+            <span>Criando pedido Fleet-Ops...</span>
++            <span>Criando pedido na Expedição...</span>
          </div>
      {{else if this.isCompleted}}
          <div class="fleetbase-ai-create-order-preview__completed">
@@ -1951,7 +2017,7 @@ index 7b16bf7a39422befb093bc33ee95f65a7d404d9c..b197bb69d624551bd788c81c2054c19b
              script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=geometry,marker,routes&callback=${callbackName}&loading=async`;
              document.head.appendChild(script);
 diff --git a/addon/components/carrier/account-form.hbs b/addon/components/carrier/account-form.hbs
-index 6bdd6968a415bb0efbd7370898074d4bdbc29733..545b374fc817f573f857355659b47e52fd8c6352 100644
+index 6bdd6968a415bb0efbd7370898074d4bdbc29733..93f5a7690c803c93c66ba8097d7caf0e416117c7 100644
 --- a/addon/components/carrier/account-form.hbs
 +++ b/addon/components/carrier/account-form.hbs
 @@ -5,15 +5,15 @@
@@ -2010,7 +2076,7 @@ index 6bdd6968a415bb0efbd7370898074d4bdbc29733..545b374fc817f573f857355659b47e52
 -            <Settings::Section @title="In Fleet-Ops">
 -                <Settings::Row @label="Send orders to it" @sub="Dispatchers see its prices when they assign an order, and overflow rules may use it" @for="carrier-account-on">
 -                    <Toggle @isToggled={{this.draft.is_on}} @onToggle={{fn this.setKey "is_on"}} aria-label="Send orders to it" data-test-carrier-on />
-+            <Settings::Section @title="Em Fleet-Ops">
++            <Settings::Section @title="Em Expedição">
 +                <Settings::Row @label="Envie pedidos para ele" @sub="Os despachantes veem seus preços quando atribuem um pedido, e as regras de estouro podem usá-lo" @for="carrier-account-on">
 +                    <Toggle @isToggled={{this.draft.is_on}} @onToggle={{fn this.setKey "is_on"}} aria-label="Envie pedidos para ele" data-test-carrier-on />
                  </Settings::Row>
@@ -2685,7 +2751,7 @@ index 797eee945ad25e8dcceaec24ac6c57097b41f7bf..712cb2c2e92ab9bf7b5437a4090ff86d
              confirm: async (modal) => {
                  modal.startLoading();
 diff --git a/addon/components/carrier/quotes.hbs b/addon/components/carrier/quotes.hbs
-index 65468b72006cf776648d8cbd37a7efec7cdaf626..254b466cfdae04ef1db65c1cba70f86158f034b9 100644
+index 65468b72006cf776648d8cbd37a7efec7cdaf626..220dba4d8ea32eba53e8304b53964b4a76bfcae9 100644
 --- a/addon/components/carrier/quotes.hbs
 +++ b/addon/components/carrier/quotes.hbs
 @@ -2,13 +2,13 @@
@@ -2696,7 +2762,7 @@ index 65468b72006cf776648d8cbd37a7efec7cdaf626..254b466cfdae04ef1db65c1cba70f861
 +        <p class="fleetops-nof-note">Perguntando às operadoras…</p>
      {{else if this.isEmpty}}
 -        <p class="fleetops-nof-note">No carrier account is switched on for Fleet-Ops.</p>
-+        <p class="fleetops-nof-note">Nenhuma conta de operadora está ativada para Fleet-Ops.</p>
++        <p class="fleetops-nof-note">Nenhuma conta de operadora está ativada para Expedição.</p>
      {{else}}
          {{#if (and @cards this.rows.length)}}
              {{! N5: one card a price, in the window that sends an order that exists }}
@@ -2798,7 +2864,7 @@ index d2969a7c23d94b4c1e19f1ba5e887bfce0521a60..7915ffe94b9f420231eea2ca72ef9f43
      }
  
 diff --git a/addon/components/carrier/rule-form.hbs b/addon/components/carrier/rule-form.hbs
-index c16ae41514cb78bdb93b739c8ac400ae1941e634..49d81fe3f57d453850ca22bf2924cf9af96a4f58 100644
+index c16ae41514cb78bdb93b739c8ac400ae1941e634..2ce158ca62cc35c992b0951f68cc48ea45e1072c 100644
 --- a/addon/components/carrier/rule-form.hbs
 +++ b/addon/components/carrier/rule-form.hbs
 @@ -5,19 +5,19 @@
@@ -2868,7 +2934,7 @@ index c16ae41514cb78bdb93b739c8ac400ae1941e634..49d81fe3f57d453850ca22bf2924cf9a
 -            <Settings::Section @title="Goes to">
 -                <Settings::Row @label="Carrier accounts" @sub="None ticked: every account that is on for Fleet-Ops" @stacked={{true}}>
 +            <Settings::Section @title="Vai para">
-+                <Settings::Row @label="Contas de operadora" @sub="Nenhuma marcada: todas as contas ativadas para Fleet-Ops" @stacked={{true}}>
++                <Settings::Row @label="Contas de operadora" @sub="Nenhuma marcada: todas as contas ativadas para Expedição" @stacked={{true}}>
                      <div class="fleetops-carrier-checks">
                          {{#each this.accounts key="id" as |account|}}
                              <Checkbox @value={{account.isOn}} @alignItems="center" @onToggle={{fn this.toggle "accounts" account.id}}>{{account.name}}{{#if account.isOff}}
@@ -3002,7 +3068,7 @@ index 2762ae7009ec275fe04629faffdf9e6a6a4db84f..67400ce19c2b11792e67dc8187b3a019
          } catch (error) {
              this.error = this.carrierDispatch.reason(error);
 diff --git a/addon/components/carrier/send.hbs b/addon/components/carrier/send.hbs
-index b85b71bdf558c36ec20afcefeb1b1c22373bcdab..833297d39d908a5fb4adf138ea44d7e511c95c30 100644
+index b85b71bdf558c36ec20afcefeb1b1c22373bcdab..2c1a43d9ecdd308fddc7878631e48cdf3138160b 100644
 --- a/addon/components/carrier/send.hbs
 +++ b/addon/components/carrier/send.hbs
 @@ -1,6 +1,6 @@
@@ -3013,6 +3079,15 @@ index b85b71bdf558c36ec20afcefeb1b1c22373bcdab..833297d39d908a5fb4adf138ea44d7e5
          <:body>
              <div class="fleetops-carrier-form">
                  {{#if this.leftOutLine}}<p class="fleetops-carriers-foot" data-test-carrier-send-left-out>{{this.leftOutLine}}</p>{{/if}}
+@@ -18,7 +18,7 @@
+                                     <button
+                                         type="button"
+                                         class="fleetops-od-name"
+-                                        title="Open {{this.summary.customer}}"
++                                        title="Abra {{this.summary.customer}}"
+                                         data-test-carrier-send-customer
+                                         {{on "click" this.viewCustomer}}
+                                     >{{this.summary.customer}}</button>
 @@ -52,12 +52,12 @@
                              as |quotes|
                          >
@@ -3039,6 +3114,15 @@ index b85b71bdf558c36ec20afcefeb1b1c22373bcdab..833297d39d908a5fb4adf138ea44d7e5
                      </dl>
                  {{/if}}
                  <span class="fleetops-carriers-foot">{{this.footLine}}</span>
+@@ -108,7 +108,7 @@
+                                     <button
+                                         type="button"
+                                         class="fleetops-od-name"
+-                                        title="Open {{this.summary.customer}}"
++                                        title="Abra {{this.summary.customer}}"
+                                         data-test-carrier-send-customer
+                                         {{on "click" this.viewCustomer}}
+                                     >{{this.summary.customer}}</button>
 @@ -142,12 +142,12 @@
                              as |quotes|
                          >
@@ -3984,7 +4068,7 @@ index 4d3d2d9ea46b9954a0fd83257ab893a8850a0c08..2f94d84b0fc99face04fb32f7f1aef64
      }
  }
 diff --git a/addon/components/device/panel-tabs/events.hbs b/addon/components/device/panel-tabs/events.hbs
-index d1264743486bb23e6265d11cf60ab8bdfa8565f9..c3baeb0767f88bfb28fe9cd69f83290cdfb977c3 100644
+index d1264743486bb23e6265d11cf60ab8bdfa8565f9..5d983d6131f93d10efc58ba4d557b1cb1408694f 100644
 --- a/addon/components/device/panel-tabs/events.hbs
 +++ b/addon/components/device/panel-tabs/events.hbs
 @@ -1,15 +1,15 @@
@@ -4006,15 +4090,17 @@ index d1264743486bb23e6265d11cf60ab8bdfa8565f9..c3baeb0767f88bfb28fe9cd69f83290c
          @data={{this.events}}
          @columns={{this.columns}}
          @controller={{this}}
-@@ -20,7 +20,7 @@
+@@ -20,8 +20,8 @@
              "table/empty-state"
              variant="compact"
              icon="bolt"
 -            title="No telemetry events"
+-            description="Events appear after this device reports provider activity."
 +            title="Nenhum evento de telemetria"
-             description="Events appear after this device reports provider activity."
++            description="Os eventos aparecem depois que este dispositivo relata a atividade do provedor."
              primaryText="Refresh"
              primaryIcon="refresh"
+             primaryAction=this.refreshEvents
 diff --git a/addon/components/device/panel-tabs/events.js b/addon/components/device/panel-tabs/events.js
 index fc96a5487b5bb5aeb366b67b66d5e5e30c7b189f..328099c936f6a0907df19f22f825148f55e7fd63 100644
 --- a/addon/components/device/panel-tabs/events.js
@@ -4097,7 +4183,7 @@ index fc96a5487b5bb5aeb366b67b66d5e5e30c7b189f..328099c936f6a0907df19f22f825148f
                          permission: 'fleet-ops update device-event',
                      },
 diff --git a/addon/components/device/panel-tabs/sensors.hbs b/addon/components/device/panel-tabs/sensors.hbs
-index d6e302bc636240b189bc864723fc617cfc406da8..c8094ccd0d3c48b1315bdb0739a3820f28593f87 100644
+index d6e302bc636240b189bc864723fc617cfc406da8..2eb5b648e85f9847b29fbaecb6ae849a65660a53 100644
 --- a/addon/components/device/panel-tabs/sensors.hbs
 +++ b/addon/components/device/panel-tabs/sensors.hbs
 @@ -1,15 +1,15 @@
@@ -4119,15 +4205,17 @@ index d6e302bc636240b189bc864723fc617cfc406da8..c8094ccd0d3c48b1315bdb0739a3820f
          @data={{this.sensors}}
          @columns={{this.columns}}
          @controller={{this}}
-@@ -20,7 +20,7 @@
+@@ -20,8 +20,8 @@
              "table/empty-state"
              variant="compact"
              icon="gauge-high"
 -            title="No sensors connected"
+-            description="Sensors appear here after provider telemetry links them to this device."
 +            title="Nenhum sensor conectado"
-             description="Sensors appear here after provider telemetry links them to this device."
++            description="Os sensores aparecem aqui depois que a telemetria do provedor os vincula a este dispositivo."
              primaryText="Refresh"
              primaryIcon="refresh"
+             primaryAction=this.refreshSensors
 diff --git a/addon/components/device/panel-tabs/sensors.js b/addon/components/device/panel-tabs/sensors.js
 index 25c4e790c87901481a5a82503e69395aab285aaa..69b8546d6aa85f644c07996d720a7463a2e25d94 100644
 --- a/addon/components/device/panel-tabs/sensors.js
@@ -4222,7 +4310,7 @@ index b6072630e0e21359cc25ef35c5d3423fb9554e7a..ec26e119e1685bb1eb1e1dd3e1e64dd9
  
      @task *tick() {
 diff --git a/addon/components/device-event/details.hbs b/addon/components/device-event/details.hbs
-index b205c34d099b51ed9975f05436422e08a22cb749..1dc0503215b0b750ca221d2a5465d7ece10ad446 100644
+index b205c34d099b51ed9975f05436422e08a22cb749..8054ebadd8a953cd0094ea48f614f439bb748b50 100644
 --- a/addon/components/device-event/details.hbs
 +++ b/addon/components/device-event/details.hbs
 @@ -3,8 +3,8 @@
@@ -4241,7 +4329,7 @@ index b205c34d099b51ed9975f05436422e08a22cb749..1dc0503215b0b750ca221d2a5465d7ec
      </div>
  
 -    <Settings::Section @title="Event details" @tip="What the device or provider reported, and how long Fleet-Ops took to process it.">
-+    <Settings::Section @title="Detalhes do evento" @tip="O que o dispositivo ou provedor relatou e quanto tempo o Fleet-Ops levou para processá-lo.">
++    <Settings::Section @title="Detalhes do evento" @tip="O que o dispositivo ou provedor relatou e quanto tempo o Expedição levou para processá-lo.">
          <dl class="fleetops-tm-kv is-two">
              <div class="fleetops-tm-kv-item">
 -                <dt>Event type</dt>
@@ -5584,7 +5672,7 @@ index 6c3cdd9130f16fb1e7018ecdc2b09d2bf603ab6a..cee0b3efb357b1f7d55eb452f6fa7bf1
      }
  }
 diff --git a/addon/components/fuel-integration/hub.hbs b/addon/components/fuel-integration/hub.hbs
-index 20229ef04af07a9bb914b085734a7cdeb48b683c..358670a8e85d8bf3acbccef3a8c0132f112db908 100644
+index 20229ef04af07a9bb914b085734a7cdeb48b683c..aa7f2a28fb11d2d1f1d96799a480743e3d25284c 100644
 --- a/addon/components/fuel-integration/hub.hbs
 +++ b/addon/components/fuel-integration/hub.hbs
 @@ -1,7 +1,7 @@
@@ -5605,16 +5693,17 @@ index 20229ef04af07a9bb914b085734a7cdeb48b683c..358670a8e85d8bf3acbccef3a8c0132f
              @searchQuery={{@searchQuery}}
              @onSearch={{@onSearch}}
              @data={{@connections}}
-@@ -36,7 +36,7 @@
+@@ -36,17 +36,17 @@
                  "table/empty-state"
                  variant="compact"
                  icon="gas-pump"
 -                title="No fuel integrations yet"
+-                description="Connect a fuel card provider to import its purchases."
 +                title="Ainda não há integrações de combustível"
-                 description="Connect a fuel card provider to import its purchases."
++                description="Conecte um fornecedor de cartão de combustível para importar suas compras."
                  primaryText="Connect integration"
                  primaryIcon="plus"
-@@ -44,9 +44,9 @@
+                 primaryAction=this.createIntegration
              }}
          />
      </div>
@@ -6702,6 +6791,19 @@ index 3f4e7623eee3aed7c9e00e61e1ceb57fc75a82ae..82ee93de58bc4411e52e8c25957b8c5f
      }
  
      @action isFleetExpanded(fleet) {
+diff --git a/addon/components/layout/fleet-ops-sidebar.hbs b/addon/components/layout/fleet-ops-sidebar.hbs
+index c75bfd5aafe040641d4977ebfb33c402c68ed8b7..c8715997c2bdd7310a375b04ad9c861e99a5b53d 100644
+--- a/addon/components/layout/fleet-ops-sidebar.hbs
++++ b/addon/components/layout/fleet-ops-sidebar.hbs
+@@ -1,7 +1,7 @@
+ <Layout::Sidebar::Navigator
+     @items={{this.navigationItems}}
+     @primaryAction={{this.createOrderAction}}
+-    @searchPlaceholder="Search Fleet-Ops..."
++    @searchPlaceholder="Pesquisar Expedição..."
+     @searchProvider={{this.searchNavigation}}
+     @shouldSyncInitialActiveParent={{this.shouldSyncInitialActiveParent}}
+     class="fleet-ops-sidebar-navigator"
 diff --git a/addon/components/layout/fleet-ops-sidebar.js b/addon/components/layout/fleet-ops-sidebar.js
 index f758f89ee25ce3852004f5b7e5ca259710441187..92c627a4c9ce31e3562c8133d51ae417be96ec94 100644
 --- a/addon/components/layout/fleet-ops-sidebar.js
@@ -8075,7 +8177,7 @@ index fe911fb619934855aa6e791acd4c1d428c58f9ad..b49c2c5e7d66e36cf8c7c6463448cb20
      }
  
 diff --git a/addon/components/map/drawer/device-event-listing.hbs b/addon/components/map/drawer/device-event-listing.hbs
-index b60065ca31256896a1f2e4b8969e08321230071e..f7ca7e6019fba86056478ee3443a99e1a93a27e6 100644
+index b60065ca31256896a1f2e4b8969e08321230071e..c9229ac00b26b7137233ab5767ac8cb71777dab0 100644
 --- a/addon/components/map/drawer/device-event-listing.hbs
 +++ b/addon/components/map/drawer/device-event-listing.hbs
 @@ -4,7 +4,7 @@
@@ -8105,15 +8207,18 @@ index b60065ca31256896a1f2e4b8969e08321230071e..f7ca7e6019fba86056478ee3443a99e1
              class="w-full form-input form-input-sm w-48"
          />
      </div>
-@@ -56,7 +56,7 @@
+@@ -56,8 +56,8 @@
              "table/empty-state"
              variant="compact"
              icon="bolt"
 -            title="No device events"
+-            description="Events appear here after connected devices report activity for the selected filters."
 +            title="Nenhum evento de dispositivo"
-             description="Events appear here after connected devices report activity for the selected filters."
++            description="Os eventos aparecem aqui depois que os dispositivos conectados relatam a atividade dos filtros selecionados."
          }}
      />
+ </div>
+\ No newline at end of file
 diff --git a/addon/components/map/drawer/device-event-listing.js b/addon/components/map/drawer/device-event-listing.js
 index e2fe80c6fb5fd256e09a1ea5090bd48cb99a26ee..acfb4dd908e4f5c1f01ea30281720254ecf21606 100644
 --- a/addon/components/map/drawer/device-event-listing.js
@@ -8186,7 +8291,7 @@ index e2fe80c6fb5fd256e09a1ea5090bd48cb99a26ee..acfb4dd908e4f5c1f01ea30281720254
                  resizable: true,
                  sortable: true,
 diff --git a/addon/components/map/drawer/driver-listing.hbs b/addon/components/map/drawer/driver-listing.hbs
-index c753162e5a9bf309047de56e765f109ef9f5bc55..13ae4ff1f38f051056d699839b34773bc2af5136 100644
+index c753162e5a9bf309047de56e765f109ef9f5bc55..0579cf5f909e0f292c666c869ccdb1fff9ffa451 100644
 --- a/addon/components/map/drawer/driver-listing.hbs
 +++ b/addon/components/map/drawer/driver-listing.hbs
 @@ -19,9 +19,9 @@
@@ -8194,9 +8299,10 @@ index c753162e5a9bf309047de56e765f109ef9f5bc55..13ae4ff1f38f051056d699839b34773b
              variant="compact"
              icon="id-card"
 -            title="No drivers visible"
-+            title="Nenhum driver visível"
-             description="Drivers appear here when they are available in the live map context."
+-            description="Drivers appear here when they are available in the live map context."
 -            filteredTitle="No drivers match this search"
++            title="Nenhum driver visível"
++            description="Os motoristas aparecem aqui quando estão disponíveis no contexto do mapa ao vivo."
 +            filteredTitle="Nenhum motorista corresponde à sua busca"
              filteredDescription="Adjust the search to find another driver."
          }}
@@ -8240,20 +8346,22 @@ index f4f11f9c8fe92782472b94c88b4758baff24b6bb..c187e31159ba9b34ab296d47f5fc9638
                                      {{/if}}
                                  </div>
 diff --git a/addon/components/map/drawer/place-listing.hbs b/addon/components/map/drawer/place-listing.hbs
-index cacc91c4a6f9990c3f3e7d55e9c417e61c8bbf9a..f5fa125d788e8efd3ce0d1564d46fe54e95fdcbc 100644
+index cacc91c4a6f9990c3f3e7d55e9c417e61c8bbf9a..ec59cd0ec84ac502deecb4f8fe05088c041a6d9a 100644
 --- a/addon/components/map/drawer/place-listing.hbs
 +++ b/addon/components/map/drawer/place-listing.hbs
-@@ -19,7 +19,7 @@
+@@ -19,8 +19,8 @@
              "table/empty-state"
              variant="compact"
              icon="location-dot"
 -            title="No places visible"
+-            description="Places appear here when they are available in the current map context."
 +            title="Nenhum lugar visível"
-             description="Places appear here when they are available in the current map context."
++            description="Os lugares aparecem aqui quando estão disponíveis no contexto atual do mapa."
              filteredTitle="No places match this search"
              filteredDescription="Adjust the search to find another place."
+         }}
 diff --git a/addon/components/map/drawer/position-listing.hbs b/addon/components/map/drawer/position-listing.hbs
-index b84c38cc2992dec50fca4d698e8569101cab5d37..273743708c57e908635fd71dfeff711355c4acde 100644
+index b84c38cc2992dec50fca4d698e8569101cab5d37..549c79f8cef24dfc2c30dbfca57e078e999e5595 100644
 --- a/addon/components/map/drawer/position-listing.hbs
 +++ b/addon/components/map/drawer/position-listing.hbs
 @@ -23,7 +23,7 @@
@@ -8299,15 +8407,18 @@ index b84c38cc2992dec50fca4d698e8569101cab5d37..273743708c57e908635fd71dfeff7113
                      </label>
                      <Select
                          @value={{this.replaySpeed}}
-@@ -94,7 +94,7 @@
+@@ -94,8 +94,8 @@
              "table/empty-state"
              variant="compact"
              icon="route"
 -            title="No positions loaded"
+-            description="Select a trackable and date range to load position history for replay."
 +            title="Nenhuma posição carregada"
-             description="Select a trackable and date range to load position history for replay."
++            description="Selecione um período rastreável e um intervalo de datas para carregar o histórico de posições para reprodução."
          }}
      />
+ </div>
+\ No newline at end of file
 diff --git a/addon/components/map/drawer/position-listing.js b/addon/components/map/drawer/position-listing.js
 index 2aacd26749c9cdf239e42fe15e9bc76859790eb8..f8a6c7caef94fde65d6bfe5d91ee3620558fcc65 100644
 --- a/addon/components/map/drawer/position-listing.js
@@ -8492,7 +8603,7 @@ index 8fd76b7db23612c8295b957edd4ae988bd0daa52..d3faabc3eb44d975a1fe8fa2f617db80
          }
          this.#drawn = [];
 diff --git a/addon/components/map/drawer/vehicle-listing.hbs b/addon/components/map/drawer/vehicle-listing.hbs
-index e78d7e76444e17d282a6b7d3ad1023d72bd88fa4..6d3c790aa0cd9da5a1fb43194d2f3f2fe24e62c6 100644
+index e78d7e76444e17d282a6b7d3ad1023d72bd88fa4..a281e1dd996ee101b6ed5cffd9fa2311861fde47 100644
 --- a/addon/components/map/drawer/vehicle-listing.hbs
 +++ b/addon/components/map/drawer/vehicle-listing.hbs
 @@ -19,9 +19,9 @@
@@ -8500,9 +8611,10 @@ index e78d7e76444e17d282a6b7d3ad1023d72bd88fa4..6d3c790aa0cd9da5a1fb43194d2f3f2f
              variant="compact"
              icon="truck"
 -            title="No vehicles visible"
-+            title="Nenhum veículo visível"
-             description="Vehicles appear here when they are available in the live map context."
+-            description="Vehicles appear here when they are available in the live map context."
 -            filteredTitle="No vehicles match this search"
++            title="Nenhum veículo visível"
++            description="Os veículos aparecem aqui quando estão disponíveis no contexto do mapa ao vivo."
 +            filteredTitle="Nenhum veículo corresponde à sua busca"
              filteredDescription="Adjust the search to find another vehicle."
          }}
@@ -10204,7 +10316,7 @@ index 5b9b73f096edf70e69359d3a09c3dd5b5a4bcfef..c4133e15e2cbe5d91dd5872e1c871cc9
      {{#if this.isOpen}}
          <ModelSelect
 diff --git a/addon/components/onboarding/canvas.hbs b/addon/components/onboarding/canvas.hbs
-index 4a6b65df7828e1b10d48f0ede7c6e02991368550..a65119ed2952a424a73987fb9c6b8d1cacf529a9 100644
+index 4a6b65df7828e1b10d48f0ede7c6e02991368550..eb4f74a83450db6c2031acc31af1275ad595f564 100644
 --- a/addon/components/onboarding/canvas.hbs
 +++ b/addon/components/onboarding/canvas.hbs
 @@ -6,7 +6,7 @@
@@ -10293,7 +10405,7 @@ index 4a6b65df7828e1b10d48f0ede7c6e02991368550..a65119ed2952a424a73987fb9c6b8d1c
              <div class="fb-onboard-head">
 -                <h2 id="fb-onboard-welcome-title">Welcome to Fleetbase{{if this.me.name (concat ", " this.me.name)}}</h2>
 -                <p>How do you want to start?</p>
-+                <h2 id="fb-onboard-welcome-title">Bem-vindo à Fleetbase{{if this.me.name (concat ", " this.me.name)}}</h2>
++                <h2 id="fb-onboard-welcome-title">Bem-vindo à Expedição{{if this.me.name (concat ", " this.me.name)}}</h2>
 +                <p>Como você quer começar?</p>
              </div>
              {{#if (eq this.failed "sample")}}
@@ -10345,7 +10457,14 @@ index 4a6b65df7828e1b10d48f0ede7c6e02991368550..a65119ed2952a424a73987fb9c6b8d1c
                  {{/if}}
                  <span class="fb-onboard-dots">
                      {{#each this.coachDots as |dot index|}}
-@@ -126,91 +126,91 @@
+@@ -120,97 +120,97 @@
+                             type="button"
+                             class="{{if dot.done 'is-done'}} {{if dot.current 'is-current'}}"
+                             disabled={{not dot.done}}
+-                            aria-label="Step {{add index 1}}"
++                            aria-label="Etapa {{add index 1}}"
+                             aria-current={{if dot.current "step"}}
+                             {{on "click" (fn this.goBackTo dot)}}
                          ></button>
                      {{/each}}
                  </span>
@@ -10402,12 +10521,12 @@ index 4a6b65df7828e1b10d48f0ede7c6e02991368550..a65119ed2952a424a73987fb9c6b8d1c
                          <div class="fb-onboard-qr">
 -                            <img src={{this.appLink.qrCode}} alt="QR code that opens Fleetbase Navigator" width="112" height="112" />
 -                            <span class="fb-onboard-muted">Scan with your camera, install Fleetbase Navigator, and sign in with {{or this.me.phone this.me.email}}.</span>
-+                            <img src={{this.appLink.qrCode}} alt="Código QR que abre o Fleetbase Navigator" width="112" height="112" />
-+                            <span class="fb-onboard-muted">Digitalize com sua câmera, instale o Fleetbase Navigator e faça login com {{or this.me.phone this.me.email}}.</span>
++                            <img src={{this.appLink.qrCode}} alt="Código QR que abre o Aplicativo do motorista" width="112" height="112" />
++                            <span class="fb-onboard-muted">Digitalize com sua câmera, instale o Aplicativo do motorista e faça login com {{or this.me.phone this.me.email}}.</span>
                          </div>
                      {{else if this.appLinkFailed}}
 -                        <p>Install Fleetbase Navigator on your phone, then sign in with {{or this.me.phone this.me.email}}.</p>
-+                        <p>Instale o Fleetbase Navigator no seu telefone e faça login com {{or this.me.phone this.me.email}}.</p>
++                        <p>Instale o Aplicativo do motorista no seu telefone e faça login com {{or this.me.phone this.me.email}}.</p>
                          <div class="fb-onboard-stores">
 -                            <a class="fb-onboard-button" href={{this.stores.ios}} target="_blank" rel="noopener noreferrer"><FaIcon @icon="apple" @prefix="fab" /> App Store</a>
 +                            <a class="fb-onboard-button" href={{this.stores.ios}} target="_blank" rel="noopener noreferrer"><FaIcon @icon="apple" @prefix="fab" /> Loja de aplicativos</a>
@@ -11147,7 +11266,7 @@ index 1aa2719d787a0ac3737413d8580be02692392c72..b39a1c1c504274a3aec8609655588354
              this.args.controller?.refresh?.perform();
          } catch (error) {
 diff --git a/addon/components/order/details/carrier.hbs b/addon/components/order/details/carrier.hbs
-index 058377ceb3d9ebb8491f72d2cfce8ede7643fde5..7445680993a8f6bae68a3fafba0da5939387f1cb 100644
+index 058377ceb3d9ebb8491f72d2cfce8ede7643fde5..f235820be054838c4c79d9e022771f2e861a2466 100644
 --- a/addon/components/order/details/carrier.hbs
 +++ b/addon/components/order/details/carrier.hbs
 @@ -6,35 +6,35 @@
@@ -11196,7 +11315,7 @@ index 058377ceb3d9ebb8491f72d2cfce8ede7643fde5..7445680993a8f6bae68a3fafba0da593
                  </div>
              </div>
          {{/if}}
-@@ -42,7 +42,7 @@
+@@ -42,20 +42,20 @@
          {{#if (and this.booking this.showsDetails)}}
              <div class="fleetops-od-carrier" data-test-order-carrier-booking>
                  <div class="fleetops-od-carrier-top">
@@ -11205,7 +11324,12 @@ index 058377ceb3d9ebb8491f72d2cfce8ede7643fde5..7445680993a8f6bae68a3fafba0da593
                      {{#if this.booking.reference}}
                          <button
                              type="button"
-@@ -53,9 +53,9 @@
+                             class="fleetops-od-copy"
+-                            title="Copy {{this.booking.reference}}"
+-                            aria-label="Copy the carrier's reference {{this.booking.reference}}"
++                            title="Copie {{this.booking.reference}}"
++                            aria-label="Copie a referência da operadora {{this.booking.reference}}"
+                             data-test-order-carrier-reference
                              {{on "click" this.copyReference}}
                          ><span>{{this.booking.reference}}</span><FaIcon @icon="copy" @size="xs" /></button>
                      {{else}}
@@ -11346,15 +11470,19 @@ index 43f7456543aa2330c2d7d7f978d9c0586ae83717..b22898fc3ef276d5b962d31307f5c6f1
              } else {
                  this.notifications.error(this.carrierDispatch.reason(error));
 diff --git a/addon/components/order/details/chat-flyout.hbs b/addon/components/order/details/chat-flyout.hbs
-index deb0b9b04d38e94cfc2b2235e1666cc0c36f2795..d443a4fc29330faf89c2a80d83a77eaa7cbef0fc 100644
+index deb0b9b04d38e94cfc2b2235e1666cc0c36f2795..4fa25b6cb132b3a5b0630cbcbe48dae30a027c65 100644
 --- a/addon/components/order/details/chat-flyout.hbs
 +++ b/addon/components/order/details/chat-flyout.hbs
-@@ -1,4 +1,4 @@
+@@ -1,7 +1,7 @@
 -<SheetFlyout @title="Chat" @onClose={{@onClose}} @bodyClass="fleetops-od-fill" class="fleetops-od-flyout" data-test-order-chat-flyout>
 +<SheetFlyout @title="Conversa" @onClose={{@onClose}} @bodyClass="fleetops-od-fill" class="fleetops-od-flyout" data-test-order-chat-flyout>
      <:badge>
          {{#if this.phone}}
-             <a href="tel:{{this.phone}}" class="fleetops-od-icon" aria-label="Call {{this.phone}}" title="Call {{this.phone}}"><FaIcon @icon="phone" @size="sm" /></a>
+-            <a href="tel:{{this.phone}}" class="fleetops-od-icon" aria-label="Call {{this.phone}}" title="Call {{this.phone}}"><FaIcon @icon="phone" @size="sm" /></a>
++            <a href="tel:{{this.phone}}" class="fleetops-od-icon" aria-label="Ligue para {{this.phone}}" title="Ligue para {{this.phone}}"><FaIcon @icon="phone" @size="sm" /></a>
+         {{/if}}
+     </:badge>
+     <:body><Order::Chat @order={{@order}} /></:body>
 diff --git a/addon/components/order/details/comments-flyout.hbs b/addon/components/order/details/comments-flyout.hbs
 index ffcc775346ae3dcd9ccbbaad4b045d5b5fe275e1..72105f1c1eb598cd0161db7c7e4fb5d474f7b9c1 100644
 --- a/addon/components/order/details/comments-flyout.hbs
@@ -11461,7 +11589,7 @@ index 2ac866720b61cb8852bd7f7939780140b20ca576..1fdc33bacb2af32dd781749ac90daf2f
          {{#each @effects as |effect|}}
              <li><FaIcon @icon={{effect.icon}} @size="sm" aria-hidden="true" /><span>{{effect.text}}</span></li>
 diff --git a/addon/components/order/details/items-flyout.hbs b/addon/components/order/details/items-flyout.hbs
-index aa90266622b1d8ca61cda77bd7a2f396fe0ddb11..0b1b84d96d3db6dfaff49264953eafd49d8f2bc2 100644
+index aa90266622b1d8ca61cda77bd7a2f396fe0ddb11..deb1812606487a95906305e09f87307430b23b12 100644
 --- a/addon/components/order/details/items-flyout.hbs
 +++ b/addon/components/order/details/items-flyout.hbs
 @@ -1,4 +1,4 @@
@@ -11487,11 +11615,13 @@ index aa90266622b1d8ca61cda77bd7a2f396fe0ddb11..0b1b84d96d3db6dfaff49264953eafd4
                              </tr>
                          </thead>
                          {{#each this.groups key="key" as |group|}}
-@@ -33,7 +33,7 @@
+@@ -32,8 +32,8 @@
+                                             <button
                                                  type="button"
                                                  class="fleetops-od-icon"
-                                                 aria-label="Print the label of {{item.name}}"
+-                                                aria-label="Print the label of {{item.name}}"
 -                                                title="Print label"
++                                                aria-label="Imprima a etiqueta de {{item.name}}"
 +                                                title="Imprimir etiqueta"
                                                  data-test-item-label
                                                  {{on "click" (fn this.entityActions.viewLabel item.entity)}}
@@ -11514,7 +11644,13 @@ index aa90266622b1d8ca61cda77bd7a2f396fe0ddb11..0b1b84d96d3db6dfaff49264953eafd4
                  {{/if}}
                  {{#if this.groups.length}}
                      <span class="fleetops-od-total" data-test-order-items-total>
-@@ -83,9 +83,9 @@
+@@ -78,14 +78,14 @@
+             <section class="fleetops-od-section" data-test-order-item-opened>
+                 <h3>{{this.item.name}}</h3>
+                 <div class="fleetops-od-code">
+-                    {{#if this.barcode}}<img src={{this.barcode}} alt="Barcode of {{this.item.name}}" />{{/if}}
++                    {{#if this.barcode}}<img src={{this.barcode}} alt="Código de barras de {{this.item.name}}" />{{/if}}
+                     {{#if this.reference}}<span class="is-mono">{{this.reference}}</span>{{/if}}
                  </div>
                  <div class="fleetops-od-row">
                      {{#unless @isClosed}}
@@ -11812,7 +11948,7 @@ index 3b24f85e47d7a14a0186ac9aae2ea4a2a339d423..f703d5d16127c128fb9ed8c91a2ea26a
      }
  }
 diff --git a/addon/components/order/details/photo-picker.hbs b/addon/components/order/details/photo-picker.hbs
-index 00f91bcb0d152801b30f09ba9e6486e3382d3925..25dc2ff8e19762a3fd35531bf8f317528df71bcf 100644
+index 00f91bcb0d152801b30f09ba9e6486e3382d3925..fce1f3ea7f52de29c8e25f0c29478deae6dd8232 100644
 --- a/addon/components/order/details/photo-picker.hbs
 +++ b/addon/components/order/details/photo-picker.hbs
 @@ -3,13 +3,13 @@
@@ -11820,7 +11956,7 @@ index 00f91bcb0d152801b30f09ba9e6486e3382d3925..25dc2ff8e19762a3fd35531bf8f31752
              <figure>
                  <img src={{photo.url}} alt={{photo.name}} />
 -                <button type="button" aria-label="Remove {{photo.name}}" title="Remove" {{on "click" (fn @onRemove photo)}}><FaIcon @icon="xmark" @size="xs" aria-hidden="true" /></button>
-+                <button type="button" aria-label="Remove {{photo.name}}" title="Remover" {{on "click" (fn @onRemove photo)}}><FaIcon @icon="xmark" @size="xs" aria-hidden="true" /></button>
++                <button type="button" aria-label="Remover {{photo.name}}" title="Remover" {{on "click" (fn @onRemove photo)}}><FaIcon @icon="xmark" @size="xs" aria-hidden="true" /></button>
              </figure>
          {{/each}}
          <FileUpload @name={{@name}} @for={{@name}} @accept={{@types}} @multiple={{true}} @onFileAdded={{@onAdd}}>
@@ -11832,7 +11968,7 @@ index 00f91bcb0d152801b30f09ba9e6486e3382d3925..25dc2ff8e19762a3fd35531bf8f31752
          </FileUpload>
      </FileDropzone>
 diff --git a/addon/components/order/details/proof-flyout.hbs b/addon/components/order/details/proof-flyout.hbs
-index be884b569c6cea049e5f66e7a1594c03e8360cfb..d894c8ac2f1c43a71c51983ca08f688e7c93d58f 100644
+index be884b569c6cea049e5f66e7a1594c03e8360cfb..8fffbabf59e167345352994de41fc477e2594850 100644
 --- a/addon/components/order/details/proof-flyout.hbs
 +++ b/addon/components/order/details/proof-flyout.hbs
 @@ -1,4 +1,4 @@
@@ -11867,12 +12003,18 @@ index be884b569c6cea049e5f66e7a1594c03e8360cfb..d894c8ac2f1c43a71c51983ca08f688e
                  {{#each @order.files key="id" as |file|}}
                      <div class="fleetops-od-person">
                          <span class="fleetops-od-tile" aria-hidden="true"><FaIcon @icon={{this.iconFor file}} /></span>
-@@ -49,14 +49,14 @@
+@@ -44,19 +44,19 @@
+                             <a href={{file.url}} target="_blank" rel="noopener noreferrer" class="fleetops-od-name" title={{file.original_filename}}>{{file.original_filename}}</a>
+                             {{#if file.file_size}}<span>{{format-bytes file.file_size}}</span>{{/if}}
+                         </span>
+-                        <a href={{file.url}} download={{file.original_filename}} class="fleetops-od-icon" aria-label="Download {{file.original_filename}}" title="Download"><FaIcon
++                        <a href={{file.url}} download={{file.original_filename}} class="fleetops-od-icon" aria-label="Baixar {{file.original_filename}}" title="Download"><FaIcon
+                                 @icon="download"
                                  @size="sm"
                              /></a>
                          {{#unless (cannot-write @order)}}
 -                            <button type="button" class="fleetops-od-icon" aria-label="Delete {{file.original_filename}}" title="Delete" {{on "click" (perform this.removeFile file)}}><FaIcon
-+                            <button type="button" class="fleetops-od-icon" aria-label="Delete {{file.original_filename}}" title="Excluir" {{on "click" (perform this.removeFile file)}}><FaIcon
++                            <button type="button" class="fleetops-od-icon" aria-label="Excluir {{file.original_filename}}" title="Excluir" {{on "click" (perform this.removeFile file)}}><FaIcon
                                      @icon="trash"
                                      @size="sm"
                                  /></button>
@@ -12197,7 +12339,7 @@ index 314d0dea5168cb4d2600e3cfcc589d335d2497e0..c063e110f76ac213b565c2ce96087792
              </div>
          {{/if}}
 diff --git a/addon/components/order/details/route-row.hbs b/addon/components/order/details/route-row.hbs
-index 534deefaee366973280e818ae426b3482ac3b5bb..ddc7fdaa3d1172786f0670bb01f5f016715b1713 100644
+index 534deefaee366973280e818ae426b3482ac3b5bb..10dab90f683ef54c75357b7b22bcce6fc57d0745 100644
 --- a/addon/components/order/details/route-row.hbs
 +++ b/addon/components/order/details/route-row.hbs
 @@ -1,5 +1,5 @@
@@ -12212,21 +12354,23 @@ index 534deefaee366973280e818ae426b3482ac3b5bb..ddc7fdaa3d1172786f0670bb01f5f016
      </span>
      {{#if @onOpen}}
 -        <button type="button" class="fleetops-od-icon" aria-label="Edit {{@row.name}}" title="Edit this stop" {{on "click" (fn @onOpen @row.key)}} data-test-route-edit-stop><FaIcon
-+        <button type="button" class="fleetops-od-icon" aria-label="Edit {{@row.name}}" title="Editar esta parada" {{on "click" (fn @onOpen @row.key)}} data-test-route-edit-stop><FaIcon
++        <button type="button" class="fleetops-od-icon" aria-label="Editar {{@row.name}}" title="Editar esta parada" {{on "click" (fn @onOpen @row.key)}} data-test-route-edit-stop><FaIcon
                  @icon="pencil"
                  @size="sm"
              /></button>
      {{else}}
 -        <button type="button" class="fleetops-od-icon" aria-label="Move {{@row.name}} on the map" title="Move it on the map" {{on "click" (fn @onPick @row)}}><FaIcon
-+        <button type="button" class="fleetops-od-icon" aria-label="Move {{@row.name}} on the map" title="Mova-o no mapa" {{on "click" (fn @onPick @row)}}><FaIcon
++        <button type="button" class="fleetops-od-icon" aria-label="Mova {{@row.name}} no mapa" title="Mova-o no mapa" {{on "click" (fn @onPick @row)}}><FaIcon
                  @icon="location-dot"
                  @size="sm"
              /></button>
-@@ -23,7 +23,7 @@
+@@ -22,8 +22,8 @@
+     <button
          type="button"
          class="fleetops-od-icon"
-         aria-label="Take {{@row.name}} off the route"
+-        aria-label="Take {{@row.name}} off the route"
 -        title={{if @row.canRemove "Take it off the route" "A route needs two stops"}}
++        aria-label="Tire {{@row.name}} da rota"
 +        title={{if @row.canRemove "Tire isso da rota" "Uma rota precisa de duas paradas"}}
          disabled={{not @row.canRemove}}
          data-test-route-remove
@@ -12351,7 +12495,7 @@ index f4b46f5dc133ec07a13c38be77898955c4ea0da0..db8a6ee64a66c5ba0cffad0f7abb203f
      }
  }
 diff --git a/addon/components/order/details/stop-flyout.hbs b/addon/components/order/details/stop-flyout.hbs
-index 5d02000ce65dfe589a96937a37b1912048c74433..cc4c2315ba4636d6ab1b64e51aef03664257644e 100644
+index 5d02000ce65dfe589a96937a37b1912048c74433..ca2b6c9e60ffb2bf7c4942cb7e0e358afad6927c 100644
 --- a/addon/components/order/details/stop-flyout.hbs
 +++ b/addon/components/order/details/stop-flyout.hbs
 @@ -4,7 +4,7 @@
@@ -12395,7 +12539,7 @@ index 5d02000ce65dfe589a96937a37b1912048c74433..cc4c2315ba4636d6ab1b64e51aef0366
                              /></button>
                      {{/if}}
 -                    <button type="button" class="fleetops-od-icon" aria-label="Message {{this.customer.name}}" title="Message" {{on "click" (fn @onMessage this.customer.record)}}><FaIcon
-+                    <button type="button" class="fleetops-od-icon" aria-label="Message {{this.customer.name}}" title="Mensagem" {{on "click" (fn @onMessage this.customer.record)}}><FaIcon
++                    <button type="button" class="fleetops-od-icon" aria-label="Mensagem {{this.customer.name}}" title="Mensagem" {{on "click" (fn @onMessage this.customer.record)}}><FaIcon
                              @icon="message"
                              @size="sm"
                          /></button>
@@ -12406,7 +12550,7 @@ index 5d02000ce65dfe589a96937a37b1912048c74433..cc4c2315ba4636d6ab1b64e51aef0366
 -                    <span class="fleetops-od-person-main"><strong>{{this.phone}}</strong><span>Phone at this address</span></span>
 -                    <a href="tel:{{this.phone}}" class="fleetops-od-icon" aria-label="Call {{this.phone}}" title="Call"><FaIcon @icon="phone" @size="sm" /></a>
 +                    <span class="fleetops-od-person-main"><strong>{{this.phone}}</strong><span>Telefone neste endereço</span></span>
-+                    <a href="tel:{{this.phone}}" class="fleetops-od-icon" aria-label="Call {{this.phone}}" title="Chamar"><FaIcon @icon="phone" @size="sm" /></a>
++                    <a href="tel:{{this.phone}}" class="fleetops-od-icon" aria-label="Ligue para {{this.phone}}" title="Chamar"><FaIcon @icon="phone" @size="sm" /></a>
                  </div>
              {{/if}}
 -            {{#unless this.phone}}<p class="fleetops-od-none" data-test-stop-no-phone>No phone number at this address. A carrier's driver calls the
@@ -13219,7 +13363,7 @@ index 1f46d28505cfe804740261a6b927d0c4bed12be5..14439f93c500ad59b2143ad3a559838d
              this.args.onClose();
          } catch (error) {
 diff --git a/addon/components/order/details-view.hbs b/addon/components/order/details-view.hbs
-index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2c18a76efeca90b93353c5eabbd3d4871eceb7e8 100644
+index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..7453aa14ba046cd5f2a37dbc7c740d7c0e8508bd 100644
 --- a/addon/components/order/details-view.hbs
 +++ b/addon/components/order/details-view.hbs
 @@ -26,7 +26,7 @@
@@ -13311,12 +13455,18 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2c18a76efeca90b93353c5eabbd3d487
                      <div class="fleetops-od-person" data-test-order-driver>
                          {{#if this.driver}}
                              <span class="fleetops-od-tile is-accent" aria-hidden="true">{{this.driver.initials}}</span>
-@@ -203,22 +203,18 @@
+@@ -198,27 +198,23 @@
+                                 <span>{{this.driver.line}}</span>
+                             </span>
+                             {{#if this.driver.phone}}
+-                                <a href="tel:{{this.driver.phone}}" class="fleetops-od-icon" aria-label="Call {{this.driver.name}}" title="Call {{this.driver.phone}}"><FaIcon
++                                <a href="tel:{{this.driver.phone}}" class="fleetops-od-icon" aria-label="Ligue para {{this.driver.name}}" title="Ligue para {{this.driver.phone}}"><FaIcon
+                                         @icon="phone"
                                          @size="sm"
                                      /></a>
                              {{/if}}
 -                            <button type="button" class="fleetops-od-icon" aria-label="Message {{this.driver.name}}" title="Message" {{on "click" (fn this.message "dispatch")}}><FaIcon
-+                            <button type="button" class="fleetops-od-icon" aria-label="Message {{this.driver.name}}" title="Mensagem" {{on "click" (fn this.message "dispatch")}}><FaIcon
++                            <button type="button" class="fleetops-od-icon" aria-label="Mensagem {{this.driver.name}}" title="Mensagem" {{on "click" (fn this.message "dispatch")}}><FaIcon
                                      @icon="message"
                                      @size="sm"
                                  /></button>
@@ -13380,7 +13530,7 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2c18a76efeca90b93353c5eabbd3d487
                          {{/unless}}
                      </div>
                      <Order::Details::Carrier @order={{this.order}} @controller={{@controller}} />
-@@ -272,8 +268,8 @@
+@@ -272,16 +268,16 @@
              {{#if (this.shows "customers")}}
                  <section class="fleetops-od-section" data-test-order-customers>
                      <h3>
@@ -13391,20 +13541,35 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2c18a76efeca90b93353c5eabbd3d487
                      </h3>
                      {{#each this.customers key="id" as |entry|}}
                          <div class="fleetops-od-person" data-test-order-customer={{entry.id}}>
-@@ -294,7 +290,7 @@
+                             <button
+                                 type="button"
+                                 class="fleetops-od-tile is-button"
+-                                aria-label="Open {{entry.name}}"
+-                                title="Open {{entry.name}}"
++                                aria-label="Abra {{entry.name}}"
++                                title="Abra {{entry.name}}"
+                                 {{on "click" (fn this.viewCustomer entry.customer)}}
+                             >{{entry.initials}}</button>
+                             <span class="fleetops-od-person-main">
+@@ -292,9 +288,9 @@
+                                 <span>{{entry.line}}</span>
+                             </span>
                              {{#if entry.phone}}
-                                 <a href="tel:{{entry.phone}}" class="fleetops-od-icon" aria-label="Call {{entry.name}}" title="Call {{entry.phone}}"><FaIcon @icon="phone" @size="sm" /></a>
+-                                <a href="tel:{{entry.phone}}" class="fleetops-od-icon" aria-label="Call {{entry.name}}" title="Call {{entry.phone}}"><FaIcon @icon="phone" @size="sm" /></a>
++                                <a href="tel:{{entry.phone}}" class="fleetops-od-icon" aria-label="Ligue para {{entry.name}}" title="Ligue para {{entry.phone}}"><FaIcon @icon="phone" @size="sm" /></a>
                              {{/if}}
 -                            <button type="button" class="fleetops-od-icon" aria-label="Message {{entry.name}}" title="Message" {{on "click" (fn this.messageCustomer entry.customer)}}><FaIcon
-+                            <button type="button" class="fleetops-od-icon" aria-label="Message {{entry.name}}" title="Mensagem" {{on "click" (fn this.messageCustomer entry.customer)}}><FaIcon
++                            <button type="button" class="fleetops-od-icon" aria-label="Mensagem {{entry.name}}" title="Mensagem" {{on "click" (fn this.messageCustomer entry.customer)}}><FaIcon
                                      @icon="message"
                                      @size="sm"
                                  /></button>
-@@ -303,13 +299,13 @@
+@@ -302,14 +298,14 @@
+                                 <button
                                      type="button"
                                      class="fleetops-od-icon"
-                                     aria-label="Copy the tracking link for {{entry.name}}"
+-                                    aria-label="Copy the tracking link for {{entry.name}}"
 -                                    title="Copy tracking link"
++                                    aria-label="Copie o link de rastreamento para {{entry.name}}"
 +                                    title="Copiar link de rastreamento"
                                      {{on "click" this.copyTrackingLink}}
                                  ><FaIcon @icon="link" @size="sm" /></button>
@@ -13427,6 +13592,17 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2c18a76efeca90b93353c5eabbd3d487
                      </h3>
                      <dl class="fleetops-od-facts">
                          {{#each this.facts key="key" as |fact|}}
+@@ -329,8 +325,8 @@
+                                     <dd class="is-mono"><button
+                                             type="button"
+                                             class="fleetops-od-copy"
+-                                            title="Copy {{fact.value}}"
+-                                            aria-label="Copy {{fact.label}} {{fact.value}}"
++                                            title="Copie {{fact.value}}"
++                                            aria-label="Copie {{fact.label}} {{fact.value}}"
+                                             data-test-order-copy={{fact.key}}
+                                             {{on "click" (fn this.copyFact fact)}}
+                                         ><span>{{fact.value}}</span><FaIcon @icon="copy" @size="xs" /></button></dd>
 @@ -341,7 +337,7 @@
                          {{/each}}
                          {{#if this.collect}}
@@ -13436,7 +13612,7 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2c18a76efeca90b93353c5eabbd3d487
                                  <dd>{{format-currency this.collect.amount this.collect.currency}}{{#if this.collect.method}}, {{this.collect.method}}{{/if}}</dd>
                              </div>
                          {{/if}}
-@@ -351,7 +347,7 @@
+@@ -351,22 +347,22 @@
  
              {{#if (this.shows "codes")}}
                  <section class="fleetops-od-section" data-test-order-codes>
@@ -13444,8 +13620,15 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2c18a76efeca90b93353c5eabbd3d487
 +                    <h3>Códigos e rótulos</h3>
                      {{#if (or this.qrCode this.barcode)}}
                          <div class="fleetops-od-codes">
-                             {{#if this.qrCode}}<img src={{this.qrCode}} class="is-qr" alt="QR code for {{this.order.tracking}}" />{{/if}}
-@@ -364,9 +360,9 @@
+-                            {{#if this.qrCode}}<img src={{this.qrCode}} class="is-qr" alt="QR code for {{this.order.tracking}}" />{{/if}}
++                            {{#if this.qrCode}}<img src={{this.qrCode}} class="is-qr" alt="Código QR para {{this.order.tracking}}" />{{/if}}
+                             {{#if this.barcode}}
+                                 <figure>
+-                                    <img src={{this.barcode}} alt="Barcode for {{this.order.tracking}}" />
++                                    <img src={{this.barcode}} alt="Código de barras para {{this.order.tracking}}" />
+                                     <figcaption>{{this.order.tracking}}</figcaption>
+                                 </figure>
+                             {{/if}}
                          </div>
                      {{/if}}
                      <div class="fleetops-od-row">
@@ -14021,7 +14204,7 @@ index 102ee82c06922f72cede16fc6455cf87f76c3d24..938f18c89abb17e1fc2094c7412842f3
  
      get line() {
 diff --git a/addon/components/order/form/canvas-documents.hbs b/addon/components/order/form/canvas-documents.hbs
-index 5cc250fa1cb0ec0f28b6e9171434a0f8c6ce697d..0639789557d160e29888d618019a24027d67e10e 100644
+index 5cc250fa1cb0ec0f28b6e9171434a0f8c6ce697d..36fece353674e1d67500d61850562d4dd6839318 100644
 --- a/addon/components/order/form/canvas-documents.hbs
 +++ b/addon/components/order/form/canvas-documents.hbs
 @@ -1,6 +1,6 @@
@@ -14048,7 +14231,7 @@ index 5cc250fa1cb0ec0f28b6e9171434a0f8c6ce697d..0639789557d160e29888d618019a2402
              </span>
              {{#unless (cannot-write @resource)}}
 -                <button type="button" aria-label="Remove {{file.original_filename}}" title="Remove" {{on "click" (perform this.removeFile file)}}><FaIcon @icon="trash" @size="sm" /></button>
-+                <button type="button" aria-label="Remove {{file.original_filename}}" title="Remover" {{on "click" (perform this.removeFile file)}}><FaIcon @icon="trash" @size="sm" /></button>
++                <button type="button" aria-label="Remover {{file.original_filename}}" title="Remover" {{on "click" (perform this.removeFile file)}}><FaIcon @icon="trash" @size="sm" /></button>
              {{/unless}}
          </div>
      {{/each}}
@@ -15341,9 +15524,18 @@ index 50bfb265ff4ec18f5888949afd29fe9a4185b9c7..6693554d3669551fd318b6e0d218e79b
  
      get useLabel() {
 diff --git a/addon/components/order/form/create-flyout.hbs b/addon/components/order/form/create-flyout.hbs
-index c5062bed180693cb87ea6658bc7f859546890b25..9176b33c39f99f1890d8ad432a75797133040e33 100644
+index c5062bed180693cb87ea6658bc7f859546890b25..b5c1301fd42909255bc29e34acc069a9b755cbf1 100644
 --- a/addon/components/order/form/create-flyout.hbs
 +++ b/addon/components/order/form/create-flyout.hbs
+@@ -2,7 +2,7 @@
+     <:body>
+         {{#if (gt this.kinds.length 1)}}
+             <div class="fleetops-nof-part is-tabs">
+-                <div class="fleetops-nof-segmented" role="group" aria-label="What kind of {{this.what}}">
++                <div class="fleetops-nof-segmented" role="group" aria-label="Que tipo de {{this.what}}">
+                     {{#each this.kinds key="key" as |entry|}}
+                         <button
+                             type="button"
 @@ -23,32 +23,32 @@
          {{else}}
              {{#each (array this.record) key="@identity" as |record|}}
@@ -16244,9 +16436,18 @@ index 64cf59ae879e19f59f8a40f635815cbf64fbdf7d..0cfd3adfa9fea7c2b4ac0cbd06256627
          if (this.profile) {
              return this.profileForm?.startCreateFor(what) ?? false;
 diff --git a/addon/components/order/panel-header.hbs b/addon/components/order/panel-header.hbs
-index 567444fad4a94b4b4f56e71eb977b2d242cd8407..53007ab4215567ac4952e50d224ba9579fddada2 100644
+index 567444fad4a94b4b4f56e71eb977b2d242cd8407..445195b9043acdada6a31294ba820b58df4d1b16 100644
 --- a/addon/components/order/panel-header.hbs
 +++ b/addon/components/order/panel-header.hbs
+@@ -4,7 +4,7 @@
+         <:lead>
+             {{#if (and this.qrCode this.showCode (not @isEditing))}}
+                 <span class="fleetops-od-qr" data-test-order-qr>
+-                    <img src={{this.qrCode}} alt="QR code for {{@resource.tracking}}" />
++                    <img src={{this.qrCode}} alt="Código QR para {{@resource.tracking}}" />
+                 </span>
+             {{/if}}
+         </:lead>
 @@ -34,8 +34,8 @@
                          {{/if}}
                      </div>
@@ -16493,7 +16694,7 @@ index 64e00d44aa8ea4f7993c02024069dd5e77c6e3a8..43281a0b262f8653291adce9d5668430
          const driver = this.driver;
          if (!driver || !this.scheduledAt) {
 diff --git a/addon/components/order/story.hbs b/addon/components/order/story.hbs
-index d5e737f33683fa29dec8a5774b5036406a1ce3ff..ea3cf56f231b37723ec292b4dbcee777c66679ac 100644
+index d5e737f33683fa29dec8a5774b5036406a1ce3ff..560838914b92a012b677fe74833c11e776f67ca7 100644
 --- a/addon/components/order/story.hbs
 +++ b/addon/components/order/story.hbs
 @@ -1,6 +1,6 @@
@@ -16505,6 +16706,15 @@ index d5e737f33683fa29dec8a5774b5036406a1ce3ff..ea3cf56f231b37723ec292b4dbcee777
              {{#each this.storyFilters as |filter|}}
                  <button
                      type="button"
+@@ -46,7 +46,7 @@
+                                 {{#each item.change.proofs as |proof|}}
+                                     {{#if (eq proof.type "signature")}}
+                                         <a href={{proof.raw}} target="_blank" rel="noopener noreferrer" class="fleetops-story-proof is-signature" download>
+-                                            <img src={{proof.raw}} alt="Signature {{proof.remarks}}" />
++                                            <img src={{proof.raw}} alt="Assinatura {{proof.remarks}}" />
+                                         </a>
+                                     {{else if (eq proof.type "photo")}}
+                                         <a href={{proof.url}} target="_blank" rel="noopener noreferrer" class="fleetops-story-proof">
 diff --git a/addon/components/order/story.js b/addon/components/order/story.js
 index d4ad97b40ce7d1f8fdaaddbd131c58c6abf9c778..5f96979679bfc1bea98bbf91c816773ee2d89e3d 100644
 --- a/addon/components/order/story.js
@@ -17729,6 +17939,28 @@ index b2750713e0748f1d4d30edcce88e366d048f0ae9..76243a3dd058b95ec40471461acf1fac
                  }
              },
          });
+diff --git a/addon/components/public-inspection.hbs b/addon/components/public-inspection.hbs
+index 358d8fd4494f72bd95cade8227d0c0562b4624b5..1a37e5f84958baaab33121fb183c93df11a7b35d 100644
+--- a/addon/components/public-inspection.hbs
++++ b/addon/components/public-inspection.hbs
+@@ -43,7 +43,7 @@
+                     />
+                 </div>
+             </div>
+-            <FleetbaseAttribution @showPoweredBy={{true}} class="mt-8" />
++            <div class="mt-8">Derivado de Expedição/Expedição (copyright Expedição Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Expedição.</div>
+ 
+         {{else if this.loadInspection.isRunning}}
+             <div class="py-24 flex items-center justify-center">
+@@ -168,7 +168,7 @@
+                 />
+             </div>
+ 
+-            <FleetbaseAttribution @showPoweredBy={{true}} class="mt-8" />
++            <div class="mt-8">Derivado de Expedição/Expedição (copyright Expedição Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Expedição.</div>
+         {{/if}}
+     </div>
+ </div>
 diff --git a/addon/components/public-inspection.js b/addon/components/public-inspection.js
 index 5209088264c47305992d833b1cb26bd3831eb82c..8c4bc55ae1f34cd57b1340f349ba34f18aa3a8fb 100644
 --- a/addon/components/public-inspection.js
@@ -18314,7 +18546,7 @@ index 835fb0f0e5809a49fcd039c16cea4f78f51cc73b..9a615c2e02f1eeb1827d377587233569
          </div>
      </ContentPanel>
 diff --git a/addon/components/service-rate/details.hbs b/addon/components/service-rate/details.hbs
-index c1b19dd491fa62aa150e383882f73abea9886a6e..347ae02bb7df6833b666a7fcfc2b3e8ba647a16c 100644
+index c1b19dd491fa62aa150e383882f73abea9886a6e..7d9ccc76f2c6f32e8d3776c37653e4db70610e6b 100644
 --- a/addon/components/service-rate/details.hbs
 +++ b/addon/components/service-rate/details.hbs
 @@ -1,5 +1,5 @@
@@ -18421,6 +18653,15 @@ index c1b19dd491fa62aa150e383882f73abea9886a6e..347ae02bb7df6833b666a7fcfc2b3e8b
                  <div class="field-value">
                      <pre class="bg-subtle font-mono p-3 rounded text-xs overflow-x-auto"><code class="font-mono text-xs whitespace-break-spaces">{{n-a @resource.algorithm}}</code></pre>
                  </div>
+@@ -214,7 +214,7 @@
+                     <div>
+                         <div class="grid grid-cols-7">
+                             <div class="flex flex-col items-start justify-start pt-3">
+-                                <img src={{parcel-box-image parcelFee.size}} alt="parcel size {{parcelFee.size}}" width="44" class="w-11" />
++                                <img src={{parcel-box-image parcelFee.size}} alt="tamanho do pacote {{parcelFee.size}}" width="44" class="w-11" />
+                                 <div class="mt-2 text-sm font-medium">
+                                     {{humanize parcelFee.size}}
+                                 </div>
 @@ -294,7 +294,7 @@
                      </div>
                  {{else}}
@@ -18483,7 +18724,7 @@ index c1b19dd491fa62aa150e383882f73abea9886a6e..347ae02bb7df6833b666a7fcfc2b3e8b
                  </div>
              </div>
 diff --git a/addon/components/service-rate/form.hbs b/addon/components/service-rate/form.hbs
-index 33a61f664154361f3e8f7f3ed020c27d9966fe0b..f92f42b3af381dfe45ed04265570e17672ae0045 100644
+index 33a61f664154361f3e8f7f3ed020c27d9966fe0b..dcedf2db0a094858932a0ab5cc3789f46f4b1038 100644
 --- a/addon/components/service-rate/form.hbs
 +++ b/addon/components/service-rate/form.hbs
 @@ -100,13 +100,13 @@
@@ -18661,6 +18902,15 @@ index 33a61f664154361f3e8f7f3ed020c27d9966fe0b..f92f42b3af381dfe45ed04265570e176
                      </div>
                  </div>
              </InfoBlock>
+@@ -423,7 +423,7 @@
+                     <div>
+                         <div class="grid grid-cols-7">
+                             <div class="flex flex-col items-start justify-start pt-3">
+-                                <img src={{parcel-box-image parcelFee.size}} alt="parcel size {{parcelFee.size}}" width="44" class="w-11" />
++                                <img src={{parcel-box-image parcelFee.size}} alt="tamanho do pacote {{parcelFee.size}}" width="44" class="w-11" />
+                                 <label class="mt-2">{{humanize parcelFee.size}}</label>
+                             </div>
+                             <div class="col-span-6 dimensions-box space-x-2">
 diff --git a/addon/components/service-rate/form.js b/addon/components/service-rate/form.js
 index 1473710df77202666eef2873c1a2a053a8250737..f3a70e9e7ffb0df42384488a8da0125aefe1eec2 100644
 --- a/addon/components/service-rate/form.js
@@ -18679,7 +18929,7 @@ index 1473710df77202666eef2873c1a2a053a8250737..f3a70e9e7ffb0df42384488a8da0125a
      }
  
 diff --git a/addon/components/settings/sample-data.hbs b/addon/components/settings/sample-data.hbs
-index 278ef05d8fe98b5747d3eccd5d35981a6a05e564..76917cd6c4683bd02f0297a81137b362367f17db 100644
+index 278ef05d8fe98b5747d3eccd5d35981a6a05e564..8e6f8726d54387de56e128bab002819f6fd19dda 100644
 --- a/addon/components/settings/sample-data.hbs
 +++ b/addon/components/settings/sample-data.hbs
 @@ -1,31 +1,31 @@
@@ -18720,7 +18970,7 @@ index 278ef05d8fe98b5747d3eccd5d35981a6a05e564..76917cd6c4683bd02f0297a81137b362
 -        <Settings::Row @label="Hidden" @sub="The list of jobs that get Fleet-Ops ready, under the top bar. You put it away before finishing.">
 -            <Button @size="sm" @icon="eye" @text="Show it again" @onClick={{this.showSetup}} data-test-settings-show-setup />
 +    <Settings::Section @title="Lista de configuração" data-test-settings-setup-list>
-+        <Settings::Row @label="Escondido" @sub="A lista de trabalhos que preparam o Fleet-Ops, na barra superior. Você guarda antes de terminar.">
++        <Settings::Row @label="Escondido" @sub="A lista de trabalhos que preparam o Expedição, na barra superior. Você guarda antes de terminar.">
 +            <Button @size="sm" @icon="eye" @text="Mostre novamente" @onClick={{this.showSetup}} data-test-settings-show-setup />
          </Settings::Row>
      </Settings::Section>
@@ -18798,7 +19048,7 @@ index 2035a9dd779f53206e2784954d3046dabdd5afdf..a121f74e4b02a129c948ef91a452c7b0
          <div class="fleetops-tm-disclosure-body">
              {{#each @advancedFields as |field|}}
 diff --git a/addon/components/telematic/details.hbs b/addon/components/telematic/details.hbs
-index 00d3d409ee1cd41b2cb2c7749200d1d1eb1a2fad..8561c64036308e515a66a4a37bc421917ac54fd8 100644
+index 00d3d409ee1cd41b2cb2c7749200d1d1eb1a2fad..d2709beebe61fb45ae6966b21086591c64c7ecac 100644
 --- a/addon/components/telematic/details.hbs
 +++ b/addon/components/telematic/details.hbs
 @@ -31,8 +31,8 @@
@@ -18817,7 +19067,7 @@ index 00d3d409ee1cd41b2cb2c7749200d1d1eb1a2fad..8561c64036308e515a66a4a37bc42191
      <Telematic::TelemetryStatus @resource={{@resource}} @provider={{@resource.provider_descriptor}} />
  
 -    <Settings::Section @title="Provider connection" @tip="External provider identity and how telemetry reaches Fleet-Ops.">
-+    <Settings::Section @title="Conexão do provedor" @tip="Identidade do provedor externo e como a telemetria chega ao Fleet-Ops.">
++    <Settings::Section @title="Conexão do provedor" @tip="Identidade do provedor externo e como a telemetria chega ao Expedição.">
          <dl class="fleetops-tm-kv">
              <div class="fleetops-tm-kv-item">
 -                <dt>Provider</dt>
@@ -18861,7 +19111,7 @@ index 00d3d409ee1cd41b2cb2c7749200d1d1eb1a2fad..8561c64036308e515a66a4a37bc42191
 -                        Provider polling
 -                        <span class="fleetops-tm-kv-sub">Fleet-Ops polls this provider for device snapshots and telemetry updates.</span>
 +                        Pesquisa de provedor
-+                        <span class="fleetops-tm-kv-sub">Fleet-Ops pesquisa esse provedor em busca de instantâneos de dispositivos e atualizações de telemetria.</span>
++                        <span class="fleetops-tm-kv-sub">Expedição pesquisa esse provedor em busca de instantâneos de dispositivos e atualizações de telemetria.</span>
                      </dd>
                  </div>
              {{/if}}
@@ -19064,7 +19314,7 @@ index 280de75ce4115d4c2163487a629a987fa6017c9a..f4b81fbe7f81a4a4e7ba5d579e0d4a5d
      }
  }
 diff --git a/addon/components/telematic/form-body.hbs b/addon/components/telematic/form-body.hbs
-index de63f16bf477f809c7435343ef83329e8f8ea555..c4b36ea22024a9e771c211c08baa1d1f01106813 100644
+index de63f16bf477f809c7435343ef83329e8f8ea555..346ef80cb4505451abdba31683a63a43d465dcbd 100644
 --- a/addon/components/telematic/form-body.hbs
 +++ b/addon/components/telematic/form-body.hbs
 @@ -1,5 +1,5 @@
@@ -19113,7 +19363,7 @@ index de63f16bf477f809c7435343ef83329e8f8ea555..c4b36ea22024a9e771c211c08baa1d1f
 +                <button type="button" class="fb-window-tool" {{on "click" (fn @form.goToStep 0)}}>Mudar</button>
              </div>
 -            <Settings::Section @title="Credentials" @tip="Fleet-Ops uses these credentials to test the connection and sync devices.">
-+            <Settings::Section @title="Credenciais" @tip="Fleet-Ops usa essas credenciais para testar a conexão e sincronizar dispositivos.">
++            <Settings::Section @title="Credenciais" @tip="Expedição usa essas credenciais para testar a conexão e sincronizar dispositivos.">
                  <Telematic::CredentialFields @resource={{@resource}} @fields={{@form.credentialFields}} @advancedFields={{@form.advancedCredentialFields}} @onInput={{@form.setCredential}} />
              </Settings::Section>
          {{else}}
@@ -19166,7 +19416,7 @@ index de63f16bf477f809c7435343ef83329e8f8ea555..c4b36ea22024a9e771c211c08baa1d1f
              </Settings::Row>
          </Settings::Section>
 -        <Settings::Section @title="Webhook" @tip="The provider-facing URL Fleet-Ops receives telemetry on, when the provider supports it.">
-+        <Settings::Section @title="Webhook" @tip="O URL Fleet-Ops voltado para o provedor recebe telemetria quando o provedor oferece suporte.">
++        <Settings::Section @title="Webhook" @tip="O URL Expedição voltado para o provedor recebe telemetria quando o provedor oferece suporte.">
              {{#if @form.selectedProvider.metadata.telemetry.secure_webhooks}}
 -                <div class="fleetops-tm-card-note">Use the live telemetry section to obtain the secure registration URL.</div>
 +                <div class="fleetops-tm-card-note">Use a seção de telemetria ao vivo para obter o URL de registro seguro.</div>
@@ -19191,7 +19441,7 @@ index de63f16bf477f809c7435343ef83329e8f8ea555..c4b36ea22024a9e771c211c08baa1d1f
                  </Settings::Row>
              {{else}}
 -                <div class="fleetops-tm-card-note">This provider does not require Fleet-Ops webhook configuration.</div>
-+                <div class="fleetops-tm-card-note">Este provedor não requer configuração de webhook do Fleet-Ops.</div>
++                <div class="fleetops-tm-card-note">Este provedor não requer configuração de webhook do Expedição.</div>
              {{/if}}
          </Settings::Section>
          <Telematic::TelemetryStatus @resource={{@resource}} @provider={{@form.selectedProvider}} />
@@ -19492,7 +19742,7 @@ index 4349f00d07cdf6167a3bc2b549129cb6f909fd8b..fdf5d43545df3c5fb76b7e6376c2f1ef
          });
      }
 diff --git a/addon/components/telematic/hub.hbs b/addon/components/telematic/hub.hbs
-index c52d58df50c391045d311372a88785c90e406dcb..1ab3cefd55a772bdfd9650a50b455cdffc42a089 100644
+index c52d58df50c391045d311372a88785c90e406dcb..781f37db560757cf960687f822af53627e9d60a6 100644
 --- a/addon/components/telematic/hub.hbs
 +++ b/addon/components/telematic/hub.hbs
 @@ -1,7 +1,7 @@
@@ -19513,16 +19763,22 @@ index c52d58df50c391045d311372a88785c90e406dcb..1ab3cefd55a772bdfd9650a50b455cdf
              @searchQuery={{@searchQuery}}
              @onSearch={{@onSearch}}
              @data={{@integrations}}
-@@ -37,7 +37,7 @@
+@@ -37,20 +37,20 @@
                  "table/empty-state"
                  variant="compact"
                  icon="satellite-dish"
 -                title="No connections yet"
+-                description="Connect a provider to sync its devices to your vehicles."
 +                title="Ainda não há conexões"
-                 description="Connect a provider to sync its devices to your vehicles."
++                description="Conecte um provedor para sincronizar seus dispositivos com seus veículos."
                  primaryText="Connect provider"
                  primaryIcon="plus"
-@@ -48,9 +48,9 @@
+                 primaryAction=this.telematicActions.transition.create
+                 docsSlug="fleet-ops/connectivity/telematics/overview"
+-                docsTitle="Telematics guide"
+-                docsText="Telematics guide"
++                docsTitle="Guia de telemática"
++                docsText="Guia de telemática"
              }}
          />
      </div>
@@ -19596,7 +19852,7 @@ index 07bc30e96b8334d61733459bb1b0e2a012a2f8f1..1de9eb95dece6c816240bdcc92cc90ef
                  icon: 'plus',
                  permission: 'fleet-ops create telematic',
 diff --git a/addon/components/telematic/settings.hbs b/addon/components/telematic/settings.hbs
-index 9aa9fe87fda9f898b6f776589c4f1eedfbcbe189..a50af3384debb96769220df284bac8d412665193 100644
+index 9aa9fe87fda9f898b6f776589c4f1eedfbcbe189..be17b5cc361d8f8c09519ef46fcf2f135b8602ef 100644
 --- a/addon/components/telematic/settings.hbs
 +++ b/addon/components/telematic/settings.hbs
 @@ -7,30 +7,30 @@
@@ -19628,7 +19884,7 @@ index 9aa9fe87fda9f898b6f776589c4f1eedfbcbe189..a50af3384debb96769220df284bac8d4
      </Settings::Section>
  
 -    <Settings::Section @title="Webhook" @tip="The provider-facing URL Fleet-Ops receives telemetry on, when the provider supports it.">
-+    <Settings::Section @title="Webhook" @tip="O URL Fleet-Ops voltado para o provedor recebe telemetria quando o provedor oferece suporte.">
++    <Settings::Section @title="Webhook" @tip="O URL Expedição voltado para o provedor recebe telemetria quando o provedor oferece suporte.">
          {{#if this.provider.metadata.telemetry.secure_webhooks}}
 -            <div class="fleetops-tm-card-note">Use the live telemetry section to obtain the secure registration URL.</div>
 +            <div class="fleetops-tm-card-note">Use a seção de telemetria ao vivo para obter o URL de registro seguro.</div>
@@ -19649,7 +19905,7 @@ index 9aa9fe87fda9f898b6f776589c4f1eedfbcbe189..a50af3384debb96769220df284bac8d4
              </Settings::Row>
          {{else}}
 -            <div class="fleetops-tm-card-note">This provider does not require Fleet-Ops webhook configuration.</div>
-+            <div class="fleetops-tm-card-note">Este provedor não requer configuração de webhook do Fleet-Ops.</div>
++            <div class="fleetops-tm-card-note">Este provedor não requer configuração de webhook do Expedição.</div>
          {{/if}}
      </Settings::Section>
  
@@ -19854,6 +20110,19 @@ index 8f546908437c5fdd391339d4c0ec6f409bf1b001..f0c1f9eb0da0d9fdd800b2dc49e76666
                  label.classList.add('tp-map-label-below');
                  label.style.top = `${Math.round(box.height + 44)}px`;
                  box = label.getBoundingClientRect();
+diff --git a/addon/components/tracking-page.hbs b/addon/components/tracking-page.hbs
+index 588ac45dcf7f466bc179f5f1601291986d27b150..e1fe258a571642649bd098218ac8c71d94b18a3f 100644
+--- a/addon/components/tracking-page.hbs
++++ b/addon/components/tracking-page.hbs
+@@ -123,7 +123,7 @@
+             </div>
+         {{/if}}
+         {{#if this.company.powered_by}}
+-            <FleetbaseAttribution @showPoweredBy={{true}} class="tp-attribution" />
++            <div class="tp-attribution">Derivado de Expedição/Expedição (copyright Expedição Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Expedição.</div>
+         {{/if}}
+     </footer>
+ 
 diff --git a/addon/components/tracking-stop-progress.hbs b/addon/components/tracking-stop-progress.hbs
 index 787dce4cfc2daa0f2db049ab0db35faddc3d4846..e969a71c8b79f31bddadd51d865880d053133b86 100644
 --- a/addon/components/tracking-stop-progress.hbs
@@ -28621,8 +28890,21 @@ index 9e7aafbbb6353b55c64bc0ee8a6a82619bc8c4a4..b5c2d9b71878ca7bfab17cb38722ceff
                      modal.done();
                  } catch (error) {
                      this.notifications.serverError(error);
+diff --git a/addon/templates/analytics/index.hbs b/addon/templates/analytics/index.hbs
+index 829d5b72ae5c0f0124823390a8d83fe98e6916f7..94cefd5449fa03125877076de2cbc9380fe401b5 100644
+--- a/addon/templates/analytics/index.hbs
++++ b/addon/templates/analytics/index.hbs
+@@ -1,7 +1,7 @@
+ <Layout::Section::Body class="overflow-y-scroll h-full" data-test-fleet-ops-analytics-hub>
+     <Dashboard
+         @defaultDashboardId="fleet-ops"
+-        @defaultDashboardName="Fleet-Ops Dashboard"
++        @defaultDashboardName="Expedição Dashboard"
+         @extension="fleet-ops"
+         @leftHeaderWrapperClass="fleet-ops-dashboard-title"
+         @rightHeaderWrapperClass="fleet-ops-dashboard-actions"
 diff --git a/addon/templates/analytics/reports/index.hbs b/addon/templates/analytics/reports/index.hbs
-index 789bc2d50acf22b24621fb6498efa966ff2f74a5..f35680736d95ad51edf6172051463e2e4237dfa9 100644
+index 789bc2d50acf22b24621fb6498efa966ff2f74a5..57c1f7da7b4572cad006b0669fa35625eb5de7eb 100644
 --- a/addon/templates/analytics/reports/index.hbs
 +++ b/addon/templates/analytics/reports/index.hbs
 @@ -15,9 +15,9 @@
@@ -28630,15 +28912,27 @@ index 789bc2d50acf22b24621fb6498efa966ff2f74a5..f35680736d95ad51edf6172051463e2e
          "table/empty-state"
          icon="chart-line"
 -        title="No reports yet"
-+        title="Ainda não há relatórios"
-         description="Create a Fleet-Ops report to start tracking operational trends, utilization, and performance over time."
+-        description="Create a Fleet-Ops report to start tracking operational trends, utilization, and performance over time."
 -        filteredTitle="No reports match your search"
++        title="Ainda não há relatórios"
++        description="Crie um relatório Expedição para começar a monitorar tendências operacionais, utilização e desempenho ao longo do tempo."
 +        filteredTitle="Nenhum relatório corresponde à sua busca"
          filteredDescription="Adjust the search or filters to find an existing report."
          primaryText="New report"
          primaryIcon="plus"
+@@ -26,8 +26,8 @@
+         secondaryIcon="refresh"
+         secondaryAction=this.reportActions.refresh
+         docsSlug="fleet-ops/analytics/reports/overview"
+-        docsTitle="Reports guide"
+-        docsText="Reports guide"
++        docsTitle="Guia de relatórios"
++        docsText="Guia de relatórios"
+         docsSource="fleet-ops-empty-reports"
+     }}
+ />
 diff --git a/addon/templates/connectivity/devices/index/details/events.hbs b/addon/templates/connectivity/devices/index/details/events.hbs
-index 3b9d009a2b881062c4d01e2832f23550db5190c5..2b86496982a0074801e7cdc7c36f6b4855dd71bf 100644
+index 3b9d009a2b881062c4d01e2832f23550db5190c5..90b1428e56a9178493b5ce6607672209f171d017 100644
 --- a/addon/templates/connectivity/devices/index/details/events.hbs
 +++ b/addon/templates/connectivity/devices/index/details/events.hbs
 @@ -13,8 +13,8 @@
@@ -28674,17 +28968,19 @@ index 3b9d009a2b881062c4d01e2832f23550db5190c5..2b86496982a0074801e7cdc7c36f6b48
              @data={{@model}}
              @columns={{this.columns}}
              @page={{this.events_page}}
-@@ -56,7 +56,7 @@
+@@ -56,8 +56,8 @@
                  "table/empty-state"
                  variant="compact"
                  icon="bolt"
 -                title="No telemetry events"
+-                description="Events appear after this device reports provider activity."
 +                title="Nenhum evento de telemetria"
-                 description="Events appear after this device reports provider activity."
++                description="Os eventos aparecem depois que este dispositivo relata a atividade do provedor."
                  filteredTitle="No events match your filters"
                  filteredDescription="Adjust the search, severity, or date filters to review other events."
+                 primaryText="Refresh"
 diff --git a/addon/templates/connectivity/devices/index/details/sensors.hbs b/addon/templates/connectivity/devices/index/details/sensors.hbs
-index 96e373780c6d45e5f13d9d85eeeea0a598c24d0f..21962b455884e3d0753249ec57d5c03c2a38582f 100644
+index 96e373780c6d45e5f13d9d85eeeea0a598c24d0f..c13c2ccce3c242b4eb2676d5c059212dd71adc2a 100644
 --- a/addon/templates/connectivity/devices/index/details/sensors.hbs
 +++ b/addon/templates/connectivity/devices/index/details/sensors.hbs
 @@ -11,10 +11,10 @@
@@ -28709,15 +29005,17 @@ index 96e373780c6d45e5f13d9d85eeeea0a598c24d0f..21962b455884e3d0753249ec57d5c03c
              @data={{@model}}
              @columns={{this.columns}}
              @page={{this.sensors_page}}
-@@ -44,7 +44,7 @@
+@@ -44,8 +44,8 @@
                  "table/empty-state"
                  variant="compact"
                  icon="gauge-high"
 -                title="No sensors connected"
+-                description="Sensors appear here after provider telemetry links them to this device."
 +                title="Nenhum sensor conectado"
-                 description="Sensors appear here after provider telemetry links them to this device."
++                description="Os sensores aparecem aqui depois que a telemetria do provedor os vincula a este dispositivo."
                  filteredTitle="No sensors match your filters"
                  filteredDescription="Adjust the search or filters to find another sensor."
+                 primaryText="Refresh"
 diff --git a/addon/templates/connectivity/devices/index/details/vehicle.hbs b/addon/templates/connectivity/devices/index/details/vehicle.hbs
 index 4d27574fec9b2ac26fcd9ac8d603897f626d5e1d..88033abe8618d51f27be0610be4d86bfa8078a0e 100644
 --- a/addon/templates/connectivity/devices/index/details/vehicle.hbs
@@ -28757,20 +29055,33 @@ index 4d27574fec9b2ac26fcd9ac8d603897f626d5e1d..88033abe8618d51f27be0610be4d86bf
                                  </span>
                              </li>
 diff --git a/addon/templates/connectivity/devices/index.hbs b/addon/templates/connectivity/devices/index.hbs
-index 4af90c2a818eebb880287fd6c77ae5fd930c6acb..b89fa62a7ed54cd854c31048b514865867e10cf4 100644
+index 4af90c2a818eebb880287fd6c77ae5fd930c6acb..1a8915a926bc90460b30afcf47e7f1dc475a4250 100644
 --- a/addon/templates/connectivity/devices/index.hbs
 +++ b/addon/templates/connectivity/devices/index.hbs
-@@ -14,7 +14,7 @@
+@@ -14,8 +14,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="tablet-screen-button"
 -        title="Add your first device"
+-        description="Devices connect vehicles and assets to telemetry, events, tracking, and provider syncs."
 +        title="Adicione seu primeiro dispositivo"
-         description="Devices connect vehicles and assets to telemetry, events, tracking, and provider syncs."
++        description="Os dispositivos conectam veículos e ativos a telemetria, eventos, rastreamento e sincronizações de provedores."
          filteredTitle="No devices match your filters"
          filteredDescription="Adjust the search or filters to find another device."
+         primaryText="New device"
+@@ -25,8 +25,8 @@
+         secondaryIcon="upload"
+         secondaryAction=this.deviceActions.import
+         docsSlug="fleet-ops/connectivity/devices/overview"
+-        docsTitle="Devices guide"
+-        docsText="Device guide"
++        docsTitle="Guia de dispositivos"
++        docsText="Guia do dispositivo"
+         docsSource="fleet-ops-empty-devices"
+     }}
+ />
 diff --git a/addon/templates/connectivity/events/index.hbs b/addon/templates/connectivity/events/index.hbs
-index ddb142056a3cc9b0c3445631c867f6fb44c1f0a7..4d6b498aeb12d9d3638bee5d43858ad0b48e781f 100644
+index ddb142056a3cc9b0c3445631c867f6fb44c1f0a7..591c59f2b02c330a234abc55b52619dbff09489e 100644
 --- a/addon/templates/connectivity/events/index.hbs
 +++ b/addon/templates/connectivity/events/index.hbs
 @@ -1,7 +1,7 @@
@@ -28782,15 +29093,27 @@ index ddb142056a3cc9b0c3445631c867f6fb44c1f0a7..4d6b498aeb12d9d3638bee5d43858ad0
      @searchQuery={{this.query}}
      @onSearch={{perform this.deviceEventActions.controllerSearchTask this}}
      @data={{@model}}
-@@ -14,7 +14,7 @@
+@@ -14,16 +14,16 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="bolt"
 -        title="No connectivity events yet"
+-        description="Events appear here after connected devices or providers begin sending telemetry signals."
 +        title="Ainda não há eventos de conectividade"
-         description="Events appear here after connected devices or providers begin sending telemetry signals."
++        description="Os eventos aparecem aqui depois que os dispositivos ou provedores conectados começam a enviar sinais de telemetria."
          filteredTitle="No events match your filters"
          filteredDescription="Adjust the search, provider, device, or date filters to review other events."
+         primaryText="Refresh"
+         primaryIcon="refresh"
+         primaryAction=this.deviceEventActions.refresh
+         docsSlug="fleet-ops/connectivity/events/overview"
+-        docsTitle="Events guide"
+-        docsText="Events guide"
++        docsTitle="Guia de eventos"
++        docsText="Guia de eventos"
+         docsSource="fleet-ops-empty-events"
+     }}
+ />
 diff --git a/addon/templates/connectivity/fuel-providers/details/index.hbs b/addon/templates/connectivity/fuel-providers/details/index.hbs
 index fcc74fe854d363d0b6803e594c82e2a89f69abf5..c5fc5f9a90956551391fd93bcd32386ffa62f269 100644
 --- a/addon/templates/connectivity/fuel-providers/details/index.hbs
@@ -29098,18 +29421,31 @@ index f506cc8dd5c0fa96f603389e7d2f753228405573..bad7ebf5edc5cc5ec18ac75ec1748444
          <FuelIntegration::Form
              @resource={{this.connection}}
 diff --git a/addon/templates/connectivity/sensors/index.hbs b/addon/templates/connectivity/sensors/index.hbs
-index 52e2149b4cf5aa81b870331120fecae1f7ff5971..216771070a47f071ba8b5530eec52b3109b3cf81 100644
+index 52e2149b4cf5aa81b870331120fecae1f7ff5971..7f41687f6a89716cbc03af2cdd2cfa08f547dc17 100644
 --- a/addon/templates/connectivity/sensors/index.hbs
 +++ b/addon/templates/connectivity/sensors/index.hbs
-@@ -14,7 +14,7 @@
+@@ -14,8 +14,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="satellite-dish"
 -        title="Add your first sensor"
+-        description="Sensors capture telemetry signals that can power events, conditions, and operational visibility."
 +        title="Adicione seu primeiro sensor"
-         description="Sensors capture telemetry signals that can power events, conditions, and operational visibility."
++        description="Os sensores capturam sinais de telemetria que podem alimentar eventos, condições e visibilidade operacional."
          filteredTitle="No sensors match your filters"
          filteredDescription="Adjust the search or filters to find another sensor."
+         primaryText="New sensor"
+@@ -25,8 +25,8 @@
+         secondaryIcon="upload"
+         secondaryAction=this.sensorActions.import
+         docsSlug="fleet-ops/connectivity/sensors/overview"
+-        docsTitle="Sensors guide"
+-        docsText="Sensors guide"
++        docsTitle="Guia de sensores"
++        docsText="Guia de sensores"
+         docsSource="fleet-ops-empty-sensors"
+     }}
+ />
 diff --git a/addon/templates/connectivity/telematics/index/details/attachments.hbs b/addon/templates/connectivity/telematics/index/details/attachments.hbs
 index b893279fb210628eda61cc52508ad304baa9d98b..10541d06510b74fd65c2917a2ebd09c85dee2e3b 100644
 --- a/addon/templates/connectivity/telematics/index/details/attachments.hbs
@@ -29260,7 +29596,7 @@ index b893279fb210628eda61cc52508ad304baa9d98b..10541d06510b74fd65c2917a2ebd09c8
                      </div>
                  </div>
 diff --git a/addon/templates/connectivity/telematics/index/details/devices.hbs b/addon/templates/connectivity/telematics/index/details/devices.hbs
-index dfeabd41162d4c96b67fc5ce401f766983e41557..90084449c8519149d9e41f4d8ea304d31b952b2e 100644
+index dfeabd41162d4c96b67fc5ce401f766983e41557..2377cfc7184a3da5baa38eaae9f2c20ad90e4d1d 100644
 --- a/addon/templates/connectivity/telematics/index/details/devices.hbs
 +++ b/addon/templates/connectivity/telematics/index/details/devices.hbs
 @@ -11,10 +11,10 @@
@@ -29285,17 +29621,19 @@ index dfeabd41162d4c96b67fc5ce401f766983e41557..90084449c8519149d9e41f4d8ea304d3
                  @data={{@model}}
                  @columns={{this.columns}}
                  @page={{this.page}}
-@@ -61,7 +61,7 @@
+@@ -61,8 +61,8 @@
                      "table/empty-state"
                      variant="compact"
                      icon="tablet-screen-button"
 -                    title="No synced devices"
+-                    description="Run a provider sync or adjust filters to review devices from this connection."
 +                    title="Nenhum dispositivo sincronizado"
-                     description="Run a provider sync or adjust filters to review devices from this connection."
++                    description="Execute uma sincronização do provedor ou ajuste os filtros para revisar os dispositivos desta conexão."
                      filteredTitle="No devices match your filters"
                      filteredDescription="Adjust the search or filters to find another synced device."
+                     primaryText="Refresh"
 diff --git a/addon/templates/connectivity/telematics/index/details/events.hbs b/addon/templates/connectivity/telematics/index/details/events.hbs
-index f011e7417ad77fd9016cd22343c276c5a78c7cf4..e605425ab0dc629be8f6a5a63d297b5d362bee57 100644
+index f011e7417ad77fd9016cd22343c276c5a78c7cf4..f3dfdd6f13d3e31fbc7a27e7443065cd2c4724c9 100644
 --- a/addon/templates/connectivity/telematics/index/details/events.hbs
 +++ b/addon/templates/connectivity/telematics/index/details/events.hbs
 @@ -11,10 +11,10 @@
@@ -29331,15 +29669,17 @@ index f011e7417ad77fd9016cd22343c276c5a78c7cf4..e605425ab0dc629be8f6a5a63d297b5d
                  @data={{@model}}
                  @columns={{this.columns}}
                  @page={{this.page}}
-@@ -74,7 +74,7 @@
+@@ -74,8 +74,8 @@
                      "table/empty-state"
                      variant="compact"
                      icon="bolt"
 -                    title="No telemetry events"
+-                    description="Events appear after synced devices report provider activity."
 +                    title="Nenhum evento de telemetria"
-                     description="Events appear after synced devices report provider activity."
++                    description="Os eventos aparecem depois que os dispositivos sincronizados relatam a atividade do provedor."
                      filteredTitle="No events match your filters"
                      filteredDescription="Adjust the search, severity, or date filters to review other events."
+                     primaryText="Refresh"
 diff --git a/addon/templates/connectivity/telematics/index/details/logs.hbs b/addon/templates/connectivity/telematics/index/details/logs.hbs
 index 0632d6a8b8b4b3145ce2dfe750926eb1c9d0c19e..82804a4f897bd2887d0eb1061b32d377bc627d9f 100644
 --- a/addon/templates/connectivity/telematics/index/details/logs.hbs
@@ -29383,7 +29723,7 @@ index 0632d6a8b8b4b3145ce2dfe750926eb1c9d0c19e..82804a4f897bd2887d0eb1061b32d377
                          @primaryIcon="refresh"
                          @primaryAction={{this.refresh}}
 diff --git a/addon/templates/connectivity/telematics/index/details/sensors.hbs b/addon/templates/connectivity/telematics/index/details/sensors.hbs
-index 6c128dd1ab08ced6775e4c37c6d3c9d99f345ede..f0e960e658f8d534183577321ef3356a0056cc54 100644
+index 6c128dd1ab08ced6775e4c37c6d3c9d99f345ede..c617e2bf9dd42570258b37a7ae490bb1970d8af3 100644
 --- a/addon/templates/connectivity/telematics/index/details/sensors.hbs
 +++ b/addon/templates/connectivity/telematics/index/details/sensors.hbs
 @@ -11,10 +11,10 @@
@@ -29408,15 +29748,17 @@ index 6c128dd1ab08ced6775e4c37c6d3c9d99f345ede..f0e960e658f8d534183577321ef3356a
                  @data={{@model}}
                  @columns={{this.columns}}
                  @page={{this.page}}
-@@ -61,7 +61,7 @@
+@@ -61,8 +61,8 @@
                      "table/empty-state"
                      variant="compact"
                      icon="satellite-dish"
 -                    title="No sensor readings"
+-                    description="Sensor readings appear after devices sync telemetry from this provider."
 +                    title="Nenhuma leitura do sensor"
-                     description="Sensor readings appear after devices sync telemetry from this provider."
++                    description="As leituras dos sensores aparecem depois que os dispositivos sincronizam a telemetria deste provedor."
                      filteredTitle="No readings match your filters"
                      filteredDescription="Adjust the search or filters to find other sensor readings."
+                     primaryText="Refresh"
 diff --git a/addon/templates/connectivity/telematics/index/edit.hbs b/addon/templates/connectivity/telematics/index/edit.hbs
 index d6c3c83c1e91359e94461ed9cac746e15fca3fce..0dd78eb63ea3f1f729b4932494ad4039528178a6 100644
 --- a/addon/templates/connectivity/telematics/index/edit.hbs
@@ -29439,21 +29781,42 @@ index d6c3c83c1e91359e94461ed9cac746e15fca3fce..0dd78eb63ea3f1f729b4932494ad4039
                  @type="primary"
                  @size="sm"
                  @isLoading={{this.save.isRunning}}
+diff --git a/addon/templates/error.hbs b/addon/templates/error.hbs
+index 8d33e72c609f2004d6f47be813a95bb7ef5636ba..1ab78724fb5404fec1d9bcbc12aed4971d9ad8fb 100644
+--- a/addon/templates/error.hbs
++++ b/addon/templates/error.hbs
+@@ -1,2 +1,2 @@
+ {{! Error substate (J5): a route under Fleet-Ops failed to load. The shell stays, so the other tabs keep working. }}
+-<Layout::ErrorState @error={{@model}} @module="Fleet-Ops" />
++<Layout::ErrorState @error={{@model}} @module="Expedição" />
 diff --git a/addon/templates/maintenance/equipment/index.hbs b/addon/templates/maintenance/equipment/index.hbs
-index 10c1b0d20c9d7735525c773d7f7d057d58a7e6f6..ac7388d2ad97f52a9a119803abb3b4278047e3dd 100644
+index 10c1b0d20c9d7735525c773d7f7d057d58a7e6f6..3b6a2d33c45065bc01a2ef364958ed953be14279 100644
 --- a/addon/templates/maintenance/equipment/index.hbs
 +++ b/addon/templates/maintenance/equipment/index.hbs
-@@ -16,7 +16,7 @@
+@@ -16,8 +16,8 @@
          @emptyStateComponent={{component
              "table/empty-state"
              icon="toolbox"
 -            title="Add your first equipment item"
+-            description="Equipment records help track assigned assets, condition, service history, and operational readiness."
 +            title="Adicione seu primeiro item de equipamento"
-             description="Equipment records help track assigned assets, condition, service history, and operational readiness."
++            description="Os registros de equipamentos ajudam a rastrear ativos atribuídos, condições, histórico de serviço e prontidão operacional."
              filteredTitle="No equipment matches your filters"
              filteredDescription="Adjust the search or filters to find another equipment item."
+             primaryText="New equipment"
+@@ -27,8 +27,8 @@
+             secondaryIcon="upload"
+             secondaryAction=this.equipmentActions.import
+             docsSlug="fleet-ops/maintenance/equipment/overview"
+-            docsTitle="Equipment guide"
+-            docsText="Equipment guide"
++            docsTitle="Guia de equipamentos"
++            docsText="Guia de equipamentos"
+             docsSource="fleet-ops-empty-equipment"
+         }}
+     />
 diff --git a/addon/templates/maintenance/inspection-forms/index.hbs b/addon/templates/maintenance/inspection-forms/index.hbs
-index 601859d34617bc7cbfe3ba5a07d15ee53be5fe0f..de0320180d5cfd60c00251e0bb4ac790a78b2321 100644
+index 601859d34617bc7cbfe3ba5a07d15ee53be5fe0f..ec39e44b8ee7c49c46f6a33c42852b166e065463 100644
 --- a/addon/templates/maintenance/inspection-forms/index.hbs
 +++ b/addon/templates/maintenance/inspection-forms/index.hbs
 @@ -1,7 +1,7 @@
@@ -29465,17 +29828,29 @@ index 601859d34617bc7cbfe3ba5a07d15ee53be5fe0f..de0320180d5cfd60c00251e0bb4ac790
      @searchQuery={{this.query}}
      @onSearch={{perform this.inspectionFormActions.controllerSearchTask this}}
      @data={{@model}}
-@@ -14,7 +14,7 @@
+@@ -14,16 +14,16 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="clipboard-check"
 -        title="Create your first inspection form"
+-        description="Build DVIR and safety checklists drivers can submit before defects become downtime."
 +        title="Crie seu primeiro formulário de inspeção"
-         description="Build DVIR and safety checklists drivers can submit before defects become downtime."
++        description="Crie listas de verificação de segurança e DVR que os drivers podem enviar antes que os defeitos se transformem em tempo de inatividade."
          filteredTitle="No inspection forms match your filters"
          filteredDescription="Adjust search or filters to find another form."
+         primaryText="New form"
+         primaryIcon="plus"
+         primaryAction=this.inspectionFormActions.transition.create
+         docsSlug="fleet-ops/maintenance/inspections/overview"
+-        docsTitle="Inspections guide"
+-        docsText="Inspections guide"
++        docsTitle="Guia de inspeções"
++        docsText="Guia de inspeções"
+     }}
+ />
+ {{outlet}}
 diff --git a/addon/templates/maintenance/inspection-submissions/index.hbs b/addon/templates/maintenance/inspection-submissions/index.hbs
-index 19408331c332c802d998a55f98b32c7d7d5968ae..468c0a126d046d3b01e1f12cce91d4faed783536 100644
+index 19408331c332c802d998a55f98b32c7d7d5968ae..89e32bd6ee57d79f968424cc5cbddf9a0648a8a3 100644
 --- a/addon/templates/maintenance/inspection-submissions/index.hbs
 +++ b/addon/templates/maintenance/inspection-submissions/index.hbs
 @@ -1,7 +1,7 @@
@@ -29487,41 +29862,68 @@ index 19408331c332c802d998a55f98b32c7d7d5968ae..468c0a126d046d3b01e1f12cce91d4fa
      @searchQuery={{this.query}}
      @onSearch={{perform this.inspectionSubmissionActions.controllerSearchTask this}}
      @data={{@model}}
-@@ -14,7 +14,7 @@
+@@ -14,16 +14,16 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="list-check"
 -        title="No inspections yet"
+-        description="Capture DVIR submissions and turn failed items into issues or work orders."
 +        title="Ainda não há inspeções"
-         description="Capture DVIR submissions and turn failed items into issues or work orders."
++        description="Capture envios de DVR e transforme itens com falha em problemas ou ordens de serviço."
          filteredTitle="No inspections match your filters"
          filteredDescription="Adjust search or filters to find another inspection."
+         primaryText="New inspection"
+         primaryIcon="plus"
+         primaryAction=this.inspectionSubmissionActions.transition.create
+         docsSlug="fleet-ops/maintenance/inspections/overview"
+-        docsTitle="Inspections guide"
+-        docsText="Inspections guide"
++        docsTitle="Guia de inspeções"
++        docsText="Guia de inspeções"
+     }}
+ />
+ {{outlet}}
 diff --git a/addon/templates/maintenance/maintenances/index.hbs b/addon/templates/maintenance/maintenances/index.hbs
-index dfcaaee40b82118eb00f794262a6cd3b4fb1c85a..4767a4f15c407f97e80375f81dc4cfd738eb58cd 100644
+index dfcaaee40b82118eb00f794262a6cd3b4fb1c85a..f66c24b94131aa4479c04c70a50699a08b470c63 100644
 --- a/addon/templates/maintenance/maintenances/index.hbs
 +++ b/addon/templates/maintenance/maintenances/index.hbs
-@@ -14,7 +14,7 @@
+@@ -14,8 +14,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="screwdriver-wrench"
 -        title="No maintenance records yet"
+-        description="Log maintenance events to keep service history, costs, and asset readiness visible."
 +        title="Ainda não há registros de manutenção"
-         description="Log maintenance events to keep service history, costs, and asset readiness visible."
++        description="Registre eventos de manutenção para manter visíveis o histórico de serviço, os custos e a prontidão dos ativos."
          filteredTitle="No maintenance records match your filters"
          filteredDescription="Adjust the search or filters to find another maintenance record."
+         primaryText="New maintenance"
 diff --git a/addon/templates/maintenance/parts/index.hbs b/addon/templates/maintenance/parts/index.hbs
-index 378821b3ccff57b2b5c43656ef96eeb19bc39ebe..31cd138e078a8a22bef5c40504cfd1182fc93f2f 100644
+index 378821b3ccff57b2b5c43656ef96eeb19bc39ebe..fe7ead5be117f733b949ca4cb51d0f93018e6e33 100644
 --- a/addon/templates/maintenance/parts/index.hbs
 +++ b/addon/templates/maintenance/parts/index.hbs
-@@ -16,7 +16,7 @@
+@@ -16,8 +16,8 @@
          @emptyStateComponent={{component
              "table/empty-state"
              icon="gears"
 -            title="Add your first part"
+-            description="Parts keep replacement inventory and compatibility details ready for maintenance work."
 +            title="Adicione sua primeira parte"
-             description="Parts keep replacement inventory and compatibility details ready for maintenance work."
++            description="As peças mantêm o inventário de reposição e os detalhes de compatibilidade prontos para trabalhos de manutenção."
              filteredTitle="No parts match your filters"
              filteredDescription="Adjust the search or filters to find another part."
+             primaryText="New part"
+@@ -27,8 +27,8 @@
+             secondaryIcon="upload"
+             secondaryAction=this.partActions.import
+             docsSlug="fleet-ops/maintenance/parts/overview"
+-            docsTitle="Parts guide"
+-            docsText="Parts guide"
++            docsTitle="Guia de peças"
++            docsText="Guia de peças"
+             docsSource="fleet-ops-empty-parts"
+         }}
+     />
 diff --git a/addon/templates/maintenance/schedules/index/details/work-orders.hbs b/addon/templates/maintenance/schedules/index/details/work-orders.hbs
 index 9a8fc6cfb33c5fac17533b8cf4be93d83c82ba5c..c8b7dbfcaabf9fc4cca2cb31c18461148c9d3cfd 100644
 --- a/addon/templates/maintenance/schedules/index/details/work-orders.hbs
@@ -29555,46 +29957,85 @@ index 9a8fc6cfb33c5fac17533b8cf4be93d83c82ba5c..c8b7dbfcaabf9fc4cca2cb31c1846114
          {{/if}}
      </Settings::Section>
 diff --git a/addon/templates/maintenance/schedules/index.hbs b/addon/templates/maintenance/schedules/index.hbs
-index 83950029f1be6c3d84bb1e281f82f7c3ed325285..859a4c2cf1108757ca912cb355468d0e57948644 100644
+index 83950029f1be6c3d84bb1e281f82f7c3ed325285..b98a4e58a99510b8a41dbee009583cf29cd66e0e 100644
 --- a/addon/templates/maintenance/schedules/index.hbs
 +++ b/addon/templates/maintenance/schedules/index.hbs
-@@ -52,7 +52,7 @@
+@@ -52,8 +52,8 @@
          @emptyStateComponent={{component
              "table/empty-state"
              icon="calendar-check"
 -            title="Create your first maintenance schedule"
+-            description="Schedules help automate preventive work and keep service intervals visible before assets fall behind."
 +            title="Crie seu primeiro cronograma de manutenção"
-             description="Schedules help automate preventive work and keep service intervals visible before assets fall behind."
++            description="Os cronogramas ajudam a automatizar o trabalho preventivo e a manter os intervalos de manutenção visíveis antes que os ativos fiquem para trás."
              filteredTitle="No maintenance schedules match your filters"
              filteredDescription="Adjust the search or filters to find another schedule."
+             primaryText="New schedule"
+@@ -63,8 +63,8 @@
+             secondaryIcon="upload"
+             secondaryAction=this.maintenanceScheduleActions.import
+             docsSlug="fleet-ops/maintenance/schedules/overview"
+-            docsTitle="Schedules guide"
+-            docsText="Schedules guide"
++            docsTitle="Guia de horários"
++            docsText="Guia de horários"
+             docsSource="fleet-ops-empty-maintenance-schedules"
+         }}
+     />
 diff --git a/addon/templates/maintenance/work-orders/index.hbs b/addon/templates/maintenance/work-orders/index.hbs
-index fa20dc7cb0597c0a7ffb6f6022864ac8d357ecd9..f697bf575e6904ca00b63709c8f2567714c1c0af 100644
+index fa20dc7cb0597c0a7ffb6f6022864ac8d357ecd9..4bd6d99e70abe060672824cc5eef2e3bfde20174 100644
 --- a/addon/templates/maintenance/work-orders/index.hbs
 +++ b/addon/templates/maintenance/work-orders/index.hbs
-@@ -14,7 +14,7 @@
+@@ -14,8 +14,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="clipboard-list"
 -        title="No work orders yet"
+-        description="Create work orders to assign maintenance tasks, track progress, and close out repairs."
 +        title="Ainda não há ordens de serviço"
-         description="Create work orders to assign maintenance tasks, track progress, and close out repairs."
++        description="Crie ordens de serviço para atribuir tarefas de manutenção, acompanhar o progresso e encerrar reparos."
          filteredTitle="No work orders match your filters"
          filteredDescription="Adjust the search or filters to find another work order."
+         primaryText="New work order"
+@@ -25,8 +25,8 @@
+         secondaryIcon="upload"
+         secondaryAction=this.workOrderActions.import
+         docsSlug="fleet-ops/maintenance/work-orders/overview"
+-        docsTitle="Work orders guide"
+-        docsText="Work orders guide"
++        docsTitle="Guia de ordens de serviço"
++        docsText="Guia de ordens de serviço"
+         docsSource="fleet-ops-empty-work-orders"
+     }}
+ />
 diff --git a/addon/templates/management/contacts/index.hbs b/addon/templates/management/contacts/index.hbs
-index 1b649a9e6ea13706e4b2b2597bf72819c3f2bca8..de6f855cb09e1fbf666a52baac2ea4d830a6cad0 100644
+index 1b649a9e6ea13706e4b2b2597bf72819c3f2bca8..99d573569af5324a6f96da7eb2cc329cbbcb474c 100644
 --- a/addon/templates/management/contacts/index.hbs
 +++ b/addon/templates/management/contacts/index.hbs
-@@ -16,7 +16,7 @@
+@@ -16,8 +16,8 @@
          @emptyStateComponent={{component
              "table/empty-state"
              icon="address-book"
 -            title="Add your first contact"
+-            description="Contacts keep customer, vendor, and internal stakeholder details ready for orders and communication."
 +            title="Adicione seu primeiro contato"
-             description="Contacts keep customer, vendor, and internal stakeholder details ready for orders and communication."
++            description="Os contatos mantêm os detalhes de clientes, fornecedores e partes interessadas internas prontos para pedidos e comunicação."
              filteredTitle="No contacts match your filters"
              filteredDescription="Adjust the search or filters to find another contact."
+             primaryText="New contact"
+@@ -27,8 +27,8 @@
+             secondaryIcon="upload"
+             secondaryAction=this.contactActions.import
+             docsSlug="fleet-ops/resources/contacts/overview"
+-            docsTitle="Contacts guide"
+-            docsText="Contacts guide"
++            docsTitle="Guia de contatos"
++            docsText="Guia de contatos"
+             docsSource="fleet-ops-empty-contacts"
+         }}
+     />
 diff --git a/addon/templates/management/customers/index.hbs b/addon/templates/management/customers/index.hbs
-index 1c51c693b13348b96970669c8a89f9c62eecb0d8..98bc48481575ab7f36302486640156c10a5dac58 100644
+index 1c51c693b13348b96970669c8a89f9c62eecb0d8..1f0a7424488b4f7718695524d86ae76d6d5bd739 100644
 --- a/addon/templates/management/customers/index.hbs
 +++ b/addon/templates/management/customers/index.hbs
 @@ -16,9 +16,9 @@
@@ -29602,15 +30043,27 @@ index 1c51c693b13348b96970669c8a89f9c62eecb0d8..98bc48481575ab7f36302486640156c1
              "table/empty-state"
              icon="user-tie"
 -            title="Add your first customer"
-+            title="Adicione seu primeiro cliente"
-             description="Customers give orders an owner, contact details, and account context for service history."
+-            description="Customers give orders an owner, contact details, and account context for service history."
 -            filteredTitle="No customers match your filters"
++            title="Adicione seu primeiro cliente"
++            description="Os clientes fornecem aos pedidos um proprietário, detalhes de contato e contexto da conta para histórico de serviço."
 +            filteredTitle="Nenhum cliente corresponde aos seus filtros"
              filteredDescription="Adjust the search or filters to find another customer."
              primaryText="New customer"
              primaryIcon="plus"
+@@ -27,8 +27,8 @@
+             secondaryIcon="upload"
+             secondaryAction=this.customerActions.import
+             docsSlug="fleet-ops/resources/contacts/overview"
+-            docsTitle="Customers guide"
+-            docsText="Customers guide"
++            docsTitle="Guia do cliente"
++            docsText="Guia do cliente"
+             docsSource="fleet-ops-empty-customers"
+         }}
+     />
 diff --git a/addon/templates/management/drivers/index.hbs b/addon/templates/management/drivers/index.hbs
-index cdc1aa33e6093f352fa679c2a3c31181f36267a2..958643a12ca6a84f4545cb471b17a8b184e9b01c 100644
+index cdc1aa33e6093f352fa679c2a3c31181f36267a2..49dd935921ab529cfcadc654d527ddda0eca80e2 100644
 --- a/addon/templates/management/drivers/index.hbs
 +++ b/addon/templates/management/drivers/index.hbs
 @@ -16,9 +16,9 @@
@@ -29618,39 +30071,79 @@ index cdc1aa33e6093f352fa679c2a3c31181f36267a2..958643a12ca6a84f4545cb471b17a8b1
              "table/empty-state"
              icon="id-card"
 -            title="Add your first driver"
-+            title="Adicione seu primeiro driver"
-             description="Drivers power dispatching, live fleet visibility, assignments, and delivery activity."
+-            description="Drivers power dispatching, live fleet visibility, assignments, and delivery activity."
 -            filteredTitle="No drivers match your search"
++            title="Adicione seu primeiro driver"
++            description="Os motoristas potencializam o despacho, a visibilidade da frota em tempo real, as atribuições e a atividade de entrega."
 +            filteredTitle="Nenhum motorista corresponde à sua busca"
              filteredDescription="Adjust the search or filters to find another driver."
              primaryText="New driver"
              primaryIcon="plus"
+@@ -27,10 +27,10 @@
+             secondaryIcon="upload"
+             secondaryAction=this.driverActions.import
+             docsSlug="fleet-ops/resources/drivers/overview"
+-            docsTitle="Drivers guide"
++            docsTitle="Guia para motoristas"
+             linkText=(if this.sampleData.offerOnEmptyLists "Or fill it with sample data")
+             linkAction=this.sampleData.fillFromEmptyList
+-            docsText="Driver guide"
++            docsText="Guia do motorista"
+             docsSource="fleet-ops-empty-drivers"
+         }}
+     />
 diff --git a/addon/templates/management/fleets/index.hbs b/addon/templates/management/fleets/index.hbs
-index a8a5f7b5c8fa6e7f1f242e519b91b70dfa71f76b..8fced1fd8b159253e89a3a0789dfc621ac523a4e 100644
+index a8a5f7b5c8fa6e7f1f242e519b91b70dfa71f76b..c669ccf03f82a1ec4495875d62f34ee49d0e3a40 100644
 --- a/addon/templates/management/fleets/index.hbs
 +++ b/addon/templates/management/fleets/index.hbs
-@@ -15,7 +15,7 @@
+@@ -15,8 +15,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="layer-group"
 -        title="Create your first fleet"
+-        description="Fleets help group vehicles and drivers for dispatching, reporting, and operational coverage."
 +        title="Crie sua primeira frota"
-         description="Fleets help group vehicles and drivers for dispatching, reporting, and operational coverage."
++        description="As frotas ajudam a agrupar veículos e motoristas para despacho, relatórios e cobertura operacional."
          filteredTitle="No fleets match your filters"
          filteredDescription="Adjust the search or filters to find another fleet."
+         primaryText="New fleet"
+@@ -26,8 +26,8 @@
+         secondaryIcon="upload"
+         secondaryAction=this.fleetActions.import
+         docsSlug="fleet-ops/resources/fleets/overview"
+-        docsTitle="Fleets guide"
+-        docsText="Fleet guide"
++        docsTitle="Guia de frotas"
++        docsText="Guia da frota"
+         docsSource="fleet-ops-empty-fleets"
+     }}
+ />
 diff --git a/addon/templates/management/fuel-reports/index.hbs b/addon/templates/management/fuel-reports/index.hbs
-index 8ea417e3c51640dd4c50816414a3c70f467c2fe2..686ed48f9aeeea0b406a8114dac63565218ff534 100644
+index 8ea417e3c51640dd4c50816414a3c70f467c2fe2..4d95de04e8682e6ed0e5c7ffd71e8cf56624c972 100644
 --- a/addon/templates/management/fuel-reports/index.hbs
 +++ b/addon/templates/management/fuel-reports/index.hbs
-@@ -15,7 +15,7 @@
+@@ -15,8 +15,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="gas-pump"
 -        title="No fuel reports yet"
+-        description="Create fuel reports to track vehicle fuel usage, cost, and supporting transaction records."
 +        title="Ainda não há relatórios de combustível"
-         description="Create fuel reports to track vehicle fuel usage, cost, and supporting transaction records."
++        description="Crie relatórios de combustível para rastrear o uso, o custo e os registros de transações de suporte de combustível do veículo."
          filteredTitle="No fuel reports match your filters"
          filteredDescription="Adjust the search or filters to find another fuel report."
+         primaryText="New fuel report"
+@@ -26,8 +26,8 @@
+         secondaryIcon="upload"
+         secondaryAction=this.fuelReportActions.import
+         docsSlug="fleet-ops/resources/fuel-reports/overview"
+-        docsTitle="Fuel reports guide"
+-        docsText="Fuel reports guide"
++        docsTitle="Guia de relatórios de combustível"
++        docsText="Guia de relatórios de combustível"
+         docsSource="fleet-ops-empty-fuel-reports"
+     }}
+ />
 diff --git a/addon/templates/management/fuel-transactions/index/details.hbs b/addon/templates/management/fuel-transactions/index/details.hbs
 index 10edcd8115eedaa3d96d71275ede80428e05ff60..fcebe200048385fd85a43561e81bea0f10dce4c0 100644
 --- a/addon/templates/management/fuel-transactions/index/details.hbs
@@ -29718,34 +30211,83 @@ index 10edcd8115eedaa3d96d71275ede80428e05ff60..fcebe200048385fd85a43561e81bea0f
              </div>
          </Settings::Section>
  
+diff --git a/addon/templates/management/fuel-transactions/index.hbs b/addon/templates/management/fuel-transactions/index.hbs
+index aeab39cc20597f8f3ee3b1d6a8b3e5e5c9639037..b168b48f132de55c7d977719b5635fedd88607e3 100644
+--- a/addon/templates/management/fuel-transactions/index.hbs
++++ b/addon/templates/management/fuel-transactions/index.hbs
+@@ -17,15 +17,15 @@
+         "table/empty-state"
+         icon="receipt"
+         title=(if this.hasFilters "No transactions match your filters" "No fuel transactions")
+-        description="Imported fuel card bills and provider purchase records appear here after provider syncs complete."
++        description="As contas de cartão de combustível importadas e os registros de compra do fornecedor aparecem aqui após a conclusão da sincronização do fornecedor."
+         filteredTitle="No transactions match your filters"
+         filteredDescription="Adjust the search or filters to review other imported transactions."
+         primaryText="Refresh"
+         primaryIcon="refresh"
+         primaryAction=this.refresh
+         docsSlug="fleet-ops/resources/fuel-reports/overview"
+-        docsTitle="Fuel reports guide"
+-        docsText="Fuel reports guide"
++        docsTitle="Guia de relatórios de combustível"
++        docsText="Guia de relatórios de combustível"
+     }}
+ />
+ {{outlet}}
 diff --git a/addon/templates/management/issues/index.hbs b/addon/templates/management/issues/index.hbs
-index 27821a9a5eb1d6f373c33fd32ba19e59f1cf6173..d465e3aadf2e726ef35fa0590feb74f3702b544f 100644
+index 27821a9a5eb1d6f373c33fd32ba19e59f1cf6173..99d506d0cfa56b35d2d6682654be44a1be5b6b8a 100644
 --- a/addon/templates/management/issues/index.hbs
 +++ b/addon/templates/management/issues/index.hbs
-@@ -15,7 +15,7 @@
+@@ -15,8 +15,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="triangle-exclamation"
 -        title="No issues reported"
+-        description="Track vehicle, driver, facility, and service issues here so follow-up work stays visible."
 +        title="Nenhum problema relatado"
-         description="Track vehicle, driver, facility, and service issues here so follow-up work stays visible."
++        description="Rastreie problemas de veículos, motoristas, instalações e serviços aqui para que o trabalho de acompanhamento permaneça visível."
          filteredTitle="No issues match your filters"
          filteredDescription="Clear the search or filters to review other reported issues."
+         primaryText="New issue"
+@@ -26,8 +26,8 @@
+         secondaryIcon="upload"
+         secondaryAction=this.issueActions.import
+         docsSlug="fleet-ops/resources/issues/overview"
+-        docsTitle="Issues guide"
+-        docsText="Issues guide"
++        docsTitle="Guia de problemas"
++        docsText="Guia de problemas"
+         docsSource="fleet-ops-empty-issues"
+     }}
+ />
 diff --git a/addon/templates/management/places/index.hbs b/addon/templates/management/places/index.hbs
-index 488912542095e29614eae09716db21a822cb0637..e3cee1e299e71703a9a4da911ac48b4adf07d1fb 100644
+index 488912542095e29614eae09716db21a822cb0637..b79137c9ec658873f2b6a82511287c638fcdf2fa 100644
 --- a/addon/templates/management/places/index.hbs
 +++ b/addon/templates/management/places/index.hbs
-@@ -14,7 +14,7 @@
+@@ -14,8 +14,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="location-dot"
 -        title="Add your first place"
+-        description="Places keep frequent pickup, dropoff, facility, and service locations ready for orders and routing."
 +        title="Adicione seu primeiro lugar"
-         description="Places keep frequent pickup, dropoff, facility, and service locations ready for orders and routing."
++        description="Os locais mantêm locais frequentes de coleta, entrega, instalações e serviços prontos para pedidos e roteamento."
          filteredTitle="No places match your filters"
          filteredDescription="Adjust the search or filters to find another saved location."
+         primaryText="New place"
+@@ -25,8 +25,8 @@
+         secondaryIcon="upload"
+         secondaryAction=this.placeActions.import
+         docsSlug="fleet-ops/resources/places/overview"
+-        docsTitle="Places guide"
+-        docsText="Places guide"
++        docsTitle="Guia de lugares"
++        docsText="Guia de lugares"
+         docsSource="fleet-ops-empty-places"
+     }}
+ />
 diff --git a/addon/templates/management/vehicles/index.hbs b/addon/templates/management/vehicles/index.hbs
-index 0c9f4c063af7f5d44452568230d0667f1fd35fd8..db3aa3a0d6d1a0244039d97e4aa711d074d3ba45 100644
+index 0c9f4c063af7f5d44452568230d0667f1fd35fd8..71542f0267373bf4e2321c9ef9c1d2be5e3908ba 100644
 --- a/addon/templates/management/vehicles/index.hbs
 +++ b/addon/templates/management/vehicles/index.hbs
 @@ -16,9 +16,9 @@
@@ -29753,26 +30295,53 @@ index 0c9f4c063af7f5d44452568230d0667f1fd35fd8..db3aa3a0d6d1a0244039d97e4aa711d0
              "table/empty-state"
              icon="truck"
 -            title="Add your first vehicle"
-+            title="Adicione seu primeiro veículo"
-             description="Vehicles connect assignments, live tracking, fleet capacity, maintenance, and compliance history."
+-            description="Vehicles connect assignments, live tracking, fleet capacity, maintenance, and compliance history."
 -            filteredTitle="No vehicles match your filters"
++            title="Adicione seu primeiro veículo"
++            description="Os veículos conectam atribuições, rastreamento ao vivo, capacidade da frota, manutenção e histórico de conformidade."
 +            filteredTitle="Nenhum veículo corresponde aos seus filtros"
              filteredDescription="Adjust the search or filters to find another vehicle."
              primaryText="New vehicle"
              primaryIcon="plus"
+@@ -27,10 +27,10 @@
+             secondaryIcon="upload"
+             secondaryAction=this.vehicleActions.import
+             docsSlug="fleet-ops/resources/vehicles/overview"
+-            docsTitle="Vehicles guide"
++            docsTitle="Guia de veículos"
+             linkText=(if this.sampleData.offerOnEmptyLists "Or fill it with sample data")
+             linkAction=this.sampleData.fillFromEmptyList
+-            docsText="Vehicle guide"
++            docsText="Guia do veículo"
+             docsSource="fleet-ops-empty-vehicles"
+         }}
+     />
 diff --git a/addon/templates/management/vendors/index.hbs b/addon/templates/management/vendors/index.hbs
-index b9f8ff008168cb305a771b999b7ea6b75aeb2b59..237876f1ab845f7a83d03958cce31f0fc09fde53 100644
+index b9f8ff008168cb305a771b999b7ea6b75aeb2b59..b00f5e328be73c38ee717db18c9b84cf00f663ad 100644
 --- a/addon/templates/management/vendors/index.hbs
 +++ b/addon/templates/management/vendors/index.hbs
-@@ -16,7 +16,7 @@
+@@ -16,8 +16,8 @@
          @emptyStateComponent={{component
              "table/empty-state"
              icon="building"
 -            title="Add your first vendor"
+-            description="Vendors let your team manage external carriers, service providers, and operational partners."
 +            title="Adicione seu primeiro fornecedor"
-             description="Vendors let your team manage external carriers, service providers, and operational partners."
++            description="Os fornecedores permitem que sua equipe gerencie operadoras externas, provedores de serviços e parceiros operacionais."
              filteredTitle="No vendors match your filters"
              filteredDescription="Adjust the search or filters to find another vendor."
+             primaryText="New vendor"
+@@ -27,8 +27,8 @@
+             secondaryIcon="upload"
+             secondaryAction=this.vendorActions.import
+             docsSlug="fleet-ops/resources/vendors/overview"
+-            docsTitle="Vendors guide"
+-            docsText="Vendor guide"
++            docsTitle="Guia de fornecedores"
++            docsText="Guia do fornecedor"
+             docsSource="fleet-ops-empty-vendors"
+         }}
+     />
 diff --git a/addon/templates/operations/order-config.hbs b/addon/templates/operations/order-config.hbs
 index f1c8578a288a47acaf3c52f0af785335a3df9e38..fb352b0805e67c144c2f7e92b29a3859c89f8985 100644
 --- a/addon/templates/operations/order-config.hbs
@@ -29836,7 +30405,7 @@ index e79c72b2628533cd4fff910f750aacbe6cf19420..b346ba16ab7dc425556706d5fdbc773f
 -<ActivityFeed @subject={{@model}} @subjectType="fleet-ops:order" @changes={{this.changes}} @label="Order activity" class="fleetops-order-activity" />
 +<ActivityFeed @subject={{@model}} @subjectType="fleet-ops:order" @changes={{this.changes}} @label="Atividade de pedido" class="fleetops-order-activity" />
 diff --git a/addon/templates/operations/orders/index.hbs b/addon/templates/operations/orders/index.hbs
-index 2aac3289889ae42c25b02f3368c64e6b8727bcc5..659d5cc70a29b51ca5d4f8a647c107767f232e40 100644
+index 2aac3289889ae42c25b02f3368c64e6b8727bcc5..0953d1fda047247cca633ec422a1f8b72dbb09e0 100644
 --- a/addon/templates/operations/orders/index.hbs
 +++ b/addon/templates/operations/orders/index.hbs
 @@ -89,9 +89,9 @@
@@ -29844,26 +30413,66 @@ index 2aac3289889ae42c25b02f3368c64e6b8727bcc5..659d5cc70a29b51ca5d4f8a647c10776
                  "table/empty-state"
                  icon="paper-plane"
 -                title="Create your first order"
-+                title="Crie seu primeiro pedido"
-                 description="Orders are the center of Fleet-Ops: plan routes, assign drivers and vehicles, track progress, and collect proof."
+-                description="Orders are the center of Fleet-Ops: plan routes, assign drivers and vehicles, track progress, and collect proof."
 -                filteredTitle="No orders match your filters"
++                title="Crie seu primeiro pedido"
++                description="Os pedidos são o centro do Expedição: planeje rotas, atribua motoristas e veículos, acompanhe o progresso e colete provas."
 +                filteredTitle="Nenhum pedido corresponde aos seus filtros"
                  filteredDescription="Adjust the search, bulk search, or filters to find another order."
                  primaryText="New order"
                  primaryIcon="plus"
+@@ -100,10 +100,10 @@
+                 secondaryIcon="upload"
+                 secondaryAction=this.importOrders
+                 docsSlug="fleet-ops/operations/orders/overview"
+-                docsTitle="Orders guide"
++                docsTitle="Guia de pedidos"
+                 linkText=(if this.sampleData.offerOnEmptyLists "Or fill it with sample data")
+                 linkAction=this.sampleData.fillFromEmptyList
+-                docsText="Order guide"
++                docsText="Guia de pedidos"
+                 docsSource="fleet-ops-empty-orders"
+             }}
+             @tfootVerticalOffset="7"
+diff --git a/addon/templates/operations/scheduler/index.hbs b/addon/templates/operations/scheduler/index.hbs
+index d3bbd6a6a8dcb05961e3151baa33af57ef6820ec..a1a2b438adf8c98ef07d6a94d392a763e59af504 100644
+--- a/addon/templates/operations/scheduler/index.hbs
++++ b/addon/templates/operations/scheduler/index.hbs
+@@ -310,7 +310,7 @@
+             {{! ── Timeline ─────────────────────────────────────────────────── }}
+             {{! EventCalendar uses @event-calendar/core (MIT licensed).
+              This replaces FullCalendar Premium resource-timeline plugins which
+-             are incompatible with Fleetbase's dual AGPL v3 / commercial license.
++             are incompatible with Expedição's dual AGPL v3 / commercial license.
+              External drag-and-drop is handled via native HTML5 dragover/drop
+              events on this container, with dateFromPoint() used to resolve the
+              target date and resource from the drop coordinates. }}
 diff --git a/addon/templates/operations/service-rates/index.hbs b/addon/templates/operations/service-rates/index.hbs
-index c782333218d4016fdd8bfd7a69a767cb22540e89..aa80e9e00ef3f4fead6f40d7b0ad3e030e3f30ec 100644
+index c782333218d4016fdd8bfd7a69a767cb22540e89..1dd6ba5ad4cdf07dced7aed36255dec619c1351d 100644
 --- a/addon/templates/operations/service-rates/index.hbs
 +++ b/addon/templates/operations/service-rates/index.hbs
-@@ -14,7 +14,7 @@
+@@ -14,8 +14,8 @@
      @emptyStateComponent={{component
          "table/empty-state"
          icon="route"
 -        title="Set up your first service rate"
+-        description="Service rates define how Fleet-Ops prices routes, zones, distance, and other service rules."
 +        title="Configure sua primeira taxa de serviço"
-         description="Service rates define how Fleet-Ops prices routes, zones, distance, and other service rules."
++        description="As taxas de serviço definem como o Expedição precifica rotas, zonas, distância e outras regras de serviço."
          filteredTitle="No service rates match your filters"
          filteredDescription="Adjust the search or filters to find another service rate."
+         primaryText="New service rate"
+@@ -25,8 +25,8 @@
+         secondaryIcon="refresh"
+         secondaryAction=this.serviceRateActions.refresh
+         docsSlug="fleet-ops/operations/service-rates/overview"
+-        docsTitle="Service rates guide"
+-        docsText="Service rates guide"
++        docsTitle="Guia de taxas de serviço"
++        docsText="Guia de taxas de serviço"
+         docsSource="fleet-ops-empty-service-rates"
+     }}
+ />
 diff --git a/addon/templates/settings/navigator-app.hbs b/addon/templates/settings/navigator-app.hbs
 index 4c12c398445ded026187d47b5af1195fcaaec86f..4d49620d4a73a32c5e225c27923a6594a95a87c9 100644
 --- a/addon/templates/settings/navigator-app.hbs
