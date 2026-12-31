@@ -46,6 +46,30 @@ class ExpedicaoP4209MysqlTest extends TestCase
                 DB::table($tabela)->delete();
             }
         }
+        // Autossuficiente em MySQL limpo (migrate:fresh): este teste pode rodar
+        // antes do ExpedicaoSeedG2MysqlTest (ordem alfabética) e orders.company_uuid
+        // tem FK para companies.uuid. Cria as companies A/B sintéticas de forma
+        // idempotente (owner_uuid fica NULL; a FK para users aceita NULL).
+        foreach ([self::A => 'a', self::B => 'b'] as $companyUuid => $sufixo) {
+            DB::table('companies')->updateOrInsert(
+                ['uuid' => $companyUuid],
+                [
+                    'name'          => 'Sintetica P4209 '.strtoupper($sufixo),
+                    'slug'          => 'sintetica-p4209-'.$sufixo,
+                    'owner_uuid'    => null,
+                    'description'   => 'Fixture sintetica P4.2-09 (sem dado real)',
+                    'status'        => 'active',
+                    'currency'      => 'BRL',
+                    'country'       => 'BR',
+                    'timezone'      => 'America/Sao_Paulo',
+                    'options'       => json_encode(['synthetic' => true]),
+                    'meta'          => json_encode(['synthetic' => true]),
+                    'type'          => 'shipper',
+                    'created_at'    => '2026-12-01 00:00:00',
+                    'updated_at'    => '2026-12-01 00:00:00',
+                ]
+            );
+        }
         Cache::flush();
         config(['expedicao_p4209.segredos' => array_fill_keys(['google_maps', 'fcm', 'apns', 'whatsapp', 'smtp'], '')]);
 
