@@ -16,3 +16,8 @@ paths = [
   '''^qa/expedicao-p1-g2/catalogo/validar_suite_g2\.mjs$''',
   '''^console/tests/integration/components/admin/pages/api-access-test\.js$''',
 ]
+
+[[allowlists]]
+description = "api/.env.example: placeholders vazios EXPEDICAO_P4209_*_SECRET= sao template, sem segredo (generic-api-key encadeia duas linhas vazias)"
+paths = ['''^api/\.env\.example$''']
+regexes = ['''^EXPEDICAO_P4209_[A-Z0-9_]+_SECRET=$''']
