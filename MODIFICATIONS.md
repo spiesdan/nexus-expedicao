@@ -60,6 +60,9 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   "No proof→Sem comprovante", "no ETA→Baixa confiança no ETA" etc.), preservando marcas: Leaflet, Google Maps, Valhalla.
   Inclui também mensagens de erro/estado em "Failed to load"/"Unable to load"/"Could not load"/"Search failed" (traduzidas em PT-BR),
   "No vehicle linked"→"Nenhum veículo vinculado" e o exemplo de tarifas "Cidade central: 2,50 por km…".
+  Corrige a regressão do filtro `fits` (chave/filtro preservados `fits`, só o rótulo traduzido), fecha literais visíveis
+  restantes de RQA/D-02 (None, Pickup/Drop-off, Draft, Empty, datas Hoje/Amanhã/Ontem, Assign, View activity, etc.),
+  erros internos em inglês dos serviços de rota/movimento e mantém os aliases de importação do orquestrador intactos.
 - Paleta/marca: `console/app/styles/marca.css` (só tokens de cor `--fb-*` do `@fleetbase/ember-ui`, em
   claro/escuro, na paleta Nexus; importado no fim de `console/app/styles/app.css`), `console/app/utils/marca.js`
   (rampa de acento validada pelo servidor em `marca.rampa_accent.{claro,escuro}` → `--fb-primary*`,

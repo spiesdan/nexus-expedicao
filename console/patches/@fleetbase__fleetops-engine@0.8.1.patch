@@ -1091,7 +1091,7 @@ index c71580d4cb37966ff4458413222eb9e215ff80ab..73221d0eafaf63421a199c992baf00f7
              @isLoading={{or this.saveSettings.isRunning this.loadSettings.isRunning}}
              @disabled={{this.saveSettings.isRunning}}
 diff --git a/addon/components/admin/routing-settings.js b/addon/components/admin/routing-settings.js
-index 7ac2b2e4feb9c0550eff03d0fc68cd630417e35e..64d345b1e9c90b14c5ceb2169a6e52f046a2a02e 100644
+index 7ac2b2e4feb9c0550eff03d0fc68cd630417e35e..ba53f23b848c6661e73a69d2b2039d1116b106eb 100644
 --- a/addon/components/admin/routing-settings.js
 +++ b/addon/components/admin/routing-settings.js
 @@ -21,8 +21,8 @@ export default class AdminRoutingSettingsComponent extends Component {
@@ -1123,7 +1123,8 @@ index 7ac2b2e4feb9c0550eff03d0fc68cd630417e35e..64d345b1e9c90b14c5ceb2169a6e52f0
      }
  
      get osrmHelpText() {
-         const environment = this.osrmEnvironmentHost ? ` Empty uses OSRM_HOST (${this.osrmEnvironmentHost}).` : '';
+-        const environment = this.osrmEnvironmentHost ? ` Empty uses OSRM_HOST (${this.osrmEnvironmentHost}).` : '';
++        const environment = this.osrmEnvironmentHost ? ` Vazio usa OSRM_HOST (${this.osrmEnvironmentHost}).` : '';
  
 -        return `The OSRM server organizations use unless they set their own. The public demo server (router.project-osrm.org) only draws map routes; order distance and ETAs never use it.${environment}`;
 +        return `As organizações de servidores OSRM usam, a menos que definam os seus próprios. O servidor de demonstração público (router.project-osrm.org) apenas desenha rotas de mapas; solicite a distância e os ETAs nunca a utilizam.${environment}`;
@@ -1813,7 +1814,7 @@ index 9126e3bcaa15d3fa15a1a4ac43cbb8a4d5a877c6..7b2e00820a4d44c95b0be61a04306887
          </div>
      {{/if}}
 diff --git a/addon/components/ai/create-order-preview.js b/addon/components/ai/create-order-preview.js
-index ce04f8ff86919898a28d62d514a16041264ae5c4..6bc120d8a9775b1f68f2304f7ad5820945d0ba0f 100644
+index ce04f8ff86919898a28d62d514a16041264ae5c4..acc89199500c6003de59cb544348f9a4cf7c828b 100644
 --- a/addon/components/ai/create-order-preview.js
 +++ b/addon/components/ai/create-order-preview.js
 @@ -40,11 +40,11 @@ export default class AiCreateOrderPreviewComponent extends Component {
@@ -1839,7 +1840,7 @@ index ce04f8ff86919898a28d62d514a16041264ae5c4..6bc120d8a9775b1f68f2304f7ad58209
      }
  
      get canOpenOrder() {
-@@ -72,14 +72,14 @@ export default class AiCreateOrderPreviewComponent extends Component {
+@@ -72,37 +72,37 @@ export default class AiCreateOrderPreviewComponent extends Component {
      }
  
      get orderTypeLabel() {
@@ -1856,7 +1857,16 @@ index ce04f8ff86919898a28d62d514a16041264ae5c4..6bc120d8a9775b1f68f2304f7ad58209
          }
  
          return String(scheduledAt);
-@@ -94,15 +94,15 @@ export default class AiCreateOrderPreviewComponent extends Component {
+     }
+ 
+     get pickupLabel() {
+-        return this.addressLabel(this.payload.pickup) ?? this.payload.pickup_query ?? 'Add pickup';
++        return this.addressLabel(this.payload.pickup) ?? this.payload.pickup_query ?? 'Adicionar retirada';
+     }
+ 
+     get dropoffLabel() {
+-        return this.addressLabel(this.payload.dropoff) ?? this.payload.dropoff_query ?? 'Add dropoff';
++        return this.addressLabel(this.payload.dropoff) ?? this.payload.dropoff_query ?? 'Adicionar desistência';
      }
  
      get driverLabel() {
@@ -1897,7 +1907,7 @@ index 1de68a7ce1a769ba3d5955cc68ce1951f2ffcd77..eb1fb1792594313a9994714ebbbcdbbf
          {{else if this.routeErrorMessage}}
              <div class="fleetbase-ai-create-order-preview__map-status fleetbase-ai-create-order-preview__map-status--error">
 diff --git a/addon/components/ai/route-preview-map.js b/addon/components/ai/route-preview-map.js
-index 7b16bf7a39422befb093bc33ee95f65a7d404d9c..a0638cd0c38e960148e172234d3de5d7b011ff42 100644
+index 7b16bf7a39422befb093bc33ee95f65a7d404d9c..b197bb69d624551bd788c81c2054c19b5a308e1d 100644
 --- a/addon/components/ai/route-preview-map.js
 +++ b/addon/components/ai/route-preview-map.js
 @@ -95,7 +95,7 @@ export default class AiRoutePreviewMapComponent extends Component {
@@ -1922,6 +1932,15 @@ index 7b16bf7a39422befb093bc33ee95f65a7d404d9c..a0638cd0c38e960148e172234d3de5d7
      }
  
      addressLabel(place) {
+@@ -319,7 +319,7 @@ export default class AiRoutePreviewMapComponent extends Component {
+         };
+ 
+         if (!this.routeEngine?.compute) {
+-            throw new Error('No route engine is available for the AI order preview.');
++            throw new Error('Nenhum mecanismo de rota disponível para a pré-visualização de pedido por IA.');
+         }
+ 
+         try {
 @@ -564,7 +564,7 @@ export default class AiRoutePreviewMapComponent extends Component {
              script.defer = true;
              script.onerror = () => {
@@ -2439,7 +2458,7 @@ index 8bf42c8446e33a58bbb482023e3bbc0497df5cc3..6978fe212b29a06b6699a9f384c807a5
      </aside>
  
 diff --git a/addon/components/carrier/hub.js b/addon/components/carrier/hub.js
-index 797eee945ad25e8dcceaec24ac6c57097b41f7bf..cd1b161550d7604bc1f39a82541a14af9ddddbbb 100644
+index 797eee945ad25e8dcceaec24ac6c57097b41f7bf..712cb2c2e92ab9bf7b5437a4090ff86de33a5c2b 100644
 --- a/addon/components/carrier/hub.js
 +++ b/addon/components/carrier/hub.js
 @@ -11,20 +11,20 @@ const CAPABILITY_WORDS = {
@@ -2539,23 +2558,38 @@ index 797eee945ad25e8dcceaec24ac6c57097b41f7bf..cd1b161550d7604bc1f39a82541a14af
                  ...account,
                  state,
 -                markup: percent || least ? [percent ? `${percent}%` : null, least ? `at least ${carrierMoney(least)}` : null].filter(Boolean).join(', ') : 'None',
-+                markup: percent || least ? [percent ? `${percent}%` : null, least ? `pelo menos ${carrierMoney(least)}` : null].filter(Boolean).join(', ') : 'None',
++                markup: percent || least ? [percent ? `${percent}%` : null, least ? `pelo menos ${carrierMoney(least)}` : null].filter(Boolean).join(', ') : 'Nenhum',
                  said: account.status_message ?? '',
              };
          });
-@@ -195,9 +195,9 @@ export default class CarrierHubComponent extends Component {
+@@ -190,21 +190,21 @@ export default class CarrierHubComponent extends Component {
+             const only = rule.conditions ?? {};
+             const narrowed = [
+                 only.order_types?.length ? only.order_types.join(', ') : null,
+-                only.max_weight ? `up to ${only.max_weight} kg` : null,
++                only.max_weight ? `até ${only.max_weight} kg` : null,
+                 only.from || only.until ? `${only.from ?? '00:00'}–${only.until ?? '24:00'}` : null,
              ].filter(Boolean);
              return {
                  ...rule,
 -                when: `After ${rule.wait_minutes} min without a driver${narrowed.length ? ` · ${narrowed.join(' · ')}` : ''}`,
 -                to: `${PICKS[rule.pick] ?? rule.pick} of ${rule.accounts.length ? rule.accounts.map((id) => names.get(id) ?? 'a removed account').join(', ') : 'every account'}`,
 -                limit: rule.approval_limit === null ? 'Asks every time' : `Books alone up to ${carrierMoney(rule.approval_limit, rule.currency)}`,
+-                budget: rule.daily_budget === null ? 'No ceiling' : `${carrierMoney(rule.spent_today, rule.currency)} of ${carrierMoney(rule.daily_budget, rule.currency)}`,
 +                when: `Após ${rule.wait_minutes} min sem motorista${narrowed.length ? ` · ${narrowed.join(' · ')}` : ''}`,
 +                to: `${PICKS[rule.pick] ?? rule.pick} of ${rule.accounts.length ? rule.accounts.map((id) => names.get(id) ?? 'uma conta removida').join(', ') : 'cada conta'}`,
 +                limit: rule.approval_limit === null ? 'Pergunta sempre' : `Livros sozinhos até ${carrierMoney(rule.approval_limit, rule.currency)}`,
-                 budget: rule.daily_budget === null ? 'No ceiling' : `${carrierMoney(rule.spent_today, rule.currency)} of ${carrierMoney(rule.daily_budget, rule.currency)}`,
++                budget: rule.daily_budget === null ? 'Sem teto' : `${carrierMoney(rule.spent_today, rule.currency)} of ${carrierMoney(rule.daily_budget, rule.currency)}`,
              };
          });
+     }
+ 
+     get dayOptions() {
+-        return [1, 7, 30].map((days) => ({ days, label: days === 1 ? 'Today' : `${days} days`, isOn: days === this.days }));
++        return [1, 7, 30].map((days) => ({ days, label: days === 1 ? 'Hoje' : `${days} days`, isOn: days === this.days }));
+     }
+ 
+     @action show(tab) {
 @@ -264,9 +264,9 @@ export default class CarrierHubComponent extends Component {
          try {
              const { account: tested } = await this.carrierDispatch.testAccount(account.id);
@@ -2906,9 +2940,18 @@ index c16ae41514cb78bdb93b739c8ac400ae1941e634..49d81fe3f57d453850ca22bf2924cf9a
  </Sheet>
 \ No newline at end of file
 diff --git a/addon/components/carrier/rule-form.js b/addon/components/carrier/rule-form.js
-index 2762ae7009ec275fe04629faffdf9e6a6a4db84f..8e3f99b5f24ffcc97e54140761d0a90e25659557 100644
+index 2762ae7009ec275fe04629faffdf9e6a6a4db84f..67400ce19c2b11792e67dc8187b3a0193ea0e739 100644
 --- a/addon/components/carrier/rule-form.js
 +++ b/addon/components/carrier/rule-form.js
+@@ -53,7 +53,7 @@ export default class CarrierRuleFormComponent extends Component {
+     }
+ 
+     get title() {
+-        return this.args.rule ? `Change “${this.args.rule.name}”` : 'New overflow rule';
++        return this.args.rule ? `Change “${this.args.rule.name}”` : 'Nova regra de estouro';
+     }
+ 
+     get types() {
 @@ -70,9 +70,9 @@ export default class CarrierRuleFormComponent extends Component {
  
      get picks() {
@@ -3023,7 +3066,7 @@ index b85b71bdf558c36ec20afcefeb1b1c22373bcdab..833297d39d908a5fb4adf138ea44d7e5
                  {{/if}}
                  <span class="fleetops-carriers-foot">{{this.footLine}}</span>
 diff --git a/addon/components/carrier/send.js b/addon/components/carrier/send.js
-index 9917c6aad176f5de70e9c1e54b2118484cd8298c..1c76342c8b1aa61ab0ca8786133d61ad5233c449 100644
+index 9917c6aad176f5de70e9c1e54b2118484cd8298c..f374bcde850bc10545e04cfd568b8587db4db392 100644
 --- a/addon/components/carrier/send.js
 +++ b/addon/components/carrier/send.js
 @@ -50,9 +50,9 @@ export default class CarrierSendComponent extends Component {
@@ -3047,6 +3090,26 @@ index 9917c6aad176f5de70e9c1e54b2118484cd8298c..1c76342c8b1aa61ab0ca8786133d61ad
      }
  
      get summary() {
+@@ -78,8 +78,8 @@ export default class CarrierSendComponent extends Component {
+         return {
+             line: line.join(' · '),
+             ends: [
+-                { stop: 'Pickup', name: placeLine(first) },
+-                { stop: 'Drop-off', name: placeLine(last) },
++                { stop: 'Coleta', name: placeLine(first) },
++                { stop: 'Entrega', name: placeLine(last) },
+             ],
+             number: order?.tracking ?? order?.public_id ?? 'Order',
+             status: order?.status ? String(order.status).replace(/_/g, ' ') : null,
+@@ -98,7 +98,7 @@ export default class CarrierSendComponent extends Component {
+                 name: stop.name ?? '—',
+                 mark: at === 0 ? 'P' : at === last ? 'D' : String(at),
+                 isMissing: asked && !stop.phone,
+-                line: asked ? (stop.phone ? `${stop.phone} · ${stop.whose}` : 'No phone number: add one to the place') : null,
++                line: asked ? (stop.phone ? `${stop.phone} · ${stop.whose}` : 'Sem telefone: adicione um ao local') : null,
+             };
+         });
+     }
 @@ -120,21 +120,21 @@ export default class CarrierSendComponent extends Component {
  
      get dearerLine() {
@@ -3066,7 +3129,8 @@ index 9917c6aad176f5de70e9c1e54b2118484cd8298c..1c76342c8b1aa61ab0ca8786133d61ad
  
      get laterLabel() {
          if (!this.order) {
-             return 'Close';
+-            return 'Close';
++            return 'Fechar';
          }
 -        return this.isSeveral ? 'Skip this order' : 'Not now';
 +        return this.isSeveral ? 'Ignorar este pedido' : 'Agora não';
@@ -3092,10 +3156,10 @@ index 9917c6aad176f5de70e9c1e54b2118484cd8298c..1c76342c8b1aa61ab0ca8786133d61ad
              this.args.onBooked?.(order, booking);
              order.reload?.();
 diff --git a/addon/components/cell/telematic-status.js b/addon/components/cell/telematic-status.js
-index 4c94c8321a75d98dcd48deb1c0ed97e707ccc34b..cafdac62c8b3c35f90e6fcf2518c41b9cbe665b1 100644
+index 4c94c8321a75d98dcd48deb1c0ed97e707ccc34b..454da8c53792eb3dfafbc651f31f700a017ce406 100644
 --- a/addon/components/cell/telematic-status.js
 +++ b/addon/components/cell/telematic-status.js
-@@ -29,7 +29,7 @@ export default class CellTelematicStatusComponent extends Component {
+@@ -29,11 +29,11 @@ export default class CellTelematicStatusComponent extends Component {
              case 'synchronizing':
                  return 'Syncing';
              case 'initialized':
@@ -3104,6 +3168,11 @@ index 4c94c8321a75d98dcd48deb1c0ed97e707ccc34b..cafdac62c8b3c35f90e6fcf2518c41b9
              case 'error':
                  return 'Needs attention';
              default:
+-                return this.status ?? 'Unknown';
++                return this.status ?? 'Desconhecido';
+         }
+     }
+ }
 diff --git a/addon/components/contact/form.hbs b/addon/components/contact/form.hbs
 index 2b05c351abfb2081b4a594a6e10e71877bfffd41..c56319a2b901aad19eec21ae3c7880f06f1e7e1c 100644
 --- a/addon/components/contact/form.hbs
@@ -3257,7 +3326,7 @@ index 62d5671eb3a5875eed1087d46183b886dbf021a1..05a5ab6a89b0b0bfd67515fe9fd0b8b8
                      <div class="lg:col-span-2">
                          <InputGroup>
 diff --git a/addon/components/customer/create-order-form.js b/addon/components/customer/create-order-form.js
-index ded15c7f18b6961293d0c1d02e171c560c0a7494..a7c5a45a37e35471be51878a5eb8971ce6696af9 100644
+index ded15c7f18b6961293d0c1d02e171c560c0a7494..d9ba90ebca4c2856da1b925a02b508dc390fd74f 100644
 --- a/addon/components/customer/create-order-form.js
 +++ b/addon/components/customer/create-order-form.js
 @@ -274,7 +274,7 @@ export default class CustomerCreateOrderFormComponent extends Component {
@@ -3313,15 +3382,18 @@ index ded15c7f18b6961293d0c1d02e171c560c0a7494..a7c5a45a37e35471be51878a5eb8971c
                      modalClass: 'service-quote-extension-purchase',
                      modalFooterClass: 'hidden-i',
                      serviceQuote,
-@@ -788,7 +788,7 @@ export default class CustomerCreateOrderFormComponent extends Component {
+@@ -788,9 +788,9 @@ export default class CustomerCreateOrderFormComponent extends Component {
                  await this.modalsManager.done();
                  if (this.urlSearchParams.has('checkout_session_id') && this.urlSearchParams.has('service_quote')) {
                      this.modalsManager.show('modals/confirm-service-quote-purchase', {
 -                        title: 'Finalizing Purchase',
 +                        title: 'Finalizando Compra',
                          modalClass: 'finalize-service-quote-purchase',
-                         loadingMessage: 'Completing purchase do not refresh or exit window...',
+-                        loadingMessage: 'Completing purchase do not refresh or exit window...',
++                        loadingMessage: 'Concluindo a compra, não atualize nem saia da janela...',
                          modalFooterClass: 'hidden-i',
+                         backdropClose: false,
+                     });
 @@ -811,7 +811,7 @@ export default class CustomerCreateOrderFormComponent extends Component {
          // Restore from service quote id
          yield this.restoreFromServiceQuote(serviceQuoteId);
@@ -3627,7 +3699,7 @@ index 4bec8587960cd335ce390f060ccb226e736a3c81..605be49749b213219c851b564f89e819
                  {{/if}}
              </div>
 diff --git a/addon/components/customer/orders.js b/addon/components/customer/orders.js
-index e156d4f3e866a924bc1061f20fde1f447662a20d..ed72627115d8584625c1b14947f65525d5e648e3 100644
+index e156d4f3e866a924bc1061f20fde1f447662a20d..c8f5c851a00fb20648b6cf8acf886722e51be784 100644
 --- a/addon/components/customer/orders.js
 +++ b/addon/components/customer/orders.js
 @@ -170,9 +170,9 @@ export default class CustomerOrdersComponent extends Component {
@@ -3659,7 +3731,7 @@ index e156d4f3e866a924bc1061f20fde1f447662a20d..ed72627115d8584625c1b14947f65525
          } catch (error) {
              // unable to stop map
 -            debug(`Leaflet Map Error: ${error.message}`);
-+            debug(`Erro no mapa do folheto: ${error.message}`);
++            debug(`Erro no mapa do Leaflet: ${error.message}`);
          }
  
          const routingService = this.currentUser.getOption('routing', { router: 'valhalla' }).router;
@@ -3751,9 +3823,18 @@ index f9b3e415b0fd3e8abe8607b855cac6244ee5ee9e..0c90e5f18f34fff10c6547b2cf2d7ad4
                  </div>
                  <div class="field-info-container">
 diff --git a/addon/components/device/details.js b/addon/components/device/details.js
-index 48b0923d28286a644465331ba6b6d245161d3797..b1df802b7e4e557629237cadd5f41c87ee0de613 100644
+index 48b0923d28286a644465331ba6b6d245161d3797..882516152428d5e2f4278a929ec6fa137a31478e 100644
 --- a/addon/components/device/details.js
 +++ b/addon/components/device/details.js
+@@ -59,7 +59,7 @@ export default class DeviceDetailsComponent extends Component {
+     }
+ 
+     get connectionLabel() {
+-        return this.connectionStatus ? this.connectionStatus.replaceAll('_', ' ') : 'Unknown';
++        return this.connectionStatus ? this.connectionStatus.replaceAll('_', ' ') : 'Desconhecido';
+     }
+ 
+     get attachedVehicleName() {
 @@ -126,27 +126,27 @@ export default class DeviceDetailsComponent extends Component {
      get metrics() {
          return [
@@ -4110,6 +4191,28 @@ index fe40056350341bafe636c5dd4919cc33ca4ff1e0..2d6de7f0b8106ccb21e8bfdb28ed6790
 +    {{#if this.connectionError}}<p role="status">Atualizações ao vivo interrompidas. Exibindo a última posição recebida.</p>{{/if}}
  </div>
 \ No newline at end of file
+diff --git a/addon/components/device/telemetry.js b/addon/components/device/telemetry.js
+index b6072630e0e21359cc25ef35c5d3423fb9554e7a..ec26e119e1685bb1eb1e1dd3e1e64dd9c7ff1657 100644
+--- a/addon/components/device/telemetry.js
++++ b/addon/components/device/telemetry.js
+@@ -53,7 +53,7 @@ export default class DeviceTelemetryComponent extends Component {
+     }
+ 
+     get ageLabel() {
+-        return this.ageSeconds === null ? 'No valid position' : `${this.ageSeconds}s ago`;
++        return this.ageSeconds === null ? 'Sem posição válida' : `${this.ageSeconds}s ago`;
+     }
+ 
+     get positionTime() {
+@@ -66,7 +66,7 @@ export default class DeviceTelemetryComponent extends Component {
+ 
+     localTime(value) {
+         const date = new Date(value);
+-        return Number.isFinite(date.getTime()) ? date.toLocaleString(undefined, { timeZoneName: 'short' }) : 'Unknown';
++        return Number.isFinite(date.getTime()) ? date.toLocaleString(undefined, { timeZoneName: 'short' }) : 'Desconhecido';
+     }
+ 
+     @task *tick() {
 diff --git a/addon/components/device-event/details.hbs b/addon/components/device-event/details.hbs
 index b205c34d099b51ed9975f05436422e08a22cb749..1dc0503215b0b750ca221d2a5465d7ece10ad446 100644
 --- a/addon/components/device-event/details.hbs
@@ -5069,7 +5172,7 @@ index 4dfadf89d41f5ef06166737bd8efc62c4b267ad5..677d9bed378f4ba8c15f93176933901e
                  {{/if}}
              </div>
 diff --git a/addon/components/fleet/hierarchy-tree.js b/addon/components/fleet/hierarchy-tree.js
-index b0faa1345934531ece38f01c371d8793ad59c267..7f327ded29b2187c0e4baee6b2a1644139887cc5 100644
+index b0faa1345934531ece38f01c371d8793ad59c267..ff32fc02006344e689422cb1638690ae22bfc0af 100644
 --- a/addon/components/fleet/hierarchy-tree.js
 +++ b/addon/components/fleet/hierarchy-tree.js
 @@ -27,10 +27,10 @@ export default class FleetHierarchyTreeComponent extends Component {
@@ -5096,7 +5199,17 @@ index b0faa1345934531ece38f01c371d8793ad59c267..7f327ded29b2187c0e4baee6b2a16441
      }
  
      get visibleRows() {
-@@ -96,10 +96,10 @@ export default class FleetHierarchyTreeComponent extends Component {
+@@ -88,18 +88,18 @@ export default class FleetHierarchyTreeComponent extends Component {
+ 
+     get emptyTitle() {
+         if (this.hasControlsApplied) {
+-            return 'No matching resources';
++            return 'Nenhum recurso correspondente';
+         }
+ 
+-        return 'No fleet resources assigned';
++        return 'Nenhum recurso de frota atribuído';
+     }
  
      get emptyDescription() {
          if (this.hasControlsApplied) {
@@ -5342,7 +5455,7 @@ index 776f82769f61309aa84e7264d75071785875a884..34f89d0c89ffeef1f40dd96e1a01f9af
  </div>
 \ No newline at end of file
 diff --git a/addon/components/fuel-integration/form.js b/addon/components/fuel-integration/form.js
-index 6c3cdd9130f16fb1e7018ecdc2b09d2bf603ab6a..06f0092b5e7669604393bd8135cdb45b45e9e5fc 100644
+index 6c3cdd9130f16fb1e7018ecdc2b09d2bf603ab6a..cee0b3efb357b1f7d55eb452f6fa7bf101f73390 100644
 --- a/addon/components/fuel-integration/form.js
 +++ b/addon/components/fuel-integration/form.js
 @@ -38,11 +38,11 @@ export default class FuelIntegrationFormComponent extends Component {
@@ -5398,6 +5511,15 @@ index 6c3cdd9130f16fb1e7018ecdc2b09d2bf603ab6a..06f0092b5e7669604393bd8135cdb45b
          }
  
          return this.connectionTestResult?.message;
+@@ -168,7 +168,7 @@ export default class FuelIntegrationFormComponent extends Component {
+             {
+                 time: this.selectedAt,
+                 tone: 'info',
+-                text: this.selectedProvider ? `Provider selected: ${this.selectedProvider.label}` : 'No provider selected',
++                text: this.selectedProvider ? `Provedor selecionado: ${this.selectedProvider.label}` : 'Nenhum provedor selecionado',
+             },
+         ];
+ 
 @@ -176,7 +176,7 @@ export default class FuelIntegrationFormComponent extends Component {
              entries.push({
                  time: this.testedAt,
@@ -5499,7 +5621,7 @@ index 20229ef04af07a9bb914b085734a7cdeb48b683c..358670a8e85d8bf3acbccef3a8c0132f
                          @onClick={{fn this.openProvider provider}}
                          data-test-hub-provider-connect={{provider.key}}
 diff --git a/addon/components/fuel-integration/hub.js b/addon/components/fuel-integration/hub.js
-index 99ad93e3f22afdc41556431ee40378dbd8ea817a..d679e78b0350173f2e16bbe40a3d0cc2ab40dfca 100644
+index 99ad93e3f22afdc41556431ee40378dbd8ea817a..4e95a927d3ee61996128d37ade8d23e326172c7d 100644
 --- a/addon/components/fuel-integration/hub.js
 +++ b/addon/components/fuel-integration/hub.js
 @@ -38,7 +38,7 @@ export default class FuelIntegrationHubComponent extends Component {
@@ -5551,6 +5673,15 @@ index 99ad93e3f22afdc41556431ee40378dbd8ea817a..d679e78b0350173f2e16bbe40a3d0cc2
          ];
      }
  
+@@ -103,7 +103,7 @@ export default class FuelIntegrationHubComponent extends Component {
+             const currency = connection.last_sync_state?.summary?.currency || (['petroapp', 'sasco'].includes(connection.provider) ? 'SAR' : null);
+             if (currency) currencies.set(currency, (currencies.get(currency) || 0) + Number(connection.last_sync_state?.summary?.amount || 0));
+         }
+-        return [...currencies].map(([currency, amount]) => fuelMoney(amount, currency)).join(' · ') || 'No spend recorded';
++        return [...currencies].map(([currency, amount]) => fuelMoney(amount, currency)).join(' · ') || 'Nenhum gasto registrado';
+     }
+ 
+     get formatLiters() {
 diff --git a/addon/components/fuel-integration/matching-priority.hbs b/addon/components/fuel-integration/matching-priority.hbs
 index 88c0581e741c3f8a710322365bd47afd5fd69340..7ea87d9aedcdeda6b1f128afb7ef7270167f6f72 100644
 --- a/addon/components/fuel-integration/matching-priority.hbs
@@ -5792,18 +5923,35 @@ index 4aa293f0179621f601f004f9212159f0ebca5dff..1eae54e45a86560cf2d4fe2073d9d4dc
          }
      }
 diff --git a/addon/components/home/getting-started-guidance.js b/addon/components/home/getting-started-guidance.js
-index 2fef47e46150033bc908a2792472c92d8c4c0b68..4fc84f1aa420105e0a11fe41266b02585a8f2a98 100644
+index 2fef47e46150033bc908a2792472c92d8c4c0b68..96a97c6c316cbcbcfe5710e9a6df587ec79ef8d2 100644
 --- a/addon/components/home/getting-started-guidance.js
 +++ b/addon/components/home/getting-started-guidance.js
-@@ -55,7 +55,7 @@ export default class HomeGettingStartedGuidanceComponent extends Component {
-             return 'Done';
+@@ -52,10 +52,10 @@ export default class HomeGettingStartedGuidanceComponent extends Component {
+     @action
+     statusText(step) {
+         if (step.completed) {
+-            return 'Done';
++            return 'Feito';
          }
  
 -        return this.isActiveStep(step) ? 'Next' : 'Not started';
-+        return this.isActiveStep(step) ? 'Next' : 'Não iniciado';
++        return this.isActiveStep(step) ? 'Próximo' : 'Não iniciado';
      }
  
      @action
+diff --git a/addon/components/inspection-form/details.js b/addon/components/inspection-form/details.js
+index ac044629b05c69c23a607363a275bbc86586b10a..235fdacf75df286e91ee2f99fa107c0d20baeed0 100644
+--- a/addon/components/inspection-form/details.js
++++ b/addon/components/inspection-form/details.js
+@@ -51,7 +51,7 @@ export default class InspectionFormDetailsComponent extends Component {
+         try {
+             this.groups = yield this.inspectionFormActions.loadStructure(this.args.resource);
+         } catch (error) {
+-            debug('Unable to load inspection form structure: ' + error.message);
++            debug('Não foi possível carregar a estrutura do formulário de inspeção: ' + error.message);
+         }
+     }
+ }
 diff --git a/addon/components/inspection-submission/details.hbs b/addon/components/inspection-submission/details.hbs
 index f45cd97277ee19fdc6e5cb9322e42ee0e7e93bc4..64be8469b2cae720cbc965e192fedeca44b57016 100644
 --- a/addon/components/inspection-submission/details.hbs
@@ -6099,7 +6247,7 @@ index 9ca7d4a3d1527e7f43f7ca047ab0b841e36827ff..8cc9ea30dc1d024ff5f94f24588b81fc
                  </section>
              {{/if}}
 diff --git a/addon/components/issue/details.js b/addon/components/issue/details.js
-index d2deeccc81138da8a8b8396fed88c51430c22809..c03bedd8126d910acf17177f2561ffc15d738213 100644
+index d2deeccc81138da8a8b8396fed88c51430c22809..f5ab5ffd5ff4cacc7ad040e92e2ab8a6ef04c3c0 100644
 --- a/addon/components/issue/details.js
 +++ b/addon/components/issue/details.js
 @@ -35,7 +35,7 @@ export default class IssueDetailsComponent extends Component {
@@ -6111,7 +6259,7 @@ index d2deeccc81138da8a8b8396fed88c51430c22809..c03bedd8126d910acf17177f2561ffc1
          }
      }
  
-@@ -105,11 +105,11 @@ export default class IssueDetailsComponent extends Component {
+@@ -105,26 +105,26 @@ export default class IssueDetailsComponent extends Component {
  
      get resolutionTitle() {
          if (this.isResolved) {
@@ -6124,8 +6272,14 @@ index d2deeccc81138da8a8b8396fed88c51430c22809..c03bedd8126d910acf17177f2561ffc1
 +            return 'Problema reaberto';
          }
  
-         return 'Awaiting resolution';
-@@ -121,7 +121,7 @@ export default class IssueDetailsComponent extends Component {
+-        return 'Awaiting resolution';
++        return 'Aguardando resolução';
+     }
+ 
+     get resolutionDescription() {
+         if (this.isResolved) {
+-            return this.resolutionMeta.note || 'This issue has been closed and no further action is currently required.';
++            return this.resolutionMeta.note || 'Esta ocorrência foi encerrada e nenhuma ação adicional é necessária no momento.';
          }
  
          if (this.isReopened) {
@@ -6133,7 +6287,11 @@ index d2deeccc81138da8a8b8396fed88c51430c22809..c03bedd8126d910acf17177f2561ffc1
 +            return this.lastReopen?.note || 'Este problema foi encerrado anteriormente e reaberto para acompanhamento.';
          }
  
-         return 'No resolution details have been recorded yet.';
+-        return 'No resolution details have been recorded yet.';
++        return 'Nenhum detalhe de resolução foi registrado ainda.';
+     }
+ 
+     get resolutionDate() {
 diff --git a/addon/components/issue/form.hbs b/addon/components/issue/form.hbs
 index fb87fe250d4337f6bdc09deffa0afbe1c55bae9d..b20009b34f8d5f2eb91b430e5cb6114e1ffc5dc8 100644
 --- a/addon/components/issue/form.hbs
@@ -9532,7 +9690,7 @@ index e8284f892887a061277165bc68c786aa2ac49614..098326c0f7aa3fedd23be1b8ea889595
              <div class="max-h-64 overflow-y-auto rounded-b-md border border-border bg-gray-900 p-3 font-mono text-[11px] leading-5 shadow-inner">
                  {{#each this.connectionDiagnosticEntries as |entry|}}
 diff --git a/addon/components/modals/telematic-connection-diagnostics.js b/addon/components/modals/telematic-connection-diagnostics.js
-index b6976aae673fe9451296e9b60a8083daafcd30dc..5498fb6e9afcea53d47d75c190839132f95280af 100644
+index b6976aae673fe9451296e9b60a8083daafcd30dc..8ee26ae0d5895a4024b338a51b7663e1dd222a4a 100644
 --- a/addon/components/modals/telematic-connection-diagnostics.js
 +++ b/addon/components/modals/telematic-connection-diagnostics.js
 @@ -49,27 +49,27 @@ export default class ModalsTelematicConnectionDiagnosticsComponent extends Compo
@@ -9646,7 +9804,7 @@ index b6976aae673fe9451296e9b60a8083daafcd30dc..5498fb6e9afcea53d47d75c190839132
          });
  
          return entries;
-@@ -182,7 +182,7 @@ export default class ModalsTelematicConnectionDiagnosticsComponent extends Compo
+@@ -182,10 +182,10 @@ export default class ModalsTelematicConnectionDiagnosticsComponent extends Compo
      }
  
      setupOptions() {
@@ -9654,7 +9812,11 @@ index b6976aae673fe9451296e9b60a8083daafcd30dc..5498fb6e9afcea53d47d75c190839132
 +        this.options.title = this.options.title ?? 'Conexão de teste';
          this.options.acceptButtonText = 'Run Test';
          this.options.acceptButtonIcon = 'plug';
-         this.options.declineButtonText = this.options.declineButtonText ?? 'Close';
+-        this.options.declineButtonText = this.options.declineButtonText ?? 'Close';
++        this.options.declineButtonText = this.options.declineButtonText ?? 'Fechar';
+         this.options.confirm = async (modal) => {
+             modal.startLoading();
+ 
 @@ -216,11 +216,11 @@ export default class ModalsTelematicConnectionDiagnosticsComponent extends Compo
              this.completedAt = new Date();
              this.result = {
@@ -10280,7 +10442,7 @@ index 4a6b65df7828e1b10d48f0ede7c6e02991368550..a65119ed2952a424a73987fb9c6b8d1c
      {{/if}}
  {{/if}}
 diff --git a/addon/components/onboarding/canvas.js b/addon/components/onboarding/canvas.js
-index 83bcc10618f3628f5a581801cbb88a0dacca36b1..a721d50c75e2d4ea61e27a68a1fe8012f7d3499d 100644
+index 83bcc10618f3628f5a581801cbb88a0dacca36b1..4ec742b8b516507fec0674ba19eea8ce5b5069fa 100644
 --- a/addon/components/onboarding/canvas.js
 +++ b/addon/components/onboarding/canvas.js
 @@ -39,13 +39,13 @@ export const NAVIGATOR_STORES = {
@@ -10291,13 +10453,14 @@ index 83bcc10618f3628f5a581801cbb88a0dacca36b1..a721d50c75e2d4ea61e27a68a1fe8012
 -    'customer-portal': { name: 'Customer Portal', what: 'Customers book and track their own orders', icon: 'users' },
 -    ledger: { name: 'Ledger', what: 'Invoices and payments for each order', icon: 'file-invoice-dollar' },
 -    samsara: { name: 'Samsara', what: 'Trackers and dashcams you already have', icon: 'satellite-dish' },
+-    pallet: { name: 'Pallet', what: 'Warehouses, stock and picking', icon: 'boxes-stacked' },
+-    quickbooks: { name: 'QuickBooks', what: 'Send invoices to your accounting', icon: 'calculator' },
+-    xero: { name: 'Xero', what: 'Send invoices to your accounting', icon: 'calculator' },
 +    storefront: { name: 'Storefront', what: 'Receba pedidos da sua própria loja e aplicativo', icon: 'store' },
 +    'customer-portal': { name: 'Customer Portal', what: 'Os clientes agendam e acompanham os próprios pedidos', icon: 'users' },
 +    ledger: { name: 'Ledger', what: 'Faturas e pagamentos para cada pedido', icon: 'file-invoice-dollar' },
 +    samsara: { name: 'Samsara', what: 'Rastreadores e dashcams que você já tem', icon: 'satellite-dish' },
-     pallet: { name: 'Pallet', what: 'Warehouses, stock and picking', icon: 'boxes-stacked' },
--    quickbooks: { name: 'QuickBooks', what: 'Send invoices to your accounting', icon: 'calculator' },
--    xero: { name: 'Xero', what: 'Send invoices to your accounting', icon: 'calculator' },
++    pallet: { name: 'Palete', what: 'Armazéns, estoque e separação', icon: 'boxes-stacked' },
 +    quickbooks: { name: 'QuickBooks', what: 'Envie faturas para a sua contabilidade', icon: 'calculator' },
 +    xero: { name: 'Xero', what: 'Envie faturas para a sua contabilidade', icon: 'calculator' },
  };
@@ -10321,6 +10484,15 @@ index 83bcc10618f3628f5a581801cbb88a0dacca36b1..a721d50c75e2d4ea61e27a68a1fe8012
      }
  
      /** From the set-up list: the walkthrough, where it was left off. */
+@@ -316,7 +316,7 @@ export default class OnboardingCanvasComponent extends Component {
+             this.#save({ driverId: driver.id });
+             this.goToStep('app');
+         } catch (error) {
+-            this.failed = error?.message ?? 'You could not be added as a driver.';
++            this.failed = error?.message ?? 'Você não pôde ser adicionado como motorista.';
+         }
+     }
+ 
 @@ -455,11 +455,11 @@ export default class OnboardingCanvasComponent extends Component {
      @action confirmRemoveSample() {
          const counts = this.sampleData.counts;
@@ -10634,7 +10806,7 @@ index 4e53545ab21c6ac8095256af0fadfab046681cb6..a93c01ff300b04697e5c58f8f53a1759
              <Button
                  @type={{if this.canAssign "primary" "default"}}
 diff --git a/addon/components/order/details/assign-facilitator.js b/addon/components/order/details/assign-facilitator.js
-index 5375034bd6266213229a3877994056d844f4c7a2..c9a54b84e36deb73069987e638e82b703a273103 100644
+index 5375034bd6266213229a3877994056d844f4c7a2..0e1bf95871a508f9524faae682172d755e3bcb02 100644
 --- a/addon/components/order/details/assign-facilitator.js
 +++ b/addon/components/order/details/assign-facilitator.js
 @@ -9,9 +9,9 @@ const TYPING_MS = 250;
@@ -10655,10 +10827,19 @@ index 5375034bd6266213229a3877994056d844f4c7a2..c9a54b84e36deb73069987e638e82b70
  
      get rows() {
 -        const own = { id: OWN, name: 'Our own fleet', kind: OWN, line: 'You choose the driver and the vehicle' };
-+        const own = { id: OWN, name: 'Our own fleet', kind: OWN, line: 'Você escolhe o motorista e o veículo' };
++        const own = { id: OWN, name: 'Nossa própria frota', kind: OWN, line: 'Você escolhe o motorista e o veículo' };
          const { facilitator, facilitator_uuid } = this.args.order;
          const found = (this.found ?? []).map((record) => this.#row(record));
          // The one it has shows even when the search did not bring it.
+@@ -82,7 +82,7 @@ export default class OrderDetailsAssignFacilitatorComponent extends Component {
+ 
+     get assignLabel() {
+         const { chosen } = this;
+-        return !chosen || chosen.isCurrent ? 'Assign' : chosen.id === OWN ? 'Use our own fleet' : `Assign ${chosen.name}`;
++        return !chosen || chosen.isCurrent ? 'Atribuir' : chosen.id === OWN ? 'Utilize nossa própria frota' : `Atribuir ${chosen.name}`;
+     }
+ 
+     @action choose(id) {
 @@ -133,7 +133,7 @@ export default class OrderDetailsAssignFacilitatorComponent extends Component {
          const { order } = this.args;
          try {
@@ -10719,7 +10900,7 @@ index a3a437987420e5609fe9aa93b601191807c0eae7..896a54fdab4eca4924b08232bcbbdfcc
              </button>
          {{/if}}
 diff --git a/addon/components/order/details/assign-flyout.js b/addon/components/order/details/assign-flyout.js
-index 8100c8db509397516e20c07079429586f6edb904..923ea024425319e66cf17fd62a791328c1f4a0f3 100644
+index 8100c8db509397516e20c07079429586f6edb904..fa062dfdf465ffc6e0305adc4df9e66b54e17660 100644
 --- a/addon/components/order/details/assign-flyout.js
 +++ b/addon/components/order/details/assign-flyout.js
 @@ -12,31 +12,31 @@ const TYPING_MS = 250;
@@ -10742,8 +10923,8 @@ index 8100c8db509397516e20c07079429586f6edb904..923ea024425319e66cf17fd62a791328
 -            { key: 'free', label: 'Free now' },
 -            { key: 'fits', label: 'Can do it' },
 +            { key: 'all', label: 'Mais próximo primeiro' },
-+            { key: 'free', label: 'Grátis agora' },
-+            { key: 'cabe', label: 'Posso fazer isso' },
++            { key: 'free', label: 'Disponível agora' },
++            { key: 'fits', label: 'Pode fazer' },
          ],
      },
      vehicle: {
@@ -10763,8 +10944,8 @@ index 8100c8db509397516e20c07079429586f6edb904..923ea024425319e66cf17fd62a791328
 -            { key: 'fits', label: 'Fits this order' },
 -            { key: 'free', label: 'Free now' },
 +            { key: 'all', label: 'Mais próximo primeiro' },
-+            { key: 'cabe', label: 'Se encaixa neste pedido' },
-+            { key: 'free', label: 'Grátis agora' },
++            { key: 'fits', label: 'Encaixa neste pedido' },
++            { key: 'free', label: 'Disponível agora' },
          ],
      },
  };
@@ -10785,13 +10966,13 @@ index 8100c8db509397516e20c07079429586f6edb904..923ea024425319e66cf17fd62a791328
      get assignLabel() {
          const { chosen } = this;
 -        return chosen ? (chosen.isCurrent ? `${chosen.firstName} has it` : `Assign ${chosen.firstName}${chosen.canDo ? '' : ' anyway'}`) : 'Assign';
-+        return chosen ? (chosen.isCurrent ? `${chosen.firstName} tem` : `Assign ${chosen.firstName}${chosen.canDo ? '' : ' anyway'}`) : 'Assign';
++        return chosen ? (chosen.isCurrent ? `${chosen.firstName} tem` : `Atribuir ${chosen.firstName}${chosen.canDo ? '' : ' anyway'}`) : 'Atribuir';
      }
  
      /** Taking a driver off an order that is already out is asked first; before that it is one click. */
      get removeLabel() {
 -        return this.isDriver ? `Take ${this.currentFirstName} off` : 'Use the driver’s';
-+        return this.isDriver ? `Take ${this.currentFirstName} off` : 'Utilize o driver';
++        return this.isDriver ? `Remover ${this.currentFirstName}` : 'Utilize o motorista';
      }
  
      @action choose(id) {
@@ -11757,7 +11938,7 @@ index 41db3034948293d874e703acda2a85076261fa6d..6ebf1c04503cd2a30cd916289f6512bb
              @disabled={{not this.changes.length}}
              @isLoading={{this.save.isRunning}}
 diff --git a/addon/components/order/details/route-edit.js b/addon/components/order/details/route-edit.js
-index b68c8b0a3d5fddd2ec676c22030ef9cf50ba4df1..be324593ab48acfc43c08e92c8ad2c06fa3a63d8 100644
+index b68c8b0a3d5fddd2ec676c22030ef9cf50ba4df1..15c76e36159cb1620b7a78975c1ea87df78c8fed 100644
 --- a/addon/components/order/details/route-edit.js
 +++ b/addon/components/order/details/route-edit.js
 @@ -149,7 +149,7 @@ export default class OrderDetailsRouteEditComponent extends OrderFormCanvasRoute
@@ -11765,7 +11946,7 @@ index b68c8b0a3d5fddd2ec676c22030ef9cf50ba4df1..be324593ab48acfc43c08e92c8ad2c06
                  ...stop,
                  mark: reached?.state === 'late' ? 'late' : index === 0 && this.order.started ? 'next' : 'ahead',
 -                window: opens || closes ? `${clock(opens) ?? '…'}–${clock(closes) ?? '…'}` : stop.slot === 'pickup' || stop.isPickup ? 'Pickup' : 'No time window',
-+                window: opens || closes ? `${clock(opens) ?? '…'}–${clock(closes) ?? '…'}` : stop.slot === 'pickup' || stop.isPickup ? 'Pickup' : 'Sem janela de tempo',
++                window: opens || closes ? `${clock(opens) ?? '…'}–${clock(closes) ?? '…'}` : stop.slot === 'pickup' || stop.isPickup ? 'Coleta' : 'Sem janela de tempo',
                  time: reached ? clock(reached.arrives) : null,
                  note: this.noteFor({ ...stop, isPickup: false }, reached),
                  canDrag: Boolean(stop.record) && ownStops > 1,
@@ -11948,7 +12129,7 @@ index 534deefaee366973280e818ae426b3482ac3b5bb..ddc7fdaa3d1172786f0670bb01f5f016
          data-test-route-remove
          {{on "click" (fn @onRemove @row)}}
 diff --git a/addon/components/order/details/route.hbs b/addon/components/order/details/route.hbs
-index d51143cb22a361baaa27c1a1516419525889c4e0..9809cb205641aca5f3d6ff6d23f7f80eeafc8f08 100644
+index d51143cb22a361baaa27c1a1516419525889c4e0..d1fff07987b5643d09514e4ea79205ed99d58807 100644
 --- a/addon/components/order/details/route.hbs
 +++ b/addon/components/order/details/route.hbs
 @@ -1,7 +1,7 @@
@@ -11960,6 +12141,15 @@ index d51143cb22a361baaa27c1a1516419525889c4e0..9809cb205641aca5f3d6ff6d23f7f80e
              <div class="flex min-w-0 items-center gap-2 font-semibold text-text">
                  <span>
                      {{#if this.hasTrackingDistance}}
+@@ -31,7 +31,7 @@
+                 @eta={{if this.showRouteEtaData @resource.eta}}
+                 @showEta={{this.showRouteEtaData}}
+                 @waypointActions={{hash
+-                    viewStopActivity=(hash label="View activity" fn=this.viewStopActivity)
++                    viewStopActivity=(hash label="Ver atividade" fn=this.viewStopActivity)
+                     viewWaypointLabel=(hash label=(t "order.fields.get-label") fn=this.viewWaypointLabel)
+                 }}
+             />
 diff --git a/addon/components/order/details/route.js b/addon/components/order/details/route.js
 index f4b46f5dc133ec07a13c38be77898955c4ea0da0..db8a6ee64a66c5ba0cffad0f7abb203f458f5378 100644
 --- a/addon/components/order/details/route.js
@@ -12170,9 +12360,18 @@ index 5d02000ce65dfe589a96937a37b1912048c74433..86566880aac7f3ea3f50666d53b11b14
  </SheetFlyout>
 \ No newline at end of file
 diff --git a/addon/components/order/details/stop-flyout.js b/addon/components/order/details/stop-flyout.js
-index 0b9f77a2340da37482b4d73f1978b937f8e1b887..251aff35e06d065838b618f6a30fee3dc859fed3 100644
+index 0b9f77a2340da37482b4d73f1978b937f8e1b887..0f526d35db9b1a01d3ac924a2cc5d629d3b46491 100644
 --- a/addon/components/order/details/stop-flyout.js
 +++ b/addon/components/order/details/stop-flyout.js
+@@ -29,7 +29,7 @@ export default class OrderDetailsStopFlyoutComponent extends Component {
+     get badge() {
+         const { stop } = this;
+         if (stop.completed) {
+-            return { label: isPickup(stop) ? 'Picked up' : 'Done', tone: 'ok' };
++            return { label: isPickup(stop) ? 'Picked up' : 'Feito', tone: 'ok' };
+         }
+         if (stop.mark === 'late') {
+             return { label: stop.note, tone: 'critical' };
 @@ -37,7 +37,7 @@ export default class OrderDetailsStopFlyoutComponent extends Component {
          if (stop.noteTone === 'warn') {
              return { label: stop.note, tone: 'warn' };
@@ -12378,7 +12577,7 @@ index 75540f10cf523b7c2ab80b7e92a86a62d40c359e..5c70809ca54233ecf1e53cfbd16a4ee9
  </ContentPanel>
 \ No newline at end of file
 diff --git a/addon/components/order/details/tracking.js b/addon/components/order/details/tracking.js
-index 6dcfc72f3e5951975475dab4cb791de5e12880f5..ea7af3f581449304ead785ff2f84d360cf004ef9 100644
+index 6dcfc72f3e5951975475dab4cb791de5e12880f5..2054c31e8f492ec47798c336d16e1f911fd24ba1 100644
 --- a/addon/components/order/details/tracking.js
 +++ b/addon/components/order/details/tracking.js
 @@ -22,7 +22,7 @@ export default class OrderDetailsTrackingComponent extends Component {
@@ -12533,7 +12732,7 @@ index 6dcfc72f3e5951975475dab4cb791de5e12880f5..ea7af3f581449304ead785ff2f84d360
          ];
      }
  
-@@ -550,19 +550,19 @@ export default class OrderDetailsTrackingComponent extends Component {
+@@ -550,27 +550,27 @@ export default class OrderDetailsTrackingComponent extends Component {
          }
  
          if (!this.hasAssignedDriver) {
@@ -12557,7 +12756,8 @@ index 6dcfc72f3e5951975475dab4cb791de5e12880f5..ea7af3f581449304ead785ff2f84d360
          }
  
          if (trackerData.confidence && trackerData.confidence !== 'high') {
-@@ -570,7 +570,7 @@ export default class OrderDetailsTrackingComponent extends Component {
+-            return `${this.humanize(trackerData.confidence)} confidence ETA. Treat the estimate as directional.`;
++            return `ETA com confiança ${this.humanize(trackerData.confidence)}. Trate a estimativa como aproximada.`;
          }
  
          if ((trackerData.warnings ?? []).some((warning) => String(warning).startsWith('provider_failed'))) {
@@ -12790,7 +12990,7 @@ index 6b187003263e5a906db04fd988fc1ed113b75ccb..982e3b00020ea33000b9e7eca475644c
                          @disabled={{not this.note}}
                          @isLoading={{this.correct.isRunning}}
 diff --git a/addon/components/order/details/update-flyout.js b/addon/components/order/details/update-flyout.js
-index 1f46d28505cfe804740261a6b927d0c4bed12be5..f33d855b583f935130e3fa32f6782696e85f1454 100644
+index 1f46d28505cfe804740261a6b927d0c4bed12be5..14439f93c500ad59b2143ad3a559838d87daf3e5 100644
 --- a/addon/components/order/details/update-flyout.js
 +++ b/addon/components/order/details/update-flyout.js
 @@ -88,9 +88,9 @@ export default class OrderDetailsUpdateFlyoutComponent extends Component {
@@ -12801,7 +13001,7 @@ index 1f46d28505cfe804740261a6b927d0c4bed12be5..f33d855b583f935130e3fa32f6782696
 -            driver ? { icon: 'user', text: this.correctTo === 'canceled' ? `${driver} is told the order was canceled.` : `${driver} is told, and sees the order as open again.` } : null,
 -            this.args.order.purchase_rate_uuid || this.args.order.purchase_rate ? { icon: 'coins', text: 'An invoice already made is not changed. Check it yourself.' } : null,
 +            { icon: 'wave-square', text: 'A correção é adicionada à atividade com o seu nome. Nada é excluído.' },
-+            driver ? { icon: 'user', text: this.correctTo === 'canceled' ? `${driver} é informado que o pedido foi cancelado.` : `${driver} is told, and sees the order as open again.` } : null,
++            driver ? { icon: 'user', text: this.correctTo === 'canceled' ? `${driver} é informado que o pedido foi cancelado.` : `${driver} é avisado e vê o pedido reaberto.` } : null,
 +            this.args.order.purchase_rate_uuid || this.args.order.purchase_rate ? { icon: 'coins', text: 'Uma fatura já emitida não é alterada. Verifique você mesmo.' } : null,
          ].filter(Boolean);
      }
@@ -12852,7 +13052,7 @@ index 1f46d28505cfe804740261a6b927d0c4bed12be5..f33d855b583f935130e3fa32f6782696
              this.args.onClose();
          } catch (error) {
 diff --git a/addon/components/order/details-view.hbs b/addon/components/order/details-view.hbs
-index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..639dc6a4bde177d005f2d10cd17fedda79a97eb3 100644
+index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..2df7eeeacb3ef08a0894b2edc4b84637be677a48 100644
 --- a/addon/components/order/details-view.hbs
 +++ b/addon/components/order/details-view.hbs
 @@ -26,7 +26,7 @@
@@ -12979,7 +13179,7 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..639dc6a4bde177d005f2d10cd17fedda
                          {{/unless}}
                      </div>
                      {{#if this.round}}
-@@ -247,11 +243,11 @@
+@@ -247,22 +243,22 @@
                                      <button type="button" class="fleetops-od-name" {{on "click" (fn @controller.openManifest this.manifest)}}>{{this.manifest.title}}</button>
                                      <span>{{this.manifest.line}}</span>
                                  {{else}}
@@ -12993,11 +13193,12 @@ index bfdd2a251a64100a9f2258649c5fb7eaf56ef430..639dc6a4bde177d005f2d10cd17fedda
                              {{/unless}}
                          </div>
                      {{/if}}
-@@ -259,10 +255,10 @@
+                     <div class="fleetops-od-person" data-test-order-facilitator>
                          <span class="fleetops-od-tile" aria-hidden="true">{{or this.facilitator.initials "–"}}</span>
                          <span class="fleetops-od-person-main">
-                             <strong>{{or this.facilitator.name "Our own fleet"}}</strong>
+-                            <strong>{{or this.facilitator.name "Our own fleet"}}</strong>
 -                            <span>{{if this.facilitator "Facilitator" "Facilitator · no outside carrier"}}</span>
++                            <strong>{{or this.facilitator.name "Nossa própria frota"}}</strong>
 +                            <span>{{if this.facilitator "Facilitador" "Facilitador · sem transportador externo"}}</span>
                          </span>
                          {{#unless @isClosed}}
@@ -13465,9 +13666,18 @@ index c7d5685696e771c6df9b94cd1083667e6a14cbbe..1c09edc1a54f869c5e1a4f79cd44a0d6
                  @disabled={{not this.canSave}}
                  @isLoading={{this.save.isRunning}}
 diff --git a/addon/components/order/edit-form.js b/addon/components/order/edit-form.js
-index caf57e38f810b86ccfa776986cd6c58d11fbbc9b..0013606c6083e9e8ed7398f7b849ae5a003fd5a9 100644
+index caf57e38f810b86ccfa776986cd6c58d11fbbc9b..b557afa17f3488dd70cf77a6c048445210c12703 100644
 --- a/addon/components/order/edit-form.js
 +++ b/addon/components/order/edit-form.js
+@@ -13,7 +13,7 @@ import { draftRouteStops } from '../../utils/route-draft';
+ 
+ const blank = (value) => String(value ?? '').trim();
+ const isFile = (value) => /^(file:|data:|\{)/.test(blank(value));
+-const fieldLine = (value) => (isFile(value) ? 'A file' : blank(value) || 'Empty');
++const fieldLine = (value) => (isFile(value) ? 'Um arquivo' : blank(value) || 'Vazio');
+ 
+ /**
+  * `Order::EditForm`: an order in the new order's form, filled in, in place of its details. It
 @@ -124,16 +124,16 @@ export default class OrderEditFormComponent extends OrderNewFormComponent {
          const { rules } = this;
          const driver = this.source.driver_assigned?.name;
@@ -13489,6 +13699,15 @@ index caf57e38f810b86ccfa776986cd6c58d11fbbc9b..0013606c6083e9e8ed7398f7b849ae5a
          }
          return null;
      }
+@@ -164,7 +164,7 @@ export default class OrderEditFormComponent extends OrderNewFormComponent {
+ 
+     get quoteWas() {
+         const quote = get(this.source, 'purchase_rate.service_quote.content') ?? null;
+-        return quote ? formatCurrency(quote.amount, quote.currency) : 'None';
++        return quote ? formatCurrency(quote.amount, quote.currency) : 'Nenhum';
+     }
+ 
+     get quoteLine() {
 @@ -177,7 +177,7 @@ export default class OrderEditFormComponent extends OrderNewFormComponent {
              return [];
          }
@@ -13503,8 +13722,9 @@ index caf57e38f810b86ccfa776986cd6c58d11fbbc9b..0013606c6083e9e8ed7398f7b849ae5a
          const place = this.stops.find((stop) => !stop.place);
          const labels = [
 -            place ? `a place for stop ${place.label}` : null,
+-            this.draft.pod_required && !this.draft.pod_method ? 'a proof method' : null,
 +            place ? `um lugar para parar ${place.label}` : null,
-             this.draft.pod_required && !this.draft.pod_method ? 'a proof method' : null,
++            this.draft.pod_required && !this.draft.pod_method ? 'um método de prova' : null,
              ...missingCustomFields(this.customFields),
          ];
          const left = labels.filter(Boolean);
@@ -13658,7 +13878,7 @@ index 5cc250fa1cb0ec0f28b6e9171434a0f8c6ce697d..0639789557d160e29888d618019a2402
  </Order::Form::CanvasSection>
 \ No newline at end of file
 diff --git a/addon/components/order/form/canvas-documents.js b/addon/components/order/form/canvas-documents.js
-index 86f296420a2189aa2cccdeb17140beed3a27cbb2..7e30e3955ee900d3dd07a7439025d04b421039f8 100644
+index 86f296420a2189aa2cccdeb17140beed3a27cbb2..fd8511395830389ef4200d5a7dc42cbf5a7d0a36 100644
 --- a/addon/components/order/form/canvas-documents.js
 +++ b/addon/components/order/form/canvas-documents.js
 @@ -25,9 +25,9 @@ export default class OrderFormCanvasDocumentsComponent extends OrderFormDocument
@@ -13674,6 +13894,32 @@ index 86f296420a2189aa2cccdeb17140beed3a27cbb2..7e30e3955ee900d3dd07a7439025d04b
              acceptButtonType: 'danger',
              confirm: async (modal) => {
                  modal.startLoading();
+@@ -43,7 +43,7 @@ export default class OrderFormCanvasDocumentsComponent extends OrderFormDocument
+     }
+ 
+     get notesLine() {
+-        return this.args.resource.notes?.trim() || 'None';
++        return this.args.resource.notes?.trim() || 'Nenhum';
+     }
+ 
+     get filesLine() {
+@@ -51,7 +51,7 @@ export default class OrderFormCanvasDocumentsComponent extends OrderFormDocument
+         if (this.uploadQueue.length) {
+             return 'Uploading…';
+         }
+-        return count ? `${count} ${count === 1 ? 'file' : 'files'}` : 'None';
++        return count ? `${count} ${count === 1 ? 'file' : 'files'}` : 'Nenhum';
+     }
+ 
+     iconFor(file) {
+@@ -60,6 +60,6 @@ export default class OrderFormCanvasDocumentsComponent extends OrderFormDocument
+ 
+     get metaLine() {
+         const count = Object.keys(this.args.resource.meta ?? {}).length;
+-        return count ? `${count} ${count === 1 ? 'key' : 'keys'}` : 'None';
++        return count ? `${count} ${count === 1 ? 'key' : 'keys'}` : 'Nenhum';
+     }
+ }
 diff --git a/addon/components/order/form/canvas-items.hbs b/addon/components/order/form/canvas-items.hbs
 index 2f6465e19659b09ea48bbac743cd808ac9e527c2..d6cc2abb87f8bcb0d11ae5eccf2be1cf602fe1de 100644
 --- a/addon/components/order/form/canvas-items.hbs
@@ -14234,7 +14480,7 @@ index 9b0c98208737c506562b275b8be03366ae483b6f..769d6709789adc889924a3fdcebad934
                      @infiniteScroll={{false}}
                      @customSearchEndpoint="places/search"
 diff --git a/addon/components/order/form/canvas-route.js b/addon/components/order/form/canvas-route.js
-index 79cc88b34c42dc85c3cc244b544040b0def39224..229aac9f5ba4fc6a7570879edbe795a82643f98f 100644
+index 79cc88b34c42dc85c3cc244b544040b0def39224..e43967bdd2d48f570e3d3581fda4edd13b216f79 100644
 --- a/addon/components/order/form/canvas-route.js
 +++ b/addon/components/order/form/canvas-route.js
 @@ -150,8 +150,8 @@ export default class OrderFormCanvasRouteComponent extends OrderFormRouteCompone
@@ -14248,15 +14494,33 @@ index 79cc88b34c42dc85c3cc244b544040b0def39224..229aac9f5ba4fc6a7570879edbe795a8
              free: null,
          }[reached.state];
      }
-@@ -177,7 +177,7 @@ export default class OrderFormCanvasRouteComponent extends OrderFormRouteCompone
+@@ -171,14 +171,14 @@ export default class OrderFormCanvasRouteComponent extends OrderFormRouteCompone
+             const verb = stop.isPickup ? 'Pick up' : 'Drop';
+             const timed = record ?? (slot === 'dropoff' ? this.order : null);
+             const window = timed?.time_window_start || timed?.time_window_end ? `${clock(timed.time_window_start) || '…'}–${clock(timed.time_window_end) || '…'}` : null;
+-            const does = items.count ? `${verb} ${items.countLine}` : stop.isPickup ? 'Pickup' : 'Drop-off';
++            const does = items.count ? `${verb} ${items.countLine}` : stop.isPickup ? 'Coleta' : 'Entrega';
+             const customer = customers.findIndex(({ stops: numbers }) => numbers.includes(index + 1));
+             const leg = plan && index < stops.length - 1 ? legs[index] : null;
  
              return {
                  ...stop,
 -                title: place ? stop.name : slot ? `Choose the ${slot === 'pickup' ? 'pickup' : 'drop-off'}` : 'Choose a place',
+-                role: slot ? (slot === 'pickup' ? 'Pickup' : 'Drop-off') : null,
 +                title: place ? stop.name : slot ? `Escolha o ${slot === 'pickup' ? 'pickup' : 'drop-off'}` : 'Escolha um lugar',
-                 role: slot ? (slot === 'pickup' ? 'Pickup' : 'Drop-off') : null,
++                role: slot ? (slot === 'pickup' ? 'Coleta' : 'Entrega') : null,
                  line: isPerStop ? does : [slot && !items.count ? null : does, window].filter(Boolean).join(' · '),
                  customer: isPerStop && customer >= 0 ? { name: customers[customer].customer?.name, tone: customer % 5 } : null,
+                 time: plan ? clock(plan[index].arrives) : null,
+@@ -310,7 +310,7 @@ export default class OrderFormCanvasRouteComponent extends OrderFormRouteCompone
+ 
+     /** A place that is not saved yet, made as the next stop. */
+     @action createStop(term) {
+-        this.args.onCreate({ what: 'place', use: this.addStopFromSearch, saveLabel: `Save and add as stop ${this.stops.length + 1}` }, term);
++        this.args.onCreate({ what: 'place', use: this.addStopFromSearch, saveLabel: `Salvar e adicionar como parada ${this.stops.length + 1}` }, term);
+     }
+ 
+     @action removeStop(stop) {
 @@ -382,9 +382,9 @@ export default class OrderFormCanvasRouteComponent extends OrderFormRouteCompone
          const dropped = this.stops.length - 2;
          if (dropped > 0) {
@@ -14479,7 +14743,7 @@ index 383f8de8fc914423bf8b79fc2b6e1e538f1e91ac..1c69ccccaf4156c8ca53c0bd3c9ab0a0
                  @disabled={{cannot-write @resource}}
                  as |option|
 diff --git a/addon/components/order/form/canvas-schedule.js b/addon/components/order/form/canvas-schedule.js
-index d9714fa4edd1a1f47d523c0546adbe45a6bb81b3..331db14b67113039188832a2ff09fd3d71bd7f59 100644
+index d9714fa4edd1a1f47d523c0546adbe45a6bb81b3..343c2ded1e93df4c853af860c7c232e4e7800b7c 100644
 --- a/addon/components/order/form/canvas-schedule.js
 +++ b/addon/components/order/form/canvas-schedule.js
 @@ -70,7 +70,7 @@ export default class OrderFormCanvasScheduleComponent extends OrderFormDetailsCo
@@ -14511,8 +14775,12 @@ index d9714fa4edd1a1f47d523c0546adbe45a6bb81b3..331db14b67113039188832a2ff09fd3d
          };
      }
  
-@@ -223,7 +223,7 @@ export default class OrderFormCanvasScheduleComponent extends OrderFormDetailsCo
-         const when = date && isValid(date) ? format(date, isToday(date) ? "'Today' HH:mm" : 'd MMM HH:mm') : this.args.isDispatched ? 'Now' : null;
+@@ -220,10 +220,10 @@ export default class OrderFormCanvasScheduleComponent extends OrderFormDetailsCo
+     get scheduleLine() {
+         const { scheduled_at: scheduled, required_skills: skills } = this.args.resource;
+         const date = scheduled ? new Date(scheduled) : null;
+-        const when = date && isValid(date) ? format(date, isToday(date) ? "'Today' HH:mm" : 'd MMM HH:mm') : this.args.isDispatched ? 'Now' : null;
++        const when = date && isValid(date) ? format(date, isToday(date) ? "'Hoje' HH:mm" : 'd MMM HH:mm') : this.args.isDispatched ? 'Agora' : null;
          const window = this.earliest || this.latest ? `${this.earliest || '…'}–${this.latest || '…'}` : null;
          const skill = [...(skills ?? [])][0];
 -        return [when, window, skill ? (driverSkills.find(({ value }) => value === (skill.value ?? skill))?.label ?? null) : null].filter(Boolean).join(' · ') || 'Not set';
@@ -14973,9 +15241,18 @@ index c5062bed180693cb87ea6658bc7f859546890b25..9176b33c39f99f1890d8ad432a757971
              @type="primary"
              @size="sm"
 diff --git a/addon/components/order/form/create-flyout.js b/addon/components/order/form/create-flyout.js
-index a0dce669641ce58c4a0b374fdaa16532962096e8..10d98a3e2386b2af5e6412b3f7e6d17f76f734e5 100644
+index a0dce669641ce58c4a0b374fdaa16532962096e8..a7092d5c11ecd2a0ee8c77d65bb30876ec1a8b32 100644
 --- a/addon/components/order/form/create-flyout.js
 +++ b/addon/components/order/form/create-flyout.js
+@@ -50,7 +50,7 @@ export default class OrderFormCreateFlyoutComponent extends Component {
+     }
+ 
+     get title() {
+-        return this.isEdit ? `Edit ${this.record?.name ?? this.what}` : `New ${this.what}`;
++        return this.isEdit ? `Editar ${this.record?.name ?? this.what}` : `New ${this.what}`;
+     }
+ 
+     get what() {
 @@ -77,7 +77,7 @@ export default class OrderFormCreateFlyoutComponent extends Component {
      }
  
@@ -15160,7 +15437,7 @@ index 11da78ecced351d799b970192fc03afbdccc7e2c..55df77258d4817dbd5feef9f233b04b2
          }
      }
 diff --git a/addon/components/order/form/drivers-inside.js b/addon/components/order/form/drivers-inside.js
-index 791e0e58f58be93adcc2a169aeae88324c2f18a9..18460d0ff61bf7b6672168ec7edb1078f07a3094 100644
+index 791e0e58f58be93adcc2a169aeae88324c2f18a9..b9362f5812c3d19f49291d9670852f76d0562d5d 100644
 --- a/addon/components/order/form/drivers-inside.js
 +++ b/addon/components/order/form/drivers-inside.js
 @@ -14,14 +14,14 @@ export default class OrderFormDriversInsideComponent extends Component {
@@ -15177,7 +15454,7 @@ index 791e0e58f58be93adcc2a169aeae88324c2f18a9..18460d0ff61bf7b6672168ec7edb1078
          const free = this.drivers.filter((driver) => driver.online && !driver.current_job_id && !driver.current_job_uuid).length;
          const others = this.drivers.length - free;
 -        return this.drivers.length ? [`${free} free`, others ? `${others} busy or offline` : null].filter(Boolean).join(', ') : 'None';
-+        return this.drivers.length ? [`${free} free`, others ? `${others} ocupado ou off-line` : null].filter(Boolean).join(', ') : 'None';
++        return this.drivers.length ? [`${free} free`, others ? `${others} ocupado ou off-line` : null].filter(Boolean).join(', ') : 'Nenhum';
      }
  
      @restartableTask *count() {
@@ -15678,7 +15955,7 @@ index 1bb57f11bef67318cb8c1f2be56d7f03fe7eea9e..1cae164060be6e3c6161a8dc60eeb946
                  @isLoading={{@isCreating}}
                  @onClick={{this.create}}
 diff --git a/addon/components/order/new-form.js b/addon/components/order/new-form.js
-index 64cf59ae879e19f59f8a40f635815cbf64fbdf7d..c2434e949ec4a1cebf28dceb5350ac5f89ff7cfc 100644
+index 64cf59ae879e19f59f8a40f635815cbf64fbdf7d..0cfd3adfa9fea7c2b4ac0cbd062566277def5b0a 100644
 --- a/addon/components/order/new-form.js
 +++ b/addon/components/order/new-form.js
 @@ -42,7 +42,7 @@ export default class OrderNewFormComponent extends Component {
@@ -15690,6 +15967,15 @@ index 64cf59ae879e19f59f8a40f635815cbf64fbdf7d..c2434e949ec4a1cebf28dceb5350ac5f
      profileForm = null;
  
      constructor() {
+@@ -88,7 +88,7 @@ export default class OrderNewFormComponent extends Component {
+     }
+ 
+     get itemsLine() {
+-        return this.items.count ? this.items.line : 'None';
++        return this.items.count ? this.items.line : 'Nenhum';
+     }
+ 
+     get isItemsOpen() {
 @@ -110,7 +110,7 @@ export default class OrderNewFormComponent extends Component {
  
      get carrierLine() {
@@ -15734,8 +16020,12 @@ index 64cf59ae879e19f59f8a40f635815cbf64fbdf7d..c2434e949ec4a1cebf28dceb5350ac5f
      }
  
      get canCreate() {
-@@ -244,7 +244,7 @@ export default class OrderNewFormComponent extends Component {
-         this.flyout = { kind: 'create', what: 'customer', back, use, request: { what: 'customer', kind: isCompany ? 'company' : 'person', record, saveLabel: 'Save', isEdit: true } };
+@@ -241,10 +241,10 @@ export default class OrderNewFormComponent extends Component {
+         }
+         const back = this.flyout?.kind === 'create' ? this.flyout.back : this.flyout;
+         const use = (saved) => setOrderCustomer(this.order, saved);
+-        this.flyout = { kind: 'create', what: 'customer', back, use, request: { what: 'customer', kind: isCompany ? 'company' : 'person', record, saveLabel: 'Save', isEdit: true } };
++        this.flyout = { kind: 'create', what: 'customer', back, use, request: { what: 'customer', kind: isCompany ? 'company' : 'person', record, saveLabel: 'Salvar', isEdit: true } };
      }
  
 -    /** From the window's menu. Whether it opened. An order type's own form makes it in its own fly-out. */
@@ -15914,9 +16204,32 @@ index 316403684f5c702c8874b2fbbc699ebc7b842759..0b7fcfa10621395c692add7846411a2a
              </div>
  
 diff --git a/addon/components/order/route-editor.js b/addon/components/order/route-editor.js
-index 8c72576f5163a06492b1371011872af5ffc696a9..30564ad0bd208c59fbb5ac3dceac456fc8c2fda0 100644
+index 8c72576f5163a06492b1371011872af5ffc696a9..9d2e82954e2d858a017917ecc76c07d98476aee5 100644
 --- a/addon/components/order/route-editor.js
 +++ b/addon/components/order/route-editor.js
+@@ -42,7 +42,7 @@ export default class OrderRouteEditorComponent extends Component {
+         const segments = [];
+ 
+         if (this.payload?.pickup) {
+-            segments.push('Pickup');
++            segments.push('Coleta');
+         }
+ 
+         if (this.intermediateWaypoints.length) {
+@@ -50,11 +50,11 @@ export default class OrderRouteEditorComponent extends Component {
+         }
+ 
+         if (this.payload?.dropoff) {
+-            segments.push('Dropoff');
++            segments.push('Desistência');
+         }
+ 
+         if (this.payload?.return) {
+-            segments.push('Return');
++            segments.push('Retornar');
+         }
+ 
+         return segments.join('  •  ');
 @@ -71,7 +71,7 @@ export default class OrderRouteEditorComponent extends Component {
      get returnStop() {
          return {
@@ -15927,9 +16240,18 @@ index 8c72576f5163a06492b1371011872af5ffc696a9..30564ad0bd208c59fbb5ac3dceac456f
          };
      }
 diff --git a/addon/components/order/schedule-sheet.js b/addon/components/order/schedule-sheet.js
-index 64e00d44aa8ea4f7993c02024069dd5e77c6e3a8..a378ce06b4cf702000879da8483cfc9f4bfbdd9c 100644
+index 64e00d44aa8ea4f7993c02024069dd5e77c6e3a8..43281a0b262f8653291adce9d5668430f1c21cf8 100644
 --- a/addon/components/order/schedule-sheet.js
 +++ b/addon/components/order/schedule-sheet.js
+@@ -23,7 +23,7 @@ function dateOf(value) {
+ function stopName(stop) {
+     const place = stop?.place ?? stop;
+     const name = place?.name;
+-    return name && name !== 'None' ? name : place?.street1 || place?.address || null;
++    return name && name !== 'Nenhum' ? name : place?.street1 || place?.address || null;
+ }
+ 
+ /** A stop's address, unless it says no more than its name. */
 @@ -170,7 +170,7 @@ export default class OrderScheduleSheetComponent extends Component {
          return `${this.revision}:${this.savedAt?.getTime() ?? 'none'}`;
      }
@@ -16316,7 +16638,7 @@ index 5d4f77ef0dd8d7ba85b4c8d49b562211cb661f23..b549a14bfaf36ed5e091c8466928c91e
  </div>
 \ No newline at end of file
 diff --git a/addon/components/order-tracking-lookup.js b/addon/components/order-tracking-lookup.js
-index 70b7b9c6dfc84d949ad2d6e148b4697e7d4b07e2..b194779f4fb2cf0427d42afa9244ca2382b18d28 100644
+index 70b7b9c6dfc84d949ad2d6e148b4697e7d4b07e2..17d3c7811205889ba4aae268088d785017e64bb3 100644
 --- a/addon/components/order-tracking-lookup.js
 +++ b/addon/components/order-tracking-lookup.js
 @@ -122,7 +122,7 @@ export default class OrderTrackingLookupComponent extends Component {
@@ -16324,7 +16646,7 @@ index 70b7b9c6dfc84d949ad2d6e148b4697e7d4b07e2..b194779f4fb2cf0427d42afa9244ca23
          } catch (error) {
              // unable to stop map
 -            debug(`Leaflet Map Error: ${error.message}`);
-+            debug(`Erro no mapa do folheto: ${error.message}`);
++            debug(`Erro no mapa do Leaflet: ${error.message}`);
          }
  
          const router = new OSRMv1({
@@ -17116,9 +17438,18 @@ index f104edc3938f3ac814139775f4c933ab9400d11e..a879fad3e45ab14856e9d9403a283b7a
              </div>
          {{/if}}
 diff --git a/addon/components/positions-replay.js b/addon/components/positions-replay.js
-index b2750713e0748f1d4d30edcce88e366d048f0ae9..365ff1252fdc884d031249a0c5f4d75904ce4410 100644
+index b2750713e0748f1d4d30edcce88e366d048f0ae9..76243a3dd058b95ec40471461acf1fac3efcf604 100644
 --- a/addon/components/positions-replay.js
 +++ b/addon/components/positions-replay.js
+@@ -69,7 +69,7 @@ export default class PositionsReplayComponent extends Component {
+ 
+     get resourceName() {
+         if (!this.resource) {
+-            return 'Unknown';
++            return 'Desconhecido';
+         }
+         return this.resource.name || this.resource.display_name || this.resource.displayName || this.resource.public_id || 'Resource';
+     }
 @@ -183,7 +183,7 @@ export default class PositionsReplayComponent extends Component {
  
          // Validate resource argument
@@ -18173,7 +18504,7 @@ index 278ef05d8fe98b5747d3eccd5d35981a6a05e564..76917cd6c4683bd02f0297a81137b362
      </Settings::Section>
  {{/if}}
 diff --git a/addon/components/settings/sample-data.js b/addon/components/settings/sample-data.js
-index 46da0f166e1fb9963f99d1de3ed70d4e6e998137..e65b1b5e40255bdf74bba5c58bf2acf05c7b926b 100644
+index 46da0f166e1fb9963f99d1de3ed70d4e6e998137..8071767f6eb6bdca59feb7a9d176e6246a4999ba 100644
 --- a/addon/components/settings/sample-data.js
 +++ b/addon/components/settings/sample-data.js
 @@ -26,40 +26,40 @@ export default class SettingsSampleDataComponent extends Component {
@@ -18187,7 +18518,7 @@ index 46da0f166e1fb9963f99d1de3ed70d4e6e998137..e65b1b5e40255bdf74bba5c58bf2acf0
 +            { label: 'Motoristas', value: counts.drivers, sub: 'Eles rodam no mapa, sem celular e sem login' },
 +            { label: 'Veículos', value: counts.vehicles, sub: 'Um para cada motorista' },
 +            { label: 'Pedidos', value: counts.orders, sub: 'Concluídos, a caminho, aguardando e ainda não atribuídos' },
-+            { label: 'Clientes', value: counts.customers, sub: 'Nobody gets texts or emails' },
++            { label: 'Clientes', value: counts.customers, sub: 'Ninguém recebe mensagens de texto ou e-mails' },
          ];
      }
  
@@ -18337,7 +18668,7 @@ index 00d3d409ee1cd41b2cb2c7749200d1d1eb1a2fad..8561c64036308e515a66a4a37bc42191
                  </dd>
              </div>
 diff --git a/addon/components/telematic/details.js b/addon/components/telematic/details.js
-index 280de75ce4115d4c2163487a629a987fa6017c9a..0820bfc7c5ca1cc0880f669ce59ee9011088e396 100644
+index 280de75ce4115d4c2163487a629a987fa6017c9a..a5445109e54047937e372e22bbd5ec092b18a828 100644
 --- a/addon/components/telematic/details.js
 +++ b/addon/components/telematic/details.js
 @@ -24,14 +24,14 @@ export default class TelematicDetailsComponent extends Component {
@@ -18398,8 +18729,12 @@ index 280de75ce4115d4c2163487a629a987fa6017c9a..0820bfc7c5ca1cc0880f669ce59ee901
          }
  
          if (this.args.resource?.meta?.last_sync_result === 'success') {
-@@ -82,7 +82,7 @@ export default class TelematicDetailsComponent extends Component {
-             return 'Failed';
+@@ -79,10 +79,10 @@ export default class TelematicDetailsComponent extends Component {
+         }
+ 
+         if (this.args.resource?.meta?.last_sync_result === 'failed') {
+-            return 'Failed';
++            return 'Fracassado';
          }
  
 -        return 'Not synced';
@@ -18697,7 +19032,7 @@ index 5d04417b8f671b55d8ab05e81c513be8a03d3996..41caeb6990328b1d5f1fd51570452439
      <Button
          @icon={{@form.primaryFooterIcon}}
 diff --git a/addon/components/telematic/form.js b/addon/components/telematic/form.js
-index 4349f00d07cdf6167a3bc2b549129cb6f909fd8b..d0706295c6448ec4ade4ba40e005575eaba01acc 100644
+index 4349f00d07cdf6167a3bc2b549129cb6f909fd8b..fdf5d43545df3c5fb76b7e6376c2f1ef4c9295c9 100644
 --- a/addon/components/telematic/form.js
 +++ b/addon/components/telematic/form.js
 @@ -21,11 +21,11 @@ export default class TelematicFormComponent extends Component {
@@ -18754,6 +19089,15 @@ index 4349f00d07cdf6167a3bc2b549129cb6f909fd8b..d0706295c6448ec4ade4ba40e005575e
      }
  
      get connectionMetadataEntries() {
+@@ -227,7 +227,7 @@ export default class TelematicFormComponent extends Component {
+ 
+     get connectionDiagnosticEntries() {
+         const entries = [];
+-        const providerLabel = this.selectedProvider?.label ?? 'No provider selected';
++        const providerLabel = this.selectedProvider?.label ?? 'Nenhum provedor selecionado';
+         const providerKey = this.selectedProvider?.key;
+         const startedAt = this.lastConnectionTestStartedAt;
+         const completedAt = this.lastConnectionTestCompletedAt;
 @@ -235,20 +235,20 @@ export default class TelematicFormComponent extends Component {
          entries.push({
              time: this.formatDiagnosticTime(startedAt),
@@ -19300,6 +19644,24 @@ index 787dce4cfc2daa0f2db049ab0db35faddc3d4846..e969a71c8b79f31bddadd51d865880d0
          </div>
      </div>
  
+diff --git a/addon/components/tracking-stop-progress.js b/addon/components/tracking-stop-progress.js
+index 52d31def7caef180c25c53fa112609eac7ab8b83..343265190b8243ee021db03167f4d1ebc04f6ba1 100644
+--- a/addon/components/tracking-stop-progress.js
++++ b/addon/components/tracking-stop-progress.js
+@@ -47,11 +47,11 @@ export default class TrackingStopProgressComponent extends Component {
+ 
+     titleFor(stop, index) {
+         if (stop.type === 'pickup') {
+-            return 'Pickup';
++            return 'Coleta';
+         }
+ 
+         if (stop.type === 'dropoff') {
+-            return 'Dropoff';
++            return 'Desistência';
+         }
+ 
+         return `Stop ${index + 1}`;
 diff --git a/addon/components/trailer/panel-header.js b/addon/components/trailer/panel-header.js
 index 406933e9d07d3a5a42dd7b3c2e449279868d356a..3c3d35c3d9cf89b75ea28618e25ad7951e8cbc58 100644
 --- a/addon/components/trailer/panel-header.js
@@ -22483,10 +22845,10 @@ index 2af247b2082e022782f1d3501f265e7df2d42e76..b30f920d152737226a058be4188acc6c
      get syncDisabled() {
          return this.details.syncDisabled || Boolean(this.dateError) || !this.from || !this.to;
 diff --git a/addon/controllers/connectivity/fuel-providers/details.js b/addon/controllers/connectivity/fuel-providers/details.js
-index 7f004cb7ceb797b6de83e1304522c0a430aa3841..c15d0a5969e4e17d98ae6d1a659cc9501174ec7f 100644
+index 7f004cb7ceb797b6de83e1304522c0a430aa3841..ca08bcf71c3833a088c5f88e35e105a91b537230 100644
 --- a/addon/controllers/connectivity/fuel-providers/details.js
 +++ b/addon/controllers/connectivity/fuel-providers/details.js
-@@ -37,10 +37,10 @@ export default class ConnectivityFuelProvidersIndexDetailsController extends Con
+@@ -37,14 +37,14 @@ export default class ConnectivityFuelProvidersIndexDetailsController extends Con
      get metrics() {
          if (!this.totals) return [];
          return [
@@ -22501,6 +22863,11 @@ index 7f004cb7ceb797b6de83e1304522c0a430aa3841..c15d0a5969e4e17d98ae6d1a659cc950
          ];
      }
      get spend() {
+-        return (this.totals?.spend ?? []).map((row) => fuelMoney(row.amount, row.currency)).join(' · ') || 'No spend recorded';
++        return (this.totals?.spend ?? []).map((row) => fuelMoney(row.amount, row.currency)).join(' · ') || 'Nenhum gasto registrado';
+     }
+     /** The stat strip under the window bar. */
+     get stats() {
 @@ -52,33 +52,33 @@ export default class ConnectivityFuelProvidersIndexDetailsController extends Con
          const latest = this.latestRun;
          return [
@@ -22516,7 +22883,8 @@ index 7f004cb7ceb797b6de83e1304522c0a430aa3841..c15d0a5969e4e17d98ae6d1a659cc950
 +                label: 'Última sincronização',
                  value: this.model?.last_synced_at ? null : 'Never',
                  date: this.model?.last_synced_at,
-                 help: latest ? latest.result : 'No syncs yet',
+-                help: latest ? latest.result : 'No syncs yet',
++                help: latest ? latest.result : 'Nenhuma sincronização ainda',
              },
              {
 -                label: 'Transactions',
@@ -22529,7 +22897,8 @@ index 7f004cb7ceb797b6de83e1304522c0a430aa3841..c15d0a5969e4e17d98ae6d1a659cc950
 -                label: 'Needs matching',
 +                label: 'Precisa de correspondência',
                  value: totals ? fuelNumber(totals.unmatched) : '–',
-                 help: 'No vehicle or order yet',
+-                help: 'No vehicle or order yet',
++                help: 'Nenhum veículo ou pedido ainda',
                  isWarning: Boolean(totals?.unmatched),
 -                action: totals?.unmatched ? 'Open matching' : null,
 +                action: totals?.unmatched ? 'Correspondência aberta' : null,
@@ -22566,6 +22935,24 @@ index 7f004cb7ceb797b6de83e1304522c0a430aa3841..c15d0a5969e4e17d98ae6d1a659cc950
          ].map((tab) => ({
              ...tab,
              active: this.hostRouter.currentRouteName?.endsWith(tab.route),
+@@ -119,7 +119,7 @@ export default class ConnectivityFuelProvidersIndexDetailsController extends Con
+     get statusLabel() {
+         switch (this.model?.status) {
+             case 'draft':
+-                return 'Draft';
++                return 'Rascunho';
+             case 'configured':
+                 return 'Configured';
+             case 'connected':
+@@ -131,7 +131,7 @@ export default class ConnectivityFuelProvidersIndexDetailsController extends Con
+             case 'disabled':
+                 return 'Disabled';
+             default:
+-                return 'Unknown';
++                return 'Desconhecido';
+         }
+     }
+ 
 @@ -145,10 +145,10 @@ export default class ConnectivityFuelProvidersIndexDetailsController extends Con
  
      @action openConnectionTestDialog() {
@@ -23368,7 +23755,7 @@ index 7bb068f3857edb0d508bec29c0a42c85fe663a2c..ef6b3344ccc9e8bd9b1cd6fc1954c6c1
                          permission: 'fleet-ops view device',
                      },
 diff --git a/addon/controllers/connectivity/telematics/index/details.js b/addon/controllers/connectivity/telematics/index/details.js
-index 9d4b84ba42de3f270d5b668d7650e13a8c798c32..52b89f1d2928ab6bbd563caf8e68c0f006c9e6ed 100644
+index 9d4b84ba42de3f270d5b668d7650e13a8c798c32..1a551097cc827939ca41af067dc2112f9dce4450 100644
 --- a/addon/controllers/connectivity/telematics/index/details.js
 +++ b/addon/controllers/connectivity/telematics/index/details.js
 @@ -13,27 +13,27 @@ export default class ConnectivityTelematicsDetailsController extends Controller
@@ -23436,9 +23823,24 @@ index 9d4b84ba42de3f270d5b668d7650e13a8c798c32..52b89f1d2928ab6bbd563caf8e68c0f0
              case 'connected':
                  return 'Connected';
              case 'synchronizing':
-@@ -116,7 +116,7 @@ export default class ConnectivityTelematicsDetailsController extends Controller
+@@ -103,9 +103,9 @@ export default class ConnectivityTelematicsDetailsController extends Controller
+                 return 'Needs attention';
+             case null:
+             case undefined:
+-                return 'Unknown';
++                return 'Desconhecido';
+             default:
+-                return 'Unknown';
++                return 'Desconhecido';
+         }
+     }
+ 
+@@ -114,9 +114,9 @@ export default class ConnectivityTelematicsDetailsController extends Controller
+             case 'success':
+                 return 'Verified';
              case 'failed':
-                 return 'Failed';
+-                return 'Failed';
++                return 'Fracassado';
              default:
 -                return 'Not tested';
 +                return 'Não testado';
@@ -24030,10 +24432,25 @@ index 3adb2da70ac11ddcfde73e116f093bcf52006bf2..a5df1bf2c093a72d1a02cb2f893c66c0
              })
          );
 diff --git a/addon/controllers/management/fuel-transactions/index.js b/addon/controllers/management/fuel-transactions/index.js
-index aba4330b6493c91d062548dcec6c3d755f2584e4..4cc01dc70bcd4d3685bfe6b42eedb0ff067619b0 100644
+index aba4330b6493c91d062548dcec6c3d755f2584e4..27b61d50a9468764e70e16048b1bd0eb098d91c5 100644
 --- a/addon/controllers/management/fuel-transactions/index.js
 +++ b/addon/controllers/management/fuel-transactions/index.js
-@@ -58,14 +58,14 @@ export default class ManagementFuelTransactionsIndexController extends Controlle
+@@ -46,26 +46,26 @@ export default class ManagementFuelTransactionsIndexController extends Controlle
+ 
+     get emptyStateTitle() {
+         if (this.sync_status === 'unmatched') {
+-            return 'No unmatched fuel transactions';
++            return 'Nenhuma transação de combustível não conciliada';
+         }
+ 
+         if (this.connection) {
+-            return 'No transactions imported for this integration';
++            return 'Nenhuma transação importada para esta integração';
+         }
+ 
+-        return 'No fuel transactions imported yet';
++        return 'Nenhuma transação de combustível importada ainda';
+     }
  
      get emptyStateMessage() {
          if (this.sync_status === 'unmatched') {
@@ -24381,7 +24798,7 @@ index 12aec78fa8f1ed14ddcec6e16fce29033964aa96..59998152c963ea86d6ead52485984eda
              ...(isArray(registeredTabs) ? registeredTabs : []),
          ];
 diff --git a/addon/controllers/operations/orders/index/details.js b/addon/controllers/operations/orders/index/details.js
-index 5763280e99fe0d165a2cb800c7c334aa86e48a94..31d2053bd47eb2e6cf8a7c3ebd11c55d67c108e6 100644
+index 5763280e99fe0d165a2cb800c7c334aa86e48a94..45b5bc303915e254da8af078e29ad3c238b555d1 100644
 --- a/addon/controllers/operations/orders/index/details.js
 +++ b/addon/controllers/operations/orders/index/details.js
 @@ -116,7 +116,7 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
@@ -24458,6 +24875,15 @@ index 5763280e99fe0d165a2cb800c7c334aa86e48a94..31d2053bd47eb2e6cf8a7c3ebd11c55d
                        disabled: this.model.status === 'canceled',
                        permission: 'fleet-ops update order',
                        onClick: () => this.updateActivity(),
+@@ -577,7 +577,7 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
+                       id: 'edit-order-details',
+                       size: 'sm',
+                       icon: 'pencil',
+-                      text: this.orderPresentation.sheetFor(this.model)?.labels?.edit ?? 'Edit',
++                      text: this.orderPresentation.sheetFor(this.model)?.labels?.edit ?? 'Editar',
+                       disabled: this.isClosed && Boolean(this.orderPresentation.profileFor(this.model)),
+                       permission: 'fleet-ops update order',
+                       onClick: this.editOrder,
 @@ -589,7 +589,7 @@ export default class OperationsOrdersIndexDetailsController extends Controller {
                        id: 'view-label',
                        size: 'sm',
@@ -24851,9 +25277,18 @@ index bf1e61d2000e032e89ea32f2f2e1c84e14f85fe0..72e9513e5110156da8bd9b5f4472248d
                                      status: 'draft',
                                  })
 diff --git a/addon/controllers/operations/scheduler/index.js b/addon/controllers/operations/scheduler/index.js
-index af92d941e6b92e967f0ac259e4dae1ff35bafa3b..0bb14a1df5d7e205c7cf16e7e19afa78fae25b96 100644
+index af92d941e6b92e967f0ac259e4dae1ff35bafa3b..44045cd52c65e17542b1125f9b4389eff5adcf6c 100644
 --- a/addon/controllers/operations/scheduler/index.js
 +++ b/addon/controllers/operations/scheduler/index.js
+@@ -94,7 +94,7 @@ const SOCKET_SUBSCRIBE_SETTLE_MS = 500;
+  */
+ /** A stop's name, unless the payload has none for it. */
+ function knownName(name) {
+-    return name && name !== 'None' ? name : null;
++    return name && name !== 'Nenhum' ? name : null;
+ }
+ 
+ /** What an order is called on a card: its tracking number, else its id. */
 @@ -102,7 +102,7 @@ export function orderTitleOf(order) {
      return order?.tracking || order?.public_id || '';
  }
@@ -26419,9 +26854,18 @@ index 318667f34b1636c0a65302e65bfb6657a0d2c117..80760ab37323743280c24b51a7ec59a6
      }
  }
 diff --git a/addon/services/form-sheet.js b/addon/services/form-sheet.js
-index f59583a821e3a513a9d3f765112d6dfeda957ede..b42b652463d3b0553fdb49d637b46481dd4c6e9d 100644
+index f59583a821e3a513a9d3f765112d6dfeda957ede..9fc2fd4b5a58368f9d3a9578ae3a181371502838 100644
 --- a/addon/services/form-sheet.js
 +++ b/addon/services/form-sheet.js
+@@ -18,7 +18,7 @@ class AcceptButton {
+     size = 'xs';
+ 
+     get text() {
+-        return this.sheet.option('acceptButtonText', 'Save');
++        return this.sheet.option('acceptButtonText', 'Salvar');
+     }
+ 
+     get icon() {
 @@ -102,7 +102,7 @@ export class FormSheet {
          this.setOption('isLoading', false);
      }
@@ -26528,7 +26972,7 @@ index f324609bcb2284d005ff5d87d4c18120dee36816..5a59689d5b042db76d8c45b7c6aa5ddb
      }
  }
 diff --git a/addon/services/google-routes.js b/addon/services/google-routes.js
-index 9e0d4b459821b6f9a5c58a54671557a3a0f46526..96be019ef8354702f9f3ac287c11e88593c787da 100644
+index 9e0d4b459821b6f9a5c58a54671557a3a0f46526..2fd8c7d42d5f9f0fc54652376526d7ce2dee6fe6 100644
 --- a/addon/services/google-routes.js
 +++ b/addon/services/google-routes.js
 @@ -12,7 +12,7 @@ export default class GoogleRoutesService extends RouteOptimizationInterfaceServi
@@ -26540,6 +26984,15 @@ index 9e0d4b459821b6f9a5c58a54671557a3a0f46526..96be019ef8354702f9f3ac287c11e885
          }
  
          await this.#ensureApiLoaded(options);
+@@ -38,7 +38,7 @@ export default class GoogleRoutesService extends RouteOptimizationInterfaceServi
+         const route = response?.routes?.[0];
+ 
+         if (!route?.path?.length) {
+-            throw new Error('Google route computation returned no path.');
++            throw new Error('O cálculo de rota do Google não retornou nenhum trajeto.');
+         }
+ 
+         const coordinates = route.path.map((point) => [typeof point.lat === 'function' ? point.lat() : point.lat, typeof point.lng === 'function' ? point.lng() : point.lng]);
 @@ -274,7 +274,7 @@ export default class GoogleRoutesService extends RouteOptimizationInterfaceServi
  
          const apiKey = options.apiKey ?? this.mapSettings.googleMapsApiKey;
@@ -26845,9 +27298,18 @@ index 6a73bb52b347705d9af502b94e86dfef58bc4d21..c652a567b00a84d8ad336ac3d9f00d7c
          const pad = (n) => String(n).padStart(2, '0');
          const dateStr = `${dueDate.getFullYear()}${pad(dueDate.getMonth() + 1)}${pad(dueDate.getDate())}`;
 diff --git a/addon/services/map-adapter/google.js b/addon/services/map-adapter/google.js
-index b947aea70022c38d79133c5eba57a86f7335c192..d7d9468cd407554a98dba6a8b95d06f8ab2f4910 100644
+index b947aea70022c38d79133c5eba57a86f7335c192..fc5adf868bffc712bdcd4e62838d4c2d13d1440b 100644
 --- a/addon/services/map-adapter/google.js
 +++ b/addon/services/map-adapter/google.js
+@@ -1207,7 +1207,7 @@ export default class GoogleMapsAdapter extends MapAdapterInterface {
+         );
+     }
+ 
+-    editPolygon(layer, { focusBounds = null, hint = null, saveText = 'Save', cancelText = 'Cancel' } = {}) {
++    editPolygon(layer, { focusBounds = null, hint = null, saveText = 'Salvar', cancelText = 'Cancelar' } = {}) {
+         if (!layer || typeof layer.setEditable !== 'function') {
+             return Promise.resolve({ type: 'unsupported' });
+         }
 @@ -1337,7 +1337,7 @@ export default class GoogleMapsAdapter extends MapAdapterInterface {
              const script = document.createElement('script');
              script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=geometry,marker,routes&callback=${callbackName}&loading=async`;
@@ -26857,6 +27319,15 @@ index b947aea70022c38d79133c5eba57a86f7335c192..d7d9468cd407554a98dba6a8b95d06f8
              document.head.appendChild(script);
          });
      }
+@@ -1511,7 +1511,7 @@ export default class GoogleMapsAdapter extends MapAdapterInterface {
+         return button;
+     }
+ 
+-    #showEditActionBar({ onSave, onCancel, onClearAll = null, hint = null, saveText = 'Save', cancelText = 'Cancel' }) {
++    #showEditActionBar({ onSave, onCancel, onClearAll = null, hint = null, saveText = 'Salvar', cancelText = 'Cancelar' }) {
+         this._drawActionEl?.remove();
+ 
+         const topOffset = this.#getToolbarTopOffset() + 90;
 diff --git a/addon/services/map-adapter-interface.js b/addon/services/map-adapter-interface.js
 index 8951b9f91a769491c839c9fe6e8e839733f54506..481c7572ffacf5c9485e42a7f614500e49dfbe8c 100644
 --- a/addon/services/map-adapter-interface.js
@@ -27183,8 +27654,30 @@ index a244f4ad253c114e329bea35af9131c77f0f797d..617e36ac2f23a42cb67fedce5e15ee11
          panel.style.height = '0px';
          const done = () => {
              panel.style.removeProperty('transition');
+diff --git a/addon/services/movement-tracker.js b/addon/services/movement-tracker.js
+index f2671fd8ea0d99ab69a3df5318f96ca29257d89f..ef9b37ffffbd8f92089a308e774635fde2f6a09d 100644
+--- a/addon/services/movement-tracker.js
++++ b/addon/services/movement-tracker.js
+@@ -338,7 +338,7 @@ export default class MovementTrackerService extends Service {
+         this.subscriptions.set(channelId, subscription);
+ 
+         // Debug output
+-        debug(`Tracking movement started for ${type} with id ${identifier}${options?.channelId ? ' on channel ' + channelId : ''}`, model);
++        debug(`Rastreamento de movimento iniciado para ${type} com id ${identifier}${options?.channelId ? ' no canal ' + channelId : ''}`, model);
+ 
+         // Listen to the channel for events
+         if (channel.state !== 'subscribed') await channel.listener('subscribe').once();
+@@ -356,7 +356,7 @@ export default class MovementTrackerService extends Service {
+ 
+                 if (locationEvents.includes(event)) {
+                     eventBuffer.add(output);
+-                    debug(`Socket Event : ${event} : Added to EventBuffer : ${JSON.stringify(output)}`);
++                    debug(`Evento de socket: ${event}: adicionado ao EventBuffer: ${JSON.stringify(output)}`);
+                 }
+             }
+         })();
 diff --git a/addon/services/orchestration-engine.js b/addon/services/orchestration-engine.js
-index 8c235c759373198122359aeafffc164d2b863858..4eeba3ce74936b6cab8492d5c0d6520aadd9815f 100644
+index 8c235c759373198122359aeafffc164d2b863858..ccca4c0acd4946a4ace92b200c673c390e0c66a3 100644
 --- a/addon/services/orchestration-engine.js
 +++ b/addon/services/orchestration-engine.js
 @@ -28,7 +28,7 @@ export default class AllocationEngineService extends Service {
@@ -27195,6 +27688,15 @@ index 8c235c759373198122359aeafffc164d2b863858..4eeba3ce74936b6cab8492d5c0d6520a
 +            throw new Error(`AllocationEngineService: o mecanismo '${identifier}' já está registrado.`);
          }
          this._engines.set(identifier, engine);
+     }
+@@ -44,7 +44,7 @@ export default class AllocationEngineService extends Service {
+         const engine = this._engines.get(identifier);
+         if (!engine) {
+             const available = [...this._engines.keys()].join(', ');
+-            throw new Error(`AllocationEngineService: no engine registered for '${identifier}'. Available: ${available}`);
++            throw new Error(`AllocationEngineService: nenhum mecanismo registrado para '${identifier}'. Disponíveis: ${available}`);
+         }
+         return engine;
      }
 diff --git a/addon/services/order-actions.js b/addon/services/order-actions.js
 index 8268f7a11330494de8161065735137e9baa6b95c..a6a22163e2740c5925fbbe183995151e574f89d0 100644
@@ -27286,7 +27788,7 @@ index dfa887574937dfe96bd5d35c50b66b4fc7412ce8..45c1ff55abe9a058a5a8a006ac9d1a29
      }
  }
 diff --git a/addon/services/order-import.js b/addon/services/order-import.js
-index fe4f7b30497fbec87b98b0242c1f14c15094d100..4e106693006838f147ebef170e0ce491846c6632 100644
+index fe4f7b30497fbec87b98b0242c1f14c15094d100..1c47e619d663d30b16a8fdb0e1f64c1b49dc21a4 100644
 --- a/addon/services/order-import.js
 +++ b/addon/services/order-import.js
 @@ -15,17 +15,17 @@ export default class OrderImportService extends Service {
@@ -27302,8 +27804,9 @@ index fe4f7b30497fbec87b98b0242c1f14c15094d100..4e106693006838f147ebef170e0ce491
              acceptButtonDisabled: true,
              isProcessing: false,
              fileQueueColumns: [
-                 { name: 'Type', valuePath: 'extension', key: 'type' },
+-                { name: 'Type', valuePath: 'extension', key: 'type' },
 -                { name: 'File Name', valuePath: 'name', key: 'fileName' },
++                { name: 'Tipo', valuePath: 'extension', key: 'type' },
 +                { name: 'Nome do arquivo', valuePath: 'name', key: 'fileName' },
                  { name: 'File Size', valuePath: 'size', key: 'fileSize' },
 -                { name: 'Upload Date', valuePath: 'file.lastModifiedDate', key: 'uploadDate' },
@@ -27338,8 +27841,21 @@ index fe4f7b30497fbec87b98b0242c1f14c15094d100..4e106693006838f147ebef170e0ce491
          }
      }
  
+diff --git a/addon/services/order-presentation.js b/addon/services/order-presentation.js
+index 2559117944e11861bc19d40d10495bd95de14b05..7cf40973868152e562f7cda70bc49a25236f56f5 100644
+--- a/addon/services/order-presentation.js
++++ b/addon/services/order-presentation.js
+@@ -57,7 +57,7 @@ const NATIVE_FORM_TITLES = {
+     route: 'Route',
+     payload: 'Items',
+     'service-rate': 'Service rate',
+-    notes: 'Notes',
++    notes: 'Notas',
+     documents: 'Documents',
+     'custom-fields': 'Custom fields',
+     metadata: 'Metadata',
 diff --git a/addon/services/osrm.js b/addon/services/osrm.js
-index 28c0348b595843d21bc7ad65ad23181376aa76b1..850de09f9133f9907b380c6f101c5f954a81e3d2 100644
+index 28c0348b595843d21bc7ad65ad23181376aa76b1..f28bb5345033fa98009f88571a689bf02aee0d92 100644
 --- a/addon/services/osrm.js
 +++ b/addon/services/osrm.js
 @@ -29,7 +29,7 @@ export default class OsrmService extends RouteOptimizationInterfaceService {
@@ -27351,7 +27867,7 @@ index 28c0348b595843d21bc7ad65ad23181376aa76b1..850de09f9133f9907b380c6f101c5f95
          }
  
          const routingHost = this.routingHost(options.payload, options.waypoints);
-@@ -37,7 +37,7 @@ export default class OsrmService extends RouteOptimizationInterfaceService {
+@@ -37,13 +37,13 @@ export default class OsrmService extends RouteOptimizationInterfaceService {
          const response = await fetch(`${routingHost}/route/v1/driving/${coordStr}?overview=full&geometries=polyline&steps=true`);
  
          if (!response.ok) {
@@ -27360,6 +27876,35 @@ index 28c0348b595843d21bc7ad65ad23181376aa76b1..850de09f9133f9907b380c6f101c5f95
          }
  
          const result = await response.json();
+         const route = result?.routes?.[0];
+         if (!route?.geometry) {
+-            throw new Error('OSRM route request returned no geometry.');
++            throw new Error('A solicitação de rota OSRM não retornou geometria.');
+         }
+ 
+         const coordinates = polyline.decode(route.geometry);
+diff --git a/addon/services/route-engine.js b/addon/services/route-engine.js
+index b117c1445a495fa09d2c8f26d3c85efb60dc394a..56ea0a8640793b0242499120313102632bf5adc6 100644
+--- a/addon/services/route-engine.js
++++ b/addon/services/route-engine.js
+@@ -43,7 +43,7 @@ export default class RouteEngineService extends Service {
+         };
+ 
+         if (!normalizedCapabilities.display) {
+-            throw new Error(`Cannot register "${name}" as a route engine without computeRoute() support`);
++            throw new Error(`Não é possível registrar "${name}" como mecanismo de rota sem suporte a computeRoute()`);
+         }
+ 
+         this.registry.engines = {
+@@ -100,7 +100,7 @@ export default class RouteEngineService extends Service {
+     async compute(name, waypoints, options = {}) {
+         const engine = this.get(name);
+         if (!engine || typeof engine.computeRoute !== 'function') {
+-            throw new Error(`No route engine registered as "${name}"`);
++            throw new Error(`Nenhum mecanismo de rota registrado como "${name}"`);
+         }
+ 
+         return engine.computeRoute(waypoints, options);
 diff --git a/addon/services/route-optimization-interface.js b/addon/services/route-optimization-interface.js
 index 430494575cf5e8ce57bb93fb8c7d210ecbb5904e..ab0b701a143669599e5e3394b943182899d7c3b9 100644
 --- a/addon/services/route-optimization-interface.js
@@ -27373,10 +27918,19 @@ index 430494575cf5e8ce57bb93fb8c7d210ecbb5904e..ab0b701a143669599e5e3394b9431828
      }
  }
 diff --git a/addon/services/route-optimization.js b/addon/services/route-optimization.js
-index cc590b34128fa5071158ff46bbd1cc31736945e2..b7ec2b486b8dafb509da004dc5c9c049184ae2a8 100644
+index cc590b34128fa5071158ff46bbd1cc31736945e2..35094d057cb353bbf67141ec7bb22dfd891058e9 100644
 --- a/addon/services/route-optimization.js
 +++ b/addon/services/route-optimization.js
-@@ -73,7 +73,7 @@ export default class RouteOptimizationService extends Service {
+@@ -40,7 +40,7 @@ export default class RouteOptimizationService extends Service {
+ 
+     register(name, engine) {
+         if (typeof engine.optimize !== 'function') {
+-            throw new Error(`Cannot register "${name}": missing optimize()`);
++            throw new Error(`Não é possível registrar "${name}": falta optimize()`);
+         }
+ 
+         this.registry.engines = {
+@@ -73,24 +73,24 @@ export default class RouteOptimizationService extends Service {
  
      optimize(name, params = {}, options = {}) {
          if (!this.isAllowed(name)) {
@@ -27385,7 +27939,12 @@ index cc590b34128fa5071158ff46bbd1cc31736945e2..b7ec2b486b8dafb509da004dc5c9c049
          }
  
          let engine = this.registry.engines[underscore(name)];
-@@ -85,7 +85,7 @@ export default class RouteOptimizationService extends Service {
+         if (!engine) {
+-            return Promise.reject(new Error(`No route optimization engine registered as "${name}"`));
++            return Promise.reject(new Error(`Nenhum mecanismo de otimização de rota registrado como "${name}"`));
+         }
+         return engine.optimize(params, options);
+     }
  
      handler(name, context, data) {
          if (!this.isAllowed(name)) {
@@ -27394,6 +27953,12 @@ index cc590b34128fa5071158ff46bbd1cc31736945e2..b7ec2b486b8dafb509da004dc5c9c049
          }
  
          let engine = this.registry.engines[underscore(name)];
+         if (!engine) {
+-            throw new Error(`No route optimization engine registered as "${name}"`);
++            throw new Error(`Nenhum mecanismo de otimização de rota registrado como "${name}"`);
+         }
+         return engine.handler(context, data);
+     }
 diff --git a/addon/services/sample-data.js b/addon/services/sample-data.js
 index 3dbd64ff06c11a89bc9e62787643b9f2d3e2316e..cc4bbb2ab1b0a7b2b5f2c7cadc168a027c104bf8 100644
 --- a/addon/services/sample-data.js
@@ -28969,9 +29534,18 @@ index 336f90b144fe683a0f21eacceb1a143a82056e79..7ba0b6475014545a13ca1ca4f1fa3d52
      <Settings::SampleData />
  </Settings::Page>
 diff --git a/addon/utils/activity-steps.js b/addon/utils/activity-steps.js
-index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..96b7bd36a670637071911cefbc6f359d30750347 100644
+index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..8af726ffd389db921883e3d1907758d40f113eec 100644
 --- a/addon/utils/activity-steps.js
 +++ b/addon/utils/activity-steps.js
+@@ -37,7 +37,7 @@ export function stepCards(answer) {
+         icon: changeKind(step).icon,
+         title: step._resolved_status || step.status,
+         line: step._resolved_details || step.details || null,
+-        short: index === 0 ? 'Next' : null,
++        short: index === 0 ? 'Próximo' : null,
+         effects: step.effects ?? [],
+         needsProof: Boolean(step.require_pod),
+         takesProof: Boolean(step.require_pod || step.complete),
 @@ -50,8 +50,8 @@ export function stepCards(answer) {
                    key: 'attempt',
                    kind: 'attempt',
@@ -29004,7 +29578,7 @@ index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..96b7bd36a670637071911cefbc6f359d
  export const codeFrom = (status) =>
      String(status ?? '')
          .toLowerCase()
-@@ -89,21 +89,21 @@ export const codeFrom = (status) =>
+@@ -89,37 +89,37 @@ export const codeFrom = (status) =>
   */
  export function missingFrom(card, draft) {
      if (!card) {
@@ -29032,8 +29606,10 @@ index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..96b7bd36a670637071911cefbc6f359d
  }
  
  /** What the button says. */
-@@ -112,10 +112,10 @@ export function saveLabel(card, draft) {
-         return 'Save';
+ export function saveLabel(card, draft) {
+     if (!card) {
+-        return 'Save';
++        return 'Salvar';
      }
      if (card.kind === 'attempt') {
 -        return 'Record the attempt';
@@ -29043,8 +29619,14 @@ index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..96b7bd36a670637071911cefbc6f359d
 -        return 'Add activity';
 +        return 'Adicionar atividade';
      }
-     return `Mark as ${String(card.title)
+-    return `Mark as ${String(card.title)
++    return `Marcar como ${String(card.title)
          .replace(/^order\s+/i, '')
+-        .toLowerCase()}${card.needsProof && draft.skipsProof ? ', without proof' : ''}`;
++        .toLowerCase()}${card.needsProof && draft.skipsProof ? ', sem provas' : ''}`;
+ }
+ 
+ /** A finished order's steps to go back to, each with what that means. */
 @@ -129,10 +129,10 @@ export function correctionCards(answer, stops = []) {
          ...step,
          line:
@@ -29060,7 +29642,7 @@ index 15eb6e0c1bb056cf6cd48ad138a596d2dd2e16e2..96b7bd36a670637071911cefbc6f359d
  }
  
 diff --git a/addon/utils/assign-candidates.js b/addon/utils/assign-candidates.js
-index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..1d20c601c1f62ffa34b68f75d2fbd3d60edbf3e2 100644
+index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..3f76b41105c55bd0692b6b2ae2c3e57c74d63e41 100644
 --- a/addon/utils/assign-candidates.js
 +++ b/addon/utils/assign-candidates.js
 @@ -14,9 +14,9 @@ const typeName = named(vehicleTypes);
@@ -29094,7 +29676,7 @@ index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..1d20c601c1f62ffa34b68f75d2fbd3d6
          return `${wanted}, and they have no vehicle.`;
      }
 -    return vehicle.type ? `${wanted}, and this is ${one(typeName(vehicle.type))}.` : `${wanted}, and this vehicle has no type set.`;
-+    return vehicle.type ? `${wanted}, e este é ${one(typeName(vehicle.type))}.` : `${wanted}, and this vehicle has no type set.`;
++    return vehicle.type ? `${wanted}, e este é ${one(typeName(vehicle.type))}.` : `${wanted}, and este veículo não tem tipo definido.`;
  }
  
 -const overLine = (over) => `That is ${kilos(over)} kg more than it carries.`;
@@ -29102,8 +29684,12 @@ index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..1d20c601c1f62ffa34b68f75d2fbd3d6
  
  export function driverRow(driver, needs = {}, now = new Date()) {
      const { vehicle, job, drive } = driver;
-@@ -84,15 +84,15 @@ export function driverRow(driver, needs = {}, now = new Date()) {
-         missing.length ? `They do not have ${listed(missing.map(skillName))}.` : null,
+@@ -81,18 +81,18 @@ export function driverRow(driver, needs = {}, now = new Date()) {
+     const missing = (needs.skills ?? []).filter((skill) => !(driver.skills ?? []).some((has) => same(has, skill)));
+     const ends = toDate(driver.shift_ends_at);
+     const problems = [
+-        missing.length ? `They do not have ${listed(missing.map(skillName))}.` : null,
++        missing.length ? `Eles não têm ${listed(missing.map(skillName))}.` : null,
          typeProblem(vehicle, needs),
          load.over ? overLine(load.over) : null,
 -        arrival?.isLate ? `They miss the first stop’s window, which closes at ${clock(closes)}.` : null,
@@ -29180,13 +29766,6 @@ index a22d8b5133f5345c28410b8c1e2ab33cadc2998b..1d20c601c1f62ffa34b68f75d2fbd3d6
 +            { label: 'Pedidos em mãos', value: vehicle.open_orders ? String(vehicle.open_orders) : null },
          ].filter(({ value }) => value),
      };
- }
-@@ -161,5 +161,5 @@ export function firstChoice(rows, currentId = null) {
- }
- 
- export function filterRows(rows, filter) {
--    return rows.filter((row) => (filter === 'free' ? row.isFree : filter === 'fits' ? row.canDo : true));
-+    return rows.filter((row) => (filter === 'free' ? row.isFree : filter === 'cabe' ? row.canDo : true));
  }
 diff --git a/addon/utils/carrier-format.js b/addon/utils/carrier-format.js
 index db89bb827db0e2cc252aae13c42912ea36bc4adf..078710fb5f000e9ebe9ce669e4c583a7404072c5 100644
@@ -31052,7 +31631,7 @@ index 6f25b4cad371e5050f1630d5c54072719088e322..70c753dda5c0af5a78c0a7b885b6b5c8
  
  export default function fleetOpsOptions(key) {
 diff --git a/addon/utils/fuel-integration-format.js b/addon/utils/fuel-integration-format.js
-index 88dd4e4da1628062f88776dca8134e5b8a50b1da..25f4164e312a25e1eb873bd901027f4b5394099f 100644
+index 88dd4e4da1628062f88776dca8134e5b8a50b1da..8ecc7c98edbd83c3b6e7b178ac63bf977620f66a 100644
 --- a/addon/utils/fuel-integration-format.js
 +++ b/addon/utils/fuel-integration-format.js
 @@ -1,6 +1,6 @@
@@ -31063,12 +31642,12 @@ index 88dd4e4da1628062f88776dca8134e5b8a50b1da..25f4164e312a25e1eb873bd901027f4b
      if (!value) return fallback;
      const date = new Date(value);
      if (Number.isNaN(date.getTime())) return fallback;
-@@ -21,25 +21,25 @@ export function syncRunView(run) {
+@@ -21,26 +21,26 @@ export function syncRunView(run) {
      const received = run.summary?.received ?? Number(run.imported ?? 0) + Number(run.summary?.updated ?? 0);
      const pending = ['queued', 'running'].includes(run.status);
      const waiting = run.status === 'queued' && Date.now() - new Date(run.created_at).getTime() > 120000;
 -    const labels = { queued: 'Queued', running: 'Importing', completed: 'Completed', error: 'Failed' };
-+    const labels = { queued: 'Na fila', running: 'Importando', completed: 'Concluído', error: 'Failed' };
++    const labels = { queued: 'Na fila', running: 'Importando', completed: 'Concluído', error: 'Fracassado' };
      return {
          ...run,
          pending,
@@ -31092,10 +31671,12 @@ index 88dd4e4da1628062f88776dca8134e5b8a50b1da..25f4164e312a25e1eb873bd901027f4b
 +                      ? 'Lendo transações do provedor.'
                        : received === 0
 -                        ? 'No transactions returned for this date range.'
+-                        : `${fuelNumber(run.imported)} new · ${fuelNumber(run.summary?.updated)} updated · ${fuelNumber(run.unmatched)} need matching`,
 +                        ? 'Nenhuma transação retornada para este período.'
-                         : `${fuelNumber(run.imported)} new · ${fuelNumber(run.summary?.updated)} updated · ${fuelNumber(run.unmatched)} need matching`,
++                        : `${fuelNumber(run.imported)} novo · ${fuelNumber(run.summary?.updated)} atualizado · ${fuelNumber(run.unmatched)} precisa de correspondência`,
          received,
      };
+ }
 diff --git a/addon/utils/fuel-transaction.js b/addon/utils/fuel-transaction.js
 index bcd905bebb80fb69a2ee071e027855d698627fae..8a5844f1eb6ade2bbaee19906731cbae4af05aec 100644
 --- a/addon/utils/fuel-transaction.js
@@ -31244,6 +31825,19 @@ index 16b67d4b23276c47be7cda3d69e3b00468538691..0cd20cf1afc22414ff0919e419ab9616
  export default function initialsOf(name) {
      return String(name ?? '')
          .trim()
+diff --git a/addon/utils/lazy-route-provider.js b/addon/utils/lazy-route-provider.js
+index fa5250a58ce1d8d463028934fe26bafd6faca240..ad556b63010db959248b8c1ce4044db6b52d6e2d 100644
+--- a/addon/utils/lazy-route-provider.js
++++ b/addon/utils/lazy-route-provider.js
+@@ -26,7 +26,7 @@ export default function lazyRouteProvider({ name, load, methods = [] }) {
+                 .then(load)
+                 .then((service) => {
+                     if (!service) {
+-                        throw new Error(`The ${name} routing service is not available`);
++                        throw new Error(`O serviço de roteamento ${name} não está disponível`);
+                     }
+                     return service;
+                 })
 diff --git a/addon/utils/leaflet-plugin-loader.js b/addon/utils/leaflet-plugin-loader.js
 index be2f19be6df7093065c1001f9594c277e98b668c..a578dc0048f7413fa6c74147edfcf306acae2f8a 100644
 --- a/addon/utils/leaflet-plugin-loader.js
@@ -31271,9 +31865,17 @@ index 4f813d9df41d25c1d59b9e08c0af85c567ac80d0..4a5c09d955a54532538e863624aa6452
      });
  }
 diff --git a/addon/utils/manifest-fit.js b/addon/utils/manifest-fit.js
-index ff9bb9205c150f90665446a65bf942b9ef2f71e7..d1c616ee4612b2a3784d6cf84ff90aa7b7ae63db 100644
+index ff9bb9205c150f90665446a65bf942b9ef2f71e7..e90bf8d47bb6611feba5a2dcea82315b7ab83710 100644
 --- a/addon/utils/manifest-fit.js
 +++ b/addon/utils/manifest-fit.js
+@@ -1,6 +1,6 @@
+ import { clock } from './order-dispatch';
+ 
+-const STATUS_WORDS = { draft: 'Draft', published: 'Published', active: 'Published', in_progress: 'Under way' };
++const STATUS_WORDS = { draft: 'Rascunho', published: 'Published', active: 'Published', in_progress: 'Under way' };
+ 
+ export const statusWord = (status) => STATUS_WORDS[status] ?? 'Manifest';
+ 
 @@ -21,7 +21,7 @@ export function candidateRow(candidate) {
      const count = candidate.stop_count;
      return {
@@ -31292,7 +31894,7 @@ index ff9bb9205c150f90665446a65bf942b9ef2f71e7..d1c616ee4612b2a3784d6cf84ff90aa7
 -            { label: 'Late stops', value: fit.runs[position].own_arrives.some(Boolean) ? (late.length ? String(late.length) : 'None') : '–', isLate: late.length > 0 },
 +            { label: 'Distância extra', value: added(run.added_distance_m, distanceLine) },
 +            { label: 'Prorrogação', value: added(run.added_total_s, spanLine) },
-+            { label: 'Paradas tardias', value: fit.runs[position].own_arrives.some(Boolean) ? (late.length ? String(late.length) : 'None') : '–', isLate: late.length > 0 },
++            { label: 'Paradas tardias', value: fit.runs[position].own_arrives.some(Boolean) ? (late.length ? String(late.length) : 'Nenhum') : '–', isLate: late.length > 0 },
          ],
          detour: `${added(run.added_distance_m, distanceLine)} · ${added(run.added_total_s, spanLine)}`,
          warning: lateWarning(rows.filter(isLater)),
@@ -31320,6 +31922,15 @@ index ff9bb9205c150f90665446a65bf942b9ef2f71e7..d1c616ee4612b2a3784d6cf84ff90aa7
  }
  
  /** `Today`, `Tomorrow`, or `Tue 23 Dec`. */
+@@ -128,7 +128,7 @@ export function dayWord(date, now = new Date()) {
+     }
+     const day = new Date(`${date}T00:00:00`);
+     const days = Math.round((day - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+-    return { 0: 'Today', 1: 'Tomorrow', '-1': 'Yesterday' }[days] ?? day.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
++    return { 0: 'Hoje', 1: 'Amanhã', '-1': 'Ontem' }[days] ?? day.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+ }
+ 
+ /** A day `offset` days from now, as `Y-m-d`. */
 diff --git a/addon/utils/missing-custom-fields.js b/addon/utils/missing-custom-fields.js
 index 41af2076f20a26463a619cec436e617300dcc719..5573deff30a1bf452de680f0f6c1014509a2504c 100644
 --- a/addon/utils/missing-custom-fields.js
@@ -31334,7 +31945,7 @@ index 41af2076f20a26463a619cec436e617300dcc719..5573deff30a1bf452de680f0f6c10145
          return [];
      }
 diff --git a/addon/utils/order-changes.js b/addon/utils/order-changes.js
-index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e96759d882e6 100644
+index 832b11c15207ada07b353bfa32df6a6a493f65af..830fa1cf506242958bfb45eca1024d642b86ae12 100644
 --- a/addon/utils/order-changes.js
 +++ b/addon/utils/order-changes.js
 @@ -34,9 +34,9 @@ const skillsOf = (skills) => [...(skills ?? [])].map((skill) => skill?.value ??
@@ -31342,14 +31953,14 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
  const dayAndHour = (value) => {
      const date = dateOf(value);
 -    return date ? format(date, isToday(date) ? "'Today' HH:mm" : 'd MMM HH:mm') : 'Not set';
-+    return date ? format(date, isToday(date) ? "'Today' HH:mm" : 'd MMM HH:mm') : 'Não definido';
++    return date ? format(date, isToday(date) ? "'Hoje' HH:mm" : 'd MMM HH:mm') : 'Não definido';
  };
 -const windowLine = (from, to) => (from || to ? `${from ? hour(from) : '…'}–${to ? hour(to) : '…'}` : 'Any time');
 +const windowLine = (from, to) => (from || to ? `${from ? hour(from) : '…'}–${to ? hour(to) : '…'}` : 'A qualquer momento');
  const proofLine = (method) => (method ? labelIn(podOptions, method) : null);
  
  const metaLine = (was, now) => {
-@@ -67,7 +67,7 @@ const metaLine = (was, now) => {
+@@ -67,32 +67,32 @@ const metaLine = (was, now) => {
  const FIELDS = [
      {
          key: 'order_config',
@@ -31357,8 +31968,9 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
 +        label: 'Tipo de pedido',
          keys: ['order_config', 'order_config_uuid', 'type'],
          is: ({ order_config: type }) => idOf(type),
-         line: ({ order_config: type, type: key }) => read(type, 'name') ?? key ?? 'None',
-@@ -75,7 +75,7 @@ const FIELDS = [
+-        line: ({ order_config: type, type: key }) => read(type, 'name') ?? key ?? 'None',
++        line: ({ order_config: type, type: key }) => read(type, 'name') ?? key ?? 'Nenhum',
+         input: ({ order_config: type }) => ({ order_config_uuid: idOf(type) }),
      },
      {
          key: 'customer',
@@ -31366,8 +31978,9 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
 +        label: 'Cliente',
          keys: ['customer', 'customer_uuid', 'customer_type'],
          is: ({ customer }) => idOf(customer),
-         line: ({ customer }) => read(customer, 'name') ?? 'None',
-@@ -83,16 +83,16 @@ const FIELDS = [
+-        line: ({ customer }) => read(customer, 'name') ?? 'None',
++        line: ({ customer }) => read(customer, 'name') ?? 'Nenhum',
+         input: ({ customer }) => ({ customer_uuid: idOf(customer) }),
      },
      {
          key: 'facilitator',
@@ -31375,11 +31988,12 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
 +        label: 'Facilitador',
          keys: ['facilitator'],
          is: ({ facilitator }) => idOf(facilitator),
-         line: ({ facilitator }) => read(facilitator, 'name') ?? 'Our own fleet',
+-        line: ({ facilitator }) => read(facilitator, 'name') ?? 'Our own fleet',
++        line: ({ facilitator }) => read(facilitator, 'name') ?? 'Nossa própria frota',
          input: ({ facilitator }) => ({ facilitator_uuid: idOf(facilitator) }),
      },
 -    { key: 'internal_id', label: 'Internal ID', keys: ['internal_id'], is: (values) => text(values.internal_id), line: (values) => text(values.internal_id) || 'None' },
-+    { key: 'internal_id', label: 'ID interno', keys: ['internal_id'], is: (values) => text(values.internal_id), line: (values) => text(values.internal_id) || 'None' },
++    { key: 'internal_id', label: 'ID interno', keys: ['internal_id'], is: (values) => text(values.internal_id), line: (values) => text(values.internal_id) || 'Nenhum' },
      {
          key: 'adhoc',
 -        label: 'Offer to drivers nearby',
@@ -31387,7 +32001,7 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
          keys: ['adhoc', 'adhoc_distance', 'adhoc_strategy'],
          with: ['driver_assigned', 'vehicle_assigned'],
          is: ({ adhoc, adhoc_distance: metres, adhoc_strategy: strategy }) => (adhoc ? [Number(metres), strategy || null] : false),
-@@ -101,7 +101,7 @@ const FIELDS = [
+@@ -101,32 +101,32 @@ const FIELDS = [
      },
      {
          key: 'proof',
@@ -31395,8 +32009,9 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
 +        label: 'Prova',
          keys: ['pod_required', 'pod_method'],
          is: ({ pod_required: required, pod_method: method }) => (required ? [method] : false),
-         line: ({ pod_required: required, pod_method: method }) => (required ? (proofLine(method) ?? 'Any') : 'None'),
-@@ -109,16 +109,16 @@ const FIELDS = [
+-        line: ({ pod_required: required, pod_method: method }) => (required ? (proofLine(method) ?? 'Any') : 'None'),
++        line: ({ pod_required: required, pod_method: method }) => (required ? (proofLine(method) ?? 'Any') : 'Nenhum'),
+         input: ({ pod_required: required, pod_method: method }) => ({ pod_required: Boolean(required), pod_method: required ? method : null }),
      },
      {
          key: 'driver',
@@ -31415,8 +32030,9 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
 +        label: 'Veículo',
          keys: ['vehicle_assigned'],
          is: ({ vehicle_assigned: vehicle }) => idOf(vehicle),
-         line: ({ vehicle_assigned: vehicle }) => vehicleName(vehicle) ?? 'None',
-@@ -126,7 +126,7 @@ const FIELDS = [
+-        line: ({ vehicle_assigned: vehicle }) => vehicleName(vehicle) ?? 'None',
++        line: ({ vehicle_assigned: vehicle }) => vehicleName(vehicle) ?? 'Nenhum',
+         input: ({ vehicle_assigned: vehicle }) => ({ vehicle_assigned_uuid: idOf(vehicle) }),
      },
      {
          key: 'schedule',
@@ -31467,7 +32083,7 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
          line: (values) => `${priorityStep(values.orchestrator_priority).label}, ${priorityOf(values.orchestrator_priority)}`,
      },
 -    { key: 'notes', label: 'Notes', keys: ['notes'], is: (values) => text(values.notes), line: (values) => text(values.notes) || 'None' },
-+    { key: 'notes', label: 'Notas', keys: ['notes'], is: (values) => text(values.notes), line: (values) => text(values.notes) || 'None' },
++    { key: 'notes', label: 'Notas', keys: ['notes'], is: (values) => text(values.notes), line: (values) => text(values.notes) || 'Nenhum' },
      {
          key: 'meta',
 -        label: 'Metadata',
@@ -31475,7 +32091,16 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
          keys: ['meta'],
          is: (values) => values.meta ?? {},
          line: (values) => count(Object.keys(values.meta ?? {}).length, 'key'),
-@@ -197,10 +197,10 @@ const STOP_FIELDS = [
+@@ -187,7 +187,7 @@ const ORDER_KEYS = [...new Set(FIELDS.flatMap(({ keys }) => keys))];
+ 
+ /** What a stop says besides where it is. Its customer is compared apart. */
+ const STOP_FIELDS = [
+-    { key: 'type', label: '', is: (values) => values.type ?? 'dropoff', line: (values) => (values.type === 'pickup' ? 'Pickup' : 'Drop-off'), keys: ['type'] },
++    { key: 'type', label: '', is: (values) => values.type ?? 'dropoff', line: (values) => (values.type === 'pickup' ? 'Coleta' : 'Entrega'), keys: ['type'] },
+     {
+         key: 'window',
+         label: 'window',
+@@ -197,13 +197,13 @@ const STOP_FIELDS = [
      },
      {
          key: 'minutes',
@@ -31487,7 +32112,22 @@ index 832b11c15207ada07b353bfa32df6a6a493f65af..3ef409f36ec610d94cc46713ed59e967
 +        line: (values) => (Number(values.service_time) ? `${Math.round(values.service_time / 60)} min` : 'Não definido'),
      },
      { key: 'proof', label: 'proof', keys: ['pod_method', 'pod_required'], is: (values) => values.pod_method || null, line: (values) => proofLine(values.pod_method) ?? 'As the order' },
-     { key: 'note', label: 'note', keys: ['notes'], is: (values) => text(values.notes), line: (values) => text(values.notes) || 'None' },
+-    { key: 'note', label: 'note', keys: ['notes'], is: (values) => text(values.notes), line: (values) => text(values.notes) || 'None' },
++    { key: 'note', label: 'note', keys: ['notes'], is: (values) => text(values.notes), line: (values) => text(values.notes) || 'Nenhum' },
+ ];
+ 
+ const STOP_KEYS = [...STOP_FIELDS.flatMap(({ keys }) => keys), 'customer', 'customer_uuid', 'customer_type', 'place'];
+@@ -320,8 +320,8 @@ function stopChanges(before, draft) {
+             changes.push({
+                 key: `stop:${index}:customer`,
+                 label: `${name} customer`,
+-                was: read(known.values.customer, 'name') ?? read(before.order.customer, 'name') ?? 'None',
+-                now: read(now.customer, 'name') ?? 'None',
++                was: read(known.values.customer, 'name') ?? read(before.order.customer, 'name') ?? 'Nenhum',
++                now: read(now.customer, 'name') ?? 'Nenhum',
+                 isQuiet: follows,
+                 isRoute: true,
+                 undo: () => write(record, copyBack(known.values, ['customer', 'customer_uuid', 'customer_type'])),
 @@ -343,7 +343,7 @@ function routeChange(before, draft) {
      return [
          {
@@ -31558,9 +32198,26 @@ index e0d877adac825002c9db6cb4d69da7a520e591ee..3fe7b469621d7f5bf706523ec369dd0c
          const meta = data?.meta;
          if (event === 'chat_channel.created' && meta && (meta.order_public_id === this.#order.public_id || meta.storefront_order_uuid === this.#order.id)) {
 diff --git a/addon/utils/order-details.js b/addon/utils/order-details.js
-index 84db6adcd16211347563e5924f52627770fccf6b..d1e28e4b4f0e4b6508604d51a1448c4b8df6fad5 100644
+index 84db6adcd16211347563e5924f52627770fccf6b..95e71002877b8bf19b770d016ccc39acb1da1ffc 100644
 --- a/addon/utils/order-details.js
 +++ b/addon/utils/order-details.js
+@@ -32,13 +32,13 @@ export function dayTime(value, now = new Date()) {
+     }
+     const time = format(date, 'HH:mm');
+     if (isSameDay(date, now)) {
+-        return `Today ${time}`;
++        return `Hoje ${time}`;
+     }
+     if (isSameDay(date, subDays(now, 1))) {
+-        return `Yesterday ${time}`;
++        return `Ontem ${time}`;
+     }
+     if (isSameDay(date, addDays(now, 1))) {
+-        return `Tomorrow ${time}`;
++        return `Amanhã ${time}`;
+     }
+     return format(date, isSameYear(date, now) ? 'd MMM, HH:mm' : 'd MMM yyyy, HH:mm');
+ }
 @@ -119,13 +119,13 @@ export function customersOf(order) {
      return all;
  }
@@ -31577,7 +32234,14 @@ index 84db6adcd16211347563e5924f52627770fccf6b..d1e28e4b4f0e4b6508604d51a1448c4b
  }
  
  /** A saved place's address starts with its name, which is said above it already. */
-@@ -162,12 +162,12 @@ export function stopRows(order, dispatch, now = new Date()) {
+@@ -156,18 +156,18 @@ export function stopRows(order, dispatch, now = new Date()) {
+         let noteTone = 'muted';
+         if (stop.completed) {
+             time = clock(stop.doneAt);
+-            note = 'Done';
++            note = 'Feito';
+             noteTone = 'ok';
+         } else if (isLate) {
              note = `${minutesLine(-stop.spare)} late`;
              noteTone = 'critical';
          } else if (stop.tight) {
@@ -31592,6 +32256,15 @@ index 84db6adcd16211347563e5924f52627770fccf6b..d1e28e4b4f0e4b6508604d51a1448c4b
          }
  
          const address = addressBeside(stop.name, stop.place?.address);
+@@ -180,7 +180,7 @@ export function stopRows(order, dispatch, now = new Date()) {
+             customerTone: several ? (customers.find(({ id }) => id === idOf(customer))?.tone ?? null) : null,
+             address,
+             mark: stop.completed ? 'done' : isLate ? 'late' : stop.isNext ? 'next' : 'ahead',
+-            markLabel: stop.completed ? 'Done' : `Stop ${stop.label}`,
++            markLabel: stop.completed ? 'Feito' : `Stop ${stop.label}`,
+             sub: (several ? [customer?.name, line] : [line, stop.window]).filter(Boolean).join(' · ') || address,
+             time,
+             note,
 @@ -198,8 +198,8 @@ export function lateAlert(rows) {
      const [stop, ...others] = late;
      return {
@@ -31705,7 +32378,7 @@ index 84db6adcd16211347563e5924f52627770fccf6b..d1e28e4b4f0e4b6508604d51a1448c4b
 +        { key: 'before', label: 'Entregue antes', value: end && !start ? dayTime(end, now) : null },
 +        { key: 'priority', label: 'Prioridade', value: Number(priority) > 0 ? `${Number(priority)} of 100` : null },
 +        { key: 'skills', label: 'Habilidades', value: skills },
-+        { key: 'proof', label: 'Prova', value: order?.pod_required ? humanize(order.pod_method) || 'Required' : null },
++        { key: 'proof', label: 'Prova', value: order?.pod_required ? humanize(order.pod_method) || 'Obrigatório' : null },
      ].filter(({ value }) => present(value));
  }
  
@@ -31884,6 +32557,19 @@ index 0f88822a1a8c5d367c4f3ceb167c49388c0b2dc4..19e914ef7a61bce3dc6a52e8c6253ac4
 +    const first = `${name(after[index])} move-se antes de ${name(before[index])}.`;
      return more > 2 ? `${first} ${more} stops change places.` : first;
  }
+diff --git a/addon/utils/route-visualization.js b/addon/utils/route-visualization.js
+index 7a71cf9615f2d82dc41d0880bdcb189541ca1ba8..db92cfcb394a49fa97405182ece9353507527cf2 100644
+--- a/addon/utils/route-visualization.js
++++ b/addon/utils/route-visualization.js
+@@ -87,7 +87,7 @@ export function describeRoutePoint(routePoint, routeColor) {
+     const stopNumber = routePoint?.stopNumber ?? 1;
+     const label = role === 'pickup' ? 'P' : role === 'dropoff' ? 'D' : role === 'return' ? 'R' : String(stopNumber);
+     const markerColor = role === 'pickup' ? '#22C55E' : role === 'dropoff' ? '#EF4444' : role === 'return' ? '#F97316' : routeColor;
+-    const title = role === 'pickup' ? 'Pickup' : role === 'dropoff' ? 'Dropoff' : role === 'return' ? 'Return' : `Stop ${stopNumber}`;
++    const title = role === 'pickup' ? 'Coleta' : role === 'dropoff' ? 'Desistência' : role === 'return' ? 'Retornar' : `Stop ${stopNumber}`;
+ 
+     return {
+         label,
 diff --git a/addon/utils/sheet-pills.js b/addon/utils/sheet-pills.js
 index 531520f0966ac06ae1958f37afd4fa222cede49d..559a61de77f99568dfa4ea032057efc1a6df0f2c 100644
 --- a/addon/utils/sheet-pills.js
@@ -31906,6 +32592,19 @@ index 531520f0966ac06ae1958f37afd4fa222cede49d..559a61de77f99568dfa4ea032057efc1
      }
  
      return { key: 'online', label: detail ? `● Online · ${detail}` : '● Online', tone: 'ok' };
+diff --git a/addon/utils/stop-items.js b/addon/utils/stop-items.js
+index c5c9b01b8f5dd3088fe1785bfcf18ccf3b29e4ee..976c6d2550f5b6ab1cc45cb815d7d932bd1d87d1 100644
+--- a/addon/utils/stop-items.js
++++ b/addon/utils/stop-items.js
+@@ -78,7 +78,7 @@ export function draftStops(order, isMultiple) {
+         index,
+         label: slot === 'pickup' ? 'P' : 'D',
+         place: payload?.[slot] ?? null,
+-        name: nameOf(payload?.[slot]) ?? (slot === 'pickup' ? 'Pickup' : 'Drop-off'),
++        name: nameOf(payload?.[slot]) ?? (slot === 'pickup' ? 'Coleta' : 'Entrega'),
+         isPickup: slot === 'pickup',
+     }));
+ }
 diff --git a/addon/utils/to-multi-polygon.js b/addon/utils/to-multi-polygon.js
 index 7686ec78f2dd95c23bdcb4d5098aab997d899558..160606bd71e6a020343f8869122938f55d1d673e 100644
 --- a/addon/utils/to-multi-polygon.js
