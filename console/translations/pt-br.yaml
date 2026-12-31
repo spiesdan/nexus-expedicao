@@ -359,7 +359,7 @@ common:
   changelog: Novidades
   reload: Recarregar
   all-order-types: Todos os tipos
-  unassign-driver: Cancelar atribuição de driver
+  unassign-driver: Cancelar atribuição de motorista
   assign-drivers: Atribuir motoristas
   calendar: Calendário
   positions: Posições
@@ -1646,7 +1646,7 @@ order:
     try-again: Tente novamente
     empty: Nenhuma mensagem ainda
     empty-hint: Sua primeira mensagem inicia o chat.
-    no-driver: Nenhum driver atribuído
+    no-driver: Nenhum motorista atribuído
     no-driver-hint: Atribua um motorista para enviar mensagens a eles.
     no-customer: Nenhum cliente neste pedido
     no-customer-hint: Adicione um cliente ao pedido para enviar mensagens a ele.
@@ -1711,7 +1711,7 @@ order:
     offer-again-title: Oferecer este pedido novamente aos motoristas próximos?
     offer-again-body: Os motoristas próximos à coleta que estiverem on-line receberão este pedido novamente, incluindo aqueles que o recusaram ou deixaram a oferta acabar.
     offer-again-success: "{count, plural, one {Ordem {orderId} foi oferecido a # motorista.} other {Ordem {orderId} foi oferecido a # motoristas.}}"
-    offer-again-none: Nenhum motorista disponível está online dentro do alcance da coleta, então faça o pedido {orderId} não foi oferecido a ninguém. Tente novamente quando um driver estiver online ou atribua um.
+    offer-again-none: Nenhum motorista disponível está online dentro do alcance da coleta, então faça o pedido {orderId} não foi oferecido a ninguém. Tente novamente quando um motorista estiver online ou atribua um.
   actions:
     dispatch: Expedição
     offer-again: Ofereça novamente
@@ -1773,7 +1773,7 @@ order-config-manager:
       strategy-aria: Como os pedidos são oferecidos
       seconds-aria: Segundos que cada motorista tem que aceitar
       strategy-help: "Deixados em branco, seguem Configurações → Envio: {strategy}, {seconds} segundos."
-      radius: Procure drivers dentro {metres} metros da picape.
+      radius: Procure motoristas dentro {metres} metros da picape.
       radius-aria: Raio de pesquisa em metros
       radius-help: Deixado em branco, segue Configurações → Envio ({metres} m).
       exhausted:
@@ -1835,7 +1835,7 @@ order-config-manager:
       until-aria: Cancelar até
     cancelling-help: A partir dessa etapa, apenas sua equipe poderá cancelar.
     interactions:
-      title: O que os clientes podem fazer com o driver?
+      title: O que os clientes podem fazer com o motorista?
       nav: Cliente e motorista
       description: Contato e feedback entre um cliente e o motorista de seu pedido.
       sentence: Clientes {message} o motorista, {rate} após a conclusão, e {share} um link de rastreamento ao vivo.
@@ -2154,7 +2154,7 @@ order-config-manager:
     work-order-assignee: Atribuir a
     work-order-assignee-help: As novas ordens de serviço do fornecedor desta etapa vão. Deixe em branco para atribuí-los posteriormente.
     work-order-assignee-placeholder: Selecione um fornecedor
-    work-order-answers: Quando a verificação falha, o driver pode
+    work-order-answers: Quando a verificação falha, o motorista pode
     work-order-answers-help: Pelo menos uma resposta permanece ativada.
     work-order-answer-carry_on: Levante uma ordem de serviço e continue
     work-order-answer-stop: Levante uma ordem de serviço e pare aqui
@@ -2205,8 +2205,8 @@ order-config-manager:
     target-dropoff: entrega
     target-aria: Recolha ou entrega
     distance-aria: Distância em metros
-    approaching-help: Verificado conforme a localização do driver é atualizada. É executado uma vez por pedido.
-    approaching-help-dropoff: Verificado conforme a localização do driver é atualizada. Funciona uma vez por pedido, após a retirada.
+    approaching-help: Verificado conforme a localização do motorista é atualizada. É executado uma vez por pedido.
+    approaching-help-dropoff: Verificado conforme a localização do motorista é atualizada. Funciona uma vez por pedido, após a retirada.
     save: Salvar eventos de pedido
     saved: Eventos de pedido salvos.
   overview:
@@ -2302,7 +2302,7 @@ navigator-app-review-settings:
   code-hidden: Código criado {date}. Ele é mostrado apenas uma vez, então crie um novo caso o tenha perdido.
   code-none: Nenhum código ainda. Ativar isso cria um.
   where: No App Store Connect, insira ambos em Informações de revisão do aplicativo, login necessário. No Google Play Console, insira-os em Conteúdo do aplicativo, Acesso ao aplicativo.
-  driver: O revisor entra como driver de teste, App Reviewer, na sua lista de drivers. Nunca são oferecidos ou atribuídos pedidos automaticamente; atribua um manualmente se quiser que eles vejam um pedido.
+  driver: O revisor entra como motorista de teste, App Reviewer, na sua lista de motoristas. Nunca são oferecidos ou atribuídos pedidos automaticamente; atribua um manualmente se quiser que eles vejam um pedido.
   turn-on: Ligar
   turn-off: Desligar
   turn-off-title: Desativar o acesso à revisão de aplicativos?
@@ -2347,7 +2347,7 @@ navigator-app-link:
   print: Imprimir
   print-title: Conecte o aplicativo do motorista
   print-hint: Abra o Navigator, toque em "Escanear seu código QR" e aponte seu telefone para este código.
-  how-title: Como um driver se conecta
+  how-title: Como um motorista se conecta
   how-1: Instale o aplicativo Navigator e abra-o.
   how-2: Na primeira tela, toque em “Escanear seu código QR” e escaneie este código. A própria câmera do telefone também funciona.
   how-3: Confirme o servidor e faça login com o número de telefone.
@@ -2362,7 +2362,7 @@ navigator-app-link:
   share-title: Envie o link para os motoristas
   share-help: Cada motorista recebe o link por e-mail ou por mensagem de texto quando não tem e-mail. O link que eles recebem funciona por 7 dias.
   share-drivers: Motoristas
-  share-placeholder: Procure um driver para adicionar
+  share-placeholder: Procure um motorista para adicionar
   remove-driver: Remover {name}
   send-selected: Enviar para motoristas selecionados
   send-all: Enviar para todos os motoristas
@@ -2376,7 +2376,7 @@ navigator-app-display-settings:
   allow-driver-dispatch: Permita que os motoristas enviem pedidos pelo aplicativo
   allow-driver-dispatch-help-text: Quando desativado, um pedido é despachado somente do console. Até então, o motorista o vê como aguardando despacho e não consegue iniciá-lo. Ative-o para permitir que um motorista envie um pedido atribuído a ele a partir do aplicativo.
   allow-driver-close-issues: Deixe os motoristas resolverem seus problemas resolvidos
-  allow-driver-close-issues-help-text: Quando desativado, o despacho fecha os problemas resolvidos e o motorista é informado disso. Ative-o para permitir que um driver resolva um problema relatado assim que for resolvido.
+  allow-driver-close-issues-help-text: Quando desativado, o despacho fecha os problemas resolvidos e o motorista é informado disso. Ative-o para permitir que um motorista resolva um problema relatado assim que for resolvido.
   allow-driver-reopen-issues: Deixe os motoristas reabrirem seus problemas
   allow-driver-reopen-issues-help-text: Quando ativado, um motorista pode reabrir um problema relatado que foi resolvido ou fechado, com uma nota informando o que ainda está errado. Desligue-o para que os motoristas relatem novamente.
   auto-send-tracking-link: Envie aos clientes o link de rastreamento ao vivo quando o pedido começar
@@ -2456,7 +2456,7 @@ navigator-app-display-settings:
   group-route: Rota
   group-route-help: Como os próprios motoristas podem alterar a rota de hoje e se o despacho aprova primeiro.
   own-work-help: Permita que os motoristas adicionem pontos de referência aos seus pedidos e criem novos pedidos no aplicativo.
-  order-types-help: Escolha os tipos de pedidos que os drivers podem criar. O primeiro que você escolhe é o padrão do aplicativo.
+  order-types-help: Escolha os tipos de pedidos que os motoristas podem criar. O primeiro que você escolhe é o padrão do aplicativo.
   cod-allow: Os motoristas podem receber dinheiro na entrega
   cod-limit: Mais dinheiro por pedido
   cod-limit-help: O máximo que um motorista pode arrecadar em um pedido que cria, em {currency}. Insira 0 para não ter limite.
@@ -2470,17 +2470,17 @@ navigator-app-version-override:
   platform-ios: iOS
   platform-android: Android
   help-text: Deixe um campo vazio para usar a configuração da instância, mostrada em cinza. Uma versão abaixo do mínimo deverá ser atualizada a partir da data exigida; abaixo o mais recente é oferecido a atualização.
-  intro: Informe aos seus drivers quando um aplicativo Navigator mais recente for lançado e quando eles deverão instalá-lo. Configure por plataforma, iOS e Android.
-  when: Use-o depois de publicar uma nova versão do seu aplicativo ou para impedir que os drivers funcionem em uma versão muito antiga. A maioria das organizações preenche apenas a versão mais recente e o link da loja.
+  intro: Informe aos seus motoristas quando um aplicativo Navigator mais recente for lançado e quando eles deverão instalá-lo. Configure por plataforma, iOS e Android.
+  when: Use-o depois de publicar uma nova versão do seu aplicativo ou para impedir que os motoristas funcionem em uma versão muito antiga. A maioria das organizações preenche apenas a versão mais recente e o link da loja.
   empty-hint: Cada campo é opcional. Um campo vazio mantém a configuração da instância, mostrada abaixo dele como padrão da instância.
   instance-default: "Padrão da instância:"
-  latest-version-help: A versão mais recente que você publicou. Os drivers em uma versão mais antiga veem um prompt de atualização que podem adiar. Apenas números, por exemplo 3.0.1.
+  latest-version-help: A versão mais recente que você publicou. Os motoristas em uma versão mais antiga veem um prompt de atualização que podem adiar. Apenas números, por exemplo 3.0.1.
   required-from-help: Opcional. A partir desta data é necessária a versão mais recente. Até então, os motoristas são informados de quantos dias ainda lhes restam; depois disso, eles devem atualizar para continuar trabalhando.
-  store-url-help: Para onde o botão Atualizar leva os drivers que instalaram o aplicativo da App Store ou Google Play. Por exemplo https://apps.apple.com/app/id1234567890 ou https://play.google.com/store/apps/details?id=com.example.navigator.
+  store-url-help: Para onde o botão Atualizar leva os motoristas que instalaram o aplicativo da App Store ou Google Play. Por exemplo https://apps.apple.com/app/id1234567890 ou https://play.google.com/store/apps/details?id=com.example.navigator.
   advanced: Avançado
   advanced-help: Raramente necessário. Use-os para bloquear versões antigas de uma vez ou para um aplicativo que você distribui fora das lojas.
-  minimum-version-help: A versão mais antiga que ainda pode ser usada. Os drivers abaixo dele devem ser atualizados antes de continuarem, imediatamente e sem período de carência. Por exemplo 3.0.0.
-  install-url-help: Para um aplicativo, você mesmo distribui em vez de uma loja (uma versão corporativa, TestFlight ou um APK Android). Aqui são enviados drivers cuja cópia não veio de loja. Por exemplo https://testflight.apple.com/join/AbCd1234 ou https://example.com/navigator-3.0.1.apk.
+  minimum-version-help: A versão mais antiga que ainda pode ser usada. Os motoristas abaixo dele devem ser atualizados antes de continuarem, imediatamente e sem período de carência. Por exemplo 3.0.0.
+  install-url-help: Para um aplicativo, você mesmo distribui em vez de uma loja (uma versão corporativa, TestFlight ou um APK Android). Aqui são enviados motoristas cuja cópia não veio de loja. Por exemplo https://testflight.apple.com/join/AbCd1234 ou https://example.com/navigator-3.0.1.apk.
   release-notes-example-1: Login mais rápido
   release-notes-example-2: Adicionar pontos de referência a um pedido
   release-notes-example-3: Correções para comprovante fotográfico de entrega
@@ -2494,7 +2494,7 @@ navigator-app-version-override:
   saved: As configurações de atualização do aplicativo foram salvas.
 driver-devices:
   title: Dispositivos
-  none: Este driver ainda não fez login no aplicativo Navigator em nenhum telefone.
+  none: Este motorista ainda não fez login no aplicativo Navigator em nenhum telefone.
   unknown-device: Dispositivo desconhecido
   status-signed-in: Conectado
   status-signed-out: Desconectado
@@ -2516,14 +2516,14 @@ driver-devices:
   message-body: Mensagem
   message-body-placeholder: O que o motorista deve saber
   to-one-device: Enviado para {device} apenas.
-  to-all-devices: Enviado para todos os telefones em que o driver está conectado.
+  to-all-devices: Enviado para todos os telefones em que o motorista está conectado.
   to-all-devices-name: "Enviado para {count, plural, one {o telefone} other {o # telefones}} {name} está conectado."
   send: Enviar
   sent: Notificação enviada para {count, plural, one {# dispositivo} other {# dispositivos}}.
   sent-partly: "Enviado, mas pelo menos um dispositivo não aceitou: {reason}"
 driver-documents:
   title: Documentos
-  held: Este driver não pode ficar online até que todos os documentos sejam aprovados.
+  held: Este motorista não pode ficar online até que todos os documentos sejam aprovados.
   status-missing: Não enviado
   status-submitted: Aguardando revisão
   status-approved: Aprovado
@@ -2563,7 +2563,7 @@ driver-documents:
   needed-before-online-name: Antes {name} pode ficar on-line
   approved: Documento aprovado.
   rejected: Documento enviado de volta ao motorista.
-  released: Todo documento é aprovado. O driver agora pode ficar online.
+  released: Todo documento é aprovado. O motorista agora pode ficar online.
 driver-panel:
   today: hoje
   yesterday: ontem
@@ -2806,7 +2806,7 @@ driver-onboard-settings:
   method-invite: Somente convite
   method-button: Botão de inscrição
   join-title: Código de inscrição
-  join-help: Um novo driver abre o Navigator, toca em "Começar" e escaneia este código QR ou digita o código. A digitalização também conecta o aplicativo a este servidor.
+  join-help: Um novo motorista abre o Navigator, toca em "Começar" e escaneia este código QR ou digita o código. A digitalização também conecta o aplicativo a este servidor.
   join-qr-alt: Código QR que um novo motorista verifica para se inscrever
   join-download: Baixar
   join-code: Código de adesão
@@ -2925,9 +2925,9 @@ scheduler:
     open-order: Pedido aberto
     unsaved: Alteração não salva
     overdue: Ainda não foi enviado, devido {when}
-    pick-a-time: Escolha uma data e hora abaixo ou arraste o pedido para um driver.
+    pick-a-time: Escolha uma data e hora abaixo ou arraste o pedido para um motorista.
     outside-window: O slot funciona fora da janela de entrega ({window}).
-    overlaps: "Sobreposições {count, plural, one {outro pedido} other {# outros pedidos}} para este driver: {orders}"
+    overlaps: "Sobreposições {count, plural, one {outro pedido} other {# outros pedidos}} para este motorista: {orders}"
     schedule: Agendar
     unschedule: Cancelar agendamento
     start: Começar
@@ -2944,7 +2944,7 @@ scheduler:
     driver-load: "{count} de {capacity} naquele dia"
     route: Rota
     stop-pickup: Escolher
-    stop-dropoff: Desistência
+    stop-dropoff: Entrega
     stop-stop: Parar {number}
     no-address: Sem endereço
     details: Detalhes
@@ -3052,7 +3052,7 @@ scheduler:
   search-orders: Pesquisar pedidos...
   select-all: Selecionar tudo
   all-scheduled: Todos os pedidos agendados
-  unassign-from-order: Abra o pedido para retirá-lo do driver.
+  unassign-from-order: Abra o pedido para retirá-lo do motorista.
   not-scheduled: Não agendado
   expand-sidebar: Expandir barra lateral
   collapse-sidebar: Recolher barra lateral
@@ -3277,7 +3277,7 @@ live-map:
     phone: Telefone
     call: Chamar
     center: Centro
-    edit-driver: Editar driver
+    edit-driver: Editar motorista
     delete-driver: Excluir motorista
     view-vehicle: Ver veículo
     edit-vehicle: Editar veículo
@@ -3337,7 +3337,7 @@ settings:
     col-android: Android
     col-devices: Dispositivos
     col-key: Chave
-    intro: Adicione um aplicativo push para cada aplicativo móvel que você publicar, como seu aplicativo de cliente ou aplicativo de driver. O mesmo aplicativo no iOS e no Android é um aplicativo push, mesmo quando o ID do pacote iOS e o nome do pacote Android são diferentes. O Navigator e os aplicativos que registram dispositivos sem uma chave de aplicativo push usam as configurações de push definidas pelo administrador do sistema.
+    intro: Adicione um aplicativo push para cada aplicativo móvel que você publicar, como seu aplicativo de cliente ou aplicativo de motorista. O mesmo aplicativo no iOS e no Android é um aplicativo push, mesmo quando o ID do pacote iOS e o nome do pacote Android são diferentes. O Navigator e os aplicativos que registram dispositivos sem uma chave de aplicativo push usam as configurações de push definidas pelo administrador do sistema.
     add: Aplicativo
     new-title: Novo aplicativo push
     edit-title: Editar {name}
@@ -3349,7 +3349,7 @@ settings:
     ios: Apple (iOS)
     ios-help: Preencha isto se o seu aplicativo iOS receber tokens push da Apple. Se o seu aplicativo iOS os obtiver do Firebase (comum em aplicativos Flutter e React Native que usam Firebase Messaging), você pode deixar em branco e preencher o Firebase abaixo. Deixe em branco se você não tiver nenhum aplicativo iOS.
     bundle-id: ID do pacote
-    bundle-id-placeholder: com.acme.driver
+    bundle-id-placeholder: com.acme.motorista
     bundle-id-help: "O identificador de pacote do seu aplicativo iOS, no Xcode, no destino do seu aplicativo → Geral. Não precisa corresponder ao nome do seu pacote Android. Um ID de pacote por aplicativo push: se você publicar mais de um aplicativo iOS, como um aplicativo de teste separado, adicione um aplicativo push para cada um. Eles podem compartilhar a mesma tecla."
     key-id: ID da chave
     key-id-placeholder: ABC123DEFG
@@ -3722,9 +3722,9 @@ orchestrator:
   hide-orders: Ocultar pool de pedidos
   show-drivers: Mostrar recursos
   hide-drivers: Ocultar recursos
-  available-drivers: Drivers disponíveis
+  available-drivers: Motoristas disponíveis
   available-vehicles: Veículos Disponíveis
-  no-available-drivers: Nenhum driver disponível no momento.
+  no-available-drivers: Nenhum motorista disponível no momento.
   no-available-vehicles: Nenhum veículo disponível no momento.
   no-search-results: Nenhum resultado corresponde à sua pesquisa.
   search-drivers: Pesquisar motoristas...
@@ -3772,7 +3772,7 @@ orchestrator:
   import-confirm: Confirmar importação
   importing: Importando…
   col-pickup: Escolher
-  col-dropoff: Desistência
+  col-dropoff: Entrega
   col-scheduled: Agendado
   col-weight: Peso
   col-customer: Cliente
@@ -3798,13 +3798,13 @@ orchestrator:
   missing-dropoff: A rua de entrega 1 é obrigatória.
   stops-count: "{count} para"
   pickup: Escolher
-  dropoff: Desistência
+  dropoff: Entrega
   scheduled: Agendado
   customer: Cliente
   driver-assigned: Motorista atribuído
   vehicle-assigned: Veículo atribuído
   no-vehicle-assigned: Nenhum veículo atribuído
-  no-driver-assigned: Nenhum driver atribuído
+  no-driver-assigned: Nenhum motorista atribuído
   created: Criado
   phases: Fases
   phases-description: Componha uma execução de orquestração em várias etapas. Cada fase executa um modo específico em sequência.
@@ -3861,7 +3861,7 @@ orchestrator:
   orders: Pedidos
   cancel: Cancelar
   no-vehicles: Nenhum veículo encontrado.
-  no-drivers: Nenhum driver encontrado.
+  no-drivers: Nenhum motorista encontrado.
   no-orders: Nenhum pedido encontrado.
   expand-panel: Expandir painel
   collapse-panel: Recolher painel
@@ -3870,7 +3870,7 @@ orchestrator:
   change-resources: Alterar recursos
   no-assignments-returned: O orquestrador não pôde atribuir nenhum pedido. Verifique se os veículos têm capacidade suficiente e os motoristas estão em turno.
   stop-type-pickup: Escolher
-  stop-type-dropoff: Desistência
+  stop-type-dropoff: Entrega
   pod-required: POD
   no-pod: Sem POD
   reschedule:
@@ -3943,7 +3943,7 @@ orchestrator:
     placed-of: "{placed} / {total} colocado"
     n-routes: "{count, plural, =1 {1 rota} other {# rotas}}"
     driving: "{time} condução"
-    not-sent: Não enviado. Os drivers não veem nada até você confirmar e publicar.
+    not-sent: Não enviado. Os motoristas não veem nada até você confirmar e publicar.
     pool: Piscina
     pool-title: Piscina · {day}
     pick-day: Escolha o dia para planejar
@@ -4025,7 +4025,7 @@ orchestrator:
     stop-detail-close: Fechar
     why-each-vehicle: Por que cada veículo não aguentou
     mode-drivers-note: Plano por motorista. Cada motorista leva seu veículo designado. Mudar para veículos elimina esses carrapatos.
-    mode-vehicles-note: Planeje por veículo. Cada veículo vai com seu motorista designado. Mudar para drivers elimina essas marcações.
+    mode-vehicles-note: Planeje por veículo. Cada veículo vai com seu motorista designado. Mudar para motoristas elimina essas marcações.
     use-vehicle-limits: Use os limites de seus veículos
     use-vehicle-limits-on: A capacidade e as habilidades do veículo de cada motorista contam
     use-vehicle-limits-off: Planejado somente pelos motoristas; a capacidade e as habilidades do veículo são ignoradas
@@ -4229,14 +4229,14 @@ inspection:
     setting-create-work-order: Abra uma ordem de serviço quando um item falhar
     setting-create-work-order-help: Os itens com falha tornam-se uma lista de verificação de ordem de serviço para o workshop. Precisa de workshops habilitados.
     setting-require-signature: Exigir que o motorista assine
-    setting-require-signature-help: O aplicativo do driver não será enviado sem assinatura. Adicione um campo de assinatura ao formulário se desejar em um local específico.
+    setting-require-signature-help: O aplicativo do motorista não será enviado sem assinatura. Adicione um campo de assinatura ao formulário se desejar em um local específico.
     legacy-checklist: Lista de verificação herdada
     legacy-checklist-help: A lista de verificação do primeiro corte, mantida somente leitura. Ele é migrado para um grupo "Lista de verificação" de campos de aprovação/reprovação.
     create: Criar formulário de inspeção
     created: Formulário de inspeção criado.
     updated: Formulário de inspeção atualizado.
   builder:
-    help: Agrupe os itens que um driver verifica e adicione um campo para cada um.
+    help: Agrupe os itens que um motorista verifica e adicione um campo para cada um.
     loading: Carregando o criador de formulários...
     new-group: Novo grupo de campos
     new-field: Novo campo
@@ -4332,7 +4332,7 @@ inspection:
     note-placeholder: Adicione uma nota
     text-placeholder: Digite uma resposta
     no-options: Este campo não tem respostas para escolher.
-    uploads-unavailable: Pode ser adicionado a partir do console ou do aplicativo de driver.
+    uploads-unavailable: Pode ser adicionado a partir do console ou do aplicativo de motorista.
     comments-required: Diga o que está errado e o que é necessário
     comment-required: Comentário obrigatório em caso de falha
     photo-required: Foto obrigatória em caso de reprovação
@@ -4543,7 +4543,7 @@ resource-summary:
     distance: Distância
     driver: Motorista
     drivers: Motoristas
-    dropoff: Desistência
+    dropoff: Entrega
     due: Devido
     dwell: Habitar
     email: E-mail
@@ -4773,9 +4773,9 @@ driver-pay:
   bonuses: Bônus
   no-extras: Sem extras
   no-bonuses-short: Sem bônus
-  drivers-on-plan: Drivers neste plano · {count}
-  add-drivers: Adicionar drivers
-  add-drivers-placeholder: Pesquise drivers para adicionar
+  drivers-on-plan: Motoristas neste plano · {count}
+  add-drivers: Adicionar motoristas
+  add-drivers-placeholder: Pesquise motoristas para adicionar
   add-to-plan: Adicionar a este plano
   drivers-added: "{count, plural, one {# motorista mudou para este plano.} other {# motoristas mudaram para este plano.}}"
   changes: Mudanças
@@ -4787,7 +4787,7 @@ driver-pay:
   default-changed: Plano padrão alterado.
   delete: Excluir
   delete-title: Excluir "{name}"?
-  delete-body: Nenhum driver está neste plano. A exclusão não pode ser desfeita.
+  delete-body: Nenhum motorista está neste plano. A exclusão não pode ser desfeita.
   delete-in-use: "{count, plural, one {# motorista está neste plano. Mova-os para outro plano primeiro.} other {# os motoristas estão neste plano. Mova-os para outro plano primeiro.}}"
   delete-default: O plano padrão não pode ser excluído. Faça outro plano como padrão primeiro.
   delete-failed: Não foi possível excluir o plano.
@@ -4931,7 +4931,7 @@ driver-pay:
   pay-plan: Plano de pagamento
   just-for: Só por {name}
   change-for-only: Mudar para {name} apenas
-  no-override: Nada mudou apenas para este driver.
+  no-override: Nada mudou apenas para este motorista.
   instead-of: em vez de {value}
   since: Desde
   by: por {name}
@@ -4991,7 +4991,7 @@ driver-pay-settings:
   attempt-pay-help-text: O que vale a tentativa quando o pedido não pode ser entregue. Deixe em zero para não pagar nada.
   payout-day: Dia de pagamento
   payout-day-help-text: As semanas de pagamento decorrem de segunda a domingo e são pagas neste dia da semana seguinte.
-  per-order-help-text: "Para alterar o salário de um trabalho, adicionar uma gorjeta ou retê-la enquanto uma reclamação é analisada, defina driver_pay na meta do pedido: base, extra, tentativa, gorjeta, espera e motivo de espera. Dados bancários nunca são solicitados no aplicativo; os drivers os atualizam com o seu escritório."
+  per-order-help-text: "Para alterar o salário de um trabalho, adicionar uma gorjeta ou retê-la enquanto uma reclamação é analisada, defina driver_pay na meta do pedido: base, extra, tentativa, gorjeta, espera e motivo de espera. Dados bancários nunca são solicitados no aplicativo; os motoristas os atualizam com o seu escritório."
   saved: Configurações de pagamento do motorista salvas.
   weekday-1: Segunda-feira
   weekday-2: Terça-feira
@@ -5154,7 +5154,7 @@ manifest-panel:
     stops-done: Paradas concluídas
     missed: "{count} perdido"
     revision: Revisão
-    proposal-label: Mudança de driver aguardando aprovação
+    proposal-label: Mudança de motorista aguardando aprovação
     dashed: tracejado no mapa
     done: FEITO · {count}
     to-go: IR · {count}
@@ -5791,7 +5791,7 @@ driver-cash:
   settings-when-over: Quando um motorista passa
   settings-tell-dispatch: Informe o despacho
   settings-stop-cod: Pare de ofertas de COD
-  settings-when-over-help: Tell despacho envia a notificação Driver Over Cash Limit para quem está configurado. As ofertas Stop COD mantêm novos pedidos de pagamento na entrega do motorista até que sejam entregues.
+  settings-when-over-help: Tell despacho envia a notificação Motorista Over Cash Limit para quem está configurado. As ofertas Stop COD mantêm novos pedidos de pagamento na entrega do motorista até que sejam entregues.
 credit-note:
   title: Notas de crédito
   issue: Emitir nota de crédito
@@ -6160,11 +6160,11 @@ fleet:
   actions:
     assign-vehicle: Atribuir veículo à frota
   prompts:
-    assign-driver-title: Atribuir driver para {fleetName}
+    assign-driver-title: Atribuir motorista para {fleetName}
     assign-vehicle-title: Atribuir veículo a {fleetName}
-    select-driver-warning: Selecione um driver para atribuir.
+    select-driver-warning: Selecione um motorista para atribuir.
     select-vehicle-warning: Selecione um veículo para atribuir.
-    assign-driver-success: Driver atribuído a {fleetName}.
+    assign-driver-success: Motorista atribuído a {fleetName}.
     assign-vehicle-success: Veículo atribuído a {fleetName}.
 fleet-ops:
   extension-name: Expedição

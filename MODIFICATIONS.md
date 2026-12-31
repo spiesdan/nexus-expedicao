@@ -80,7 +80,9 @@ componentes próprios, sem tela "Sobre e licenças" nova.
   traduz os empty states/botões restantes (`filteredTitle`/`filteredDescription`/`primaryText`/`Refresh`/criação),
   resíduos JS visíveis (paradas, tempos relativos, capacidades, contagens, datas, revisão de combustível),
   corrige "Desistência"→"Entrega" e "Retornar"→"Retorno" nas paradas de entrega/retorno (glossário/yaml) e
-  neutraliza "Fleet-Ops" visível residual (toasts, fallback, menu de topo e mensagem de carregamento).
+  neutraliza "Fleet-Ops" visível residual (toasts, fallback, menu de topo e mensagem de carregamento);
+  `pt-br.yaml` normaliza também os valores visíveis `driver(s)`→`motorista(s)` e `Desistência/desistência`→
+  `Entrega/entrega` (preservando placeholders `{driver}`/`{driverName}` e a chave técnica `driver_pay`).
   Rodada RQA/Design (D-02/D-03): pluralizações/interpolações visíveis em PT (`parada(s)`, `item(ns)`,
   `arquivo(s)`, `chave(s)`, `campo(s)`, `alteração(ões)`, `dia(s)`, `restante(s)`, `dia da semana`/meses),
   `Left`→`Restante`, `about`→`cerca de`, `an SMS`→`SMS`, `Pick a day`→`Escolha um dia`,
