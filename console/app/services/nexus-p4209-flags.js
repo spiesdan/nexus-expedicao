@@ -5,14 +5,17 @@ import { P4209_BFF_BASE, caminhoSeguro } from '../utils/nexus-p42-09';
 
 const FLAG_RELATORIOS = 'p4_2_09_relatorios_settings';
 const FLAG_RASTREIO = 'p4_2_08_rastreio';
+const FLAG_TURNOS = 'p4_2_04_turnos';
 
 /**
- * Estado reativo das flags de módulo usadas pelo rail de Configurações:
+ * Estado reativo das flags de módulo usadas pelo rail de Configurações e pelo
+ * menu do console:
  * - `p4_2_09_relatorios_settings` → item "Análises";
- * - `p4_2_08_rastreio` → item "Operação ao vivo".
- * As duas nascem desligadas (default false): o item só aparece quando a flag
- * da organização está ativa. A rota direta continua existindo e mostra o
- * estado explicativo S-12 quando o módulo está desligado.
+ * - `p4_2_08_rastreio` → item "Operação ao vivo";
+ * - `p4_2_04_turnos` → bloco "Equipe" › item "Turnos e horas" (P4.2-04).
+ * Todas nascem desligadas (default false): o item só aparece quando a flag da
+ * organização está ativa. A rota direta continua existindo e mostra o estado
+ * explicativo S-12 quando o módulo está desligado.
  *
  * Carrega sob demanda pelo BFF same-origin (`GET /flags`), sem segredo; o
  * componente de Configurações sincroniza o estado ao carregar/alternar flags.
@@ -20,6 +23,7 @@ const FLAG_RASTREIO = 'p4_2_08_rastreio';
 export default class NexusP4209FlagsService extends Service {
     @tracked relatoriosAtivo = false;
     @tracked rastreioAtivo = false;
+    @tracked turnosAtivo = false;
     _carregado = false;
     _carregando = null;
 
@@ -54,10 +58,13 @@ export default class NexusP4209FlagsService extends Service {
         this.relatoriosAtivo = Boolean(relatorios?.habilitada);
         const rastreio = lista.find((flag) => flag && flag.flag === FLAG_RASTREIO);
         this.rastreioAtivo = Boolean(rastreio?.habilitada);
+        const turnos = lista.find((flag) => flag && flag.flag === FLAG_TURNOS);
+        this.turnosAtivo = Boolean(turnos?.habilitada);
     }
 
     atualizarFlag(flag, habilitada) {
         if (flag === FLAG_RELATORIOS) this.relatoriosAtivo = Boolean(habilitada);
         if (flag === FLAG_RASTREIO) this.rastreioAtivo = Boolean(habilitada);
+        if (flag === FLAG_TURNOS) this.turnosAtivo = Boolean(habilitada);
     }
 }
