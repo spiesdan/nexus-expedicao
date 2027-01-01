@@ -193,6 +193,26 @@ def check(root: Path) -> list[str]:
             elif not dockerignore_allows(dockerignore, rel):
                 errors.append(f".dockerignore ignora {rel} exigido pelo docker/console/Dockerfile")
 
+    # O Dockerfile do console roda pnpm install --frozen-lockfile antes de copiar
+    # o código; todo patch declarado em pnpm-workspace.yaml precisa existir e ser
+    # copiado (COPY console/patches) antes dessa camada.
+    console_ws = (root / "console/pnpm-workspace.yaml").read_text(encoding="utf-8")
+    patch_refs = sorted(set(re.findall(r"patches/[A-Za-z0-9._@-]+\.patch", console_ws)))
+    if patch_refs:
+        df_lines = console_df.splitlines()
+        install_idx = next((i for i, line in enumerate(df_lines) if "pnpm install" in line), None)
+        copy_patches_idx = next(
+            (i for i, line in enumerate(df_lines) if re.match(r"^\s*COPY\s+console/patches(?:/|\s)", line)),
+            None,
+        )
+        if install_idx is None:
+            errors.append("docker/console/Dockerfile sem RUN pnpm install")
+        elif copy_patches_idx is None or copy_patches_idx > install_idx:
+            errors.append("docker/console/Dockerfile não copia console/patches antes do pnpm install")
+        for ref in patch_refs:
+            if not (root / "console" / ref).is_file():
+                errors.append(f"pnpm-workspace.yaml referencia patch ausente: console/{ref}")
+
     compose = (root / "compose/staging/docker-compose.yml").read_text(encoding="utf-8")
     env_example = (root / "compose/staging/.env.staging.example").read_text(encoding="utf-8")
     for image in IMAGE_RE.findall(compose):
@@ -361,7 +381,8 @@ def self_test() -> int:
     copy_paths = (
         REQUIRED_PATHS
         + REQUIRED_DOCS
-        + ["README.md", ".gitignore", ".dockerignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js"]
+        + ["README.md", ".gitignore", ".dockerignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js", "console/pnpm-workspace.yaml"]
+        + [str(p.relative_to(root)) for p in sorted((root / "console/patches").glob("*.patch"))]
     )
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
@@ -484,7 +505,17 @@ def self_test() -> int:
 
         must_fail("dockerignore-ignora-upstream", dockerignore_upstream_bad)
 
-    print("structure_gate self-test OK: cópia íntegra passa; 14 mutações proibidas reprovam.")
+        def dockerfile_sem_patches(r: Path) -> None:
+            p = r / "docker/console/Dockerfile"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("COPY console/patches ./patches\n", "")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei COPY console/patches para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("console-sem-patches-antes-do-install", dockerfile_sem_patches)
+
+    print("structure_gate self-test OK: cópia íntegra passa; 15 mutações proibidas reprovam.")
     return 0
 
 
