@@ -25,8 +25,11 @@ WORKDIR /console
 # pnpm fixado pela versão do package.json (packageManager) via corepack.
 RUN corepack enable && corepack prepare pnpm@11.0.9 --activate
 
-# Instala dependências somente do lockfile fixado (pnpm-lock.yaml).
+# Instala dependências somente do lockfile fixado (pnpm-lock.yaml). Os patches
+# declarados em pnpm-workspace.yaml (patchedDependencies) são lidos pelo pnpm
+# durante o install e precisam estar no contexto antes desta camada.
 COPY console/package.json console/pnpm-lock.yaml console/pnpm-workspace.yaml ./
+COPY console/patches ./patches
 RUN pnpm install --frozen-lockfile --ignore-scripts
 
 COPY console/ ./
