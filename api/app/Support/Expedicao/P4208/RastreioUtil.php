@@ -8,9 +8,12 @@ namespace App\Support\Expedicao\P4208;
 
 final class RastreioUtil
 {
-    // C-03: KDF lento com salt por link (PBKDF2-HMAC-SHA256, 120k iterações).
-    private const PIN_ITERACOES = 120000;
-    private const PIN_ITERACOES_MAX = 2000000;
+    // C-03 / adendo §3: PIN só com KDF lento bcrypt (cost 12, salt por hash).
+    private const PIN_BCRYPT_COST = 12;
+
+    // Hash dummy (bcrypt cost 12) para igualar o custo quando o link não existe
+    // ou o PIN é malformado/ausente (anti-enumeração por tempo).
+    private const PIN_DUMMY_HASH = '$2y$12$Zx1ZMf9tuAKs5w3eYLsLZeivN92do.tTgXaJbT50EfAzno/uB4DNm';
 
     public static function base64url(string $binario): string
     {
@@ -29,28 +32,32 @@ final class RastreioUtil
 
     public static function codificarPin(string $pin): string
     {
-        $salt = bin2hex(random_bytes(16));
-        $hash = hash_pbkdf2('sha256', $pin, $salt, self::PIN_ITERACOES, 64);
+        $hash = password_hash($pin, PASSWORD_BCRYPT, ['cost' => self::PIN_BCRYPT_COST]);
+        if (!is_string($hash) || $hash === '') {
+            throw new \RuntimeException('Falha ao codificar PIN.');
+        }
 
-        return 'pbkdf2$'.self::PIN_ITERACOES.'$'.$salt.'$'.$hash;
+        return $hash;
     }
 
-    public static function verificarPin(string $pin, ?string $pinHash): bool
+    public static function verificarPin(mixed $pin, ?string $pinHash): bool
     {
-        if (!is_string($pinHash) || $pinHash === '') {
+        $formatoOk = is_string($pin) && preg_match('/^\d{6}$/', $pin) === 1;
+        $candidato = $formatoOk ? $pin : '000000';
+        $alvo = is_string($pinHash) && $pinHash !== '' ? $pinHash : self::PIN_DUMMY_HASH;
+        $ok = password_verify($candidato, $alvo);
+        if (!$formatoOk || !is_string($pinHash) || $pinHash === '') {
             return false;
         }
-        $partes = explode('$', $pinHash);
-        if (count($partes) !== 4 || $partes[0] !== 'pbkdf2' || !ctype_digit($partes[1]) || $partes[2] === '') {
-            return false;
-        }
-        $iteracoes = (int) $partes[1];
-        if ($iteracoes < 1 || $iteracoes > self::PIN_ITERACOES_MAX) {
-            return false;
-        }
-        $calculado = hash_pbkdf2('sha256', $pin, $partes[2], $iteracoes, 64);
 
-        return hash_equals($partes[3], $calculado);
+        return $ok;
+    }
+
+    /** Queima custo bcrypt contra hash dummy (link inexistente/inativo/PIN ausente). */
+    public static function queimarTempoPin(mixed $pin = null): void
+    {
+        $candidato = is_string($pin) && preg_match('/^\d{6}$/', $pin) === 1 ? $pin : '000000';
+        password_verify($candidato, self::PIN_DUMMY_HASH);
     }
 
     /**

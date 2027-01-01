@@ -34,22 +34,24 @@ final class RastreioPublico
      */
     public function consultar(array $corpo): array
     {
-        $dados = $this->validarCorpo($corpo, ['numero', 'token', 'pin', 'comprovante_pin', 'ip_hash'], ['numero', 'token']);
+        $dados = $this->validarCorpo($corpo, ['numero', 'token', 'pin', 'comprovante_pin', 'ip_hmac', 'ip_key_id'], ['numero', 'token']);
         $numero = $dados['numero'];
         $token = $dados['token'];
         $pin = $dados['pin'] ?? null;
         $comprovante = $dados['comprovante_pin'] ?? null;
-        $ipHash = $dados['ip_hash'] ?? null;
+        $ipHmac = $dados['ip_hmac'] ?? null;
+        $ipKeyId = $dados['ip_key_id'] ?? null;
         $this->tempoUniforme();
 
         LimitesRastreio::publico([
             'token'  => $token,
             'numero' => $numero,
-            'ip'     => is_string($ipHash) ? $ipHash : '',
+            'ip'     => $this->bucketIp($ipHmac, $ipKeyId),
         ]);
 
         $link = $this->buscarLink($token);
         if (!$link instanceof LinkRastreio || !hash_equals((string) $link->numero, $numero) || !$link->ativo()) {
+            RastreioUtil::queimarTempoPin($pin);
             throw $this->naoEncontrado();
         }
         $this->exigirModuloAtivo((string) $link->company_uuid);
@@ -87,21 +89,23 @@ final class RastreioPublico
     {
         // C-03: PIN ausente/malformado não é 422; com token de link que exige
         // PIN cai no mesmo 404 uniforme (não distingue link com PIN).
-        $dados = $this->validarCorpo($corpo, ['numero', 'token', 'pin', 'ip_hash'], ['numero', 'token']);
+        $dados = $this->validarCorpo($corpo, ['numero', 'token', 'pin', 'ip_hmac', 'ip_key_id'], ['numero', 'token']);
         $numero = $dados['numero'];
         $token = $dados['token'];
         $pin = $dados['pin'] ?? null;
-        $ipHash = $dados['ip_hash'] ?? null;
+        $ipHmac = $dados['ip_hmac'] ?? null;
+        $ipKeyId = $dados['ip_key_id'] ?? null;
         $this->tempoUniforme();
 
         LimitesRastreio::publico([
             'token'  => $token,
             'numero' => $numero,
-            'ip'     => is_string($ipHash) ? $ipHash : '',
+            'ip'     => $this->bucketIp($ipHmac, $ipKeyId),
         ]);
 
         $link = $this->buscarLink($token);
         if (!$link instanceof LinkRastreio || !hash_equals((string) $link->numero, $numero) || !$link->ativo() || !$link->exigir_pin) {
+            RastreioUtil::queimarTempoPin($pin);
             throw $this->naoEncontrado();
         }
         $this->exigirModuloAtivo((string) $link->company_uuid);
@@ -110,7 +114,7 @@ final class RastreioPublico
         }
 
         LimitesRastreio::pinTentativa((string) $link->uuid);
-        if (!is_string($pin) || preg_match('/^\d{6}$/', $pin) !== 1 || !RastreioUtil::verificarPin($pin, $link->pin_hash)) {
+        if (!RastreioUtil::verificarPin($pin, $link->pin_hash)) {
             throw $this->naoEncontrado();
         }
 
@@ -163,8 +167,11 @@ final class RastreioPublico
         }
         // C-03: pin/comprovante_pin malformados não geram 422; são tratados como
         // PIN/comprovante inválido e, em link que exige PIN, respondem 404 uniforme.
-        if (array_key_exists('ip_hash', $corpo) && $corpo['ip_hash'] !== null && (!is_string($corpo['ip_hash']) || preg_match('/^[0-9a-f]{16,64}$/i', $corpo['ip_hash']) !== 1)) {
-            $erros['ip_hash'] = 'Hash de IP inválido.';
+        if (array_key_exists('ip_hmac', $corpo) && $corpo['ip_hmac'] !== null && (!is_string($corpo['ip_hmac']) || preg_match('/^[0-9a-f]{32,64}$/i', $corpo['ip_hmac']) !== 1)) {
+            $erros['ip_hmac'] = 'HMAC de IP inválido.';
+        }
+        if (array_key_exists('ip_key_id', $corpo) && $corpo['ip_key_id'] !== null && (!is_string($corpo['ip_key_id']) || preg_match('/^[A-Za-z0-9._-]{1,32}$/', $corpo['ip_key_id']) !== 1)) {
+            $erros['ip_key_id'] = 'Identificador de chave inválido.';
         }
         if ($erros !== []) {
             throw new RastreioErro('Payload inválido.', 422, 'payload_invalido', $erros);
@@ -243,11 +250,22 @@ final class RastreioPublico
         }
         if ($pin !== null) {
             LimitesRastreio::pinTentativa((string) $link->uuid);
-            if (is_string($pin) && preg_match('/^\d{6}$/', $pin) === 1 && RastreioUtil::verificarPin($pin, $link->pin_hash)) {
+            if (RastreioUtil::verificarPin($pin, $link->pin_hash)) {
                 return;
             }
+        } else {
+            RastreioUtil::queimarTempoPin(null);
         }
         throw $this->naoEncontrado();
+    }
+
+    private function bucketIp(mixed $ipHmac, mixed $ipKeyId): string
+    {
+        if (!is_string($ipHmac) || $ipHmac === '') {
+            return '';
+        }
+
+        return (is_string($ipKeyId) && $ipKeyId !== '' ? $ipKeyId.':' : '').$ipHmac;
     }
 
     /**

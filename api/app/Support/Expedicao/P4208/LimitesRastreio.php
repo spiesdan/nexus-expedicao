@@ -16,7 +16,7 @@ final class LimitesRastreio
         $rate = (array) config('expedicao_p4208.rate.publico', []);
         $janela = max(1, (int) ($rate['window'] ?? 60));
         $mapa = [
-            'global' => (int) ($rate['global'] ?? 3000),
+            'global' => (int) ($rate['global'] ?? 5000),
         ];
         foreach ($categorias as $tipo => $valor) {
             if (!in_array($tipo, ['token', 'numero', 'ip'], true)) {
@@ -74,14 +74,28 @@ final class LimitesRastreio
      */
     public static function chave(string $tipo, string $valor): string
     {
-        return substr(hash_hmac('sha256', $tipo.':'.$valor, self::segredo()), 0, 32);
+        return substr(hash_hmac('sha256', $tipo.':'.$valor, self::segredo($tipo === 'ip' ? 'ip' : 'rate')), 0, 32);
     }
 
-    private static function segredo(): string
+    private static function segredo(string $escopo): string
     {
+        if ($escopo === 'ip') {
+            // Adendo §2: bucket de IP usa segredo dedicado de ip_hmac (sem
+            // fallback para o segredo do rate); ausente => 503 fail-closed.
+            $candidatosIp = [
+                (string) config('expedicao_p4208.ip_hmac.secret', ''),
+                (string) config('expedicao_p4208.ip_hmac.secret_previous', ''),
+            ];
+            foreach ($candidatosIp as $s) {
+                if (strlen($s) >= 32) {
+                    return $s;
+                }
+            }
+            throw new RastreioErro('Rastreamento indisponível.', 503, 'indisponivel');
+        }
         $candidatos = [
-            (string) config('expedicao_p4208.rate.hmac_secret', ''),
-            (string) config('expedicao_p4208.interno.secret', ''),
+            (string) config('expedicao_p4208.rate.secret', ''),
+            (string) config('expedicao_p4208.bff.secret', ''),
         ];
         foreach ($candidatos as $s) {
             if (strlen($s) >= 32) {

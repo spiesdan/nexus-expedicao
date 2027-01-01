@@ -18,14 +18,25 @@ return [
     // L4/L6: provas (foto/assinatura) desligadas por padrão até parecer DPO.
     'provas_publicas' => filter_var(env('EXPEDICAO_P4208_PROVAS_PUBLICAS', false), FILTER_VALIDATE_BOOLEAN),
 
-    // Autenticação das rotas internas BFF->zona (HMAC-SHA256 fail-closed):
-    // header X-Expedicao-Interno: t=<unix>,v1=<hex>; canonical
-    // POST\n<caminho>\n<sha256(corpo)>\n<t>. Secret >= 32 chars; _PREVIOUS
-    // opcional para rotação. Ausente/inválido => 503 fail-closed.
-    'interno' => [
-        'secret'           => (string) env('EXPEDICAO_P4208_INTERNO_SECRET', ''),
-        'secret_previous'  => (string) env('EXPEDICAO_P4208_INTERNO_SECRET_PREVIOUS', ''),
-        'max_skew_seconds' => (int) env('EXPEDICAO_P4208_INTERNO_MAX_SKEW_S', 300),
+    // Autenticação das rotas internas BFF->zona (HMAC-SHA256 fail-closed,
+    // adendo Segurança a82a07b3): header X-Expedicao-P4208:
+    // t=<unix>,n=<nonce>,v1=<hex>; canonical
+    // POST\n<caminho>\n<sha256(corpo)>\n<t>\n<nonce>. Secret >= 32 chars;
+    // _PREVIOUS opcional para rotação; skew padrão 60 s; nonce anti-replay via
+    // cache compartilhado (SET NX). Ausente/inválido => 503 fail-closed.
+    'bff' => [
+        'secret'           => (string) env('EXPEDICAO_P4208_BFF_SECRET', ''),
+        'secret_previous'  => (string) env('EXPEDICAO_P4208_BFF_SECRET_PREVIOUS', ''),
+        'max_skew_seconds' => (int) env('EXPEDICAO_P4208_BFF_MAX_SKEW_SECONDS', 60),
+    ],
+
+    // C-04 / adendo §2: segredo dedicado do BFF para ip_hmac =
+    // HMAC-SHA256(secret, ip_normalizado); _PREVIOUS e ip_key_id para rotação.
+    // A zona recebe apenas ip_hmac (nunca IP cru) e ignora XFF/X-Real-IP.
+    'ip_hmac' => [
+        'secret'          => (string) env('EXPEDICAO_P4208_IP_HMAC_SECRET', ''),
+        'secret_previous' => (string) env('EXPEDICAO_P4208_IP_HMAC_SECRET_PREVIOUS', ''),
+        'key_id'          => (string) env('EXPEDICAO_P4208_IP_KEY_ID', ''),
     ],
 
     // Marca/white-label (C-05): logo só relativo/same-origin da origem pública
@@ -66,10 +77,10 @@ return [
     ],
 
     'rate' => [
-        // C-04: chaves de bucket são HMAC-SHA256 com este segredo (>= 32 chars);
-        // fallback para expedicao_p4208.interno.secret e depois app.key. Nunca
-        // sha256 puro de número/IP previsível.
-        'hmac_secret' => (string) env('EXPEDICAO_P4208_RATE_HMAC_SECRET', ''),
+        // C-04: chaves de bucket são HMAC-SHA256 com este segredo dedicado
+        // (>= 32 chars); fallback para expedicao_p4208.bff.secret e depois
+        // app.key. Bucket de IP usa o segredo dedicado ip_hmac.secret.
+        'secret' => (string) env('EXPEDICAO_P4208_RATE_SECRET', ''),
         // Console: por API key (hash da credencial da sessão) e por org.
         'console' => [
             'window'             => 60,
@@ -85,7 +96,7 @@ return [
             'token'               => 60,
             'numero'              => 30,
             'ip'                  => 120,
-            'global'              => 3000,
+            'global'              => 5000,
             'pin_por_link'        => 10,
             'pin_janela_s'        => 900,
         ],

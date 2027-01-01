@@ -4,7 +4,7 @@
 // Rotas internas BFF->zona /int/v1/expedicao/rastreio/publico/* (C-01: CORS
 // removido de config/cors.php — int/v1 fora de paths; deny externo no
 // edge/proxy) autenticadas por HMAC-SHA256 fail-closed (InternoAuth:
-// X-Expedicao-Interno; sem secret = 503; assinatura inválida = 401 uniforme).
+// X-Expedicao-P4208: t=,n=,v1=; sem secret = 503; assinatura inválida = 401 uniforme).
 // Sem auth de sessão: token forte + prazo + PIN/comprovante; negação sempre
 // 404 uniforme; rate limit em cache compartilhado fail-closed.
 

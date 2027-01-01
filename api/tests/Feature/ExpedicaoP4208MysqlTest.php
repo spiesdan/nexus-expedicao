@@ -59,8 +59,11 @@ class ExpedicaoP4208MysqlTest extends TestCase
         config([
             'expedicao_p4208.origem_publica' => 'https://rastreio.exemplo.test',
             'expedicao_p4208.provas_publicas' => false,
-            'expedicao_p4208.interno.secret' => self::SEGREDO_INTERNO,
-            'expedicao_p4208.interno.secret_previous' => '',
+            'expedicao_p4208.bff.secret' => self::SEGREDO_INTERNO,
+            'expedicao_p4208.bff.secret_previous' => '',
+            'expedicao_p4208.rate.secret' => str_repeat('r', 40),
+            'expedicao_p4208.ip_hmac.secret' => str_repeat('i', 40),
+            'expedicao_p4208.ip_hmac.secret_previous' => '',
             'expedicao.legal.controller_name' => 'Controlador Sintetico',
             'expedicao_p4208.rate.console.criacao_por_chave' => 1000,
             'expedicao_p4208.rate.console.criacao_por_org_h' => 2000,
@@ -181,7 +184,7 @@ class ExpedicaoP4208MysqlTest extends TestCase
     private function chamarPublicoBruto(string $uri, string $body, string $contentType = 'application/json'): \Illuminate\Testing\TestResponse
     {
         $headers = [
-            'X-Expedicao-Interno' => InternoAuth::headerValue(self::SEGREDO_INTERNO, 'POST', $uri, $body, time()),
+            'X-Expedicao-P4208' => InternoAuth::headerValue(self::SEGREDO_INTERNO, 'POST', $uri, $body, time()),
         ];
 
         return $this->chamar('POST', $uri, $body, $contentType, null, $headers);
@@ -450,7 +453,7 @@ class ExpedicaoP4208MysqlTest extends TestCase
         $this->semearCenario();
         $link = $this->criarLink(self::A, 'A-1001');
 
-        $r = $this->consultarPublico(['numero' => 'A-1001', 'token' => $link['token'], 'ip_hash' => str_repeat('a', 32)]);
+        $r = $this->consultarPublico(['numero' => 'A-1001', 'token' => $link['token'], 'ip_hmac' => str_repeat('a', 32), 'ip_key_id' => 'k1']);
         $r->assertOk();
         $this->assertSame('no-store, private', $r->headers->get('Cache-Control'));
         $this->assertSame('no-referrer', $r->headers->get('Referrer-Policy'));
@@ -541,7 +544,7 @@ class ExpedicaoP4208MysqlTest extends TestCase
         $link = $this->criarLink(self::A, 'A-1002', ['validade_minutos' => 60, 'exigir_pin' => true, 'pin' => '123456']);
         $this->assertTrue($link['exigir_pin']);
         $row = DB::table('expedicao_p4208_links')->where('uuid', $link['id'])->first();
-        $this->assertStringContainsString('pbkdf2$', (string) $row->pin_hash);
+        $this->assertStringStartsWith('$2y$12$', (string) $row->pin_hash);
         $this->assertStringNotContainsString('123456', (string) $row->pin_hash);
 
         $this->assert404Uniforme($this->consultarPublico(['numero' => 'A-1002', 'token' => $link['token']]));
@@ -555,7 +558,7 @@ class ExpedicaoP4208MysqlTest extends TestCase
         $this->assert404Uniforme($this->consultarPublico(['numero' => 'A-1002', 'token' => $link['token'], 'comprovante_pin' => ['x']]));
         $this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => '123456', 'extra' => 1])->assertStatus(422);
 
-        $rp = $this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => '123456', 'ip_hash' => str_repeat('b', 32)]);
+        $rp = $this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => '123456', 'ip_hmac' => str_repeat('b', 32)]);
         $rp->assertOk();
         $comprovante = (string) $rp->json('data.comprovante_pin');
         $this->assertSame(43, strlen($comprovante));
@@ -599,6 +602,11 @@ class ExpedicaoP4208MysqlTest extends TestCase
         $r->assertStatus(503)->assertJsonPath('codigo', 'indisponivel');
         $r2 = $this->verificarPin(['numero' => 'A-1001', 'token' => $link['token'], 'pin' => '123456']);
         $r2->assertStatus(503)->assertJsonPath('codigo', 'indisponivel');
+        // Sem cache compartilhado o anti-replay do HMAC interno também falha fechado (503).
+        $body = (string) json_encode(['numero' => 'A-1001', 'token' => $link['token']]);
+        $uri = '/__p4208pub/consultar';
+        $r3 = $this->chamar('POST', $uri, $body, 'application/json', null, ['X-Expedicao-P4208' => InternoAuth::headerValue(self::SEGREDO_INTERNO, 'POST', $uri, $body, time())]);
+        $r3->assertStatus(503)->assertJsonPath('codigo', 'indisponivel');
         config(['cache.default' => 'array']);
         $this->consultarPublico(['numero' => 'A-1001', 'token' => $link['token']])->assertOk();
     }

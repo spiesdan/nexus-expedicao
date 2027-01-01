@@ -10,6 +10,7 @@ use Fleetbase\Jobs\LogApiRequest;
 use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -23,7 +24,7 @@ class ExpedicaoP4208RotasTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['expedicao_p4208.interno.secret' => str_repeat('s', 40)]);
+        config(['expedicao_p4208.bff.secret' => str_repeat('s', 40)]);
         if (class_exists(EnsureFleetbaseConfigured::class)) {
             $propriedade = new \ReflectionProperty(EnsureFleetbaseConfigured::class, 'configured');
             $propriedade->setAccessible(true);
@@ -105,7 +106,7 @@ class ExpedicaoP4208RotasTest extends TestCase
             [],
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => 'CABECALHO-NAO-LOGAR'],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_P4208' => 'CABECALHO-NAO-LOGAR'],
             json_encode(['exigir_pin' => true, 'pin' => $pin])
         );
         $r1->assertStatus(201);
@@ -115,7 +116,7 @@ class ExpedicaoP4208RotasTest extends TestCase
             [],
             [],
             [],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => 'CABECALHO-NAO-LOGAR'],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_P4208' => 'CABECALHO-NAO-LOGAR'],
             json_encode(['numero' => 'PED-1', 'token' => $token, 'pin' => $pin])
         );
         $r2->assertOk();
@@ -157,7 +158,7 @@ class ExpedicaoP4208RotasTest extends TestCase
         $server = [
             'CONTENT_TYPE' => $contentType,
             'HTTP_ACCEPT' => 'application/json',
-            'HTTP_X_EXPEDICAO_INTERNO' => InternoAuth::headerValue($secret, 'POST', $uri, $corpo, $ts),
+            'HTTP_X_EXPEDICAO_P4208' => InternoAuth::headerValue($secret, 'POST', $uri, $corpo, $ts),
         ];
 
         return $this->call('POST', $uri, [], [], [], $server, $corpo);
@@ -171,9 +172,9 @@ class ExpedicaoP4208RotasTest extends TestCase
         // Sem header, header malformado, assinatura errada ou timestamp expirado: mesmo 401 uniforme.
         $casos = [
             ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => 'lixo'],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => InternoAuth::headerValue(str_repeat('x', 40), 'POST', $uri, $corpo, time())],
-            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => InternoAuth::headerValue(str_repeat('s', 40), 'POST', $uri, $corpo, time() - 3600)],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_P4208' => 'lixo'],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_P4208' => InternoAuth::headerValue(str_repeat('x', 40), 'POST', $uri, $corpo, time())],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_P4208' => InternoAuth::headerValue(str_repeat('s', 40), 'POST', $uri, $corpo, time() - 3600)],
         ];
         $respostas = [];
         foreach ($casos as $server) {
@@ -188,12 +189,25 @@ class ExpedicaoP4208RotasTest extends TestCase
         // Assinatura de outro corpo não vale para este corpo.
         $r = $this->call('POST', $uri, [], [], [], [
             'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
-            'HTTP_X_EXPEDICAO_INTERNO' => InternoAuth::headerValue(str_repeat('s', 40), 'POST', $uri, '{"numero":"PED-2","token":"y"}', time()),
+            'HTTP_X_EXPEDICAO_P4208' => InternoAuth::headerValue(str_repeat('s', 40), 'POST', $uri, '{"numero":"PED-2","token":"y"}', time()),
         ], $corpo);
         $r->assertStatus(401);
 
+        // Nonce repetido (replay) com assinatura válida -> 401 genérico sem chegar ao corpo.
+        Cache::flush();
+        $headerReplay = InternoAuth::headerValue(str_repeat('s', 40), 'POST', $uri, $corpo, time(), 'nonce-replay-sintetico-01');
+        $serverReplay = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_P4208' => $headerReplay];
+        $primeira = $this->call('POST', $uri, [], [], [], $serverReplay, $corpo);
+        $primeira->assertStatus(422)->assertJsonPath('codigo', 'payload_invalido');
+        $segunda = $this->call('POST', $uri, [], [], [], $serverReplay, $corpo);
+        $segunda->assertStatus(401);
+        $this->assertSame(['error' => 'Não autorizado.', 'codigo' => 'nao_autorizado'], $segunda->json());
+        // Nonce curto (<16 chars) é malformado -> 401.
+        $curto = $this->call('POST', $uri, [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_P4208' => InternoAuth::headerValue(str_repeat('s', 40), 'POST', $uri, $corpo, time(), 'curto')], $corpo);
+        $curto->assertStatus(401);
+
         // Sem secret configurado: 503 fail-closed (nunca libera).
-        config(['expedicao_p4208.interno.secret' => '', 'expedicao_p4208.interno.secret_previous' => '']);
+        config(['expedicao_p4208.bff.secret' => '', 'expedicao_p4208.bff.secret_previous' => '']);
         $r = $this->chamarInternoAssinado($uri, $corpo);
         $r->assertStatus(503);
         $this->assertSame('indisponivel', $r->json('codigo'));
