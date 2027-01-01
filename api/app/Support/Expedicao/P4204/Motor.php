@@ -365,7 +365,7 @@ final class Motor
                 'uuid' => $uuid, 'company_uuid' => $this->company, 'motorista_uuid' => $motorista,
                 'inicio_em' => $inicio, 'fim_em' => $fim, 'status' => 'agendado',
                 'publicado_em' => $publicar ? $agora : null, 'titulo' => $titulo, 'notas' => $notas,
-                'versao' => 1, 'criado_por_tipo' => 'usuario', 'criado_por_uuid' => $this->ator['uuid'] ?? null,
+                'versao' => 1, 'criado_por_tipo' => 'console', 'criado_por_uuid' => $this->ator['uuid'] ?? null,
                 'created_at' => $agora, 'updated_at' => $agora,
             ]);
         } catch (\Illuminate\Database\QueryException $e) {
@@ -378,7 +378,7 @@ final class Motor
         if ($publicar) {
             AuditoriaRegistro::emitir($this->company, $this->ator, 'turno.publicado', 'turno', $uuid, null, ['publicado_em' => $this->iso($agora), 'versao' => 1]);
         }
-        $linha = DB::table('expedicao_p4204_turnos')->where('id', $id)->first();
+        $linha = DB::table('expedicao_p4204_turnos')->where('company_uuid', $this->company)->where('id', $id)->first();
 
         return ['status' => 201, 'data' => $this->turnoOut($linha)];
     }
@@ -583,7 +583,7 @@ final class Motor
         $uuid = (string) \Illuminate\Support\Str::uuid();
         $dados = [
             'uuid' => $uuid, 'company_uuid' => $this->company, 'motorista_uuid' => $motorista, 'turno_uuid' => $turnoUuid,
-            'inicio_em' => $inicio, 'fim_em' => $fim, 'origem' => 'console', 'criado_por_tipo' => 'usuario', 'criado_por_uuid' => $this->ator['uuid'] ?? null,
+            'inicio_em' => $inicio, 'fim_em' => $fim, 'origem' => 'console', 'criado_por_tipo' => 'console', 'criado_por_uuid' => $this->ator['uuid'] ?? null,
             'created_at' => $agora, 'updated_at' => $agora,
         ];
         if ($tipo === 'intervalo') {
@@ -598,7 +598,7 @@ final class Motor
             throw $e;
         }
         AuditoriaRegistro::emitir($this->company, $this->ator, $tipo === 'intervalo' ? 'intervalo.iniciado' : 'jornada.iniciada', $tipo, $uuid, null, ['motorista_id' => $motorista, 'inicio_em' => $this->iso($inicio), 'fim_em' => $this->iso($fim)]);
-        $linha = DB::table($tabela)->where('id', $id)->first();
+        $linha = DB::table($tabela)->where('company_uuid', $this->company)->where('id', $id)->first();
 
         return ['status' => 201, 'data' => $tipo === 'intervalo' ? $this->intervaloOut($linha) : $this->jornadaOut($linha)];
     }
@@ -975,11 +975,11 @@ final class Motor
         $uuid = (string) \Illuminate\Support\Str::uuid();
         $id = DB::table('expedicao_p4204_ausencias')->insertGetId([
             'uuid' => $uuid, 'company_uuid' => $this->company, 'motorista_uuid' => $motorista, 'de' => $de, 'ate' => $ate,
-            'status' => 'pendente', 'motivo' => $motivo, 'motivo_recusa' => null, 'criado_por_tipo' => 'usuario',
+            'status' => 'pendente', 'motivo' => $motivo, 'motivo_recusa' => null, 'criado_por_tipo' => 'console',
             'criado_por_uuid' => $this->ator['uuid'] ?? null, 'created_at' => $agora, 'updated_at' => $agora,
         ]);
         AuditoriaRegistro::emitir($this->company, $this->ator, 'escala.afastamento_solicitado', 'ausencia', $uuid, null, ['motorista_id' => $motorista, 'de' => $de, 'ate' => $ate, 'status' => 'pendente']);
-        $linha = DB::table('expedicao_p4204_ausencias')->where('id', $id)->first();
+        $linha = DB::table('expedicao_p4204_ausencias')->where('company_uuid', $this->company)->where('id', $id)->first();
 
         return ['status' => 201, 'data' => $this->ausenciaOut($linha)];
     }

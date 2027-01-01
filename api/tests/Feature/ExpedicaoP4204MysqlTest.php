@@ -5,6 +5,11 @@ namespace Tests\Feature;
 use App\Http\Controllers\Expedicao\P4204\TurnosController;
 use App\Models\Expedicao\P4204\Auditoria;
 use App\Support\Expedicao\P4204\AutenticacaoInterna;
+use App\Support\Expedicao\P4204\Idempotencia;
+use Fleetbase\Models\User;
+use Fleetbase\Support\Auth;
+use Illuminate\Http\Request;
+use Laravel\Sanctum\PersonalAccessToken;
 use Fleetbase\Http\Middleware\EnsureFleetbaseConfigured;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Artisan;
@@ -193,6 +198,7 @@ class ExpedicaoP4204MysqlTest extends TestCase
         $this->assertSame('upcoming', $t['state']);
         $this->assertSame(1, $t['versao']);
         $uuid = $t['id'];
+        $this->assertSame('console', DB::table('expedicao_p4204_turnos')->where('company_uuid', self::A)->where('uuid', $uuid)->value('criado_por_tipo'));
 
         // replay mesma chave/corpo -> mesma resposta + Idempotency-Replayed
         $r2 = $this->chamar(self::A, 'POST', '/expedicao/turnos', $corpo, 'idem-turno-0001');
@@ -329,6 +335,7 @@ class ExpedicaoP4204MysqlTest extends TestCase
         // jornada aberta e fechada; intervalo aberto/encerrado; sobreposição e aberto único
         $j1 = $this->chamar(self::A, 'POST', '/expedicao/turnos/jornadas', ['motorista_id' => self::MOT_A, 'inicio_em' => '2027-03-01T10:00:00Z'], 'idem-jor-0001');
         $j1->assertStatus(201);
+        $this->assertSame('console', DB::table('expedicao_p4204_jornadas')->where('company_uuid', self::A)->where('uuid', $j1->json('data.id'))->value('criado_por_tipo'));
         $this->assertSame('aberta', $j1->json('data.situacao'));
         $aberta = $this->chamar(self::A, 'POST', '/expedicao/turnos/jornadas', ['motorista_id' => self::MOT_A, 'inicio_em' => '2027-03-01T11:00:00Z'], 'idem-jor-0002');
         $aberta->assertStatus(409);
@@ -344,6 +351,7 @@ class ExpedicaoP4204MysqlTest extends TestCase
 
         $i1 = $this->chamar(self::A, 'POST', '/expedicao/turnos/intervalos', ['motorista_id' => self::MOT_A, 'inicio_em' => '2027-03-01T10:30:00Z', 'fim_em' => '2027-03-01T10:45:00Z', 'duracao_prevista_min' => 15], 'idem-int-0001');
         $i1->assertStatus(201);
+        $this->assertSame('console', DB::table('expedicao_p4204_intervalos')->where('company_uuid', self::A)->where('uuid', $i1->json('data.id'))->value('criado_por_tipo'));
         $this->assertSame('encerrado', $i1->json('data.situacao'));
         $i2 = $this->chamar(self::A, 'POST', '/expedicao/turnos/intervalos', ['motorista_id' => self::MOT_A, 'inicio_em' => '2027-03-01T11:30:00Z'], 'idem-int-0002');
         $i2->assertStatus(201);
@@ -374,6 +382,7 @@ class ExpedicaoP4204MysqlTest extends TestCase
         $aus->assertStatus(201);
         $ausId = $aus->json('data.id');
         $this->assertSame('pendente', $aus->json('data.status'));
+        $this->assertSame('console', $aus->json('data.criado_por_tipo'));
         $sobre = $this->chamar(self::A, 'POST', '/expedicao/turnos/ausencias', ['motorista_id' => self::MOT_A, 'de' => '2027-04-03', 'ate' => '2027-04-05'], 'idem-aus-0002');
         $sobre->assertStatus(409);
         $this->assertSame('ausencia_sobreposta', $sobre->json('codigo'));
@@ -430,4 +439,254 @@ class ExpedicaoP4204MysqlTest extends TestCase
             $this->assertStringContainsString('45000', $e->getMessage());
         }
     }
+    public function test_b3_idempotencia_expiracao_5xx_rota_diferente_transicoes_recusas_filtros_cursor(): void
+    {
+        // ---- §4.5: replay de DELETE 204 sem corpo/Content-Type, sem reexecutar/auditar
+        $i = $this->chamar(self::A, 'POST', '/expedicao/turnos/intervalos', ['motorista_id' => self::MOT_A, 'inicio_em' => '2027-05-01T10:00:00Z'], 'idem-b3-int-01');
+        $i->assertStatus(201);
+        $intId = $i->json('data.id');
+        $del = $this->chamar(self::A, 'DELETE', '/expedicao/turnos/intervalos/'.$intId, null, 'idem-b3-del-01');
+        $del->assertStatus(204);
+        $this->assertSame('', $del->getContent());
+        $audCancel = DB::table('expedicao_p4204_auditoria')->where('company_uuid', self::A)->where('acao', 'intervalo.cancelado')->count();
+        $replay = $this->chamar(self::A, 'DELETE', '/expedicao/turnos/intervalos/'.$intId, null, 'idem-b3-del-01');
+        $replay->assertStatus(204);
+        $this->assertSame('true', $replay->headers->get('Idempotency-Replayed'));
+        $this->assertSame('', $replay->getContent());
+        $this->assertStringNotContainsString('application/json', (string) $replay->headers->get('Content-Type'), 'replay 204 não deve levar Content-Type JSON');
+        $this->assertSame($audCancel, DB::table('expedicao_p4204_auditoria')->where('company_uuid', self::A)->where('acao', 'intervalo.cancelado')->count());
+
+        // chave concluída expirada -> tratada como nova (reexecuta -> 409 intervalo_encerrado, sem replay)
+        DB::table('expedicao_p4204_idempotencia')->where('company_uuid', self::A)->where('key_hash', hash('sha256', 'idem-b3-del-01'))
+            ->update(['expira_em' => gmdate('Y-m-d H:i:s', time() - 60)]);
+        $exp = $this->chamar(self::A, 'DELETE', '/expedicao/turnos/intervalos/'.$intId, null, 'idem-b3-del-01');
+        $exp->assertStatus(409);
+        $this->assertSame('intervalo_encerrado', $exp->json('codigo'));
+        $this->assertNull($exp->headers->get('Idempotency-Replayed'));
+
+        // 5xx/erro libera a chave (Idempotencia::liberar) e o retry com a mesma chave é aceito
+        $res = Idempotencia::reservar(self::A, 'POST', '/v1/expedicao/turnos', '{"x":1}', 'idem-b3-5xx-01');
+        $this->assertFalse($res['replay']);
+        Idempotencia::liberar(self::A, $res['id']);
+        $res2 = Idempotencia::reservar(self::A, 'POST', '/v1/expedicao/turnos', '{"x":1}', 'idem-b3-5xx-01');
+        $this->assertFalse($res2['replay']);
+        Idempotencia::liberar(self::A, $res2['id']);
+
+        // mesma chave + MESMO corpo em rota diferente -> 409 idempotency_conflito
+        $corpo = $this->turnoBody('2027-05-02T12:00:00Z', '2027-05-02T20:00:00Z', ['notas' => 'PII_MARKER-idem']);
+        $this->chamar(self::A, 'POST', '/expedicao/turnos', $corpo, 'idem-b3-rota-01')->assertStatus(201);
+        $outraRota = $this->chamar(self::A, 'POST', '/expedicao/turnos/jornadas', $corpo, 'idem-b3-rota-01');
+        $outraRota->assertStatus(409);
+        $this->assertSame('idempotency_conflito', $outraRota->json('codigo'));
+        $this->assertStringNotContainsString('idem-b3-rota-01', $outraRota->getContent());
+        $this->assertStringNotContainsString('PII_MARKER', $outraRota->getContent());
+
+        // erro de validação com PII_MARKER não ecoa valor/corpo na resposta
+        $eco = $this->chamar(self::A, 'POST', '/expedicao/turnos', ['motorista_id' => self::MOT_A, 'inicio_em' => 'PII_MARKER-inicio', 'fim_em' => '2027-05-02T20:00:00Z'], 'idem-b3-eco-01');
+        $eco->assertStatus(422);
+        $this->assertStringNotContainsString('PII_MARKER', $eco->getContent());
+
+        // ---- transições restantes: agendado -> em_andamento -> concluido; publicar em terminal -> 409
+        $t = $this->chamar(self::A, 'POST', '/expedicao/turnos', $this->turnoBody('2027-05-03T12:00:00Z', '2027-05-03T20:00:00Z'), 'idem-b3-tr-01');
+        $t->assertStatus(201);
+        $tid = $t->json('data.id');
+        $em = $this->chamar(self::A, 'PATCH', '/expedicao/turnos/'.$tid, ['versao' => 1, 'status' => 'em_andamento'], 'idem-b3-tr-02');
+        $em->assertOk();
+        $this->assertSame('em_andamento', $em->json('data.status'));
+        $this->assertSame('on_shift', $em->json('data.state'));
+        $this->assertSame(2, $em->json('data.versao'));
+        $conv = $this->chamar(self::A, 'PATCH', '/expedicao/turnos/'.$tid, ['versao' => 2, 'status' => 'concluido'], 'idem-b3-tr-03');
+        $conv->assertOk();
+        $this->assertSame('concluido', $conv->json('data.status'));
+        $this->assertSame('done', $conv->json('data.state'));
+        $pubTerm = $this->chamar(self::A, 'POST', '/expedicao/turnos/'.$tid.'/publicar', null, 'idem-b3-tr-04');
+        $pubTerm->assertStatus(409);
+        $this->assertSame('transicao_invalida', $pubTerm->json('codigo'));
+        $t2 = $this->chamar(self::A, 'POST', '/expedicao/turnos', $this->turnoBody('2027-05-04T12:00:00Z', '2027-05-04T20:00:00Z'), 'idem-b3-tr-05');
+        $t2->assertStatus(201);
+        $this->chamar(self::A, 'POST', '/expedicao/turnos/'.$t2->json('data.id').'/cancelar', null, 'idem-b3-tr-06')->assertOk();
+        $pubCanc = $this->chamar(self::A, 'POST', '/expedicao/turnos/'.$t2->json('data.id').'/publicar', null, 'idem-b3-tr-07');
+        $pubCanc->assertStatus(409);
+        $this->assertSame('transicao_invalida', $pubCanc->json('codigo'));
+
+        // ---- recusar disponibilidade (pedido pendente) e aprovar na sequência
+        $semanal = [];
+        for ($d = 1; $d <= 7; $d++) {
+            $semanal[] = ['day' => $d, 'available' => $d <= 5, 'from' => $d <= 5 ? '08:00' : null, 'to' => $d <= 5 ? '17:00' : null];
+        }
+        $this->chamar(self::A, 'PUT', '/expedicao/turnos/disponibilidade/'.self::MOT_A, ['semanal' => $semanal], 'idem-b3-disp-01')->assertOk();
+        $pedido = ['status' => 'pendente', 'dias' => $semanal, 'enviado_em' => '2027-05-05T12:00:00Z', 'revisado_em' => null, 'motivo_recusa' => null];
+        DB::table('expedicao_p4204_disponibilidade')->where('company_uuid', self::A)->where('motorista_uuid', self::MOT_A)->update([
+            'pedido' => json_encode($pedido, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'pedido_status' => 'pendente', 'pedido_enviado_em' => '2027-05-05 12:00:00', 'pedido_revisado_em' => null, 'pedido_motivo_recusa' => null,
+        ]);
+        $rec = $this->chamar(self::A, 'POST', '/expedicao/turnos/disponibilidade/'.self::MOT_A.'/recusar', ['motivo' => 'PII_MARKER-recusa'], 'idem-b3-disp-02');
+        $rec->assertOk();
+        $this->assertSame('recusado', $rec->json('data.pedido.status'));
+        $this->assertSame('PII_MARKER-recusa', $rec->json('data.pedido.motivo_recusa'));
+        $rec2 = $this->chamar(self::A, 'POST', '/expedicao/turnos/disponibilidade/'.self::MOT_A.'/recusar', null, 'idem-b3-disp-03');
+        $rec2->assertStatus(409);
+        $this->assertSame('sem_pedido_pendente', $rec2->json('codigo'));
+        DB::table('expedicao_p4204_disponibilidade')->where('company_uuid', self::A)->where('motorista_uuid', self::MOT_A)->update([
+            'pedido' => json_encode($pedido, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'pedido_status' => 'pendente', 'pedido_enviado_em' => '2027-05-05 12:00:00', 'pedido_revisado_em' => null, 'pedido_motivo_recusa' => null,
+        ]);
+        $apr = $this->chamar(self::A, 'POST', '/expedicao/turnos/disponibilidade/'.self::MOT_A.'/aprovar', null, 'idem-b3-disp-04');
+        $apr->assertOk();
+        $this->assertNull($apr->json('data.pedido'));
+
+        // ---- recusar e cancelar afastamento; criado_por_tipo console; motivo fora da auditoria
+        $aus1 = $this->chamar(self::A, 'POST', '/expedicao/turnos/ausencias', ['motorista_id' => self::MOT_A, 'de' => '2027-06-01', 'ate' => '2027-06-02'], 'idem-b3-aus-01');
+        $aus1->assertStatus(201);
+        $this->assertSame('console', $aus1->json('data.criado_por_tipo'));
+        $aus2 = $this->chamar(self::A, 'POST', '/expedicao/turnos/ausencias', ['motorista_id' => self::MOT_A, 'de' => '2027-06-03', 'ate' => '2027-06-04'], 'idem-b3-aus-02');
+        $aus2->assertStatus(201);
+        $recAus = $this->chamar(self::A, 'POST', '/expedicao/turnos/ausencias/'.$aus1->json('data.id').'/recusar', ['motivo' => 'PII_MARKER-recusa-aus'], 'idem-b3-aus-03');
+        $recAus->assertOk();
+        $this->assertSame('recusado', $recAus->json('data.status'));
+        $this->assertSame('PII_MARKER-recusa-aus', $recAus->json('data.motivo_recusa'));
+        $delAus = $this->chamar(self::A, 'DELETE', '/expedicao/turnos/ausencias/'.$aus2->json('data.id'), null, 'idem-b3-aus-04');
+        $delAus->assertStatus(204);
+        $this->assertSame('cancelado', DB::table('expedicao_p4204_ausencias')->where('company_uuid', self::A)->where('uuid', $aus2->json('data.id'))->value('status'));
+
+        // ---- filtros e paginação/cursor (2 turnos agendados na janela: 05-02 e 05-05)
+        $this->chamar(self::A, 'POST', '/expedicao/turnos', $this->turnoBody('2027-05-05T12:00:00Z', '2027-05-05T20:00:00Z'), 'idem-b3-filtro-01')->assertStatus(201);
+        $l1 = $this->chamar(self::A, 'GET', '/expedicao/turnos?de=2027-05-01&ate=2027-05-10&status=agendado&limite=1');
+        $l1->assertOk();
+        $this->assertTrue($l1->json('meta.tem_mais'));
+        $this->assertNotNull($l1->json('meta.cursor'));
+        $this->assertCount(1, $l1->json('data'));
+        $c = $l1->json('meta.cursor');
+        $l2 = $this->chamar(self::A, 'GET', '/expedicao/turnos?de=2027-05-01&ate=2027-05-10&status=agendado&limite=1&cursor='.rawurlencode((string) $c));
+        $l2->assertOk();
+        $this->assertCount(1, $l2->json('data'));
+        $this->assertNotSame($l1->json('data.0.id'), $l2->json('data.0.id'));
+        $badFiltro = $this->chamar(self::A, 'GET', '/expedicao/turnos?status=invalido');
+        $badFiltro->assertStatus(422);
+        $this->assertSame('filtro_invalido', $badFiltro->json('codigo'));
+        $badCursor = $this->chamar(self::A, 'GET', '/expedicao/turnos?cursor=abc');
+        $badCursor->assertStatus(422);
+        $this->assertSame('cursor_invalido', $badCursor->json('codigo'));
+        $audF = $this->chamar(self::A, 'GET', '/expedicao/turnos/auditoria?acao=turno.criado&recurso=turno&limite=1');
+        $audF->assertOk();
+        $this->assertCount(1, $audF->json('data'));
+        $this->assertSame('turno.criado', $audF->json('data.0.acao'));
+        $audVazio = $this->chamar(self::A, 'GET', '/expedicao/turnos/auditoria?acao=inexistente');
+        $audVazio->assertOk();
+        $this->assertSame([], $audVazio->json('data'));
+
+        // PII_MARKER (motivo/motivo_recusa/notas/titulo) nunca em auditoria
+        $this->assertStringNotContainsString('PII_MARKER', (string) json_encode(DB::table('expedicao_p4204_auditoria')->get(), JSON_UNESCAPED_UNICODE));
+    }
+
+    public function test_b3_auth_rbac_e_503_sem_segredo_ou_cache(): void
+    {
+        // sem company na sessão -> 403 sem_organizacao (antes de flag/HMAC)
+        $semEmpresa = $this->withSession(['api_credential' => 'cred-x'])
+            ->call('GET', '/__p4204/expedicao/turnos', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+        $semEmpresa->assertStatus(403);
+        $this->assertSame('sem_organizacao', $semEmpresa->json('codigo'));
+
+        // PAT pessoal no grupo de console -> 403 credencial_nao_permitida
+        $user = new User();
+        $user->forceFill(['uuid' => '0a000000-0000-4000-8000-0000000000f1', 'type' => 'driver', 'status' => 'active', 'company_uuid' => self::A, 'deleted_at' => null]);
+        $pat = new PersonalAccessToken(['name' => 'synthetic-token', 'abilities' => []]);
+        $pat->setRelation('tokenable', $user);
+        $reqPat = Request::create('/__p4204/expedicao/turnos', 'GET');
+        Auth::markPersonalAccessToken($reqPat, $pat);
+        $this->app['session']->put(['company' => self::A, 'api_credential' => 'cred-'.self::A]);
+        $controller = $this->app->make(TurnosController::class);
+        $respPat = $controller->listarTurnos($reqPat);
+        $this->assertSame(403, $respPat->getStatusCode());
+        $this->assertSame('credencial_nao_permitida', (json_decode((string) $respPat->getContent(), true) ?: [])['codigo'] ?? null);
+
+        // flag on sem segredo HMAC -> 503 indisponivel fail-closed
+        config(['expedicao_p4204.bff.secret' => '', 'expedicao_p4204.bff.secret_previous' => '']);
+        $semSegredo = $this->chamar(self::A, 'GET', '/expedicao/turnos', null, null, self::ATOR, str_repeat('z', 40));
+        $semSegredo->assertStatus(503);
+        $this->assertSame(['error' => 'Serviço indisponível.', 'codigo' => 'indisponivel'], $semSegredo->json());
+
+        // cache compartilhado indisponível -> 503 fail-closed (não cai em memória)
+        config(['expedicao_p4204.bff.secret' => self::SEGREDO, 'cache.default' => 'null']);
+        $semCache = $this->chamar(self::A, 'GET', '/expedicao/turnos');
+        $semCache->assertStatus(503);
+        $this->assertSame('indisponivel', $semCache->json('codigo'));
+    }
+
+    public function test_b3_isolamento_a_b_ampliado_intervalos_jornadas_disponibilidade_ausencias_horas(): void
+    {
+        $this->flag(self::B, true);
+        // cria registros em A
+        $turno = $this->chamar(self::A, 'POST', '/expedicao/turnos', $this->turnoBody('2027-07-01T10:00:00Z', '2027-07-01T18:00:00Z'), 'idem-iso-t-01');
+        $turno->assertStatus(201);
+        $jorn = $this->chamar(self::A, 'POST', '/expedicao/turnos/jornadas', ['motorista_id' => self::MOT_A, 'inicio_em' => '2027-07-01T10:00:00Z'], 'idem-iso-j-01');
+        $jorn->assertStatus(201);
+        $inter = $this->chamar(self::A, 'POST', '/expedicao/turnos/intervalos', ['motorista_id' => self::MOT_A, 'inicio_em' => '2027-07-01T11:00:00Z'], 'idem-iso-i-01');
+        $inter->assertStatus(201);
+        $aus = $this->chamar(self::A, 'POST', '/expedicao/turnos/ausencias', ['motorista_id' => self::MOT_A, 'de' => '2027-07-10', 'ate' => '2027-07-11'], 'idem-iso-a-01');
+        $aus->assertStatus(201);
+        $semanal = [];
+        for ($d = 1; $d <= 7; $d++) {
+            $semanal[] = ['day' => $d, 'available' => false, 'from' => null, 'to' => null];
+        }
+        $this->chamar(self::A, 'PUT', '/expedicao/turnos/disponibilidade/'.self::MOT_A, ['semanal' => $semanal], 'idem-iso-d-01')->assertOk();
+
+        // B não vê listas/agregado de A
+        foreach (['/expedicao/turnos/intervalos?de=2027-07-01&ate=2027-07-02', '/expedicao/turnos/jornadas?de=2027-07-01&ate=2027-07-02', '/expedicao/turnos/ausencias', '/expedicao/turnos/disponibilidade', '/expedicao/turnos/horas?de=2027-07-01&ate=2027-07-02', '/expedicao/turnos/auditoria'] as $uri) {
+            $r = $this->chamar(self::B, 'GET', $uri);
+            $r->assertOk();
+            $this->assertSame([], $r->json('data'), $uri);
+        }
+        $horasB = $this->chamar(self::B, 'GET', '/expedicao/turnos/horas?de=2027-07-01&ate=2027-07-02&limite=1');
+        $horasB->assertOk();
+        $this->assertFalse($horasB->json('meta.tem_mais'));
+        $this->assertNull($horasB->json('meta.cursor'));
+
+        // B em ids de A: 404 uniforme comparado a inexistente
+        $inexist = '00000000-0000-4000-8000-00000000dead';
+        $pares = [
+            ['GET', '/expedicao/turnos/', $turno->json('data.id')],
+            ['PATCH', '/expedicao/turnos/', $turno->json('data.id')],
+            ['POST', '/expedicao/turnos/', $turno->json('data.id').'/publicar'],
+            ['POST', '/expedicao/turnos/', $turno->json('data.id').'/cancelar'],
+            ['PATCH', '/expedicao/turnos/jornadas/', $jorn->json('data.id')],
+            ['PATCH', '/expedicao/turnos/intervalos/', $inter->json('data.id')],
+            ['DELETE', '/expedicao/turnos/intervalos/', $inter->json('data.id')],
+            ['POST', '/expedicao/turnos/ausencias/', $aus->json('data.id').'/aprovar'],
+            ['POST', '/expedicao/turnos/ausencias/', $aus->json('data.id').'/recusar'],
+            ['DELETE', '/expedicao/turnos/ausencias/', $aus->json('data.id')],
+        ];
+        foreach ($pares as [$metodo, $prefixo, $sufixo]) {
+            $body = $metodo === 'PATCH' && str_contains($prefixo, '/turnos/') && !str_contains($prefixo, 'jornadas') && !str_contains($prefixo, 'intervalos') ? ['versao' => 1, 'titulo' => 'x'] : ($metodo === 'PATCH' ? ['fim_em' => '2027-07-01T12:00:00Z'] : null);
+            $idem = 'idem-iso-b-'.substr(hash('sha256', $metodo.$prefixo.$sufixo), 0, 12);
+            $rA = $this->chamar(self::B, $metodo, $prefixo.$sufixo, $body, $idem);
+            $rN = $this->chamar(self::B, $metodo, $prefixo.$inexist, $body, $idem.'n');
+            if ($rA->getStatusCode() === 409 || $rA->getStatusCode() === 422) {
+                // recurso não resolvido na B nunca deve expor existência: compara com inexistente
+                $this->assertSame($rN->getStatusCode(), $rA->getStatusCode(), $metodo.' '.$prefixo);
+                $this->assertSame($rN->getContent(), $rA->getContent(), $metodo.' '.$prefixo);
+            } else {
+                $rA->assertStatus(404);
+                $this->assertSame('nao_encontrado', $rA->json('codigo'));
+                $this->assertSame($rN->getContent(), $rA->getContent(), $metodo.' '.$prefixo);
+            }
+        }
+
+        // B PUT disponibilidade em motorista de A -> 404 uniforme (igual a inexistente)
+        $putB = $this->chamar(self::B, 'PUT', '/expedicao/turnos/disponibilidade/'.self::MOT_A, ['semanal' => $semanal], 'idem-iso-b-put-01');
+        $putN = $this->chamar(self::B, 'PUT', '/expedicao/turnos/disponibilidade/'.$inexist, ['semanal' => $semanal], 'idem-iso-b-put-02');
+        $putB->assertStatus(404);
+        $this->assertSame($putN->getContent(), $putB->getContent());
+        // B POST ausências com motorista de A -> 404 uniforme (igual a inexistente)
+        $ausB = $this->chamar(self::B, 'POST', '/expedicao/turnos/ausencias', ['motorista_id' => self::MOT_A, 'de' => '2027-07-20', 'ate' => '2027-07-21'], 'idem-iso-b-aus-01');
+        $ausN = $this->chamar(self::B, 'POST', '/expedicao/turnos/ausencias', ['motorista_id' => $inexist, 'de' => '2027-07-20', 'ate' => '2027-07-21'], 'idem-iso-b-aus-02');
+        $ausB->assertStatus(404);
+        $this->assertSame($ausN->getContent(), $ausB->getContent());
+        // B aprovar/recusar disponibilidade de A/MOT_A e inexistente -> mesmo 409 (sem oráculo)
+        $apB = $this->chamar(self::B, 'POST', '/expedicao/turnos/disponibilidade/'.self::MOT_A.'/aprovar', null, 'idem-iso-b-ap-01');
+        $apN = $this->chamar(self::B, 'POST', '/expedicao/turnos/disponibilidade/'.$inexist.'/aprovar', null, 'idem-iso-b-ap-02');
+        $apB->assertStatus(409);
+        $this->assertSame($apN->getContent(), $apB->getContent());
+    }
+
 }

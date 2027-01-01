@@ -173,6 +173,41 @@ class P4204ContratoTest extends TestCase
         }
     }
 
+    public function test_canonical_query_percent_encoded_skew_expirado_e_corpo_adulterado(): void
+    {
+        $qs = 'status=agendado%2Cem_andamento&cursor=a%2Bb%3Ac~d%20e';
+        $req = Request::create('/v1/expedicao/turnos?'.$qs, 'GET');
+        $target = AutenticacaoInterna::requestTarget($req);
+        $this->assertSame('/v1/expedicao/turnos?'.$qs, $target, 'request-target cru preserva percent-encoding');
+        $ator = 'usuario:0a000000-0000-4000-8000-0000000000a1';
+        $canon = AutenticacaoInterna::canonical('GET', $target, '', 1700000000, 'nonce-sintetico-0001', $ator);
+        $this->assertStringContainsString("\n".$qs."\n", $canon);
+        $parsed = Entrada::query($req, ['status', 'cursor']);
+        $this->assertSame('agendado,em_andamento', $parsed['status']);
+        $this->assertSame('a+b:c~d e', $parsed['cursor']);
+
+        $agora = time();
+        $assinar = static function (string $metodo, string $alvo, string $corpo, int $t, string $ator): array {
+            $nonce = 'nonce-sintetico-'.substr(hash('sha256', $metodo.$alvo.$t.$corpo), 0, 10);
+            return [
+                'HTTP_X_EXPEDICAO_P4204' => AutenticacaoInterna::headerValue(str_repeat('a', 40), $metodo, $alvo, $corpo, $t, $ator, $nonce),
+                'HTTP_X_EXPEDICAO_P4204_ATOR' => $ator,
+            ];
+        };
+        $alvo = '/v1/expedicao/turnos';
+
+        // skew expirado (> 60 s) -> 401 uniforme
+        $rSkew = Request::create($alvo, 'GET', [], [], [], $assinar('GET', $alvo, '', $agora - 61, $ator));
+        $eSkew = $this->esperarErro(fn () => AutenticacaoInterna::verificar($rSkew));
+        $this->assertSame([401, 'nao_autorizado'], [$eSkew->status, $eSkew->codigo]);
+
+        // corpo adulterado depois de assinado -> 401 uniforme
+        $hdr = $assinar('POST', $alvo, '{"a":2}', $agora, $ator);
+        $rAdul = Request::create($alvo, 'POST', [], [], [], $hdr + ['CONTENT_TYPE' => 'application/json'], '{"a":1}');
+        $eAdul = $this->esperarErro(fn () => AutenticacaoInterna::verificar($rAdul));
+        $this->assertSame([401, 'nao_autorizado'], [$eAdul->status, $eAdul->codigo]);
+    }
+
     private function esperarErro(callable $fn): Erro
     {
         try {

@@ -355,9 +355,14 @@ class TurnosController extends Controller
                 $caminho = '/'.ltrim($r->path(), '/');
                 $res = Idempotencia::reservar($company, $r->method(), $caminho, (string) $r->getContent(), $key);
                 if ($res['replay']) {
-                    $headers = $this->headersBase() + ['Content-Type' => 'application/json', 'Idempotency-Replayed' => 'true'];
+                    $statusReplay = (int) ($res['status'] ?? 200);
+                    $headers = $this->headersBase();
+                    if ($statusReplay !== 204) {
+                        $headers['Content-Type'] = 'application/json';
+                    }
+                    $headers['Idempotency-Replayed'] = 'true';
 
-                    return response((string) ($res['corpo'] ?? ''), (int) ($res['status'] ?? 200), $headers);
+                    return response($statusReplay === 204 ? '' : (string) ($res['corpo'] ?? ''), $statusReplay, $headers);
                 }
                 $idemId = $res['id'];
             }

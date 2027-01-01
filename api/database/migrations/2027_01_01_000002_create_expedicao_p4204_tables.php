@@ -33,7 +33,7 @@ return new class extends Migration {
                 $table->json('alteracao_pendente')->nullable();
                 $table->dateTime('visto_em')->nullable();
                 $table->unsignedInteger('versao')->default(1);
-                $table->string('criado_por_tipo', 20)->default('usuario');
+                $table->string('criado_por_tipo', 20)->default('console');
                 $table->uuid('criado_por_uuid')->nullable();
                 $table->timestamps();
 
@@ -61,7 +61,7 @@ return new class extends Migration {
                     $table->dateTime('cancelado_em')->nullable();
                 }
                 $table->string('origem', 20)->default('console');
-                $table->string('criado_por_tipo', 20)->default('usuario');
+                $table->string('criado_por_tipo', 20)->default('console');
                 $table->uuid('criado_por_uuid')->nullable();
                 $table->timestamps();
                 // Coluna de fechamento (1 aberto por motorista) — gerada no MySQL.
@@ -107,7 +107,7 @@ return new class extends Migration {
                 $table->string('status', 20)->default('pendente');
                 $table->string('motivo', 200)->nullable();
                 $table->string('motivo_recusa', 200)->nullable();
-                $table->string('criado_por_tipo', 20)->default('usuario');
+                $table->string('criado_por_tipo', 20)->default('console');
                 $table->uuid('criado_por_uuid')->nullable();
                 $table->dateTime('revisado_em')->nullable();
                 $table->uuid('revisado_por_uuid')->nullable();
