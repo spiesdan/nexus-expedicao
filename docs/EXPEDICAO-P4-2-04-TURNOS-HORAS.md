@@ -31,7 +31,11 @@ Módulo Turnos/Horas na zona (`spiesdan/nexus-expedicao`): 24 rotas de console
   em toda query/escrita).
 - `api/app/Models/Expedicao/P4204/*`: modelos; `Auditoria` append-only
   (`LogicException` em update/delete) + trigger MySQL `BEFORE UPDATE/DELETE`
-  `SIGNAL SQLSTATE '45000'`.
+  `SIGNAL SQLSTATE '45000'`. Requisito de MySQL para criar a trigger: com
+  binlog ativo, `log_bin_trust_function_creators=1` (concedido ao usuário da
+  app apenas o privilégio `TRIGGER` no schema; staging usa `--skip-log-bin`,
+  como em `compose/staging/docker-compose.yml`, e o CI aplica
+  `SET GLOBAL log_bin_trust_function_creators=1` antes dos testes MySQL).
 - `api/database/migrations/2027_01_01_000002_create_expedicao_p4204_tables.php`:
   `expedicao_p4204_{turnos,jornadas,intervalos,disponibilidade,ausencias,idempotencia,auditoria}`;
   coluna gerada `aberta_chave` (1 aberto por motorista); `pedido_*` = projeção

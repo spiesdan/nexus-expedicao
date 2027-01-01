@@ -159,6 +159,7 @@ jobs:
         image: mysql:8.4-oracle@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
         env:
           MYSQL_ROOT_PASSWORD: root-sintetico-ci
+          MYSQL_ROOT_HOST: '%'
           MYSQL_DATABASE: expedicao
           MYSQL_USER: expedicao
           MYSQL_PASSWORD: expedicao-sintetico-ci
@@ -195,6 +196,11 @@ jobs:
       - name: Instalar dependencias PHP (lockfile)
         working-directory: api
         run: composer install --no-interaction --prefer-dist --no-scripts --no-progress
+
+      - name: Habilita trigger MySQL (log_bin_trust_function_creators=1; espelha staging sem binlog)
+        working-directory: api
+        run: |
+          php -r '$p = new PDO("mysql:host=127.0.0.1;port=3306", "root", "root-sintetico-ci"); $p->exec("SET GLOBAL log_bin_trust_function_creators = 1"); echo "log_bin_trust_function_creators=".$p->query("SELECT @@GLOBAL.log_bin_trust_function_creators")->fetchColumn().PHP_EOL;'
 
       - name: Seed G2 2x + P4.2-09 + P4.2-08 + P4.2-04 em MySQL 8.4 limpo (FK owner_uuid + idempotencia + credenciais + settings/flags + rastreio)
         working-directory: api
