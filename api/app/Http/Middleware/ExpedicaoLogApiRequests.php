@@ -92,6 +92,11 @@ class ExpedicaoLogApiRequests extends BaseLogApiRequests
         if (preg_match('#^int/v1/expedicao(/|$)#i', $caminho) === 1) {
             return true;
         }
+        // P4.2-04/C-07: TODA a superfície de turnos (inclusive GET com query de
+        // filtros/UUIDs) nunca persiste corpo/query/headers/resposta no log.
+        if (preg_match('#^v1/expedicao/turnos(/|$)#i', $caminho) === 1) {
+            return true;
+        }
         $metodo = strtoupper((string) $request->getMethod());
         if (in_array($metodo, ['GET', 'HEAD', 'OPTIONS'], true)) {
             return false;

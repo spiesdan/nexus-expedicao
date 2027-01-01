@@ -94,6 +94,37 @@ export const ROTAS_APP_P4208 = new Set([
   'POST /int/v1/expedicao/rastreio/publico/verificar-pin',
 ]);
 
+// Rotas P4.2-04 (turnos/horas) do próprio app, fora do catálogo G2 v1.16
+// selado do QA. Allowlist ESTREITA e exata (api/routes/expedicao-p4204.php):
+// qualquer outra rota nova do app continua reprovando até existir caso
+// adversarial no catálogo/mapa (adendo QA).
+export const ROTAS_APP_P4204 = new Set([
+  'GET /v1/expedicao/turnos',
+  'POST /v1/expedicao/turnos',
+  'GET /v1/expedicao/turnos/auditoria',
+  'GET /v1/expedicao/turnos/horas',
+  'GET /v1/expedicao/turnos/intervalos',
+  'POST /v1/expedicao/turnos/intervalos',
+  'PATCH /v1/expedicao/turnos/intervalos/:id',
+  'DELETE /v1/expedicao/turnos/intervalos/:id',
+  'GET /v1/expedicao/turnos/jornadas',
+  'POST /v1/expedicao/turnos/jornadas',
+  'PATCH /v1/expedicao/turnos/jornadas/:id',
+  'GET /v1/expedicao/turnos/disponibilidade',
+  'PUT /v1/expedicao/turnos/disponibilidade/:motorista',
+  'POST /v1/expedicao/turnos/disponibilidade/:motorista/aprovar',
+  'POST /v1/expedicao/turnos/disponibilidade/:motorista/recusar',
+  'GET /v1/expedicao/turnos/ausencias',
+  'POST /v1/expedicao/turnos/ausencias',
+  'POST /v1/expedicao/turnos/ausencias/:id/aprovar',
+  'POST /v1/expedicao/turnos/ausencias/:id/recusar',
+  'DELETE /v1/expedicao/turnos/ausencias/:id',
+  'GET /v1/expedicao/turnos/:id',
+  'PATCH /v1/expedicao/turnos/:id',
+  'POST /v1/expedicao/turnos/:id/publicar',
+  'POST /v1/expedicao/turnos/:id/cancelar',
+]);
+
 // Comandos agendados permitidos (o agendamento real é mapeado para a chave de contrato
 // SCHEDULE scheduler:retencao-expurgo; comando novo => reprova até existir caso/mapa).
 const COMANDOS_AGENDADOS_PERMITIDOS = new Set(['expedicao:purge-uploads']);
@@ -430,7 +461,7 @@ function montarManifesto(root, packagesDir, catalogo) {
   const chavesManifesto = new Set(rotas.flatMap((r) => [chave(r), ...(r.cobre?.length ? r.cobre : [])]));
   for (const r of rotasDeclaradasNoApp(root)) {
     const k = normalizarChaveApp(r.metodo, r.padrao);
-    if (ROTAS_APP_G1.has(k) || ROTAS_APP_V017.has(k) || ROTAS_APP_P4209.has(k) || ROTAS_APP_P4208.has(k) || chavesManifesto.has(k)) continue;
+    if (ROTAS_APP_G1.has(k) || ROTAS_APP_V017.has(k) || ROTAS_APP_P4209.has(k) || ROTAS_APP_P4208.has(k) || ROTAS_APP_P4204.has(k) || chavesManifesto.has(k)) continue;
     erros.push(`rota nova do app sem caso adversarial no catálogo/mapa G2: ${k} (${r.arquivo})`);
   }
 
@@ -507,7 +538,7 @@ async function selfTest(root, packagesDir) {
   const rotas = extrairRotasPhp("Route::get('/source', fn () => 1); Route::post('/v1/rota-app-nova', fn () => 2);");
   if (!rotas.some((r) => chave(r) === 'POST /v1/rota-app-nova')) falhas.push('detector de rota nova do app não encontrou POST /v1/rota-app-nova');
   const chavesManifesto = new Set(manifesto.rotas.flatMap((r) => (r.cobre?.length ? r.cobre : [chave(r)])));
-  if (ROTAS_APP_G1.has('POST /v1/rota-app-nova') || ROTAS_APP_V017.has('POST /v1/rota-app-nova') || ROTAS_APP_P4209.has('POST /v1/rota-app-nova') || ROTAS_APP_P4208.has('POST /v1/rota-app-nova') || chavesManifesto.has('POST /v1/rota-app-nova')) {
+  if (ROTAS_APP_G1.has('POST /v1/rota-app-nova') || ROTAS_APP_V017.has('POST /v1/rota-app-nova') || ROTAS_APP_P4209.has('POST /v1/rota-app-nova') || ROTAS_APP_P4208.has('POST /v1/rota-app-nova') || ROTAS_APP_P4204.has('POST /v1/rota-app-nova') || chavesManifesto.has('POST /v1/rota-app-nova')) {
     falhas.push('rota nova do app não reprovaria (está em allowlist/manifesto)');
   }
   // 2b) Allowlist v0.1.7 é estreita: isenta só exchange/tracker exatos; vizinho
@@ -554,6 +585,24 @@ async function selfTest(root, packagesDir) {
   if (ROTAS_APP_P4208.size !== 8 || !ROTAS_APP_P4208.has('GET /v1/expedicao/rastreio/live') || !ROTAS_APP_P4208.has('DELETE /v1/expedicao/rastreio/links/:id') || !ROTAS_APP_P4208.has('POST /int/v1/expedicao/rastreio/publico/verificar-pin')) {
     falhas.push('allowlist P4.2-08 não contém exatamente as 8 rotas do módulo');
   }
+  // 2e) Allowlist P4.2-04 é estreita: só as 24 rotas exatas; vizinho/sufixo/método trocado continua reprovando.
+  const vizinhosP4204 = [
+    'GET /v1/expedicao/turnos/extra',
+    'DELETE /v1/expedicao/turnos/:id',
+    'PUT /v1/expedicao/turnos/:id',
+    'GET /v1/expedicao/turnos/intervalos/:id',
+    'POST /v1/expedicao/turnos/disponibilidade/:motorista',
+    'GET /v1/expedicao/turnos/disponibilidade/:motorista/aprovar',
+    'PATCH /v1/expedicao/turnos/ausencias/:id',
+    'GET /v1/expedicao/turnos/:id/publicar',
+    'GET /v1/expedicao/turnos-extra',
+  ];
+  for (const v of vizinhosP4204) {
+    if (ROTAS_APP_P4204.has(v)) falhas.push(`allowlist P4.2-04 não é estreita: ${v}`);
+  }
+  if (ROTAS_APP_P4204.size !== 24 || !ROTAS_APP_P4204.has('GET /v1/expedicao/turnos/horas') || !ROTAS_APP_P4204.has('POST /v1/expedicao/turnos/:id/cancelar') || !ROTAS_APP_P4204.has('PUT /v1/expedicao/turnos/disponibilidade/:motorista')) {
+    falhas.push('allowlist P4.2-04 não contém exatamente as 24 rotas do módulo');
+  }
   // 3) Comando agendado novo fora da allowlist => reprova.
   if (COMANDOS_AGENDADOS_PERMITIDOS.has('expedicao:comando-novo')) falhas.push('comando agendado novo não reprovaria');
 
@@ -565,7 +614,7 @@ async function selfTest(root, packagesDir) {
     console.error('SELF-TEST g2-rota-caso (zona) FALHOU:\n - ' + falhas.join('\n - '));
     return 1;
   }
-  console.log('SELF-TEST g2-rota-caso (zona) OK: mutações reprovadas (rota nova sem caso no validador; rota nova do app fora das allowlists G1/v0.1.7/P4.2-09/P4.2-08; vizinho fora da allowlist estreita; comando agendado novo).');
+  console.log('SELF-TEST g2-rota-caso (zona) OK: mutações reprovadas (rota nova sem caso no validador; rota nova do app fora das allowlists G1/v0.1.7/P4.2-09/P4.2-08/P4.2-04; vizinho fora da allowlist estreita; comando agendado novo).');
   return 0;
 }
 
