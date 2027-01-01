@@ -85,10 +85,12 @@ final class RastreioPublico
      */
     public function verificarPin(array $corpo): array
     {
-        $dados = $this->validarCorpo($corpo, ['numero', 'token', 'pin', 'ip_hash'], ['numero', 'token', 'pin']);
+        // C-03: PIN ausente/malformado não é 422; com token de link que exige
+        // PIN cai no mesmo 404 uniforme (não distingue link com PIN).
+        $dados = $this->validarCorpo($corpo, ['numero', 'token', 'pin', 'ip_hash'], ['numero', 'token']);
         $numero = $dados['numero'];
         $token = $dados['token'];
-        $pin = $dados['pin'];
+        $pin = $dados['pin'] ?? null;
         $ipHash = $dados['ip_hash'] ?? null;
         $this->tempoUniforme();
 
@@ -159,12 +161,8 @@ final class RastreioPublico
         if (isset($corpo['token']) && (!is_string($corpo['token']) || strlen(trim($corpo['token'])) < 8 || strlen(trim($corpo['token'])) > 200 || preg_match('/^[A-Za-z0-9._~-]+$/', trim($corpo['token'])) !== 1)) {
             $erros['token'] = 'Token inválido.';
         }
-        if (array_key_exists('pin', $corpo) && !is_string($corpo['pin'])) {
-            $erros['pin'] = 'PIN inválido.';
-        }
-        if (array_key_exists('comprovante_pin', $corpo) && (!is_string($corpo['comprovante_pin']) || strlen($corpo['comprovante_pin']) < 16 || strlen($corpo['comprovante_pin']) > 200)) {
-            $erros['comprovante_pin'] = 'Comprovante inválido.';
-        }
+        // C-03: pin/comprovante_pin malformados não geram 422; são tratados como
+        // PIN/comprovante inválido e, em link que exige PIN, respondem 404 uniforme.
         if (array_key_exists('ip_hash', $corpo) && $corpo['ip_hash'] !== null && (!is_string($corpo['ip_hash']) || preg_match('/^[0-9a-f]{16,64}$/i', $corpo['ip_hash']) !== 1)) {
             $erros['ip_hash'] = 'Hash de IP inválido.';
         }
@@ -304,8 +302,12 @@ final class RastreioPublico
         $branding = is_array($options['branding'] ?? null) ? $options['branding'] : [];
         $nome = $branding['nome'] ?? ($empresa->name ?? null);
         $nome = is_string($nome) && trim($nome) !== '' ? mb_substr(trim($nome), 0, 80) : 'Nexus';
+        // C-05: logo same-origin/relativa ou host em allowlist explícita; nunca
+        // imagem de terceiro arbitrário (vaza IP/Referer do titular = L8).
+        $origem = (string) config('expedicao_p4208.origem_publica', '');
+        $hostsLogo = (array) config('expedicao_p4208.marca.logo_hosts', []);
         $logo = $branding['logo_url'] ?? null;
-        $logo = is_string($logo) && RastreioUtil::urlLogoValida($logo) ? $logo : null;
+        $logo = is_string($logo) && RastreioUtil::logoUrlPermitida($logo, $origem, $hostsLogo) ? trim($logo) : null;
         $cor = $branding['cor_primaria'] ?? null;
         $cor = is_string($cor) && preg_match('/^#[0-9A-Fa-f]{6}$/', $cor) === 1 ? $cor : null;
         $rodape = $branding['rodape_legal'] ?? null;
@@ -313,7 +315,11 @@ final class RastreioPublico
             $controlador = trim((string) config('expedicao.legal.controller_name', ''));
             $rodape = $controlador !== '' ? 'Controlador: '.$controlador : 'Expedição Nexus';
         }
-        $rodape = mb_substr(trim($rodape), 0, 300);
+        // C-05: rodape_legal é literal sem HTML/markup.
+        $rodape = RastreioUtil::textoLiteral($rodape, 300);
+        if ($rodape === '') {
+            $rodape = 'Expedição Nexus';
+        }
         if (stripos($rodape, 'fleetbase') !== false || stripos($nome, 'fleetbase') !== false) {
             $rodape = str_ireplace('fleetbase', 'Nexus', $rodape);
             $nome = str_ireplace('fleetbase', 'Nexus', $nome);

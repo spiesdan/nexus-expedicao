@@ -1,8 +1,9 @@
 <?php
 
 // Adicionado pela Expedição Nexus em 2026-12-31 (P4.2-08 — rastreio/portal).
-// Rate limit em cache compartilhado (fail-closed 503). Chaves sempre com hash
-// de credencial/IP; nunca token/PIN/IP em claro.
+// Rate limit em cache compartilhado (fail-closed 503). C-04: chaves de bucket
+// por HMAC-SHA256 com segredo do servidor (nunca sha256 puro de número/IP
+// previsível e nunca token/PIN/IP em claro). Sem segredo => 503 fail-closed.
 
 namespace App\Support\Expedicao\P4208;
 
@@ -24,7 +25,7 @@ final class LimitesRastreio
             if (!is_string($valor) || $valor === '') {
                 continue;
             }
-            $mapa[$tipo.':'.CacheCompartilhado::hashCurto($valor, 32)] = (int) ($rate[$tipo] ?? 0);
+            $mapa[$tipo.':'.self::chave($tipo, $valor)] = (int) ($rate[$tipo] ?? 0);
         }
         foreach ($mapa as $chave => $maximo) {
             if ($maximo <= 0) {
@@ -38,15 +39,15 @@ final class LimitesRastreio
     {
         $min = max(1, (int) config('expedicao_p4208.link.pin_tentativas_max', 10));
         $janela = max(1, (int) config('expedicao_p4208.link.pin_tentativas_janela_s', 900));
-        self::consumir('publico:pin:'.CacheCompartilhado::hashCurto($linkUuid, 32), $min, $janela);
+        self::consumir('publico:pin:'.self::chave('pin', $linkUuid), $min, $janela);
     }
 
     public static function console(string $tipo, string $company, ?string $credencial): void
     {
         $rate = (array) config('expedicao_p4208.rate.console', []);
         $janela = max(1, (int) ($rate['window'] ?? 60));
-        $credHash = CacheCompartilhado::hashCurto($credencial ?? 'sem-credencial', 32);
-        $orgHash = CacheCompartilhado::hashCurto($company, 32);
+        $credHash = self::chave('console:cred', $credencial ?? 'sem-credencial');
+        $orgHash = self::chave('console:org', $company);
         $baldes = match ($tipo) {
             'leitura'   => [
                 ['console:leitura:cred:'.$credHash, (int) ($rate['leitura_por_chave'] ?? 240), $janela],
@@ -66,6 +67,32 @@ final class LimitesRastreio
                 self::consumir($chave, $maximo, $jan);
             }
         }
+    }
+
+    /**
+     * C-04: identificador opaco de bucket (HMAC-SHA256 truncado em 32 hex).
+     */
+    public static function chave(string $tipo, string $valor): string
+    {
+        return substr(hash_hmac('sha256', $tipo.':'.$valor, self::segredo()), 0, 32);
+    }
+
+    private static function segredo(): string
+    {
+        $candidatos = [
+            (string) config('expedicao_p4208.rate.hmac_secret', ''),
+            (string) config('expedicao_p4208.interno.secret', ''),
+        ];
+        foreach ($candidatos as $s) {
+            if (strlen($s) >= 32) {
+                return $s;
+            }
+        }
+        $appKey = (string) config('app.key', '');
+        if (strlen($appKey) >= 32) {
+            return $appKey;
+        }
+        throw new RastreioErro('Rastreamento indisponível.', 503, 'indisponivel');
     }
 
     public static function consumir(string $chave, int $maximo, int $janelaSegundos): void

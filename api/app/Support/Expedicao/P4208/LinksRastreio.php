@@ -69,6 +69,12 @@ final class LinksRastreio
         if ($exporProvas === true && !(bool) config('expedicao_p4208.provas_publicas', false)) {
             throw new RastreioErro('Exposição de provas não está habilitada.', 422, 'provas_desabilitadas', ['expor_provas' => 'Exposição de provas desabilitada (L4/L6).']);
         }
+        // C-05 (regra proposta): provas exigem PIN obrigatório.
+        if ($exporProvas === true && $exigirPin !== true) {
+            $erros['pin'] = 'PIN obrigatório quando expor_provas=true.';
+
+            throw new RastreioErro('Payload inválido.', 422, 'payload_invalido', $erros);
+        }
         $origem = rtrim(trim((string) config('expedicao_p4208.origem_publica', '')), '/');
         if (!RastreioUtil::origemPublicaValida($origem)) {
             throw new RastreioErro('Rastreamento indisponível.', 503, 'indisponivel');

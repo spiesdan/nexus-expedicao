@@ -8,7 +8,9 @@ namespace App\Support\Expedicao\P4208;
 
 final class RastreioUtil
 {
-    private const PADRAO_QUERY_SECRETA = '/(secret|segredo|senha|password|passwd|token|api[_-]?key|apikey|credencial|credential|private[_-]?key|signature|(^|[^a-z0-9])(key|auth|authorization|sig)([^a-z0-9]|$))/i';
+    // C-03: KDF lento com salt por link (PBKDF2-HMAC-SHA256, 120k iterações).
+    private const PIN_ITERACOES = 120000;
+    private const PIN_ITERACOES_MAX = 2000000;
 
     public static function base64url(string $binario): string
     {
@@ -28,9 +30,9 @@ final class RastreioUtil
     public static function codificarPin(string $pin): string
     {
         $salt = bin2hex(random_bytes(16));
-        $hash = hash_pbkdf2('sha256', $pin, $salt, 10000, 64);
+        $hash = hash_pbkdf2('sha256', $pin, $salt, self::PIN_ITERACOES, 64);
 
-        return 'pbkdf2$10000$'.$salt.'$'.$hash;
+        return 'pbkdf2$'.self::PIN_ITERACOES.'$'.$salt.'$'.$hash;
     }
 
     public static function verificarPin(string $pin, ?string $pinHash): bool
@@ -42,7 +44,11 @@ final class RastreioUtil
         if (count($partes) !== 4 || $partes[0] !== 'pbkdf2' || !ctype_digit($partes[1]) || $partes[2] === '') {
             return false;
         }
-        $calculado = hash_pbkdf2('sha256', $pin, $partes[2], (int) $partes[1], 64);
+        $iteracoes = (int) $partes[1];
+        if ($iteracoes < 1 || $iteracoes > self::PIN_ITERACOES_MAX) {
+            return false;
+        }
+        $calculado = hash_pbkdf2('sha256', $pin, $partes[2], $iteracoes, 64);
 
         return hash_equals($partes[3], $calculado);
     }
@@ -71,33 +77,71 @@ final class RastreioUtil
     }
 
     /**
-     * URL https limpa para logo (permite path, recusa userinfo e query secreta).
+     * C-05: logo same-origin (relativo ou https da origem pública) ou host em
+     * allowlist explícita; https sem userinfo/query/fragmento. Imagem de
+     * terceiro arbitrário vaza IP/Referer do titular (subprocessador L8).
+     *
+     * @param array<int, string> $hostsPermitidos
      */
-    public static function urlLogoValida(string $url): bool
+    public static function logoUrlPermitida(string $url, string $origemPublica, array $hostsPermitidos = []): bool
     {
-        if ($url === '' || strlen($url) > 500) {
+        $url = trim($url);
+        if ($url === '' || strlen($url) > 500 || preg_match('/[\x00-\x20\x7f]/', $url) === 1) {
             return false;
+        }
+        // Relativa same-origin: /caminho (nunca //host ou ..).
+        if (str_starts_with($url, '/')) {
+            if (str_starts_with($url, '//') || str_contains($url, '\\') || str_contains($url, '..')) {
+                return false;
+            }
+
+            return preg_match('#^/[A-Za-z0-9._~\-/]*$#', $url) === 1;
         }
         $partes = parse_url($url);
         if (!is_array($partes)) {
             return false;
         }
         $esquema = strtolower((string) ($partes['scheme'] ?? ''));
-        if (!filter_var($url, FILTER_VALIDATE_URL) || $esquema !== 'https' || empty($partes['host'])) {
+        $host = strtolower((string) ($partes['host'] ?? ''));
+        if (!filter_var($url, FILTER_VALIDATE_URL) || $esquema !== 'https' || $host === '') {
             return false;
         }
-        if (array_key_exists('user', $partes) || array_key_exists('pass', $partes)) {
+        if (array_key_exists('user', $partes) || array_key_exists('pass', $partes) || array_key_exists('query', $partes) || array_key_exists('fragment', $partes)) {
             return false;
         }
-        $query = [];
-        parse_str((string) ($partes['query'] ?? ''), $query);
-        foreach ($query as $chave => $valor) {
-            if (is_string($chave) && preg_match(self::PADRAO_QUERY_SECRETA, $chave) === 1) {
-                return false;
+        $porta = (int) ($partes['port'] ?? 443);
+        if ($porta !== 443) {
+            return false;
+        }
+        $origem = parse_url($origemPublica);
+        if (is_array($origem)) {
+            $hostOrigem = strtolower((string) ($origem['host'] ?? ''));
+            $portaOrigem = (int) ($origem['port'] ?? 443);
+            if ($hostOrigem !== '' && $host === $hostOrigem && $porta === $portaOrigem) {
+                return true;
             }
         }
+        $allow = array_map(static fn ($h) => strtolower(trim((string) $h)), $hostsPermitidos);
 
-        return true;
+        return in_array($host, $allow, true);
+    }
+
+    /**
+     * C-05: texto legal literal, sem HTML/markup, tamanho limitado.
+     */
+    public static function textoLiteral(string $texto, int $max = 300): string
+    {
+        $limpo = preg_replace('#<(script|style)\b[^>]*>.*?</\1>#is', '', $texto) ?? '';
+        $limpo = strip_tags($limpo);
+        $limpo = str_replace(['<', '>', '`'], '', $limpo);
+        $limpo = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/', '', $limpo) ?? '';
+        $limpo = preg_replace('/\s+/u', ' ', $limpo) ?? '';
+        $limpo = trim($limpo);
+        if ($max > 0 && mb_strlen($limpo) > $max) {
+            $limpo = mb_substr($limpo, 0, $max);
+        }
+
+        return $limpo;
     }
 
     /** @param array<string, mixed> $dados */

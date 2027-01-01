@@ -45,7 +45,7 @@ class ExpedicaoLogApiRequests extends BaseLogApiRequests
             $response = new Response('', $response->getStatusCode(), $response->headers->all());
         }
 
-        if (!$this->ehEscritaP4209($request)) {
+        if (!$this->ehRotaExpedicaoSensivel($request)) {
             parent::logApiRequest($request, $response);
 
             return;
@@ -78,18 +78,24 @@ class ExpedicaoLogApiRequests extends BaseLogApiRequests
     }
 
     /**
-     * Escrita do módulo P4.2-09/Expedição (/v1/expedicao/* fora de GET/HEAD/OPTIONS).
+     * P4.2-09/SEG-01 e P4.2-08/C-06: escritas do módulo (/v1/expedicao/* fora
+     * de GET/HEAD/OPTIONS) e qualquer rota interna /int/v1/expedicao/* nunca
+     * persistem corpo/query/headers da requisição nem corpo da resposta — o
+     * token de POST .../links (201) e PIN/token de /int/v1/.../consultar não
+     * podem ir para api_request_logs.
      *
      * @param \Illuminate\Http\Request|\Symfony\Component\HttpFoundation\Request $request
      */
-    private function ehEscritaP4209($request): bool
+    private function ehRotaExpedicaoSensivel($request): bool
     {
+        $caminho = trim((string) $request->path(), '/');
+        if (preg_match('#^int/v1/expedicao(/|$)#i', $caminho) === 1) {
+            return true;
+        }
         $metodo = strtoupper((string) $request->getMethod());
         if (in_array($metodo, ['GET', 'HEAD', 'OPTIONS'], true)) {
             return false;
         }
-
-        $caminho = trim((string) $request->path(), '/');
 
         return preg_match('#^v1/expedicao(/|$)#i', $caminho) === 1;
     }

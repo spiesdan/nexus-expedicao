@@ -28,6 +28,15 @@ return [
         'max_skew_seconds' => (int) env('EXPEDICAO_P4208_INTERNO_MAX_SKEW_S', 300),
     ],
 
+    // Marca/white-label (C-05): logo só relativo/same-origin da origem pública
+    // ou host explicitamente allowlisted aqui (lista separada por vírgula).
+    'marca' => [
+        'logo_hosts' => array_values(array_filter(array_map(
+            static fn ($h) => strtolower(trim((string) $h)),
+            explode(',', (string) env('EXPEDICAO_P4208_LOGO_HOSTS', ''))
+        ), static fn ($h) => $h !== '')),
+    ],
+
     // Status FleetOps considerados "em rota" (posição só em rota).
     'status_em_rota' => array_values(array_filter(array_map(
         static fn ($s) => trim($s),
@@ -57,6 +66,10 @@ return [
     ],
 
     'rate' => [
+        // C-04: chaves de bucket são HMAC-SHA256 com este segredo (>= 32 chars);
+        // fallback para expedicao_p4208.interno.secret e depois app.key. Nunca
+        // sha256 puro de número/IP previsível.
+        'hmac_secret' => (string) env('EXPEDICAO_P4208_RATE_HMAC_SECRET', ''),
         // Console: por API key (hash da credencial da sessão) e por org.
         'console' => [
             'window'             => 60,

@@ -2,9 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Http\Middleware\ExpedicaoLogApiRequests;
 use App\Models\Expedicao\P4208\AuditoriaRastreio;
 use App\Support\Expedicao\P4208\InternoAuth;
 use Fleetbase\Http\Middleware\EnsureFleetbaseConfigured;
+use Fleetbase\Jobs\LogApiRequest;
+use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
@@ -71,6 +76,68 @@ class ExpedicaoP4208RotasTest extends TestCase
         }
         // Tracker A-03b existente intacto.
         $this->assertArrayHasKey('GET /v1/expedicao/orders/{id}/tracker', $rotas);
+        // C-01: /int/v1/* fora do CORS (interno BFF->zona, HMAC/deny no edge).
+        $this->assertNotContains('int/v1/*', (array) config('cors.paths'));
+        $this->assertNotContains('*', (array) config('cors.allowed_origins'));
+    }
+
+    public function test_c06_token_e_pin_nunca_vao_para_log_de_api(): void
+    {
+        Bus::fake();
+        $token = 'TOKEN-SINTETICO-C06-'.bin2hex(random_bytes(4));
+        $pin = '654321';
+        Route::middleware([StartSession::class, ExpedicaoLogApiRequests::class])->group(function () use ($token) {
+            Route::post('/v1/expedicao/rastreio/log-teste', function (Request $request) use ($token) {
+                $request->attributes->set('request_start_time', microtime(true));
+
+                return response()->json(['data' => ['token' => $token, 'url' => 'https://x.test/?token='.$token]], 201);
+            });
+            Route::post('/int/v1/expedicao/rastreio/publico/log-teste', function (Request $request) {
+                $request->attributes->set('request_start_time', microtime(true));
+
+                return response()->json(['data' => ['status' => 'em_rota']]);
+            });
+        });
+
+        $r1 = $this->withSession(['company' => '0a000000-0000-4000-8000-000000000001'])->call(
+            'POST',
+            '/v1/expedicao/rastreio/log-teste',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => 'CABECALHO-NAO-LOGAR'],
+            json_encode(['exigir_pin' => true, 'pin' => $pin])
+        );
+        $r1->assertStatus(201);
+        $r2 = $this->call(
+            'POST',
+            '/int/v1/expedicao/rastreio/publico/log-teste',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => 'CABECALHO-NAO-LOGAR'],
+            json_encode(['numero' => 'PED-1', 'token' => $token, 'pin' => $pin])
+        );
+        $r2->assertOk();
+
+        $jobs = Bus::dispatched(LogApiRequest::class)->values();
+        // A rota interna /int/v1/* é ignorada pelo log de API (Http::isInternalRequest);
+        // a escrita 201 /v1/expedicao/* é logada com corpo/query/headers/response zerados.
+        $this->assertCount(1, $jobs, 'rota interna não gera log; escrita 201 gera um log seguro');
+        foreach ($jobs as $job) {
+            $payload = $job->payload;
+            $this->assertStringNotContainsString('int/v1', (string) ($payload['path'] ?? ''));
+            $this->assertSame([], $payload['request_body']);
+            $this->assertSame('{}', $payload['request_raw_body']);
+            $this->assertSame([], $payload['query_params']);
+            $this->assertSame([], $payload['request_headers']);
+            $this->assertSame([], $payload['response_body']);
+            $this->assertSame('', $payload['response_raw_body']);
+            $serializado = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
+            foreach ([$token, $pin, 'CABECALHO-NAO-LOGAR'] as $proibido) {
+                $this->assertStringNotContainsString($proibido, $serializado, "log P4208 vazou {$proibido}");
+            }
+        }
     }
 
     /**

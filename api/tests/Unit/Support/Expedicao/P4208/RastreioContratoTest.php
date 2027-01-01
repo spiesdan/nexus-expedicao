@@ -3,6 +3,7 @@
 namespace Tests\Unit\Support\Expedicao\P4208;
 
 use App\Support\Expedicao\P4208\InternoAuth;
+use App\Support\Expedicao\P4208\LimitesRastreio;
 use App\Support\Expedicao\P4208\PedidosRastreio;
 use App\Support\Expedicao\P4208\RastreioUtil;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class RastreioContratoTest extends TestCase
     public function test_pin_so_em_hash_pbkdf2_com_salt_e_confere(): void
     {
         $hash = RastreioUtil::codificarPin('123456');
-        $this->assertStringStartsWith('pbkdf2$10000$', $hash);
+        $this->assertStringStartsWith('pbkdf2$120000$', $hash);
         $this->assertStringNotContainsString('123456', $hash);
         $this->assertTrue(RastreioUtil::verificarPin('123456', $hash));
         $this->assertFalse(RastreioUtil::verificarPin('654321', $hash));
@@ -56,18 +57,46 @@ class RastreioContratoTest extends TestCase
         }
     }
 
-    public function test_logo_url_limpa_recusa_userinfo_e_query_secreta(): void
+    public function test_logo_url_same_origin_ou_allowlist_e_sem_query_fragment(): void
     {
-        $this->assertTrue(RastreioUtil::urlLogoValida('https://cdn.exemplo.test/logo.png?v=2'));
+        $origem = 'https://rastreio.exemplo.test';
+        $this->assertTrue(RastreioUtil::logoUrlPermitida('/branding/logo.png', $origem));
+        $this->assertTrue(RastreioUtil::logoUrlPermitida('https://rastreio.exemplo.test/logo.png', $origem));
+        $this->assertFalse(RastreioUtil::logoUrlPermitida('https://cdn.exemplo.test/logo.png', $origem), 'terceiro sem allowlist');
+        $this->assertTrue(RastreioUtil::logoUrlPermitida('https://cdn.exemplo.test/logo.png', $origem, ['cdn.exemplo.test']));
         foreach ([
-            'http://cdn.exemplo.test/logo.png',
-            'https://u:p@cdn.exemplo.test/logo.png',
-            'https://cdn.exemplo.test/logo.png?token=abc',
-            'https://cdn.exemplo.test/logo.png?signature=abc',
+            'http://rastreio.exemplo.test/logo.png',
+            'https://u:p@rastreio.exemplo.test/logo.png',
+            'https://rastreio.exemplo.test/logo.png?token=abc',
+            'https://rastreio.exemplo.test/logo.png#x',
+            'https://rastreio.exemplo.test:8443/logo.png',
+            '//cdn.exemplo.test/logo.png',
+            '/../secreto.png',
             'javascript:alert(1)',
+            'https://cdn.exemplo.test/logo.png?v=2',
         ] as $url) {
-            $this->assertFalse(RastreioUtil::urlLogoValida($url), "aceitou logo inválida: {$url}");
+            $this->assertFalse(RastreioUtil::logoUrlPermitida($url, $origem, ['cdn.exemplo.test']), "aceitou logo inválida: {$url}");
         }
+    }
+
+    public function test_texto_literal_sem_html(): void
+    {
+        $this->assertSame('Controlador X', RastreioUtil::textoLiteral('<b>Controlador</b> <script>alert(1)</script>X'));
+        $this->assertSame('sem tags aqui', RastreioUtil::textoLiteral("  sem <i>tags</i>\n aqui "));
+        $this->assertSame(10, mb_strlen(RastreioUtil::textoLiteral(str_repeat('a', 50), 10)));
+    }
+
+    public function test_rate_limit_chave_hmac_nao_e_sha256_puro(): void
+    {
+        config(['expedicao_p4208.rate.hmac_secret' => str_repeat('k', 40), 'expedicao_p4208.interno.secret' => '', 'expedicao_p4208.interno.secret_previous' => '']);
+        $chave = LimitesRastreio::chave('numero', 'PED-0001');
+        $this->assertSame(32, strlen($chave));
+        $this->assertNotSame(substr(hash('sha256', 'numero:PED-0001'), 0, 32), $chave);
+        $this->assertNotSame(substr(hash('sha256', 'PED-0001'), 0, 32), $chave);
+        $this->assertSame($chave, LimitesRastreio::chave('numero', 'PED-0001'));
+        $this->assertNotSame($chave, LimitesRastreio::chave('token', 'PED-0001'));
+        config(['expedicao_p4208.rate.hmac_secret' => str_repeat('z', 40)]);
+        $this->assertNotSame($chave, LimitesRastreio::chave('numero', 'PED-0001'), 'segredo muda o bucket');
     }
 
     public function test_cursor_opaco_ida_e_volta_e_lixo(): void

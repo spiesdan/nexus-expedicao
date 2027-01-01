@@ -88,7 +88,7 @@ class ExpedicaoP4208MysqlTest extends TestCase
     private function semearEmpresas(): void
     {
         foreach ([
-            self::A => ['Transportadora A', ['branding' => ['nome' => 'Transportadora A', 'logo_url' => 'https://cdn.exemplo.test/logo-a.png', 'cor_primaria' => '#123456', 'rodape_legal' => 'Controlador sintetico A']]],
+            self::A => ['Transportadora A', ['branding' => ['nome' => 'Transportadora A', 'logo_url' => 'https://rastreio.exemplo.test/branding/logo-a.png', 'cor_primaria' => '#123456', 'rodape_legal' => 'Controlador sintetico A']]],
             self::B => ['Transportadora B', ['branding' => ['nome' => 'Transportadora B']]],
         ] as $uuid => [$nome, $options]) {
             DB::table('companies')->updateOrInsert(['uuid' => $uuid], [
@@ -379,6 +379,13 @@ class ExpedicaoP4208MysqlTest extends TestCase
             ->assertStatus(404)->assertJsonPath('codigo', 'nao_encontrado');
         $this->chamar('POST', '/__p4208/pedidos/A-1002/links', '{"expor_provas":true}', 'application/json', self::A)
             ->assertStatus(422)->assertJsonPath('codigo', 'provas_desabilitadas');
+        // C-05 (regra proposta): com provas habilitadas, expor_provas=true exige PIN.
+        config(['expedicao_p4208.provas_publicas' => true]);
+        $this->chamar('POST', '/__p4208/pedidos/A-1002/links', '{"expor_provas":true}', 'application/json', self::A)
+            ->assertStatus(422)->assertJsonPath('codigo', 'payload_invalido');
+        $this->chamar('POST', '/__p4208/pedidos/A-1002/links', '{"expor_provas":true,"exigir_pin":true,"pin":"123456"}', 'application/json', self::A)
+            ->assertStatus(201);
+        config(['expedicao_p4208.provas_publicas' => false]);
         $this->chamar('POST', '/__p4208/pedidos/A-1002/links', '{"campo_extra":1}', 'application/json', self::A)->assertStatus(422);
         $this->chamar('POST', '/__p4208/pedidos/A-1002/links', '{"validade_minutos":10}', 'application/json', self::A)->assertStatus(422);
         $this->chamar('POST', '/__p4208/pedidos/A-1002/links', '{"exigir_pin":true}', 'application/json', self::A)->assertStatus(422);
@@ -461,7 +468,7 @@ class ExpedicaoP4208MysqlTest extends TestCase
             $this->assertSame(['descricao', 'criado_em'], array_keys($evento));
         }
         $this->assertSame('Transportadora A', $dados['marca']['nome']);
-        $this->assertSame('https://cdn.exemplo.test/logo-a.png', $dados['marca']['logo_url']);
+        $this->assertSame('https://rastreio.exemplo.test/branding/logo-a.png', $dados['marca']['logo_url']);
         $this->assertSame('#123456', $dados['marca']['cor_primaria']);
         $this->assertSame('Controlador sintetico A', $dados['marca']['rodape_legal']);
 
@@ -471,6 +478,22 @@ class ExpedicaoP4208MysqlTest extends TestCase
         }
         $this->assertSame(1, (int) DB::table('expedicao_p4208_links')->where('uuid', $link['id'])->value('consultas'));
         $this->assertNotNull(DB::table('expedicao_p4208_links')->where('uuid', $link['id'])->value('ultima_consulta_em'));
+
+        // C-05: logo de terceiro sem allowlist -> null; rodape_legal sem HTML; allowlist aceita.
+        DB::table('companies')->where('uuid', self::A)->update(['options' => json_encode(['branding' => [
+            'nome' => 'Transportadora A', 'logo_url' => 'https://cdn.terceiro.test/logo.png',
+            'cor_primaria' => '#123456', 'rodape_legal' => '<b>Controlador</b> <script>x()</script>A',
+        ]])]);
+        $rExt = $this->consultarPublico(['numero' => 'A-1001', 'token' => $link['token']]);
+        $rExt->assertOk();
+        $this->assertNull($rExt->json('data.marca.logo_url'), 'logo de terceiro sem allowlist deve ser descartado');
+        $this->assertSame('Controlador A', $rExt->json('data.marca.rodape_legal'));
+        $this->assertStringNotContainsString('<', (string) $rExt->json('data.marca.rodape_legal'));
+        config(['expedicao_p4208.marca.logo_hosts' => ['cdn.terceiro.test']]);
+        $rAllow = $this->consultarPublico(['numero' => 'A-1001', 'token' => $link['token']]);
+        $rAllow->assertOk();
+        $this->assertSame('https://cdn.terceiro.test/logo.png', $rAllow->json('data.marca.logo_url'));
+        config(['expedicao_p4208.marca.logo_hosts' => []]);
 
         // 404 uniforme: token errado, número errado, revogado, expirado, flag off.
         $errados = [
@@ -524,7 +547,12 @@ class ExpedicaoP4208MysqlTest extends TestCase
         $this->assert404Uniforme($this->consultarPublico(['numero' => 'A-1002', 'token' => $link['token']]));
         $this->assert404Uniforme($this->consultarPublico(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => '000000']));
         $this->assert404Uniforme($this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => '000000']));
-        $this->verificarPin(['numero' => 'A-1002', 'token' => $link['token']])->assertStatus(422);
+        // C-03: PIN ausente/malformado com token de link que exige PIN -> 404 uniforme.
+        $this->assert404Uniforme($this->verificarPin(['numero' => 'A-1002', 'token' => $link['token']]));
+        $this->assert404Uniforme($this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => 123]));
+        $this->assert404Uniforme($this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => ['x']]));
+        $this->assert404Uniforme($this->consultarPublico(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => 123]));
+        $this->assert404Uniforme($this->consultarPublico(['numero' => 'A-1002', 'token' => $link['token'], 'comprovante_pin' => ['x']]));
         $this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => '123456', 'extra' => 1])->assertStatus(422);
 
         $rp = $this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => '123456', 'ip_hash' => str_repeat('b', 32)]);
@@ -559,6 +587,20 @@ class ExpedicaoP4208MysqlTest extends TestCase
         $bloqueado = $this->verificarPin(['numero' => 'A-1002', 'token' => $link['token'], 'pin' => '123456']);
         $bloqueado->assertStatus(429)->assertJsonPath('codigo', 'muitas_requisicoes');
         $this->assertNotNull($bloqueado->headers->get('Retry-After'));
+    }
+
+    public function test_cache_nao_compartilhado_falha_fechado_503(): void
+    {
+        $this->habilitarFlag(self::A);
+        $this->semearCenario();
+        $link = $this->criarLink(self::A, 'A-1001');
+        config(['cache.default' => 'file']);
+        $r = $this->consultarPublico(['numero' => 'A-1001', 'token' => $link['token']]);
+        $r->assertStatus(503)->assertJsonPath('codigo', 'indisponivel');
+        $r2 = $this->verificarPin(['numero' => 'A-1001', 'token' => $link['token'], 'pin' => '123456']);
+        $r2->assertStatus(503)->assertJsonPath('codigo', 'indisponivel');
+        config(['cache.default' => 'array']);
+        $this->consultarPublico(['numero' => 'A-1001', 'token' => $link['token']])->assertOk();
     }
 
     public function test_auditoria_append_only_no_banco(): void
