@@ -1,21 +1,25 @@
-/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.2-09 UI — flag do rail de Configurações). */
+/* Modificado/adicionado pela Expedição Nexus em 2027-01-01 (P4.2-08 UI — flags reativas do rail). */
 import Service from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { P4209_BFF_BASE, caminhoSeguro } from '../utils/nexus-p42-09';
 
 const FLAG_RELATORIOS = 'p4_2_09_relatorios_settings';
+const FLAG_RASTREIO = 'p4_2_08_rastreio';
 
 /**
- * Estado reativo da flag `p4_2_09_relatorios_settings` para o rail de
- * Configurações: o item "Análises" só aparece quando a flag da organização
- * está ativa (default false). A rota direta continua existindo e responde
- * com o estado explicativo S-12 quando o módulo está desligado.
+ * Estado reativo das flags de módulo usadas pelo rail de Configurações:
+ * - `p4_2_09_relatorios_settings` → item "Análises";
+ * - `p4_2_08_rastreio` → item "Operação ao vivo".
+ * As duas nascem desligadas (default false): o item só aparece quando a flag
+ * da organização está ativa. A rota direta continua existindo e mostra o
+ * estado explicativo S-12 quando o módulo está desligado.
  *
  * Carrega sob demanda pelo BFF same-origin (`GET /flags`), sem segredo; o
  * componente de Configurações sincroniza o estado ao carregar/alternar flags.
  */
 export default class NexusP4209FlagsService extends Service {
     @tracked relatoriosAtivo = false;
+    @tracked rastreioAtivo = false;
     _carregado = false;
     _carregando = null;
 
@@ -37,7 +41,7 @@ export default class NexusP4209FlagsService extends Service {
             const corpo = await resposta.json();
             this.sincronizar(corpo?.data ?? corpo);
         } catch {
-            // mantém o item oculto (default false)
+            // mantém os itens ocultos (default false)
         } finally {
             this._carregado = true;
             this._carregando = null;
@@ -46,11 +50,14 @@ export default class NexusP4209FlagsService extends Service {
 
     sincronizar(lista) {
         if (!Array.isArray(lista)) return;
-        const item = lista.find((flag) => flag && flag.flag === FLAG_RELATORIOS);
-        this.relatoriosAtivo = Boolean(item?.habilitada);
+        const relatorios = lista.find((flag) => flag && flag.flag === FLAG_RELATORIOS);
+        this.relatoriosAtivo = Boolean(relatorios?.habilitada);
+        const rastreio = lista.find((flag) => flag && flag.flag === FLAG_RASTREIO);
+        this.rastreioAtivo = Boolean(rastreio?.habilitada);
     }
 
     atualizarFlag(flag, habilitada) {
         if (flag === FLAG_RELATORIOS) this.relatoriosAtivo = Boolean(habilitada);
+        if (flag === FLAG_RASTREIO) this.rastreioAtivo = Boolean(habilitada);
     }
 }

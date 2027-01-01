@@ -3,6 +3,120 @@
 Todas as modificações são datadas UTC e ficam neste repositório público AGPL
 (Corresponding Source). Copyright e avisos upstream foram preservados.
 
+## 2027-01-01 — P4.2-08 UI: Operação ao vivo, links públicos e alterações recentes de rastreio
+
+**Escopo (P4.2-08 UI sobre o contrato `p4208-v1` do backend `d076d01b` e do BFF `spiesdan/nexus` #1441):**
+tela própria do console Ember em `console.settings.operacao-ao-vivo` (`/settings/operacao-ao-vivo`,
+item "Operação ao vivo" no rail de Configurações), com todo tráfego same-origin para o BFF de
+rastreio (`/api/v1/expedicao/rastreio/**`; base única `P4208_BFF_BASE` em
+`console/app/utils/nexus-p42-08.js`), sessão + `X-CSRF-Token` do contexto do console e
+`Idempotency-Key` por mutação. Nenhuma chave da organização, token ou PIN no browser fora do
+diálogo de criação pós-201; o JSON `{data,meta}` / `{error,codigo,erros}` do BFF é normalizado e
+traduzido para PT-BR pela UI (zero regra de negócio no cliente: validade, limites, posição,
+`idade_s`, `desatualizada`, `sem_posicao`, papéis e auditoria vêm do servidor).
+
+- **Item no rail (B-01):** "Operação ao vivo" só aparece quando a flag da organização
+  `p4_2_08_rastreio` está ativa (default oculto), pelo serviço reativo `nexus-p4209-flags`
+  (`GET /flags`); a rota direta continua existindo e mostra o estado explicativo S-12
+  "Este recurso não está ativado para esta organização" + "Fale com o administrador da sua
+  organização para ativar este recurso.", sem filtros/lista/mapa/links/auditoria.
+- **Cabeçalho e abas:** `Settings::Page @wide` com h1 único "Operação ao vivo" e subtítulo
+  "Pedidos em rota da sua organização com a última posição conhecida do motorista."; abas
+  acessíveis `Operação ao vivo` / `Links públicos` / `Alterações recentes` (setas ←/→/Home/End,
+  `aria-controls` só na aba ativa), `role=tabpanel`.
+- **Operação ao vivo:** filtros Status (`Todos em rota`/`Despachado`/`Iniciado`), Motorista
+  (nomes dos itens carregados, nunca uuid) e Período (`Últimos 15 min`/30 min/`Última hora`/
+  `Últimas 24 h`/Personalizado com `datetime-local`); 422 `janela_invalida` vira "O período
+  máximo é de 24 horas." ou "A data inicial não pode ser posterior à final."; `Limpar filtros`.
+  Polling de 10 s pausável (switch `Atualização automática a cada 10 s`, `role=switch`,
+  `aria-checked`; pausado mostra `Atualização pausada` + `Atualizar agora`; pausa com aba oculta
+  via `visibilitychange`; não anuncia o polling em `aria-live`); selo `Atualizado às {hora}`
+  com fuso neutro `UTC−03:00`. Lista em cartões com número, status com ícone e palavra
+  (`Despachado`/`Iniciado`), motorista, `Última posição há …` de `idade_s`, `Atualizada em`,
+  coordenadas pt-BR (5 casas, vírgula) e velocidade só quando presentes; `desatualizada` vira
+  selo S-10 `Sem sinal recente` com contorno distinto no pino e legenda; `sem_posicao` vira
+  `Sem posição na janela` sem pino/coordenada inventada; nunca "ao vivo"/"online" sem posição.
+  Estados S-01 carregando (skeleton), S-02 vazio literal P3.2 ("Nenhum motorista ou veículo em
+  operação agora." + "Pedidos em rota aparecem aqui com a última posição do motorista."),
+  S-03 filtro sem resultado + Limpar filtros, S-04 5xx/rede ("Não foi possível carregar a
+  operação ao vivo." + detalhe/`Tentar novamente`), 403 S-06, 429, 401 e paginação por
+  `Carregar mais` (cursor opaco). Mapa Leaflet (carregado pelo engine) numa coluna ao lado no
+  desktop e alternância `Lista`/`Mapa` no mobile; pinos só para pedidos com `posicao` real,
+  desatualizado com contorno distinto, atribuição `© OpenStreetMap contributors` visível e
+  falha de tiles/lib vira faixa S-11 "Não foi possível carregar o mapa. A lista continua
+  disponível." mantendo a lista.
+- **Posições do pedido (drawer):** portal no `<body>` acima da tabbar/rodapé, `role=dialog
+  aria-modal=true`, gaveta lateral em 1440 e tela cheia em 390, foco inicial em `Fechar`, trap,
+  Esc fecha e devolve o foco ao acionador; timeline paginada por cursor com `Data/hora`,
+  `Latitude, longitude` (5 casas, vírgula), `Rumo: {graus}°` e `Velocidade: {km/h}` só quando
+  presentes; estados carregando, vazio ("Nenhuma posição registrada no período."), 404 ("Pedido
+  não encontrado." + "O pedido pode ter saído de rota.") e erro com `Tentar novamente`.
+- **Links públicos:** filtros Status (`Todos`/`Ativo`/`Expirado`/`Revogado`) e Pedido; cartões
+  com Pedido, Status, Criado em, Expira em, PIN (`Exige PIN`/`Sem PIN`), Comprovantes (`Sim`/
+  `Não`), Consultas e `Última consulta em …`/`Nunca consultado` (nunca token/PIN/hash); vazio
+  "Nenhum link de rastreio criado ainda.", filtro sem resultado S-03 + Limpar filtros,
+  carregando/erro/`Carregar mais`. Viewer lê com nota persistente "Você tem acesso de leitura.
+  Só um gestor pode criar ou revogar links de rastreio." e sem ações; manager cria e revoga.
+  **Criar link:** diálogo com Validade (15 min/1 h/6 h/24 h padrão/7 dias), switch `Exigir PIN`
+  (liga campo PIN `type=password`, `inputmode=numeric`, `maxlength=6`, `pattern=[0-9]{6}`,
+  `autocomplete=new-password`, dica e erro local/servidor `O PIN deve ter exatamente 6
+  dígitos.`), `Expor comprovantes de entrega` desabilitado com "Disponível somente após
+  aprovação de privacidade."; foco inicial em Cancelar, Tab/Shift+Tab presos, Esc cancela,
+  `Criando…` durante o POST; 409 `pedido_fora_de_rota`/`limite_de_links`, 422
+  `provas_desabilitadas`/por campo, 403/429/503/401 com as cópias do D-9. Sucesso 201 abre o
+  diálogo "Link criado" com "Copie o link agora. Por segurança, ele não será exibido
+  novamente.", URL completa em `textarea readonly` selecionável, `Copiar link` com feedback
+  `Link copiado.` e `Concluir`; o link/token só existe nesse diálogo e é descartado do estado ao
+  fechar (nunca em storage/log/console/URL do console). **Revogar:** confirmação "Revogar link
+  de rastreio?" com "O link deixa de funcionar imediatamente para quem o recebeu. Esta ação
+  não pode ser desfeita.", Cancelar inicial, `Revogando…`, pós-204 "Link revogado." persistente
+  e lista recarregada; erro inline e 404 com `Recarregar`.
+- **Alterações recentes (auditoria):** mesmo desenho do P4.2-09 com o texto literal "Registro
+  somente leitura: as alterações são registradas em sequência e não podem ser editadas nem
+  excluídas. Mostra apenas alterações desta organização."; campo `Quantidade de registros (1 a
+  200)` validado localmente sem chamar a API fora da faixa; ações humanizadas (`link.criado` →
+  "Link de rastreio criado", `link.revogado` → "Link de rastreio revogado", `live.consultado`
+  → "Consulta à operação ao vivo", `publico.consultado` → "Consulta pública ao rastreio",
+  desconhecida → "Outro"), `Quando`/`Quem` (Usuário/Chave de API da organização/Serviço
+  interno/Público, nunca `ator_uuid`/uuid) e `O que` com metadados redigidos humanos (nunca
+  token/PIN/hash/IP); estados vazio/erro/carregando e `Carregar mais` por cursor.
+- **Dicionário PT-BR (D-9 fechado com Design em 2027-01-01):** status público fechado
+  `{preparando: "Em preparação", em_rota: "Em rota", entregue: "Entregue", cancelado:
+  "Cancelado"}`; status de pedido P3.2 no console; eventos e instruções aprovados com fallback
+  seguro; auditoria e erros humanos sem código/slug/inglês residual.
+- **Acessibilidade e marca:** somente tokens `--fb-*` do console tematizado (claro/escuro,
+  white-label), sem cores hex próprias, alvos ≥44 px em ≤1023 px, foco visível, diálogos em
+  portal no `<body>` acima do chrome/rodapé, `data-settings-ignore`/`silenciarRascunhoGlobal`
+  para o `settings-bar` global não marcar rascunho fantasma, `prefers-reduced-motion`.
+
+**Arquivos (diff real vs `77a1f776`):**
+- `console/app/utils/nexus-p42-08.js` (novo): `P4208_BFF_BASE` (ponto único do BFF de
+  rastreio), `requisitar08` same-origin (CSRF + `Idempotency-Key`, 204, `{error,codigo,erros}`
+  com `Retry-After`), API `carregarAoVivo`, `carregarPosicoes`, `criarLinkRastreio` (só chaves
+  do contrato; PIN só quando exigido), `carregarLinks`, `revogarLinkRastreio`,
+  `carregarAuditoriaRastreio`, normalizadores, dicionário D-9, formatação pt-BR (fuso neutro,
+  idade, coordenadas, rumo, velocidade) e mensagens de erro humanas.
+- `console/app/components/nexus-p4208/operacao-ao-vivo.{js,hbs}` (novos): telas, abas,
+  filtros, polling pausável, cartões, estados, diálogos de criar/revogar em portal e drawer de
+  posições.
+- `console/app/components/nexus-p4208/mapa-ao-vivo.{js,hbs}` (novos): mapa Leaflet com
+  `window.L`, pinos com posição real, desatualizado distinto, legenda, atribuição OSM e S-11.
+- `console/app/routes/console/settings/operacao-ao-vivo.js` e
+  `console/app/templates/console/settings/operacao-ao-vivo.hbs` (novos): rota e página
+  `Settings::Page @wide`.
+- `console/app/styles/nexus-p4-2-08.css` (novo) + `@import 'nexus-p4-2-08.css'` em
+  `console/app/styles/app.css`.
+- `console/app/services/nexus-p4209-flags.js` e
+  `console/app/instance-initializers/register-settings-scopes.js`: item condicionado à flag
+  `p4_2_08_rastreio` (serviço reativo ganha `rastreioAtivo`); `console/app/router.js` e
+  `console/router.map.js`: rota `operacao-ao-vivo` em `settings`.
+- `console/tests/node/p42-08-ui.test.mjs` (novo, 14 testes) + linha no self-test de
+  `.github/workflows/ci.yml`; `console/tests/unit/instance-initializers/register-settings-scopes-test.js`
+  atualizado (item ausente default, presente com a flag ativa).
+- A página pública (`spiesdan/nexus`, PR companion) tem alterações próprias em
+  `lib/expedicao-bff/publico-texto.ts`, `lib/expedicao-bff/publico-html.ts`,
+  `app/public/tracking/[numero]/route.ts` e testes; não fazem parte deste repositório.
+
 ## 2026-12-31 — P4.2-09 UI: Configurações, flags P7 e Análises/Relatórios no console tematizado
 
 **Escopo (P4.2-09 UI sobre o contrato `p4209-v1` do backend `8002fbe8`):** duas telas próprias do

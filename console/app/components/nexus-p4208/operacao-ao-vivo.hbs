@@ -1,0 +1,736 @@
+{{! P4.2-08 UI — Operação ao vivo, links públicos e alterações recentes de rastreio. }}
+<section
+    class="nexus-p42-08 {{if (eq this.visaoMovel "mapa") "is-mobile-mapa"}}"
+    data-settings-ignore
+    data-test-nexus-p42-08="operacao-ao-vivo"
+    aria-label="Operação ao vivo"
+    {{on "input" this.silenciarRascunhoGlobal}}
+    {{on "change" this.silenciarRascunhoGlobal}}
+    {{did-insert this.prepararDialogHost}}
+    {{will-destroy this.limparDialogHost}}
+>
+    <header class="nexus-p42-08-head">
+        <div class="nexus-p42-08-head-text">
+            {{#unless this.desativado}}
+                <p class="nexus-p42-08-sub">Pedidos em rota da sua organização com a última posição conhecida do motorista.</p>
+            {{/unless}}
+        </div>
+        {{#if this.carregandoInicial}}{{else}}
+            {{#unless this.desativado}}
+                <div class="nexus-p42-08-poll">
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-checked={{if this.autoAtualizar "true" "false"}}
+                        class="nexus-p42-08-switch {{if this.autoAtualizar "is-on"}}"
+                        data-test-p4208-auto
+                        {{on "click" this.alternarAutoAtualizar}}
+                    >
+                        <span class="nexus-p42-08-switch-dot" aria-hidden="true"></span>
+                        <span class="nexus-p42-08-switch-label">Atualização automática a cada 10 s</span>
+                    </button>
+                    {{#if this.autoAtualizar}}
+                        <p class="nexus-p42-08-meta" data-test-p4208-selo>Atualizado às {{this.atualizadoAs}}</p>
+                    {{else}}
+                        <p class="nexus-p42-08-meta" data-test-p4208-pausado>Atualização pausada</p>
+                        <button type="button" class="nexus-p42-08-btn is-quiet" data-test-p4208-atualizar-agora disabled={{this.atualizandoAgora}} {{on "click" this.atualizarAgora}}>{{if this.atualizandoAgora "Atualizando…" "Atualizar agora"}}</button>
+                    {{/if}}
+                </div>
+            {{/unless}}
+        {{/if}}
+    </header>
+
+    {{#if this.carregandoInicial}}
+        <div class="nexus-p42-08-skeleton-wrap" aria-busy="true" data-test-p4208-carregando>
+            <p class="nexus-p42-08-meta">Carregando a operação ao vivo…</p>
+            <div class="nexus-p42-08-skeleton is-title"></div>
+            <div class="nexus-p42-08-skeleton is-block"></div>
+            <div class="nexus-p42-08-skeleton is-block"></div>
+        </div>
+    {{else if this.desativado}}
+        <div class="nexus-p42-08-empty-card" role="status" data-test-p4208-desativado>
+            <span class="nexus-p42-08-empty-icon" aria-hidden="true">!</span>
+            <h2>Este recurso não está ativado para esta organização</h2>
+            <p>Fale com o administrador da sua organização para ativar este recurso.</p>
+        </div>
+    {{else}}
+        {{#unless this.podeGerir}}
+            <div class="nexus-p42-08-alert is-info" role="status" data-test-p4208-nota-leitura>
+                <p>{{this.notaLeitura}}</p>
+            </div>
+        {{/unless}}
+
+        <div class="nexus-p42-08-tabs" role="tablist" aria-label="Seções do rastreio">
+            <button
+                type="button"
+                id="nexus-p42-08-aba-ao-vivo"
+                role="tab"
+                class="nexus-p42-08-tab {{if (eq this.aba "ao-vivo") "is-active"}}"
+                aria-selected={{if (eq this.aba "ao-vivo") "true" "false"}}
+                aria-controls={{if (eq this.aba "ao-vivo") "nexus-p42-08-painel-ao-vivo"}}
+                tabindex={{if (eq this.aba "ao-vivo") "0" "-1"}}
+                data-test-p4208-aba="ao-vivo"
+                {{on "click" (fn this.selecionarAba "ao-vivo")}}
+                {{on "keydown" this.tratarTecladoAbas}}
+            >Operação ao vivo</button>
+            <button
+                type="button"
+                id="nexus-p42-08-aba-links"
+                role="tab"
+                class="nexus-p42-08-tab {{if (eq this.aba "links") "is-active"}}"
+                aria-selected={{if (eq this.aba "links") "true" "false"}}
+                aria-controls={{if (eq this.aba "links") "nexus-p42-08-painel-links"}}
+                tabindex={{if (eq this.aba "links") "0" "-1"}}
+                data-test-p4208-aba="links"
+                {{on "click" (fn this.selecionarAba "links")}}
+                {{on "keydown" this.tratarTecladoAbas}}
+            >Links públicos</button>
+            <button
+                type="button"
+                id="nexus-p42-08-aba-auditoria"
+                role="tab"
+                class="nexus-p42-08-tab {{if (eq this.aba "auditoria") "is-active"}}"
+                aria-selected={{if (eq this.aba "auditoria") "true" "false"}}
+                aria-controls={{if (eq this.aba "auditoria") "nexus-p42-08-painel-auditoria"}}
+                tabindex={{if (eq this.aba "auditoria") "0" "-1"}}
+                data-test-p4208-aba="auditoria"
+                {{on "click" (fn this.selecionarAba "auditoria")}}
+                {{on "keydown" this.tratarTecladoAbas}}
+            >Alterações recentes</button>
+        </div>
+
+        {{#if (eq this.aba "ao-vivo")}}
+            <div id="nexus-p42-08-painel-ao-vivo" role="tabpanel" aria-labelledby="nexus-p42-08-aba-ao-vivo" class="nexus-p42-08-painel" data-test-p4208-painel="ao-vivo">
+                <form class="nexus-p42-08-filtros" novalidate aria-label="Filtros da operação ao vivo" data-test-p4208-filtros {{on "submit" this.submeterFiltros}}>
+                    <div class="nexus-p42-08-filter-grid">
+                        <div class="nexus-p42-08-field">
+                            <label for="nexus-p42-08-status">Status</label>
+                            <select id="nexus-p42-08-status" class="nexus-p42-08-input" data-test-p4208-filtro-status {{on "change" this.alterarStatus}}>
+                                {{#each this.statusOpcoes as |opcao|}}
+                                    <option value={{opcao.valor}} selected={{eq this.statusFiltro opcao.valor}}>{{opcao.rotulo}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                        <div class="nexus-p42-08-field">
+                            <label for="nexus-p42-08-motorista">Motorista</label>
+                            <select id="nexus-p42-08-motorista" class="nexus-p42-08-input" data-test-p4208-filtro-motorista {{on "change" this.alterarMotorista}}>
+                                <option value="" selected={{eq this.motoristaFiltro ""}}>Todos os motoristas</option>
+                                {{#each this.motoristasOpcoes as |motorista|}}
+                                    <option value={{motorista.valor}} selected={{eq this.motoristaFiltro motorista.valor}}>{{motorista.rotulo}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                        <div class="nexus-p42-08-field">
+                            <label for="nexus-p42-08-periodo">Período</label>
+                            <select id="nexus-p42-08-periodo" class="nexus-p42-08-input" data-test-p4208-filtro-periodo {{on "change" this.alterarPeriodo}}>
+                                {{#each this.periodos as |periodo|}}
+                                    <option value={{periodo.chave}} selected={{eq this.periodoFiltro periodo.chave}}>{{periodo.rotulo}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                        {{#if (eq this.periodoFiltro "custom")}}
+                            <div class="nexus-p42-08-field">
+                                <label for="nexus-p42-08-desde">Desde</label>
+                                <input
+                                    id="nexus-p42-08-desde"
+                                    type="datetime-local"
+                                    class="nexus-p42-08-input"
+                                    value={{this.desdeCustom}}
+                                    data-test-p4208-filtro-desde
+                                    {{on "input" this.atualizarDesde}}
+                                />
+                            </div>
+                            <div class="nexus-p42-08-field">
+                                <label for="nexus-p42-08-ate">Até</label>
+                                <input
+                                    id="nexus-p42-08-ate"
+                                    type="datetime-local"
+                                    class="nexus-p42-08-input"
+                                    value={{this.ateCustom}}
+                                    data-test-p4208-filtro-ate
+                                    {{on "input" this.atualizarAte}}
+                                />
+                            </div>
+                        {{/if}}
+                    </div>
+                    <div class="nexus-p42-08-filter-actions">
+                        {{#if (eq this.periodoFiltro "custom")}}
+                            <button type="submit" class="nexus-p42-08-btn is-primary" data-test-p4208-aplicar-periodo>Aplicar período</button>
+                        {{/if}}
+                        <button type="button" class="nexus-p42-08-btn" data-test-p4208-limpar-filtros {{on "click" this.limparFiltros}}>Limpar filtros</button>
+                    </div>
+                </form>
+
+                {{#if this.erroFiltro}}
+                    <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-erro-filtro>
+                        <p>{{this.erroFiltro}}</p>
+                    </div>
+                {{/if}}
+                {{#if this.erroPolling}}
+                    <div class="nexus-p42-08-alert is-warn" role="alert" data-test-p4208-erro-polling>
+                        <strong>Atualização automática pausada.</strong>
+                        <p>{{this.erroPolling}}</p>
+                    </div>
+                {{/if}}
+
+                <div class="nexus-p42-08-view-toggle" role="group" aria-label="Visualização">
+                    <button type="button" class="nexus-p42-08-segment {{if (eq this.visaoMovel "lista") "is-active"}}" aria-pressed={{if (eq this.visaoMovel "lista") "true" "false"}} data-test-p4208-visao-lista {{on "click" (fn this.definirVisaoMovel "lista")}}>Lista</button>
+                    <button type="button" class="nexus-p42-08-segment {{if (eq this.visaoMovel "mapa") "is-active"}}" aria-pressed={{if (eq this.visaoMovel "mapa") "true" "false"}} data-test-p4208-visao-mapa {{on "click" (fn this.definirVisaoMovel "mapa")}}>Mapa</button>
+                </div>
+
+                <div class="nexus-p42-08-corpo">
+                    <div class="nexus-p42-08-lista-col" data-test-p4208-lista>
+                        {{#if this.carregandoLista}}
+                            <div class="nexus-p42-08-skeleton-wrap" aria-busy="true" data-test-p4208-lista-carregando>
+                                <p class="nexus-p42-08-meta">Carregando pedidos em rota…</p>
+                                <div class="nexus-p42-08-skeleton is-block"></div>
+                                <div class="nexus-p42-08-skeleton is-block"></div>
+                            </div>
+                        {{else if this.erroLista}}
+                            <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-erro-lista>
+                                <strong>{{this.erroLista.mensagem}}</strong>
+                                {{#if this.erroLista.detalhe}}<p>{{this.erroLista.detalhe}}</p>{{/if}}
+                                {{#if this.erroListaPodeTentar}}
+                                    <button type="button" class="nexus-p42-08-btn" data-test-p4208-tentar {{on "click" this.recarregarLista}}>Tentar novamente</button>
+                                {{/if}}
+                            </div>
+                        {{else if this.erroFiltro}}
+                            {{! erro de filtro já exibido acima; sem resultados enganosos }}
+                        {{else if this.itens.length}}
+                            <ul class="nexus-p42-08-lista" data-test-p4208-itens>
+                                {{#each this.itensView as |item|}}
+                                    <li class="nexus-p42-08-card {{if item.desatualizada "is-sem-sinal"}}" data-test-p4208-item={{item.numero}}>
+                                        <div class="nexus-p42-08-card-head">
+                                            <div class="nexus-p42-08-card-title">
+                                                <strong class="nexus-p42-08-numero" data-test-p4208-item-numero>{{item.numero}}</strong>
+                                                <span class="nexus-p42-08-status" data-test-p4208-item-status>
+                                                    <FaIcon @icon={{item.statusIcon}} @size="xs" aria-hidden="true" />
+                                                    <span>{{item.statusRotulo}}</span>
+                                                </span>
+                                            </div>
+                                            {{#if item.desatualizada}}
+                                                <span class="nexus-p42-08-badge is-warn" data-test-p4208-selo-sem-sinal>
+                                                    <FaIcon @icon="triangle-exclamation" @size="xs" aria-hidden="true" />
+                                                    <span>Sem sinal recente</span>
+                                                </span>
+                                            {{/if}}
+                                            {{#if item.semPosicao}}
+                                                <span class="nexus-p42-08-badge is-muted" data-test-p4208-selo-sem-posicao>Sem posição na janela</span>
+                                            {{/if}}
+                                        </div>
+                                        <p class="nexus-p42-08-motorista">Motorista: <strong>{{item.motoristaNome}}</strong></p>
+                                        {{#if item.temPosicao}}
+                                            <dl class="nexus-p42-08-facts">
+                                                <div>
+                                                    <dt>Última posição</dt>
+                                                    <dd data-test-p4208-idade>{{item.idadeTexto}}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>Atualizada em</dt>
+                                                    <dd>{{item.capturadaTexto}}</dd>
+                                                </div>
+                                                <div>
+                                                    <dt>Latitude, longitude</dt>
+                                                    <dd>{{item.coordenadasTexto}}</dd>
+                                                </div>
+                                                {{#if item.velocidadeTexto}}
+                                                    <div>
+                                                        <dt>Velocidade</dt>
+                                                        <dd>{{item.velocidadeTexto}} km/h</dd>
+                                                    </div>
+                                                {{/if}}
+                                            </dl>
+                                            {{#if item.desatualizada}}
+                                                <p class="nexus-p42-08-warn-line" data-test-p4208-ultima-posicao>Última posição {{item.idadeTexto}}.</p>
+                                            {{/if}}
+                                        {{/if}}
+                                        <div class="nexus-p42-08-card-actions">
+                                            <button type="button" class="nexus-p42-08-btn" data-test-p4208-ver-posicoes={{item.numero}} {{on "click" (fn this.abrirPosicoes item.original)}}>
+                                                <FaIcon @icon="location-arrow" @size="xs" aria-hidden="true" />
+                                                <span>Ver posições</span>
+                                            </button>
+                                            <button type="button" class="nexus-p42-08-btn" data-test-p4208-links-item={{item.numero}} {{on "click" (fn this.abrirLinksDoPedido item.original)}}>
+                                                <FaIcon @icon="link" @size="xs" aria-hidden="true" />
+                                                <span>Links públicos</span>
+                                            </button>
+                                            {{#if this.podeGerir}}
+                                                <button type="button" class="nexus-p42-08-btn is-primary" data-test-p4208-criar-link={{item.numero}} {{on "click" (fn this.abrirCriarLink item.original)}}>
+                                                    <FaIcon @icon="plus" @size="xs" aria-hidden="true" />
+                                                    <span>Criar link</span>
+                                                </button>
+                                            {{/if}}
+                                        </div>
+                                    </li>
+                                {{/each}}
+                            </ul>
+                            {{#if this.erroMais}}
+                                <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-erro-mais>
+                                    <p>{{this.erroMais}}</p>
+                                </div>
+                            {{/if}}
+                            {{#if this.metaAoVivo.proximo_cursor}}
+                                <button type="button" class="nexus-p42-08-btn is-block" data-test-p4208-carregar-mais disabled={{this.carregandoMais}} {{on "click" this.carregarMaisAoVivo}}>{{if this.carregandoMais "Carregando…" "Carregar mais"}}</button>
+                            {{/if}}
+                        {{else if this.temFiltroAtivo}}
+                            <div class="nexus-p42-08-empty-card" data-test-p4208-filtro-sem-resultado>
+                                <span class="nexus-p42-08-empty-icon" aria-hidden="true">∅</span>
+                                <h2>Nenhum resultado para os filtros informados</h2>
+                                <p>Tente outro período, status ou motorista.</p>
+                                <button type="button" class="nexus-p42-08-btn" data-test-p4208-limpar-filtros-vazio {{on "click" this.limparFiltros}}>Limpar filtros</button>
+                            </div>
+                        {{else}}
+                            <div class="nexus-p42-08-empty-card" data-test-p4208-vazio>
+                                <span class="nexus-p42-08-empty-icon" aria-hidden="true">○</span>
+                                <h2>Nenhum motorista ou veículo em operação agora.</h2>
+                                <p>Pedidos em rota aparecem aqui com a última posição do motorista.</p>
+                            </div>
+                        {{/if}}
+                    </div>
+                    <div class="nexus-p42-08-mapa-col" data-test-p4208-mapa-col>
+                        <NexusP4208::MapaAoVivo @itens={{this.itens}} />
+                    </div>
+                </div>
+            </div>
+        {{/if}}
+
+        {{#if (eq this.aba "links")}}
+            <div id="nexus-p42-08-painel-links" role="tabpanel" aria-labelledby="nexus-p42-08-aba-links" class="nexus-p42-08-painel" data-test-p4208-painel="links">
+                <form class="nexus-p42-08-filtros" novalidate aria-label="Filtros de links públicos" data-test-p4208-links-filtros {{on "submit" this.submeterFiltroLinks}}>
+                    <div class="nexus-p42-08-filter-grid">
+                        <div class="nexus-p42-08-field">
+                            <label for="nexus-p42-08-links-status">Status</label>
+                            <select id="nexus-p42-08-links-status" class="nexus-p42-08-input" data-test-p4208-links-status {{on "change" this.alterarLinksStatus}}>
+                                <option value="todos" selected={{eq this.linksStatusFiltro "todos"}}>Todos</option>
+                                <option value="ativo" selected={{eq this.linksStatusFiltro "ativo"}}>Ativo</option>
+                                <option value="expirado" selected={{eq this.linksStatusFiltro "expirado"}}>Expirado</option>
+                                <option value="revogado" selected={{eq this.linksStatusFiltro "revogado"}}>Revogado</option>
+                            </select>
+                        </div>
+                        <div class="nexus-p42-08-field">
+                            <label for="nexus-p42-08-links-pedido">Pedido</label>
+                            <input
+                                id="nexus-p42-08-links-pedido"
+                                type="text"
+                                class="nexus-p42-08-input"
+                                value={{this.linksPedidoFiltro}}
+                                autocomplete="off"
+                                data-test-p4208-links-pedido
+                                {{on "input" this.atualizarLinksPedido}}
+                            />
+                        </div>
+                    </div>
+                    <div class="nexus-p42-08-filter-actions">
+                        <button type="submit" class="nexus-p42-08-btn is-primary" data-test-p4208-links-filtrar>Filtrar</button>
+                        <button type="button" class="nexus-p42-08-btn" data-test-p4208-links-limpar {{on "click" this.limparFiltrosLinks}}>Limpar filtros</button>
+                    </div>
+                </form>
+
+                {{#if this.linkSucessoMensagem}}
+                    <div class="nexus-p42-08-status-box" role="status" tabindex="-1" data-test-p4208-links-sucesso>
+                        <p>{{this.linkSucessoMensagem}}</p>
+                    </div>
+                {{/if}}
+
+                {{#if this.linksCarregando}}
+                    <div class="nexus-p42-08-skeleton-wrap" aria-busy="true" data-test-p4208-links-carregando>
+                        <p class="nexus-p42-08-meta">Carregando links de rastreio…</p>
+                        <div class="nexus-p42-08-skeleton is-block"></div>
+                        <div class="nexus-p42-08-skeleton is-block"></div>
+                    </div>
+                {{else if this.linksErro}}
+                    <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-links-erro>
+                        <strong>{{this.linksErro.mensagem}}</strong>
+                        {{#if this.erroLinksPodeTentar}}
+                            <button type="button" class="nexus-p42-08-btn" data-test-p4208-links-tentar {{on "click" this.recarregarLinks}}>Tentar novamente</button>
+                        {{/if}}
+                    </div>
+                {{else if this.linksSemResultado}}
+                    <div class="nexus-p42-08-empty-card" data-test-p4208-links-filtro-sem-resultado>
+                        <span class="nexus-p42-08-empty-icon" aria-hidden="true">∅</span>
+                        <h2>Nenhum resultado para os filtros informados</h2>
+                        <p>Tente outro status ou número de pedido.</p>
+                        <button type="button" class="nexus-p42-08-btn" data-test-p4208-links-limpar-vazio {{on "click" this.limparFiltrosLinks}}>Limpar filtros</button>
+                    </div>
+                {{else if this.links.length}}
+                    <ul class="nexus-p42-08-lista is-links" data-test-p4208-links-itens>
+                        {{#each this.linksView as |link|}}
+                            <li class="nexus-p42-08-card" data-test-p4208-link={{link.id}} data-test-p4208-link-status={{link.status}}>
+                                <div class="nexus-p42-08-card-head">
+                                    <div class="nexus-p42-08-card-title">
+                                        <strong class="nexus-p42-08-numero">{{link.numero}}</strong>
+                                        <span class="nexus-p42-08-badge {{if (eq link.status "ativo") "is-ok" (if (eq link.status "revogado") "is-critical" "is-muted")}}" data-test-p4208-link-status-badge>{{link.statusRotulo}}</span>
+                                    </div>
+                                </div>
+                                <dl class="nexus-p42-08-facts is-links">
+                                    <div>
+                                        <dt>Criado em</dt>
+                                        <dd>{{link.criadoTexto}}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Expira em</dt>
+                                        <dd>{{link.expiraTexto}}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>PIN</dt>
+                                        <dd>{{link.pinTexto}}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Comprovantes</dt>
+                                        <dd>{{link.comprovantesTexto}}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Consultas</dt>
+                                        <dd>{{link.consultasTexto}}</dd>
+                                    </div>
+                                    {{#if link.ultimaConsultaTexto}}
+                                        <div>
+                                            <dt>Última consulta</dt>
+                                            <dd>{{link.ultimaConsultaTexto}}</dd>
+                                        </div>
+                                    {{/if}}
+                                </dl>
+                                {{#if link.podeRevogar}}
+                                    <div class="nexus-p42-08-card-actions">
+                                        <button type="button" class="nexus-p42-08-btn is-danger" data-test-p4208-revogar={{link.id}} {{on "click" (fn this.abrirRevogar link)}}>Revogar</button>
+                                    </div>
+                                {{/if}}
+                            </li>
+                        {{/each}}
+                    </ul>
+                    {{#if this.linksErroMais}}
+                        <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-links-erro-mais>
+                            <p>{{this.linksErroMais}}</p>
+                        </div>
+                    {{/if}}
+                    {{#if this.linksMeta.proximo_cursor}}
+                        <button type="button" class="nexus-p42-08-btn is-block" data-test-p4208-links-carregar-mais disabled={{this.linksMaisCarregando}} {{on "click" this.carregarMaisLinks}}>{{if this.linksMaisCarregando "Carregando…" "Carregar mais"}}</button>
+                    {{/if}}
+                {{else}}
+                    <div class="nexus-p42-08-empty-card" data-test-p4208-links-vazio>
+                        <span class="nexus-p42-08-empty-icon" aria-hidden="true">○</span>
+                        <h2>Nenhum link de rastreio criado ainda.</h2>
+                        <p>Os links públicos criados para os pedidos em rota aparecem aqui.</p>
+                    </div>
+                {{/if}}
+            </div>
+        {{/if}}
+
+        {{#if (eq this.aba "auditoria")}}
+            <div id="nexus-p42-08-painel-auditoria" role="tabpanel" aria-labelledby="nexus-p42-08-aba-auditoria" class="nexus-p42-08-painel" data-test-p4208-painel="auditoria">
+                <div class="nexus-p42-08-card">
+                    <div class="nexus-p42-08-card-head">
+                        <h2 class="nexus-p42-08-section-title">Alterações recentes</h2>
+                    </div>
+                    <div class="nexus-p42-08-alert is-info" role="note" data-test-p4208-auditoria-nota>
+                        <p>{{this.textoRegistroSomenteLeitura}}</p>
+                    </div>
+                    <form class="nexus-p42-08-audit-form" novalidate aria-label="Alterações recentes" {{on "submit" this.carregarAuditoriaAtual}}>
+                        <label for="nexus-p42-08-audit-limite">Quantidade de registros (1 a 200)</label>
+                        <div class="nexus-p42-08-input-row">
+                            <input
+                                id="nexus-p42-08-audit-limite"
+                                type="number"
+                                min="1"
+                                max="200"
+                                step="1"
+                                class="nexus-p42-08-input {{if this.erroLimite "is-invalid"}}"
+                                value={{this.auditoriaLimite}}
+                                aria-invalid={{if this.erroLimite "true" "false"}}
+                                aria-describedby={{if this.erroLimite "nexus-p42-08-audit-limite-erro" ""}}
+                                data-test-p4208-auditoria-limite
+                                {{on "input" this.atualizarLimiteAuditoria}}
+                            />
+                            <button type="submit" class="nexus-p42-08-btn" disabled={{this.auditoriaCarregando}} data-test-p4208-auditoria-atualizar>{{if this.auditoriaCarregando "Carregando…" "Atualizar"}}</button>
+                        </div>
+                        {{#if this.erroLimite}}
+                            <small id="nexus-p42-08-audit-limite-erro" class="nexus-p42-08-error" role="alert" data-test-p4208-auditoria-limite-erro>{{this.erroLimite}}</small>
+                        {{/if}}
+                    </form>
+                </div>
+
+                {{#if this.auditoriaCarregando}}
+                    <div class="nexus-p42-08-skeleton-wrap" aria-busy="true" data-test-p4208-auditoria-carregando>
+                        <p class="nexus-p42-08-meta">Carregando alterações recentes…</p>
+                        <div class="nexus-p42-08-skeleton is-block"></div>
+                        <div class="nexus-p42-08-skeleton is-block"></div>
+                    </div>
+                {{else if this.auditoriaErro}}
+                    <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-auditoria-erro>
+                        <strong>{{this.auditoriaErro.mensagem}}</strong>
+                        {{#if this.erroAuditoriaPodeTentar}}
+                            <button type="button" class="nexus-p42-08-btn" data-test-p4208-auditoria-tentar {{on "click" this.tentarAuditoriaNovamente}}>Tentar novamente</button>
+                        {{/if}}
+                    </div>
+                {{else if this.auditoriaVazia}}
+                    <p class="nexus-p42-08-empty" data-test-p4208-auditoria-vazio>Nenhuma alteração registrada ainda.</p>
+                {{else}}
+                    {{#if this.auditoriaResumo}}
+                        <p class="nexus-p42-08-meta" data-test-p4208-auditoria-total>{{this.auditoriaResumo}}</p>
+                    {{/if}}
+                    <ol class="nexus-p42-08-audit-list">
+                        {{#each this.auditoriaView as |item|}}
+                            <li class="nexus-p42-08-audit-item" data-test-p4208-audit-item>
+                                <div class="nexus-p42-08-audit-head">
+                                    <strong>{{item.acao}}</strong>
+                                    <span class="nexus-p42-08-meta">Quando: {{item.quando}} · Quem: {{item.ator}}</span>
+                                </div>
+                                {{#if item.detalhes.length}}
+                                    <p class="nexus-p42-08-audit-details">
+                                        <span class="nexus-p42-08-audit-label">O que:</span>
+                                        {{#each item.detalhes as |detalhe|}}
+                                            <span class="nexus-p42-08-audit-detail">{{detalhe.rotulo}}: {{detalhe.valor}}</span>
+                                        {{/each}}
+                                    </p>
+                                {{/if}}
+                            </li>
+                        {{/each}}
+                    </ol>
+                    {{#if this.auditoriaErroMais}}
+                        <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-auditoria-erro-mais>
+                            <p>{{this.auditoriaErroMais}}</p>
+                        </div>
+                    {{/if}}
+                    {{#if this.auditoriaCursor}}
+                        <button type="button" class="nexus-p42-08-btn is-block" data-test-p4208-auditoria-carregar-mais disabled={{this.auditoriaMaisCarregando}} {{on "click" this.carregarMaisAuditoria}}>{{if this.auditoriaMaisCarregando "Carregando…" "Carregar mais"}}</button>
+                    {{/if}}
+                {{/if}}
+            </div>
+        {{/if}}
+    {{/if}}
+
+    {{#if this.dialogHost}}
+        {{#in-element this.dialogHost insertBefore=null}}
+            {{#if this.posicoesAberto}}
+                <div class="nexus-p42-08-modal-backdrop" role="presentation">
+                    <div
+                        class="nexus-p42-08-modal is-drawer"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="nexus-p42-08-drawer-title"
+                        tabindex="-1"
+                        data-test-p4208-drawer
+                        {{did-insert this.focarModal}}
+                        {{on "keydown" this.tratarTecladoModal}}
+                    >
+                        <div class="nexus-p42-08-drawer-head">
+                            <h2 id="nexus-p42-08-drawer-title">Posições do pedido {{this.posicoesPedidoNumero}}</h2>
+                            <button type="button" class="nexus-p42-08-btn" data-foco-inicial data-test-p4208-fechar-posicoes {{on "click" this.fecharPosicoes}}>Fechar</button>
+                        </div>
+                        <div class="nexus-p42-08-drawer-body">
+                            {{#if this.posicoesCarregando}}
+                                <div class="nexus-p42-08-skeleton-wrap" aria-busy="true" data-test-p4208-posicoes-carregando>
+                                    <p class="nexus-p42-08-meta">Carregando posições…</p>
+                                    <div class="nexus-p42-08-skeleton is-block"></div>
+                                    <div class="nexus-p42-08-skeleton is-block"></div>
+                                </div>
+                            {{else if this.posicoes404}}
+                                <div class="nexus-p42-08-alert is-warn" role="status" data-test-p4208-posicoes-404>
+                                    <strong>Pedido não encontrado.</strong>
+                                    <p>O pedido pode ter saído de rota.</p>
+                                </div>
+                            {{else if this.posicoesErro}}
+                                <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-posicoes-erro>
+                                    <strong>{{this.posicoesErro.mensagem}}</strong>
+                                    {{#if this.posicoesPodeTentar}}
+                                        <button type="button" class="nexus-p42-08-btn" data-test-p4208-posicoes-tentar {{on "click" this.tentarPosicoesNovamente}}>Tentar novamente</button>
+                                    {{/if}}
+                                </div>
+                            {{else if this.posicoesVazia}}
+                                <p class="nexus-p42-08-empty" data-test-p4208-posicoes-vazio>Nenhuma posição registrada no período.</p>
+                            {{else}}
+                                <ol class="nexus-p42-08-posicoes" data-test-p4208-posicoes-lista>
+                                    {{#each this.posicoesView as |posicao|}}
+                                        <li class="nexus-p42-08-posicao" data-test-p4208-posicao>
+                                            <p><span class="nexus-p42-08-pos-label">Data/hora:</span> {{posicao.dataHoraTexto}}</p>
+                                            <p><span class="nexus-p42-08-pos-label">Latitude, longitude:</span> {{posicao.coordenadasTexto}}</p>
+                                            {{#if posicao.rumoTexto}}
+                                                <p><span class="nexus-p42-08-pos-label">Rumo:</span> {{posicao.rumoTexto}}°</p>
+                                            {{/if}}
+                                            {{#if posicao.velocidadeTexto}}
+                                                <p><span class="nexus-p42-08-pos-label">Velocidade:</span> {{posicao.velocidadeTexto}} km/h</p>
+                                            {{/if}}
+                                        </li>
+                                    {{/each}}
+                                </ol>
+                                {{#if this.posicoesErroMais}}
+                                    <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-posicoes-erro-mais>
+                                        <p>{{this.posicoesErroMais}}</p>
+                                    </div>
+                                {{/if}}
+                                {{#if this.posicoesSemMais}}{{else}}
+                                    <button type="button" class="nexus-p42-08-btn is-block" data-test-p4208-posicoes-carregar-mais disabled={{this.posicoesMaisCarregando}} {{on "click" this.carregarMaisPosicoes}}>{{if this.posicoesMaisCarregando "Carregando…" "Carregar mais"}}</button>
+                                {{/if}}
+                            {{/if}}
+                        </div>
+                    </div>
+                </div>
+            {{/if}}
+
+            {{#if this.dialogoCriarAberto}}
+                <div class="nexus-p42-08-modal-backdrop" role="presentation">
+                    <div
+                        class="nexus-p42-08-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="nexus-p42-08-criar-title"
+                        aria-describedby="nexus-p42-08-criar-desc"
+                        tabindex="-1"
+                        data-test-p4208-dialogo-criar
+                        {{did-insert this.focarModal}}
+                        {{on "keydown" this.tratarTecladoModal}}
+                    >
+                        <form class="nexus-p42-08-form" novalidate {{on "submit" this.submeterCriarLink}}>
+                            <h2 id="nexus-p42-08-criar-title">Criar link de rastreio</h2>
+                            <p id="nexus-p42-08-criar-desc">Gere um link público para o pedido <strong data-test-p4208-criar-pedido>{{this.criarPedidoNumero}}</strong>. Quem receber o link poderá acompanhar o rastreio público.</p>
+                            {{#if this.erroCriar}}
+                                <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-criar-erro>
+                                    <p>{{this.erroCriar.mensagem}}</p>
+                                </div>
+                            {{/if}}
+                            <div class="nexus-p42-08-field">
+                                <label for="nexus-p42-08-validade">Validade</label>
+                                <select
+                                    id="nexus-p42-08-validade"
+                                    class="nexus-p42-08-input {{if this.errosCampoLink.validade_minutos "is-invalid"}}"
+                                    aria-invalid={{if this.errosCampoLink.validade_minutos "true" "false"}}
+                                    data-test-p4208-link-validade
+                                    {{on "change" this.atualizarValidadeLink}}
+                                >
+                                    {{#each this.validadesLink as |validade|}}
+                                        <option value={{validade.valor}} selected={{eq this.validadeLink validade.valor}}>{{validade.rotulo}}</option>
+                                    {{/each}}
+                                </select>
+                                {{#if this.errosCampoLink.validade_minutos}}
+                                    <small class="nexus-p42-08-error" role="alert" data-test-p4208-link-validade-erro>{{this.errosCampoLink.validade_minutos}}</small>
+                                {{/if}}
+                            </div>
+                            <div class="nexus-p42-08-check-block">
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={{if this.exigirPinLink "true" "false"}}
+                                    class="nexus-p42-08-switch {{if this.exigirPinLink "is-on"}}"
+                                    data-test-p4208-link-exigir-pin
+                                    {{on "click" this.alternarExigirPinLink}}
+                                >
+                                    <span class="nexus-p42-08-switch-dot" aria-hidden="true"></span>
+                                    <span class="nexus-p42-08-switch-label">Exigir PIN</span>
+                                </button>
+                                {{#if this.errosCampoLink.exigir_pin}}
+                                    <small class="nexus-p42-08-error" role="alert">{{this.errosCampoLink.exigir_pin}}</small>
+                                {{/if}}
+                            </div>
+                            {{#if this.exigirPinLink}}
+                                <div class="nexus-p42-08-field">
+                                    <label for="nexus-p42-08-pin">PIN</label>
+                                    <input
+                                        id="nexus-p42-08-pin"
+                                        type="password"
+                                        inputmode="numeric"
+                                        maxlength="6"
+                                        pattern="[0-9]{6}"
+                                        autocomplete="new-password"
+                                        class="nexus-p42-08-input {{if this.errosCampoLink.pin "is-invalid"}}"
+                                        value={{this.pinLink}}
+                                        aria-describedby={{this.pinDescritoPor}}
+                                        data-test-p4208-link-pin
+                                        {{on "input" this.atualizarPinLink}}
+                                    />
+                                    <small id="nexus-p42-08-pin-dica" class="nexus-p42-08-help">O PIN deve ter exatamente 6 dígitos. Compartilhe o PIN separadamente do link.</small>
+                                    {{#if this.errosCampoLink.pin}}
+                                        <small id="nexus-p42-08-pin-erro" class="nexus-p42-08-error" role="alert" data-test-p4208-link-pin-erro>{{this.errosCampoLink.pin}}</small>
+                                    {{/if}}
+                                </div>
+                            {{/if}}
+                            <div class="nexus-p42-08-check-block">
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked="false"
+                                    class="nexus-p42-08-switch"
+                                    disabled
+                                    data-test-p4208-link-expor-provas
+                                >
+                                    <span class="nexus-p42-08-switch-dot" aria-hidden="true"></span>
+                                    <span class="nexus-p42-08-switch-label">Expor comprovantes de entrega</span>
+                                </button>
+                                <small class="nexus-p42-08-help">Disponível somente após aprovação de privacidade.</small>
+                            </div>
+                            <div class="nexus-p42-08-actions">
+                                <button type="button" class="nexus-p42-08-btn" data-foco-inicial data-test-p4208-link-cancelar disabled={{this.criandoLink}} {{on "click" this.fecharCriarLink}}>Cancelar</button>
+                                <button type="submit" class="nexus-p42-08-btn is-primary" data-test-p4208-link-confirmar disabled={{this.criandoLink}}>{{if this.criandoLink "Criando…" "Criar link"}}</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {{/if}}
+
+            {{#if this.linkCriado}}
+                <div class="nexus-p42-08-modal-backdrop" role="presentation">
+                    <div
+                        class="nexus-p42-08-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="nexus-p42-08-link-criado-title"
+                        aria-describedby="nexus-p42-08-link-criado-desc"
+                        tabindex="-1"
+                        data-test-p4208-dialogo-link-criado
+                        {{did-insert this.focarModal}}
+                        {{on "keydown" this.tratarTecladoModal}}
+                    >
+                        <h2 id="nexus-p42-08-link-criado-title">Link criado</h2>
+                        <p id="nexus-p42-08-link-criado-desc">Copie o link agora. Por segurança, ele não será exibido novamente.</p>
+                        <div class="nexus-p42-08-field">
+                            <label for="nexus-p42-08-link-url">Link de rastreio do pedido {{this.linkCriado.numero}}</label>
+                            <textarea id="nexus-p42-08-link-url" readonly rows="3" class="nexus-p42-08-input is-url" data-test-p4208-link-url>{{this.linkCriado.url}}</textarea>
+                        </div>
+                        {{#if this.linkCopiado}}
+                            <p class="nexus-p42-08-status-box" role="status" data-test-p4208-link-copiado>Link copiado.</p>
+                        {{/if}}
+                        {{#if this.copiarErro}}
+                            <p class="nexus-p42-08-error" role="alert" data-test-p4208-link-copiar-erro>{{this.copiarErro}}</p>
+                        {{/if}}
+                        <div class="nexus-p42-08-actions">
+                            <button type="button" class="nexus-p42-08-btn" data-foco-inicial data-test-p4208-link-copiar {{on "click" this.copiarLink}}>Copiar link</button>
+                            <button type="button" class="nexus-p42-08-btn is-primary" data-test-p4208-link-concluir {{on "click" this.concluirLinkCriado}}>Concluir</button>
+                        </div>
+                    </div>
+                </div>
+            {{/if}}
+
+            {{#if this.dialogoRevogarAberto}}
+                <div class="nexus-p42-08-modal-backdrop" role="presentation">
+                    <div
+                        class="nexus-p42-08-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="nexus-p42-08-revogar-title"
+                        aria-describedby="nexus-p42-08-revogar-desc"
+                        tabindex="-1"
+                        data-test-p4208-dialogo-revogar
+                        {{did-insert this.focarModal}}
+                        {{on "keydown" this.tratarTecladoModal}}
+                    >
+                        <h2 id="nexus-p42-08-revogar-title">Revogar link de rastreio?</h2>
+                        <p id="nexus-p42-08-revogar-desc">O link deixa de funcionar imediatamente para quem o recebeu. Esta ação não pode ser desfeita.</p>
+                        {{#if this.linkParaRevogar}}
+                            <p class="nexus-p42-08-meta">Pedido: {{this.linkParaRevogar.numero}}</p>
+                        {{/if}}
+                        {{#if this.erroRevogar}}
+                            <div class="nexus-p42-08-alert is-critical" role="alert" data-test-p4208-revogar-erro>
+                                <p>{{this.erroRevogar.mensagem}}</p>
+                                {{#if this.erroRevogar.recarregar}}
+                                    <button type="button" class="nexus-p42-08-btn" data-test-p4208-revogar-recarregar {{on "click" this.recarregarLinksApos404}}>Recarregar</button>
+                                {{/if}}
+                            </div>
+                        {{/if}}
+                        <div class="nexus-p42-08-actions">
+                            <button type="button" class="nexus-p42-08-btn" data-foco-inicial data-test-p4208-revogar-cancelar disabled={{this.revogando}} {{on "click" this.fecharRevogar}}>Cancelar</button>
+                            <button type="button" class="nexus-p42-08-btn is-danger" data-test-p4208-revogar-confirmar disabled={{this.revogando}} {{on "click" this.confirmarRevogar}}>{{if this.revogando "Revogando…" "Revogar link"}}</button>
+                        </div>
+                    </div>
+                </div>
+            {{/if}}
+        {{/in-element}}
+    {{/if}}
+</section>

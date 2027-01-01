@@ -1,0 +1,33 @@
+{{! P4.2-08 UI — mapa dos pedidos em rota (pinos só com posição real). }}
+<div class="nexus-p42-08-map" data-test-p4208-mapa>
+    {{#if this.falhou}}
+        <div class="nexus-p42-08-map-fallback" role="status" data-test-p4208-mapa-falha>
+            <strong>Não foi possível carregar o mapa.</strong>
+            <span>A lista continua disponível.</span>
+        </div>
+    {{else}}
+        <div
+            class="nexus-p42-08-map-canvas"
+            role="region"
+            aria-label="Mapa dos pedidos em rota"
+            data-test-p4208-mapa-canvas
+            {{did-insert this.inicializar}}
+            {{did-update this.atualizarPins @itens}}
+            {{will-destroy this.destruir}}
+        ></div>
+        <div class="nexus-p42-08-map-legend" data-test-p4208-mapa-legenda>
+            <span class="nexus-p42-08-legend-item">
+                <span class="nexus-p42-08-pin is-ok" aria-hidden="true"></span>
+                Com posição
+            </span>
+            <span class="nexus-p42-08-legend-item">
+                <span class="nexus-p42-08-pin is-sem-sinal" aria-hidden="true"></span>
+                Sem sinal recente
+            </span>
+            <span class="nexus-p42-08-map-sem-pin" data-test-p4208-mapa-sem-pin>{{this.semPinTexto}}</span>
+        </div>
+    {{/if}}
+    <p class="nexus-p42-08-map-attribution">
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" data-test-p4208-mapa-atribuicao>© OpenStreetMap contributors</a>
+    </p>
+</div>
