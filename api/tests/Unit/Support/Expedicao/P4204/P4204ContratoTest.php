@@ -181,7 +181,7 @@ class P4204ContratoTest extends TestCase
         $this->assertSame('/v1/expedicao/turnos?'.$qs, $target, 'request-target cru preserva percent-encoding');
         $ator = 'usuario:0a000000-0000-4000-8000-0000000000a1';
         $canon = AutenticacaoInterna::canonical('GET', $target, '', 1700000000, 'nonce-sintetico-0001', $ator);
-        $this->assertStringContainsString("\n".$qs."\n", $canon);
+        $this->assertStringContainsString("?".$qs."\n", $canon);
         $parsed = Entrada::query($req, ['status', 'cursor']);
         $this->assertSame('agendado,em_andamento', $parsed['status']);
         $this->assertSame('a+b:c~d e', $parsed['cursor']);
