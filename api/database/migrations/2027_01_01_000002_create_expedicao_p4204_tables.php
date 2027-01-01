@@ -115,7 +115,7 @@ return new class extends Migration {
 
                 $table->index(['company_uuid', 'motorista_uuid', 'de'], 'exp_p4204_aus_org_mot_de_idx');
                 $table->index(['company_uuid', 'status'], 'exp_p4204_aus_org_status_idx');
-                $table->index(['company_uuid', 'criado_em'], 'exp_p4204_aus_org_criado_idx');
+                $table->index(['company_uuid', 'created_at'], 'exp_p4204_aus_org_criado_idx');
             });
         }
 
