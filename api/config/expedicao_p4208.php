@@ -18,6 +18,16 @@ return [
     // L4/L6: provas (foto/assinatura) desligadas por padrão até parecer DPO.
     'provas_publicas' => filter_var(env('EXPEDICAO_P4208_PROVAS_PUBLICAS', false), FILTER_VALIDATE_BOOLEAN),
 
+    // Autenticação das rotas internas BFF->zona (HMAC-SHA256 fail-closed):
+    // header X-Expedicao-Interno: t=<unix>,v1=<hex>; canonical
+    // POST\n<caminho>\n<sha256(corpo)>\n<t>. Secret >= 32 chars; _PREVIOUS
+    // opcional para rotação. Ausente/inválido => 503 fail-closed.
+    'interno' => [
+        'secret'           => (string) env('EXPEDICAO_P4208_INTERNO_SECRET', ''),
+        'secret_previous'  => (string) env('EXPEDICAO_P4208_INTERNO_SECRET_PREVIOUS', ''),
+        'max_skew_seconds' => (int) env('EXPEDICAO_P4208_INTERNO_MAX_SKEW_S', 300),
+    ],
+
     // Status FleetOps considerados "em rota" (posição só em rota).
     'status_em_rota' => array_values(array_filter(array_map(
         static fn ($s) => trim($s),

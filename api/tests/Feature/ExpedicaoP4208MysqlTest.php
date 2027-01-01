@@ -6,6 +6,7 @@ use App\Models\Expedicao\P4208\AuditoriaRastreio;
 use App\Models\Expedicao\P4208\LinkRastreio;
 use App\Http\Controllers\Expedicao\P4208\PublicoController;
 use App\Http\Controllers\Expedicao\P4208\RastreioController;
+use App\Support\Expedicao\P4208\InternoAuth;
 use Fleetbase\Http\Middleware\EnsureFleetbaseConfigured;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Artisan;
@@ -27,6 +28,7 @@ class ExpedicaoP4208MysqlTest extends TestCase
     private const B = '0b000000-0000-4000-8000-000000000002';
     private const MOT_A = 'd0000000-0000-4000-8000-0000000000a1';
     private const MOT_B = 'd0000000-0000-4000-8000-0000000000b1';
+    private const SEGREDO_INTERNO = 'segredo-interno-sintetico-0123456789abcdef';
 
     private static bool $migrado = false;
 
@@ -57,6 +59,8 @@ class ExpedicaoP4208MysqlTest extends TestCase
         config([
             'expedicao_p4208.origem_publica' => 'https://rastreio.exemplo.test',
             'expedicao_p4208.provas_publicas' => false,
+            'expedicao_p4208.interno.secret' => self::SEGREDO_INTERNO,
+            'expedicao_p4208.interno.secret_previous' => '',
             'expedicao.legal.controller_name' => 'Controlador Sintetico',
             'expedicao_p4208.rate.console.criacao_por_chave' => 1000,
             'expedicao_p4208.rate.console.criacao_por_org_h' => 2000,
@@ -174,14 +178,28 @@ class ExpedicaoP4208MysqlTest extends TestCase
         return (array) $r->json('data');
     }
 
+    private function chamarPublicoBruto(string $uri, string $body, string $contentType = 'application/json'): \Illuminate\Testing\TestResponse
+    {
+        $headers = [
+            'X-Expedicao-Interno' => InternoAuth::headerValue(self::SEGREDO_INTERNO, 'POST', $uri, $body, time()),
+        ];
+
+        return $this->chamar('POST', $uri, $body, $contentType, null, $headers);
+    }
+
+    private function chamarPublicoAssinado(string $uri, array $corpo): \Illuminate\Testing\TestResponse
+    {
+        return $this->chamarPublicoBruto($uri, (string) json_encode($corpo));
+    }
+
     private function consultarPublico(array $corpo): \Illuminate\Testing\TestResponse
     {
-        return $this->chamar('POST', '/__p4208pub/consultar', json_encode($corpo), 'application/json');
+        return $this->chamarPublicoAssinado('/__p4208pub/consultar', $corpo);
     }
 
     private function verificarPin(array $corpo): \Illuminate\Testing\TestResponse
     {
-        return $this->chamar('POST', '/__p4208pub/verificar-pin', json_encode($corpo), 'application/json');
+        return $this->chamarPublicoAssinado('/__p4208pub/verificar-pin', $corpo);
     }
 
     private function assert404Uniforme(\Illuminate\Testing\TestResponse $r): void
@@ -480,12 +498,12 @@ class ExpedicaoP4208MysqlTest extends TestCase
         $this->assertCount(1, array_unique($corpos), 'todas as negações públicas devem ser indistinguíveis');
 
         // Contrato JSON fail-closed.
-        $this->chamar('POST', '/__p4208pub/consultar', '{"numero":"A-1001"}', 'application/json')->assertStatus(422);
+        $this->chamarPublicoBruto('/__p4208pub/consultar', '{"numero":"A-1001"}')->assertStatus(422);
         $this->consultarPublico(['numero' => 'A-1001', 'token' => $link['token'], 'extra' => 1])->assertStatus(422);
-        $this->chamar('POST', '/__p4208pub/consultar', '{"numero":"A-1001","token":"x"}', 'text/plain')->assertStatus(415);
+        $this->chamarPublicoBruto('/__p4208pub/consultar', '{"numero":"A-1001","token":"x"}', 'text/plain')->assertStatus(415);
         $grande = json_encode(['numero' => 'A-1001', 'token' => str_repeat('x', 5000)]);
-        $this->chamar('POST', '/__p4208pub/consultar', (string) $grande, 'application/json')->assertStatus(413);
-        $this->chamar('POST', '/__p4208pub/consultar', '{x', 'application/json')->assertStatus(400);
+        $this->chamarPublicoBruto('/__p4208pub/consultar', (string) $grande)->assertStatus(413);
+        $this->chamarPublicoBruto('/__p4208pub/consultar', '{x')->assertStatus(400);
 
         // Auditoria pública sem token/PII.
         $aud = DB::table('expedicao_p4208_auditoria')->where('company_uuid', self::A)->where('acao', 'publico.consultado')->get();

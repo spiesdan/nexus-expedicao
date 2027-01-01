@@ -2,8 +2,10 @@
 
 namespace Tests\Unit\Support\Expedicao\P4208;
 
+use App\Support\Expedicao\P4208\InternoAuth;
 use App\Support\Expedicao\P4208\PedidosRastreio;
 use App\Support\Expedicao\P4208\RastreioUtil;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 /**
@@ -76,6 +78,53 @@ class RastreioContratoTest extends TestCase
         foreach (['', '***', 'bmFvLWpzb24', str_repeat('a', 301)] as $lixo) {
             $this->assertNull(RastreioUtil::cursorDecodificar($lixo), $lixo);
         }
+    }
+
+    public function test_interno_auth_hmac_canonical_e_header(): void
+    {
+        config(['expedicao_p4208.interno.secret' => str_repeat('a', 40), 'expedicao_p4208.interno.secret_previous' => '', 'expedicao_p4208.interno.max_skew_seconds' => 300]);
+        $canonical = InternoAuth::canonical('POST', '/int/v1/x', '{"a":1}', 1700000000);
+        $this->assertSame("POST\n/int/v1/x\n".hash('sha256', '{"a":1}')."\n1700000000", $canonical);
+        $sig = InternoAuth::sign(str_repeat('a', 40), 'POST', '/int/v1/x', '{"a":1}', 1700000000);
+        $this->assertSame(hash_hmac('sha256', $canonical, str_repeat('a', 40)), $sig);
+        $this->assertSame('t=1700000000,v1='.$sig, InternoAuth::headerValue(str_repeat('a', 40), 'POST', '/int/v1/x', '{"a":1}', 1700000000));
+        foreach (['', 'lixo', 't=1,v1=x,v1=y', '=x', 't=1,v1'] as $ruim) {
+            $this->assertNull(InternoAuth::parseHeader($ruim), $ruim);
+        }
+        $this->assertSame(['t' => '1', 'v1' => 'abc'], InternoAuth::parseHeader('t=1, v1=abc'));
+    }
+
+    public function test_interno_auth_verify_fail_closed(): void
+    {
+        config(['expedicao_p4208.interno.secret' => str_repeat('a', 40), 'expedicao_p4208.interno.secret_previous' => str_repeat('b', 40), 'expedicao_p4208.interno.max_skew_seconds' => 300]);
+        $agora = time();
+        $body = '{"numero":"PED-1","token":"x"}';
+        $req = fn (?string $header) => Request::create('/int/v1/expedicao/rastreio/publico/consultar', 'POST', [], [], [], $header === null ? [] : ['HTTP_X_EXPEDICAO_INTERNO' => $header], $body);
+
+        $ok = InternoAuth::verify($req(InternoAuth::headerValue(str_repeat('a', 40), 'POST', '/int/v1/expedicao/rastreio/publico/consultar', $body, $agora)));
+        $this->assertTrue($ok['ok']);
+        $prev = InternoAuth::verify($req(InternoAuth::headerValue(str_repeat('b', 40), 'POST', '/int/v1/expedicao/rastreio/publico/consultar', $body, $agora)));
+        $this->assertTrue($prev['ok'], 'secret anterior aceito para rotação');
+
+        foreach ([
+            null,
+            'lixo',
+            InternoAuth::headerValue(str_repeat('c', 40), 'POST', '/int/v1/expedicao/rastreio/publico/consultar', $body, $agora),
+            InternoAuth::headerValue(str_repeat('a', 40), 'POST', '/int/v1/expedicao/rastreio/publico/consultar', $body.' ', $agora),
+            InternoAuth::headerValue(str_repeat('a', 40), 'POST', '/int/v1/expedicao/rastreio/publico/consultar', $body, $agora - 3600),
+            InternoAuth::headerValue(str_repeat('a', 40), 'POST', '/int/v1/outro', $body, $agora),
+        ] as $i => $header) {
+            $r = InternoAuth::verify($req($header));
+            $this->assertFalse($r['ok'], 'caso inválido '.$i);
+            $this->assertSame(401, $r['status']);
+            $this->assertSame(['error' => 'Não autorizado.', 'codigo' => 'nao_autorizado'], $r['body']);
+        }
+
+        config(['expedicao_p4208.interno.secret' => '', 'expedicao_p4208.interno.secret_previous' => '']);
+        $r = InternoAuth::verify($req(InternoAuth::headerValue(str_repeat('a', 40), 'POST', '/int/v1/expedicao/rastreio/publico/consultar', $body, $agora)));
+        $this->assertFalse($r['ok']);
+        $this->assertSame(503, $r['status']);
+        $this->assertSame(['error' => 'Rastreamento indisponível.', 'codigo' => 'indisponivel'], $r['body']);
     }
 
     public function test_status_em_rota_allowlist_e_numero_publico(): void

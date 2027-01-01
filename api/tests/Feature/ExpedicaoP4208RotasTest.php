@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Expedicao\P4208\AuditoriaRastreio;
+use App\Support\Expedicao\P4208\InternoAuth;
 use Fleetbase\Http\Middleware\EnsureFleetbaseConfigured;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -17,6 +18,7 @@ class ExpedicaoP4208RotasTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        config(['expedicao_p4208.interno.secret' => str_repeat('s', 40)]);
         if (class_exists(EnsureFleetbaseConfigured::class)) {
             $propriedade = new \ReflectionProperty(EnsureFleetbaseConfigured::class, 'configured');
             $propriedade->setAccessible(true);
@@ -81,29 +83,78 @@ class ExpedicaoP4208RotasTest extends TestCase
         $this->assertStringNotContainsString('stack', strtolower((string) $resposta->getContent()));
     }
 
+    private function chamarInternoAssinado(string $uri, string $corpo, string $contentType = 'application/json', ?string $secret = null, ?int $timestamp = null): \Illuminate\Testing\TestResponse
+    {
+        $secret ??= str_repeat('s', 40);
+        $ts = $timestamp ?? time();
+        $server = [
+            'CONTENT_TYPE' => $contentType,
+            'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_EXPEDICAO_INTERNO' => InternoAuth::headerValue($secret, 'POST', $uri, $corpo, $ts),
+        ];
+
+        return $this->call('POST', $uri, [], [], [], $server, $corpo);
+    }
+
+    public function test_rotas_publicas_internas_exigem_hmac_fail_closed(): void
+    {
+        $uri = '/int/v1/expedicao/rastreio/publico/consultar';
+        $corpo = '{"numero":"PED-1","token":"x"}';
+
+        // Sem header, header malformado, assinatura errada ou timestamp expirado: mesmo 401 uniforme.
+        $casos = [
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => 'lixo'],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => InternoAuth::headerValue(str_repeat('x', 40), 'POST', $uri, $corpo, time())],
+            ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_EXPEDICAO_INTERNO' => InternoAuth::headerValue(str_repeat('s', 40), 'POST', $uri, $corpo, time() - 3600)],
+        ];
+        $respostas = [];
+        foreach ($casos as $server) {
+            $r = $this->call('POST', $uri, [], [], [], $server, $corpo);
+            $r->assertStatus(401);
+            $this->assertSame(['error' => 'Não autorizado.', 'codigo' => 'nao_autorizado'], $r->json());
+            $this->assertSame('no-store, private', $r->headers->get('Cache-Control'));
+            $respostas[] = $r->getContent();
+        }
+        $this->assertCount(1, array_unique($respostas), '401 deve ser uniforme');
+
+        // Assinatura de outro corpo não vale para este corpo.
+        $r = $this->call('POST', $uri, [], [], [], [
+            'CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json',
+            'HTTP_X_EXPEDICAO_INTERNO' => InternoAuth::headerValue(str_repeat('s', 40), 'POST', $uri, '{"numero":"PED-2","token":"y"}', time()),
+        ], $corpo);
+        $r->assertStatus(401);
+
+        // Sem secret configurado: 503 fail-closed (nunca libera).
+        config(['expedicao_p4208.interno.secret' => '', 'expedicao_p4208.interno.secret_previous' => '']);
+        $r = $this->chamarInternoAssinado($uri, $corpo);
+        $r->assertStatus(503);
+        $this->assertSame('indisponivel', $r->json('codigo'));
+    }
+
     public function test_rotas_publicas_internas_falham_fechado_no_contrato_json(): void
     {
         foreach (['/int/v1/expedicao/rastreio/publico/consultar', '/int/v1/expedicao/rastreio/publico/verificar-pin'] as $uri) {
-            $r = $this->call('POST', $uri, [], [], [], ['CONTENT_TYPE' => 'text/plain', 'HTTP_ACCEPT' => 'application/json'], '{}');
+            $r = $this->chamarInternoAssinado($uri, '{}', 'text/plain');
             $r->assertStatus(415);
             $this->assertSame('content_type_invalido', $r->json('codigo'));
             $this->assertSame('no-store, private', $r->headers->get('Cache-Control'));
             $this->assertSame('no-referrer', $r->headers->get('Referrer-Policy'));
 
-            $r = $this->call('POST', $uri, [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], '{nao-json');
+            $r = $this->chamarInternoAssinado($uri, '{nao-json');
             $r->assertStatus(400);
             $this->assertSame('json_invalido', $r->json('codigo'));
 
-            $r = $this->call('POST', $uri, [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], '[]');
+            $r = $this->chamarInternoAssinado($uri, '[]');
             $r->assertStatus(422);
             $this->assertSame('payload_invalido', $r->json('codigo'));
 
-            $r = $this->call('POST', $uri, [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], '{"campo_extra":1}');
+            $r = $this->chamarInternoAssinado($uri, '{"campo_extra":1}');
             $r->assertStatus(422);
             $this->assertArrayHasKey('erros', (array) $r->json());
 
-            $grande = json_encode(['numero' => 'PED-1', 'token' => str_repeat('a', 6000)]);
-            $r = $this->call('POST', $uri, [], [], [], ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'], (string) $grande);
+            $grande = (string) json_encode(['numero' => 'PED-1', 'token' => str_repeat('a', 6000)]);
+            $r = $this->chamarInternoAssinado($uri, $grande);
             $r->assertStatus(413);
             $this->assertSame('payload_muito_grande', $r->json('codigo'));
         }
