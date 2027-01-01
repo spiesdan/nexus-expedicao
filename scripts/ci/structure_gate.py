@@ -16,6 +16,7 @@ Valida:
 """
 from __future__ import annotations
 
+import fnmatch
 import json
 import re
 import shutil
@@ -38,6 +39,7 @@ REQUIRED_DOCS = [
 ]
 
 REQUIRED_PATHS = [
+    ".dockerignore",
     ".github/workflows/ci.yml",
     "THIRD_PARTY_NOTICES.md",
     "SECURITY.md",
@@ -122,6 +124,20 @@ def git_check_ignore(root: Path, rel: str) -> bool:
     return proc.returncode == 0
 
 
+def dockerignore_allows(patterns: list[str], rel: str) -> bool:
+    """Última regra que casa decide, como no .dockerignore do Docker."""
+    allowed = True
+    for raw in patterns:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        negated = line.startswith("!")
+        pat = line[1:] if negated else line
+        if fnmatch.fnmatchcase(rel, pat.lstrip("/")):
+            allowed = negated
+    return allowed
+
+
 def check(root: Path) -> list[str]:
     errors: list[str] = []
 
@@ -159,6 +175,23 @@ def check(root: Path) -> list[str]:
                     errors.append(f"{rel}:{i + 1}: download sem verificação sha256sum -c")
         if "npm install -g pnpm" in text:
             errors.append(f"{rel}: pnpm instalado sem versão/checksum")
+
+    # docker/console/Dockerfile copia os arquivos legais do contexto raiz; o
+    # .dockerignore ignora *.md e precisa reabrir cada um. Sem isso o build do
+    # console falha com "not found" e a imagem não é publicada no GHCR.
+    dockerignore = (root / ".dockerignore").read_text(encoding="utf-8").splitlines()
+    console_df = (root / "docker/console/Dockerfile").read_text(encoding="utf-8")
+    for line in console_df.splitlines():
+        copy = re.match(r"^\s*COPY\s+(.+?)\s+/fleetbase/licenses/?\s*$", line)
+        if not copy:
+            continue
+        for rel in copy.group(1).split():
+            if rel.startswith("--") or rel.startswith("/"):
+                continue
+            if not (root / rel).is_file():
+                errors.append(f"docker/console/Dockerfile copia arquivo ausente: {rel}")
+            elif not dockerignore_allows(dockerignore, rel):
+                errors.append(f".dockerignore ignora {rel} exigido pelo docker/console/Dockerfile")
 
     compose = (root / "compose/staging/docker-compose.yml").read_text(encoding="utf-8")
     env_example = (root / "compose/staging/.env.staging.example").read_text(encoding="utf-8")
@@ -328,7 +361,7 @@ def self_test() -> int:
     copy_paths = (
         REQUIRED_PATHS
         + REQUIRED_DOCS
-        + ["README.md", ".gitignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js"]
+        + ["README.md", ".gitignore", ".dockerignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js"]
     )
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "repo"
@@ -445,7 +478,13 @@ def self_test() -> int:
 
         must_fail("router-admin-proibido", router_admin_bad)
 
-    print("structure_gate self-test OK: cópia íntegra passa; 13 mutações proibidas reprovam.")
+        def dockerignore_upstream_bad(r: Path) -> None:
+            p = r / ".dockerignore"
+            p.write_text(p.read_text(encoding="utf-8").replace("!UPSTREAM.md\n", ""), encoding="utf-8")
+
+        must_fail("dockerignore-ignora-upstream", dockerignore_upstream_bad)
+
+    print("structure_gate self-test OK: cópia íntegra passa; 14 mutações proibidas reprovam.")
     return 0
 
 
