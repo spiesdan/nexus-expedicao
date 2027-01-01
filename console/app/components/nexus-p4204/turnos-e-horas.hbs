@@ -1,0 +1,1085 @@
+{{! P4.2-04 UI — Turnos e horas (Turnos, Horas/Jornada, Intervalos, Escala, Alterações recentes). }}
+{{! template-lint-disable no-unsupported-role-attributes }}
+<section
+    class="nexus-p42-04"
+    data-settings-ignore
+    data-test-nexus-p42-04="turnos-e-horas"
+    aria-label="Turnos e horas"
+    {{on "input" this.silenciarRascunhoGlobal}}
+    {{on "change" this.silenciarRascunhoGlobal}}
+    {{did-insert this.prepararDialogHost}}
+    {{will-destroy this.limparDialogHost}}
+>
+    <header class="nexus-p42-04-head">
+        <h1 id="nexus-p42-04-titulo" class="nexus-p42-04-title" data-test-p4204-titulo>{{this.ui.titulo}}</h1>
+        {{#unless this.desativado}}
+            <p class="nexus-p42-04-sub" data-test-p4204-subtitulo>{{this.ui.subtitulo}}</p>
+        {{/unless}}
+    </header>
+
+    {{#if (eq this.estadoInicial "carregando")}}
+        <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-carregando>
+            <p class="nexus-p42-04-meta">{{this.ui.carregando.turnos}}</p>
+            <div class="nexus-p42-04-skeleton is-title" aria-hidden="true"></div>
+            <div class="nexus-p42-04-skeleton is-block" aria-hidden="true"></div>
+        </div>
+    {{else if this.desativado}}
+        <div class="nexus-p42-04-empty-card" role="status" data-test-p4204-desativado>
+            <span class="nexus-p42-04-empty-icon" aria-hidden="true">!</span>
+            <h2>{{this.ui.s12Titulo}}</h2>
+            <p>{{this.ui.s12Descricao}}</p>
+        </div>
+    {{else if (eq this.estadoInicial "erro")}}
+        <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-erro-inicial>
+            <p>{{this.erroInicial.mensagem}}</p>
+            <button type="button" class="nexus-p42-04-btn" data-test-p4204-erro-inicial-tentar {{on "click" this.recarregarTela}}>{{this.ui.tentarNovamente}}</button>
+        </div>
+    {{else}}
+        {{#unless this.podeGerir}}
+            <div class="nexus-p42-04-alert is-info" role="status" data-test-p4204-nota-leitura>
+                <p>{{this.ui.avisoSomenteLeitura}}</p>
+            </div>
+        {{/unless}}
+
+        <div class="nexus-p42-04-driver">
+            <label for="nexus-p42-04-motorista" class="nexus-p42-04-label">Motorista</label>
+            {{#if (eq this.estadoMotoristas "carregando")}}
+                <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-motoristas-carregando>
+                    <p class="nexus-p42-04-meta">{{this.ui.carregando.motoristas}}</p>
+                    <div class="nexus-p42-04-skeleton is-line" aria-hidden="true"></div>
+                </div>
+            {{else if (eq this.estadoMotoristas "erro")}}
+                <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-motoristas-erro>
+                    <p>{{this.erroMotoristas.mensagem}}</p>
+                    {{#if this.erroMotoristas.podeTentar}}
+                        <button type="button" class="nexus-p42-04-btn" data-test-p4204-motoristas-tentar {{on "click" this.tentarMotoristas}}>{{this.ui.tentarNovamente}}</button>
+                    {{/if}}
+                </div>
+            {{else if (eq this.motoristas.length 0)}}
+                <p class="nexus-p42-04-empty-line" role="status" data-test-p4204-sem-motoristas>{{this.ui.vazios.sem_motoristas}}</p>
+            {{else}}
+                <select
+                    id="nexus-p42-04-motorista"
+                    class="nexus-p42-04-input nexus-p42-04-select-driver"
+                    value={{this.motoristaSel}}
+                    data-test-p4204-motorista
+                    {{on "change" this.alterarMotorista}}
+                >
+                    <option value="" selected={{eq this.motoristaSel ""}}>Selecione um motorista</option>
+                    {{#each this.motoristas as |motorista|}}
+                        <option value={{motorista.id}} selected={{eq this.motoristaSel motorista.id}}>{{motorista.nome}}</option>
+                    {{/each}}
+                </select>
+            {{/if}}
+        </div>
+
+        <div class="nexus-p42-04-tabs-wrap">
+            <div class="nexus-p42-04-tabs" role="tablist" aria-label="Seções de Turnos e horas">
+                {{#each this.secoes as |secaoItem|}}
+                    <button
+                        type="button"
+                        id="nexus-p42-04-aba-{{secaoItem.id}}"
+                        role="tab"
+                        class="nexus-p42-04-tab {{if (eq this.secao secaoItem.id) "is-active"}}"
+                        aria-selected={{if (eq this.secao secaoItem.id) "true" "false"}}
+                        aria-controls={{if (eq this.secao secaoItem.id) (concat "nexus-p42-04-painel-" secaoItem.id)}}
+                        tabindex={{if (eq this.secao secaoItem.id) "0" "-1"}}
+                        data-test-p4204-aba={{secaoItem.id}}
+                        {{on "click" (fn this.selecionarSecao secaoItem.id)}}
+                        {{on "keydown" this.tratarTecladoAbas}}
+                    >{{secaoItem.rotulo}}</button>
+                {{/each}}
+            </div>
+            <div class="nexus-p42-04-seletor-secao">
+                <label for="nexus-p42-04-seletor-secao" class="nexus-p42-04-label">Seção</label>
+                <select
+                    id="nexus-p42-04-seletor-secao"
+                    class="nexus-p42-04-input"
+                    value={{this.secao}}
+                    data-test-p4204-seletor-secao
+                    {{on "change" this.alterarSecaoSelect}}
+                >
+                    {{#each this.secoes as |secaoItem|}}
+                        <option value={{secaoItem.id}} selected={{eq this.secao secaoItem.id}}>{{secaoItem.rotulo}}</option>
+                    {{/each}}
+                </select>
+            </div>
+        </div>
+
+        {{#if (and (not (eq this.secao "alteracoes")) (not this.motoristaSel))}}
+            <div class="nexus-p42-04-empty-card is-soft" role="status" data-test-p4204-sem-motorista>
+                <p>{{this.ui.vazios.sem_motorista}}</p>
+            </div>
+        {{else}}
+            <div
+                id="nexus-p42-04-painel-{{this.secao}}"
+                role="tabpanel"
+                aria-label={{this.secaoRotulo}}
+                class="nexus-p42-04-painel"
+                data-test-p4204-painel={{this.secao}}
+            >
+                {{#if (eq this.secao "turnos")}}
+                    {{! ===================== TURNOS ===================== }}
+                    <div class="nexus-p42-04-panel-head">
+                        <h2 class="nexus-p42-04-h2">{{this.ui.tituloPainelTurnos}}</h2>
+                        <div class="nexus-p42-04-panel-actions">
+                            {{#if this.podeGerir}}
+                                <button type="button" class="nexus-p42-04-btn is-primary" data-test-p4204-adicionar-turno {{on "click" this.abrirNovoTurno}}>Adicionar turno</button>
+                            {{/if}}
+                            <button type="button" class="nexus-p42-04-btn" data-test-p4204-turnos-atualizar disabled={{this.turnosCarregando}} {{on "click" this.carregarTurnos}}>{{this.ui.atualizar}}</button>
+                        </div>
+                    </div>
+                    {{#if this.turnosSucesso}}
+                        <p class="nexus-p42-04-status-box" role="status" data-test-p4204-turnos-sucesso>{{this.turnosSucesso}}</p>
+                    {{/if}}
+                    <nav class="nexus-p42-04-weeknav" aria-label="Navegação da semana">
+                        <button type="button" class="nexus-p42-04-btn is-quiet" data-test-p4204-semana-anterior {{on "click" this.semanaAnterior}}>Semana anterior</button>
+                        <span class="nexus-p42-04-weeklabel" data-test-p4204-semana-rotulo>{{this.turnosSemanaRotulo}}</span>
+                        <button type="button" class="nexus-p42-04-btn is-quiet" data-test-p4204-proxima-semana {{on "click" this.semanaProxima}}>Próxima semana</button>
+                        <button type="button" class="nexus-p42-04-btn is-quiet" data-test-p4204-hoje {{on "click" this.irParaHoje}}>Hoje</button>
+                    </nav>
+                    {{#if this.turnosCarregando}}
+                        <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-turnos-carregando>
+                            <p class="nexus-p42-04-meta">{{this.ui.carregando.turnos}}</p>
+                            <div class="nexus-p42-04-skeleton is-block" aria-hidden="true"></div>
+                            <div class="nexus-p42-04-skeleton is-block" aria-hidden="true"></div>
+                        </div>
+                    {{else if this.turnosErro}}
+                        <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-turnos-erro>
+                            <p>{{this.turnosErro.mensagem}}</p>
+                            {{#if this.turnosErro.recarregar}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-turnos-recarregar {{on "click" this.carregarTurnos}}>{{this.ui.recarregar}}</button>
+                            {{else if this.turnosErro.podeTentar}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-turnos-tentar {{on "click" this.carregarTurnos}}>{{this.ui.tentarNovamente}}</button>
+                            {{/if}}
+                        </div>
+                    {{else if this.turnosVazia}}
+                        <div class="nexus-p42-04-empty-card is-soft" role="status" data-test-p4204-turnos-vazio>
+                            <p>{{this.ui.vazios.semana}}</p>
+                            {{#if this.podeGerir}}
+                                <button type="button" class="nexus-p42-04-btn is-primary" data-test-p4204-turnos-vazio-adicionar {{on "click" this.abrirNovoTurno}}>Adicionar turno</button>
+                            {{/if}}
+                        </div>
+                    {{else}}
+                        <div class="nexus-p42-04-week" data-test-p4204-turnos-grade>
+                            {{#each this.turnosGrade as |dia|}}
+                                <div class="nexus-p42-04-day {{if dia.ehHoje "is-today"}}" data-test-p4204-dia={{dia.data}}>
+                                    <div class="nexus-p42-04-day-head">
+                                        <h3 class="nexus-p42-04-day-title" aria-label={{dia.ariaDia}}>{{dia.rotuloCurto}}</h3>
+                                        {{#if dia.ehHoje}}<span class="nexus-p42-04-today-word">Hoje</span>{{/if}}
+                                    </div>
+                                    {{#if dia.vazio}}
+                                        <p class="nexus-p42-04-day-empty">—</p>
+                                    {{else}}
+                                        {{#each dia.itens as |turno|}}
+                                            <article class="nexus-p42-04-turno" data-test-p4204-turno={{turno.id}}>
+                                                <p class="nexus-p42-04-turno-time">{{turno.faixa}}</p>
+                                                {{#if turno.titulo}}<p class="nexus-p42-04-turno-title">{{turno.titulo}}</p>{{/if}}
+                                                <div class="nexus-p42-04-badges">
+                                                    <span class="nexus-p42-04-badge"><FaIcon @icon={{turno.statusIcone}} @fixedWidth={{true}} aria-hidden="true" /> {{turno.statusRotulo}}</span>
+                                                    <span class="nexus-p42-04-badge"><FaIcon @icon={{turno.publicacaoIcone}} @fixedWidth={{true}} aria-hidden="true" /> {{turno.publicacaoRotulo}}</span>
+                                                </div>
+                                                {{#if turno.motivoCancelamento}}
+                                                    <p class="nexus-p42-04-turno-motive">Motivo do cancelamento: {{turno.motivoCancelamento}}</p>
+                                                {{/if}}
+                                                {{#if turno.temAcoes}}
+                                                    <button
+                                                        type="button"
+                                                        id="nexus-p42-04-acoes-{{turno.id}}"
+                                                        class="nexus-p42-04-btn is-quiet nexus-p42-04-acoes-btn"
+                                                        aria-haspopup="menu"
+                                                        aria-expanded={{if (eq this.turnosMenuId turno.id) "true" "false"}}
+                                                        data-test-p4204-acoes-turno={{turno.id}}
+                                                        {{on "click" (fn this.alternarMenuTurno turno.original)}}
+                                                    >{{this.ui.acoes.menu}}</button>
+                                                    {{#if (eq this.turnosMenuId turno.id)}}
+                                                        <div
+                                                            id="nexus-p42-04-menu-{{turno.id}}"
+                                                            class="nexus-p42-04-menu"
+                                                            role="menu"
+                                                            aria-label={{this.ui.acoes.menu}}
+                                                            data-test-p4204-menu-turno={{turno.id}}
+                                                            {{on "keydown" (fn this.tecladoMenuTurno turno.id)}}
+                                                        >
+                                                            {{#each turno.acoes as |acao|}}
+                                                                {{#if (eq acao.tipo "editar")}}
+                                                                    <button type="button" role="menuitem" class="nexus-p42-04-menu-item" data-test-p4204-acao-turno="editar" {{on "click" (fn this.abrirEditarTurno turno.original)}}>{{acao.rotulo}}</button>
+                                                                {{else}}
+                                                                    <button type="button" role="menuitem" class="nexus-p42-04-menu-item {{if (eq acao.tipo "cancelar") "is-danger"}}" data-test-p4204-acao-turno={{acao.tipo}} {{on "click" (fn this.abrirAcaoTurno acao.tipo turno.original)}}>{{acao.rotulo}}</button>
+                                                                {{/if}}
+                                                            {{/each}}
+                                                        </div>
+                                                    {{/if}}
+                                                {{/if}}
+                                            </article>
+                                        {{/each}}
+                                    {{/if}}
+                                </div>
+                            {{/each}}
+                        </div>
+                    {{/if}}
+                {{else if (eq this.secao "horas")}}
+                    {{! ===================== HORAS / JORNADA ===================== }}
+                    <div class="nexus-p42-04-panel-head">
+                        <div>
+                            <h2 class="nexus-p42-04-h2">{{this.ui.tituloPainelHoras}}</h2>
+                            <p class="nexus-p42-04-sub2">{{this.ui.subtituloHoras}}</p>
+                        </div>
+                        <div class="nexus-p42-04-panel-actions">
+                            {{#if this.horasAtualizadoTexto}}
+                                <span class="nexus-p42-04-meta" data-test-p4204-horas-carimbo>{{this.horasAtualizadoTexto}}</span>
+                            {{/if}}
+                            <button type="button" class="nexus-p42-04-btn" data-test-p4204-horas-atualizar disabled={{this.horasCarregando}} {{on "click" this.carregarHorasCompleto}}>{{this.ui.atualizar}}</button>
+                        </div>
+                    </div>
+                    {{#if this.horasSucesso}}
+                        <p class="nexus-p42-04-status-box" role="status" data-test-p4204-horas-sucesso>{{this.horasSucesso}}</p>
+                    {{/if}}
+                    {{#if this.horasCarregando}}
+                        <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-horas-carregando>
+                            <p class="nexus-p42-04-meta">{{this.ui.carregando.horas}}</p>
+                            <div class="nexus-p42-04-skeleton is-block" aria-hidden="true"></div>
+                            <div class="nexus-p42-04-skeleton is-line" aria-hidden="true"></div>
+                        </div>
+                    {{else if this.horasErro}}
+                        <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-horas-erro>
+                            <p>{{this.horasErro.mensagem}}</p>
+                            {{#if this.horasErro.recarregar}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-horas-recarregar {{on "click" this.carregarHorasCompleto}}>{{this.ui.recarregar}}</button>
+                            {{else if this.horasErro.podeTentar}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-horas-tentar {{on "click" this.carregarHorasCompleto}}>{{this.ui.tentarNovamente}}</button>
+                            {{/if}}
+                        </div>
+                    {{else}}
+                        <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-situacao-titulo" data-test-p4204-situacao-jornada>
+                            <h3 id="nexus-p4204-situacao-titulo" class="nexus-p42-04-h3">{{this.ui.tituloSituacao}}</h3>
+                            <div class="nexus-p42-04-badges">
+                                <span class="nexus-p42-04-badge"><FaIcon @icon="circle-info" @fixedWidth={{true}} aria-hidden="true" /> {{this.horasSituacaoRotulo}}</span>
+                            </div>
+                            {{#if this.horasSemRegra}}
+                                <p class="nexus-p42-04-copy" data-test-p4204-sem-regra>{{this.ui.semRegraJornada}}</p>
+                            {{/if}}
+                        </section>
+
+                        {{#if this.horasItem}}
+                            <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-resumo-titulo" data-test-p4204-resumo-horas>
+                                <h3 id="nexus-p4204-resumo-titulo" class="nexus-p42-04-h3">{{this.ui.tituloResumo}}</h3>
+                                {{#if this.horasPeriodoTexto}}<p class="nexus-p42-04-meta" data-test-p4204-horas-periodo>{{this.horasPeriodoTexto}}</p>{{/if}}
+                                <dl class="nexus-p42-04-metrics">
+                                    <div class="nexus-p42-04-metric">
+                                        <dt>Planejado</dt>
+                                        <dd data-test-p4204-horas-planejado>{{this.horasResumo.planejado}}</dd>
+                                    </div>
+                                    <div class="nexus-p42-04-metric">
+                                        <dt>Trabalhado</dt>
+                                        <dd data-test-p4204-horas-trabalhado>{{this.horasResumo.trabalhado}}</dd>
+                                    </div>
+                                    <div class="nexus-p42-04-metric">
+                                        <dt>Intervalos</dt>
+                                        <dd data-test-p4204-horas-intervalos>{{this.horasResumo.intervalos}}</dd>
+                                    </div>
+                                </dl>
+                                <p class="nexus-p42-04-help">{{this.ui.textoResumoNota}}</p>
+                            </section>
+
+                            {{#if this.horasTurnosResumo}}
+                                <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-turnos-periodo-titulo" data-test-p4204-turnos-periodo>
+                                    <h3 id="nexus-p4204-turnos-periodo-titulo" class="nexus-p42-04-h3">{{this.ui.tituloTurnosPeriodo}}</h3>
+                                    <p class="nexus-p42-04-copy" data-test-p4204-turnos-periodo-total>{{this.horasTurnosResumo.total}}</p>
+                                    <p class="nexus-p42-04-meta" data-test-p4204-turnos-periodo-linha>{{this.horasTurnosResumo.linha}}</p>
+                                </section>
+                            {{/if}}
+
+                            {{#if this.horasJornadasResumo}}
+                                <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-jornadas-periodo-titulo" data-test-p4204-jornadas-periodo>
+                                    <h3 id="nexus-p4204-jornadas-periodo-titulo" class="nexus-p42-04-h3">{{this.ui.tituloJornadasPeriodo}}</h3>
+                                    <p class="nexus-p42-04-copy" data-test-p4204-jornadas-periodo-total>{{this.horasJornadasResumo.total}}</p>
+                                    {{#if this.horasJornadasResumo.aberta}}<p class="nexus-p42-04-meta">Em andamento</p>{{/if}}
+                                </section>
+                            {{/if}}
+                        {{/if}}
+
+                        <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-jornada-titulo" data-test-p4204-bloco-jornada>
+                            <h3 id="nexus-p4204-jornada-titulo" class="nexus-p42-04-h3">{{this.ui.tituloJornada}}</h3>
+                            {{#if this.jornadaEmAndamento}}
+                                <p class="nexus-p42-04-copy" data-test-p4204-jornada-desde>Em jornada desde {{this.jornadaDesdeTexto}}</p>
+                            {{else}}
+                                <p class="nexus-p42-04-copy" data-test-p4204-sem-jornada>Sem jornada em andamento</p>
+                            {{/if}}
+                            {{#if this.podeGerir}}
+                                {{#if this.jornadaEmAndamento}}
+                                    <button type="button" class="nexus-p42-04-btn" data-test-p4204-jornada-encerrar disabled={{this.jornadaSemAberta}} {{on "click" (fn this.abrirAcaoJornada "jornada-encerrar")}}>Encerrar jornada</button>
+                                {{else}}
+                                    <button type="button" class="nexus-p42-04-btn is-primary" data-test-p4204-jornada-iniciar {{on "click" (fn this.abrirAcaoJornada "jornada-iniciar")}}>Iniciar jornada</button>
+                                {{/if}}
+                            {{/if}}
+                        </section>
+
+                        <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-jornadas-registradas-titulo" data-test-p4204-historico-jornadas>
+                            <h3 id="nexus-p4204-jornadas-registradas-titulo" class="nexus-p42-04-h3">{{this.ui.tituloJornadas}}</h3>
+                            {{#if this.jornadasCarregando}}
+                                <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-jornadas-carregando>
+                                    <p class="nexus-p42-04-meta">{{this.ui.carregando.jornadas}}</p>
+                                    <div class="nexus-p42-04-skeleton is-line" aria-hidden="true"></div>
+                                </div>
+                            {{else if this.jornadasErro}}
+                                <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-jornadas-erro>
+                                    <p>{{this.jornadasErro.mensagem}}</p>
+                                    {{#if this.jornadasErro.podeTentar}}
+                                        <button type="button" class="nexus-p42-04-btn" data-test-p4204-jornadas-tentar {{on "click" this.recarregarJornadas}}>{{this.ui.tentarNovamente}}</button>
+                                    {{/if}}
+                                </div>
+                            {{else if this.jornadasVazia}}
+                                <p class="nexus-p42-04-empty-line" role="status" data-test-p4204-jornadas-vazio>{{this.ui.vazios.jornadas}}</p>
+                            {{else}}
+                                <table class="nexus-p42-04-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Início</th>
+                                            <th scope="col">Fim</th>
+                                            <th scope="col">Duração</th>
+                                            <th scope="col">Origem</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each this.jornadasView as |jornada|}}
+                                            <tr data-test-p4204-jornada={{jornada.id}}>
+                                                <td data-label="Início">{{jornada.inicio}}</td>
+                                                <td data-label="Fim">{{jornada.fim}}</td>
+                                                <td data-label="Duração" class="nexus-p42-04-num">{{jornada.duracao}}</td>
+                                                <td data-label="Origem">{{jornada.origem}}</td>
+                                            </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            {{/if}}
+                        </section>
+                    {{/if}}
+                {{else if (eq this.secao "intervalos")}}
+                    {{! ===================== INTERVALOS ===================== }}
+                    <div class="nexus-p42-04-panel-head">
+                        <div>
+                            <h2 class="nexus-p42-04-h2">{{this.ui.tituloPainelIntervalos}}</h2>
+                            <p class="nexus-p42-04-sub2">{{this.ui.subtituloIntervalos}}</p>
+                        </div>
+                        <div class="nexus-p42-04-panel-actions">
+                            {{#if this.intervalosAtualizadoTexto}}
+                                <span class="nexus-p42-04-meta" data-test-p4204-intervalos-carimbo>{{this.intervalosAtualizadoTexto}}</span>
+                            {{/if}}
+                            <button type="button" class="nexus-p42-04-btn" data-test-p4204-intervalos-atualizar disabled={{this.intervalosCarregando}} {{on "click" this.carregarIntervalos}}>{{this.ui.atualizar}}</button>
+                        </div>
+                    </div>
+                    {{#if this.intervalosSucesso}}
+                        <p class="nexus-p42-04-status-box" role="status" data-test-p4204-intervalos-sucesso>{{this.intervalosSucesso}}</p>
+                    {{/if}}
+                    {{#if this.intervalosCarregando}}
+                        <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-intervalos-carregando>
+                            <p class="nexus-p42-04-meta">{{this.ui.carregando.intervalos}}</p>
+                            <div class="nexus-p42-04-skeleton is-block" aria-hidden="true"></div>
+                        </div>
+                    {{else if this.intervalosErro}}
+                        <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-intervalos-erro>
+                            <p>{{this.intervalosErro.mensagem}}</p>
+                            {{#if this.intervalosErro.recarregar}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-intervalos-recarregar {{on "click" this.carregarIntervalos}}>{{this.ui.recarregar}}</button>
+                            {{else if this.intervalosErro.podeTentar}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-intervalos-tentar {{on "click" this.carregarIntervalos}}>{{this.ui.tentarNovamente}}</button>
+                            {{/if}}
+                        </div>
+                    {{else}}
+                        <section class="nexus-p42-04-state-box" aria-label="Estado atual do intervalo" data-test-p4204-intervalo-atual>
+                            {{#if this.intervaloAberto}}
+                                <div class="nexus-p42-04-badges">
+                                    <span class="nexus-p42-04-badge is-strong"><FaIcon @icon="circle-pause" @fixedWidth={{true}} aria-hidden="true" /> Em intervalo</span>
+                                </div>
+                                <p class="nexus-p42-04-copy" data-test-p4204-intervalo-desde>{{this.intervaloAbertoDesdeTexto}}</p>
+                                {{#if this.intervaloDuracaoPrevistaTexto}}
+                                    <p class="nexus-p42-04-meta" data-test-p4204-intervalo-previsto>{{this.intervaloDuracaoPrevistaTexto}}</p>
+                                {{/if}}
+                                {{#if this.podeGerir}}
+                                    <div class="nexus-p42-04-actions">
+                                        <button type="button" class="nexus-p42-04-btn is-primary" data-test-p4204-intervalo-encerrar {{on "click" (fn this.abrirAcaoIntervalo "intervalo-encerrar")}}>Encerrar intervalo</button>
+                                        <button type="button" class="nexus-p42-04-btn is-danger" data-test-p4204-intervalo-cancelar {{on "click" (fn this.abrirAcaoIntervalo "intervalo-cancelar")}}>Cancelar intervalo</button>
+                                    </div>
+                                {{/if}}
+                                <p class="nexus-p42-04-help" data-test-p4204-intervalo-ajuda-encerrar>{{this.ui.ajudaEncerrarIntervalo}}</p>
+                                <p class="nexus-p42-04-help" data-test-p4204-intervalo-ajuda-cancelar>{{this.ui.ajudaCancelarIntervalo}}</p>
+                            {{else}}
+                                <div class="nexus-p42-04-badges">
+                                    <span class="nexus-p42-04-badge"><FaIcon @icon="circle-check" @fixedWidth={{true}} aria-hidden="true" /> Sem intervalo em andamento</span>
+                                </div>
+                                {{#if this.podeGerir}}
+                                    <div class="nexus-p42-04-actions">
+                                        <button type="button" class="nexus-p42-04-btn is-primary" data-test-p4204-intervalo-iniciar {{on "click" (fn this.abrirAcaoIntervalo "intervalo-iniciar")}}>Iniciar intervalo</button>
+                                    </div>
+                                {{/if}}
+                                <p class="nexus-p42-04-help" data-test-p4204-intervalo-ajuda-iniciar>{{this.ui.ajudaIniciarIntervalo}}</p>
+                            {{/if}}
+                        </section>
+                        <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-intervalos-historico-titulo" data-test-p4204-historico-intervalos>
+                            <h3 id="nexus-p4204-intervalos-historico-titulo" class="nexus-p42-04-h3">Histórico</h3>
+                            {{#if this.intervalosVazio}}
+                                <p class="nexus-p42-04-empty-line" role="status" data-test-p4204-intervalos-vazio>{{this.ui.vazios.intervalos}}</p>
+                            {{else}}
+                                <table class="nexus-p42-04-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Início</th>
+                                            <th scope="col">Fim</th>
+                                            <th scope="col">Duração</th>
+                                            <th scope="col">Previsto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each this.intervalosView as |intervalo|}}
+                                            <tr data-test-p4204-intervalo={{intervalo.id}}>
+                                                <td data-label="Início">{{intervalo.inicio}}</td>
+                                                <td data-label="Fim">{{intervalo.fim}}</td>
+                                                <td data-label="Duração" class="nexus-p42-04-num">{{intervalo.duracao}}</td>
+                                                <td data-label="Previsto">
+                                                    {{#if intervalo.previstoEhVazio}}
+                                                        <span aria-hidden="true">—</span>
+                                                        <span class="nexus-p42-04-sr-only">{{this.ui.rotuloSemDuracao}}</span>
+                                                    {{else}}
+                                                        {{intervalo.previsto}}
+                                                    {{/if}}
+                                                </td>
+                                            </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            {{/if}}
+                        </section>
+                    {{/if}}
+                {{else if (eq this.secao "escala")}}
+                    {{! ===================== ESCALA ===================== }}
+                    <div class="nexus-p42-04-panel-head">
+                        <div>
+                            <h2 class="nexus-p42-04-h2">{{this.ui.tituloPainelEscala}}</h2>
+                            <p class="nexus-p42-04-sub2">{{this.ui.subtituloEscala}}</p>
+                        </div>
+                        <div class="nexus-p42-04-panel-actions">
+                            <button type="button" class="nexus-p42-04-btn" data-test-p4204-escala-atualizar disabled={{this.dispoCarregando}} {{on "click" this.carregarEscala}}>{{this.ui.atualizar}}</button>
+                        </div>
+                    </div>
+
+                    <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-dispo-titulo" data-test-p4204-disponibilidade>
+                        <div class="nexus-p42-04-block-head">
+                            <h3 id="nexus-p4204-dispo-titulo" class="nexus-p42-04-h3">{{this.ui.tituloDispo}}</h3>
+                            {{#if this.podeGerir}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-editar-horarios {{on "click" this.abrirEditarHorarios}}>{{this.ui.acoesEscala.editarHorarios}}</button>
+                            {{/if}}
+                        </div>
+                        {{#if this.dispoSucesso}}
+                            <p class="nexus-p42-04-status-box" role="status" data-test-p4204-escala-sucesso>{{this.dispoSucesso}}</p>
+                        {{/if}}
+                        {{#if this.dispoCarregando}}
+                            <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-escala-carregando>
+                                <p class="nexus-p42-04-meta">{{this.ui.carregando.escala}}</p>
+                                <div class="nexus-p42-04-skeleton is-block" aria-hidden="true"></div>
+                            </div>
+                        {{else if this.dispoErro}}
+                            <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-escala-erro>
+                                <p>{{this.dispoErro.mensagem}}</p>
+                                {{#if this.dispoErro.recarregar}}
+                                    <button type="button" class="nexus-p42-04-btn" data-test-p4204-escala-recarregar {{on "click" this.recarregarDisponibilidade}}>{{this.ui.recarregar}}</button>
+                                {{else if this.dispoErro.podeTentar}}
+                                    <button type="button" class="nexus-p42-04-btn" data-test-p4204-escala-tentar {{on "click" this.recarregarDisponibilidade}}>{{this.ui.tentarNovamente}}</button>
+                                {{/if}}
+                            </div>
+                        {{else}}
+                            {{#if this.temPedidoPendente}}
+                                <div class="nexus-p42-04-pedido-box" data-test-p4204-pedido-pendente>
+                                    <p class="nexus-p42-04-copy">{{this.ui.textoPedidoHorarios}}</p>
+                                    <div class="nexus-p42-04-badges">
+                                        <span class="nexus-p42-04-badge is-strong">{{this.pedidoStatusRotulo}}</span>
+                                    </div>
+                                    {{#if this.pedidoEnviadoTexto}}<p class="nexus-p42-04-meta">{{this.pedidoEnviadoTexto}}</p>{{/if}}
+                                    {{#if this.podeGerir}}
+                                        <div class="nexus-p42-04-actions">
+                                            <button type="button" class="nexus-p42-04-btn is-primary" data-test-p4204-aprovar-horas {{on "click" (fn this.abrirAcaoEscala "horas-aprovar")}}>Aprovar horas</button>
+                                            <button type="button" class="nexus-p42-04-btn" data-test-p4204-recusar-horas {{on "click" (fn this.abrirAcaoEscala "horas-recusar")}}>Recusar</button>
+                                        </div>
+                                    {{/if}}
+                                </div>
+                            {{else if this.temPedidoRecusado}}
+                                <div class="nexus-p42-04-pedido-box" data-test-p4204-pedido-recusado>
+                                    <p class="nexus-p42-04-copy">{{this.ui.textoPedidoRecusado}}</p>
+                                    <div class="nexus-p42-04-badges">
+                                        <span class="nexus-p42-04-badge">{{this.pedidoStatusRotulo}}</span>
+                                    </div>
+                                    {{#if this.pedidoEnviadoTexto}}<p class="nexus-p42-04-meta">{{this.pedidoEnviadoTexto}}</p>{{/if}}
+                                    {{#if this.pedidoRevisadoTexto}}<p class="nexus-p42-04-meta">{{this.pedidoRevisadoTexto}}</p>{{/if}}
+                                    {{#if this.pedidoMotivoRecusa}}<p class="nexus-p42-04-copy">Motivo da recusa: {{this.pedidoMotivoRecusa}}</p>{{/if}}
+                                </div>
+                            {{/if}}
+
+                            {{#if this.disponibilidadeVazia}}
+                                <p class="nexus-p42-04-empty-line" role="status" data-test-p4204-dispo-vazia>{{this.ui.vazios.disponibilidade}}</p>
+                            {{else}}
+                                <table class="nexus-p42-04-table is-dispo">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Dia</th>
+                                            <th scope="col">Horários atuais</th>
+                                            <th scope="col">Pedido do motorista</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each this.diasDispoView as |dia|}}
+                                            <tr data-test-p4204-dispo-dia={{dia.day}}>
+                                                <th scope="row" data-label="Dia">{{dia.diaLongo}}</th>
+                                                <td data-label="Horários atuais">
+                                                    <span aria-hidden={{if dia.atualEhVazio "true" "false"}}>{{dia.atualTexto}}</span>
+                                                    {{#if dia.atualEhVazio}}<span class="nexus-p42-04-sr-only">{{dia.atualLeitor}}</span>{{/if}}
+                                                </td>
+                                                <td data-label="Pedido do motorista">
+                                                    {{#if dia.pedidoTexto}}
+                                                        <span aria-hidden={{if dia.pedidoEhVazio "true" "false"}}>{{dia.pedidoTexto}}</span>
+                                                        {{#if dia.pedidoEhVazio}}<span class="nexus-p42-04-sr-only">{{this.ui.rotuloSemHorario}}</span>{{/if}}
+                                                    {{else}}
+                                                        <span aria-hidden="true">—</span>
+                                                    {{/if}}
+                                                </td>
+                                            </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            {{/if}}
+                        {{/if}}
+                    </section>
+
+                    <section class="nexus-p42-04-block" aria-labelledby="nexus-p4204-afastamentos-titulo" data-test-p4204-afastamentos>
+                        <div class="nexus-p42-04-block-head">
+                            <h3 id="nexus-p4204-afastamentos-titulo" class="nexus-p42-04-h3">{{this.ui.tituloAfastamentos}}</h3>
+                            {{#if this.podeGerir}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-adicionar-afastamento {{on "click" this.abrirAfastamentoAdicionar}}>Adicionar afastamento</button>
+                            {{/if}}
+                        </div>
+                        {{#if this.afastamentoSucesso}}
+                            <p class="nexus-p42-04-status-box" role="status" data-test-p4204-afastamentos-sucesso>{{this.afastamentoSucesso}}</p>
+                        {{/if}}
+                        {{#if this.ausenciasCarregando}}
+                            <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-afastamentos-carregando>
+                                <p class="nexus-p42-04-meta">{{this.ui.carregando.afastamentos}}</p>
+                                <div class="nexus-p42-04-skeleton is-block" aria-hidden="true"></div>
+                            </div>
+                        {{else if this.ausenciasErro}}
+                            <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-afastamentos-erro>
+                                <p>{{this.ausenciasErro.mensagem}}</p>
+                                {{#if this.ausenciasErro.recarregar}}
+                                    <button type="button" class="nexus-p42-04-btn" data-test-p4204-afastamentos-recarregar {{on "click" this.recarregarAusencias}}>{{this.ui.recarregar}}</button>
+                                {{else if this.ausenciasErro.podeTentar}}
+                                    <button type="button" class="nexus-p42-04-btn" data-test-p4204-afastamentos-tentar {{on "click" this.recarregarAusencias}}>{{this.ui.tentarNovamente}}</button>
+                                {{/if}}
+                            </div>
+                        {{else if this.ausenciasVazia}}
+                            <p class="nexus-p42-04-empty-line" role="status" data-test-p4204-afastamentos-vazio>{{this.ui.vazios.afastamentos}}</p>
+                        {{else}}
+                            <ul class="nexus-p42-04-afastamentos-list">
+                                {{#each this.ausenciasView as |ausencia|}}
+                                    <li class="nexus-p42-04-afastamento" data-test-p4204-ausencia={{ausencia.id}}>
+                                        <div class="nexus-p42-04-afastamento-top">
+                                            <strong>{{ausencia.periodo}}</strong>
+                                            <span class="nexus-p42-04-badge">{{ausencia.statusRotulo}}</span>
+                                        </div>
+                                        {{#if ausencia.motivo}}<p class="nexus-p42-04-copy">Motivo: {{ausencia.motivo}}</p>{{/if}}
+                                        {{#if ausencia.motivoRecusa}}<p class="nexus-p42-04-copy">Motivo da recusa: {{ausencia.motivoRecusa}}</p>{{/if}}
+                                        <p class="nexus-p42-04-meta">{{ausencia.origemTexto}}</p>
+                                        {{#if ausencia.pendente}}
+                                            {{#if this.podeGerir}}
+                                                <div class="nexus-p42-04-actions">
+                                                    <button type="button" class="nexus-p42-04-btn" data-test-p4204-aprovar-afastamento {{on "click" (fn this.abrirAcaoAfastamento "afastamento-aprovar" ausencia.original)}}>Aprovar afastamento</button>
+                                                    <button type="button" class="nexus-p42-04-btn" data-test-p4204-recusar-afastamento {{on "click" (fn this.abrirAcaoAfastamento "afastamento-recusar" ausencia.original)}}>Recusar afastamento</button>
+                                                    <button type="button" class="nexus-p42-04-btn is-danger" data-test-p4204-cancelar-afastamento {{on "click" (fn this.abrirAcaoAfastamento "afastamento-cancelar" ausencia.original)}}>Cancelar afastamento</button>
+                                                </div>
+                                            {{/if}}
+                                        {{/if}}
+                                    </li>
+                                {{/each}}
+                            </ul>
+                        {{/if}}
+                    </section>
+                {{else if (eq this.secao "alteracoes")}}
+                    {{! ===================== ALTERAÇÕES RECENTES ===================== }}
+                    <div class="nexus-p42-04-panel-head">
+                        <h2 class="nexus-p42-04-h2">{{this.ui.tituloAlteracoes}}</h2>
+                    </div>
+                    <p class="nexus-p42-04-copy" data-test-p4204-auditoria-texto>{{this.ui.textoAuditoria}}</p>
+                    <form class="nexus-p42-04-audit-form" novalidate aria-label="Registros de alterações recentes" data-test-p4204-auditoria-form {{on "submit" this.carregarAuditoria}}>
+                        <div class="nexus-p42-04-field">
+                            <label for="nexus-p42-04-auditoria-limite">Registros por página (1 a 200)</label>
+                            <input
+                                id="nexus-p42-04-auditoria-limite"
+                                type="number"
+                                min="1"
+                                max="200"
+                                step="1"
+                                inputmode="numeric"
+                                class="nexus-p42-04-input {{if this.auditoriaErroLimite "is-invalid"}}"
+                                aria-invalid={{if this.auditoriaErroLimite "true" "false"}}
+                                value={{this.auditoriaLimite}}
+                                data-test-p4204-auditoria-limite
+                                {{on "input" this.atualizarLimiteAuditoria}}
+                            />
+                            {{#if this.auditoriaErroLimite}}
+                                <small class="nexus-p42-04-error" role="alert" data-test-p4204-auditoria-limite-erro>{{this.auditoriaErroLimite}}</small>
+                            {{/if}}
+                        </div>
+                        <button type="submit" class="nexus-p42-04-btn" data-test-p4204-auditoria-atualizar>{{this.ui.atualizar}}</button>
+                    </form>
+                    {{#if this.auditoriaCarregando}}
+                        <div class="nexus-p42-04-skeleton-wrap" aria-busy="true" role="status" data-test-p4204-auditoria-carregando>
+                            <p class="nexus-p42-04-meta">{{this.ui.carregando.alteracoes}}</p>
+                            <div class="nexus-p42-04-skeleton is-block" aria-hidden="true"></div>
+                        </div>
+                    {{else if this.auditoriaErro}}
+                        <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-auditoria-erro>
+                            <p>{{this.auditoriaErro.mensagem}}</p>
+                            {{#if this.auditoriaErro.podeTentar}}
+                                <button type="button" class="nexus-p42-04-btn" data-test-p4204-auditoria-tentar {{on "click" this.tentarAuditoriaNovamente}}>{{this.ui.tentarNovamente}}</button>
+                            {{/if}}
+                        </div>
+                    {{else if this.auditoriaVazia}}
+                        <p class="nexus-p42-04-empty-line" role="status" data-test-p4204-auditoria-vazio>{{this.ui.vazios.alteracoes}}</p>
+                    {{else}}
+                        <table class="nexus-p42-04-table is-audit">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Quando</th>
+                                    <th scope="col">Quem</th>
+                                    <th scope="col">O que</th>
+                                    <th scope="col">Recurso</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#each this.auditoriaView as |item|}}
+                                    <tr data-test-p4204-auditoria-item={{item.chave}}>
+                                        <td data-label="Quando">{{item.quando}}</td>
+                                        <td data-label="Quem">{{item.quem}}</td>
+                                        <td data-label="O que">{{item.oque}}</td>
+                                        <td data-label="Recurso">{{item.recurso}}</td>
+                                    </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                        {{#if this.auditoriaErroMais}}
+                            <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-auditoria-erro-mais>
+                                <p>{{this.auditoriaErroMais.mensagem}}</p>
+                                <button type="button" class="nexus-p42-04-btn" {{on "click" this.tentarAuditoriaNovamente}}>{{this.ui.tentarNovamente}}</button>
+                            </div>
+                        {{/if}}
+                        {{#if this.auditoriaTemMais}}
+                            <button type="button" class="nexus-p42-04-btn is-block" data-test-p4204-auditoria-mais disabled={{this.auditoriaMaisCarregando}} {{on "click" this.carregarMaisAuditoria}}>{{if this.auditoriaMaisCarregando "Carregando…" "Carregar mais"}}</button>
+                        {{/if}}
+                    {{/if}}
+                {{/if}}
+            </div>
+        {{/if}}
+    {{/if}}
+
+    {{#if this.dialogHost}}
+        {{#in-element this.dialogHost insertBefore=null}}
+            {{#if this.dialogoTipo}}
+                <div class="nexus-p42-04-modal-backdrop" role="presentation">
+                    <div
+                        class="nexus-p42-04-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="nexus-p42-04-dialogo-titulo"
+                        tabindex="-1"
+                        data-test-p4204-dialogo={{this.dialogoTipo}}
+                        {{did-insert this.focarModal}}
+                        {{on "keydown" this.tratarTecladoModal}}
+                    >
+                        <form class="nexus-p42-04-form" novalidate aria-label={{this.dialogoTitulo}} {{on "submit" this.submeterDialogo}}>
+                            <h2 id="nexus-p42-04-dialogo-titulo" class="nexus-p42-04-dialog-title">{{this.dialogoTitulo}}</h2>
+
+                            {{#if this.dialogoErro}}
+                                <div class="nexus-p42-04-alert is-critical" role="alert" data-test-p4204-dialogo-erro>
+                                    <p>{{this.dialogoErro.mensagem}}</p>
+                                    {{#if this.dialogoErro.recarregar}}
+                                        <button type="button" class="nexus-p42-04-btn" data-test-p4204-dialogo-recarregar {{on "click" this.recarregarAposConflito}}>{{this.ui.recarregar}}</button>
+                                    {{/if}}
+                                </div>
+                            {{/if}}
+
+                            {{#if this.dialogoEhTurnoForm}}
+                                {{#if (eq this.dialogoTipo "turno-editar")}}
+                                    {{#if this.dialogoTurnoPublicadoEmTexto}}
+                                        <p class="nexus-p42-04-meta" data-test-p4204-turno-publicado-em>{{this.dialogoTurnoPublicadoEmTexto}}</p>
+                                    {{/if}}
+                                {{/if}}
+                                <div class="nexus-p42-04-field">
+                                    <label for="nexus-p42-04-turno-titulo">Título do turno (opcional)</label>
+                                    <input
+                                        id="nexus-p42-04-turno-titulo"
+                                        type="text"
+                                        maxlength="120"
+                                        class="nexus-p42-04-input {{if this.dialogoErrosCampo.titulo "is-invalid"}}"
+                                        placeholder="Ex.: Entrega da manhã"
+                                        value={{this.formTurno.titulo}}
+                                        aria-invalid={{if this.dialogoErrosCampo.titulo "true" "false"}}
+                                        data-test-p4204-turno-titulo
+                                        {{on "input" (fn this.atualizarCampoTurno "titulo")}}
+                                    />
+                                    {{#if this.dialogoErrosCampo.titulo}}
+                                        <small class="nexus-p42-04-error" role="alert" data-test-p4204-turno-titulo-erro>{{this.dialogoErrosCampo.titulo}}</small>
+                                    {{/if}}
+                                </div>
+                                <div class="nexus-p42-04-field-grid">
+                                    <div class="nexus-p42-04-field">
+                                        <label for="nexus-p42-04-turno-inicio">Início do turno</label>
+                                        <input
+                                            id="nexus-p42-04-turno-inicio"
+                                            type="datetime-local"
+                                            class="nexus-p42-04-input {{if this.dialogoErrosCampo.inicio_em "is-invalid"}}"
+                                            value={{this.formTurno.inicioLocal}}
+                                            aria-invalid={{if this.dialogoErrosCampo.inicio_em "true" "false"}}
+                                            data-test-p4204-turno-inicio
+                                            {{on "input" (fn this.atualizarCampoTurno "inicioLocal")}}
+                                        />
+                                        {{#if this.dialogoErrosCampo.inicio_em}}
+                                            <small class="nexus-p42-04-error" role="alert" data-test-p4204-turno-inicio-erro>{{this.dialogoErrosCampo.inicio_em}}</small>
+                                        {{/if}}
+                                    </div>
+                                    <div class="nexus-p42-04-field">
+                                        <label for="nexus-p42-04-turno-fim">Fim do turno</label>
+                                        <input
+                                            id="nexus-p42-04-turno-fim"
+                                            type="datetime-local"
+                                            class="nexus-p42-04-input {{if this.dialogoErrosCampo.fim_em "is-invalid"}}"
+                                            value={{this.formTurno.fimLocal}}
+                                            aria-invalid={{if this.dialogoErrosCampo.fim_em "true" "false"}}
+                                            data-test-p4204-turno-fim
+                                            {{on "input" (fn this.atualizarCampoTurno "fimLocal")}}
+                                        />
+                                        {{#if this.dialogoErrosCampo.fim_em}}
+                                            <small class="nexus-p42-04-error" role="alert" data-test-p4204-turno-fim-erro>{{this.dialogoErrosCampo.fim_em}}</small>
+                                        {{/if}}
+                                    </div>
+                                </div>
+                                <div class="nexus-p42-04-field">
+                                    <label for="nexus-p42-04-turno-notas">Observações (opcional)</label>
+                                    <textarea
+                                        id="nexus-p42-04-turno-notas"
+                                        rows="3"
+                                        maxlength="500"
+                                        class="nexus-p42-04-input {{if this.dialogoErrosCampo.notas "is-invalid"}}"
+                                        placeholder="Observações sobre este turno"
+                                        aria-invalid={{if this.dialogoErrosCampo.notas "true" "false"}}
+                                        data-test-p4204-turno-notas
+                                        {{on "input" (fn this.atualizarCampoTurno "notas")}}
+                                    >{{this.formTurno.notas}}</textarea>
+                                    {{#if this.dialogoErrosCampo.notas}}
+                                        <small class="nexus-p42-04-error" role="alert" data-test-p4204-turno-notas-erro>{{this.dialogoErrosCampo.notas}}</small>
+                                    {{/if}}
+                                </div>
+                                {{#if (eq this.dialogoTipo "turno-novo")}}
+                                    <div class="nexus-p42-04-check-block">
+                                        <label class="nexus-p42-04-check" for="nexus-p42-04-turno-publicar">
+                                            <input
+                                                id="nexus-p42-04-turno-publicar"
+                                                type="checkbox"
+                                                checked={{this.formTurno.publicar}}
+                                                data-test-p4204-turno-publicar
+                                                {{on "change" (fn this.atualizarCampoTurno "publicar")}}
+                                            />
+                                            <span>Publicar para o motorista</span>
+                                        </label>
+                                        <p class="nexus-p42-04-help">{{this.ui.avisoPublicarTurno}}</p>
+                                    </div>
+                                {{/if}}
+                                <p class="nexus-p42-04-help" data-test-p4204-turno-fuso>{{this.dialogoFusoTexto}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial data-test-p4204-dialogo-cancelar disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" data-test-p4204-dialogo-confirmar disabled={{this.dialogoEnviando}}>
+                                        {{#if (eq this.dialogoTipo "turno-novo")}}
+                                            {{if this.dialogoEnviando "Criando…" "Criar turno"}}
+                                        {{else}}
+                                            {{if this.dialogoEnviando "Salvando…" "Salvar alterações"}}
+                                        {{/if}}
+                                    </button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "turno-publicar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.publicarTurnoCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Publicar turno</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "turno-iniciar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.iniciarTurnoCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Iniciar turno</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "turno-concluir")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.concluirTurnoCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Concluir turno</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "turno-cancelar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.cancelarTurnoCorpo}}</p>
+                                <div class="nexus-p42-04-field">
+                                    <label for="nexus-p42-04-dialogo-motivo">{{this.ui.confirmacoes.motivoCancelamento}}</label>
+                                    <input
+                                        id="nexus-p42-04-dialogo-motivo"
+                                        type="text"
+                                        maxlength="200"
+                                        class="nexus-p42-04-input {{if this.dialogoMotivoErro "is-invalid"}}"
+                                        placeholder={{this.ui.confirmacoes.motivoCancelamentoPlaceholder}}
+                                        value={{this.dialogoMotivo}}
+                                        aria-invalid={{if this.dialogoMotivoErro "true" "false"}}
+                                        data-test-p4204-dialogo-motivo
+                                        {{on "input" this.atualizarDialogoMotivo}}
+                                    />
+                                    {{#if this.dialogoMotivoErro}}
+                                        <small class="nexus-p42-04-error" role="alert" data-test-p4204-dialogo-motivo-erro>{{this.dialogoMotivoErro}}</small>
+                                    {{/if}}
+                                </div>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Voltar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-danger" disabled={{this.dialogoEnviando}}>Cancelar turno</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "intervalo-iniciar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.ajudaIniciarIntervalo}}</p>
+                                <div class="nexus-p42-04-field">
+                                    <label for="nexus-p42-04-intervalo-duracao">{{this.ui.confirmacoes.duracaoPrevista}}</label>
+                                    <input
+                                        id="nexus-p42-04-intervalo-duracao"
+                                        type="number"
+                                        min="1"
+                                        max="240"
+                                        step="1"
+                                        inputmode="numeric"
+                                        class="nexus-p42-04-input {{if this.dialogoErrosCampo.duracao_prevista_min "is-invalid"}}"
+                                        placeholder={{this.ui.confirmacoes.duracaoPrevistaPlaceholder}}
+                                        value={{this.dialogoDuracao}}
+                                        aria-invalid={{if this.dialogoErrosCampo.duracao_prevista_min "true" "false"}}
+                                        data-test-p4204-intervalo-duracao
+                                        {{on "input" this.atualizarDialogoDuracao}}
+                                    />
+                                    {{#if this.dialogoErrosCampo.duracao_prevista_min}}
+                                        <small class="nexus-p42-04-error" role="alert" data-test-p4204-intervalo-duracao-erro>{{this.dialogoErrosCampo.duracao_prevista_min}}</small>
+                                    {{/if}}
+                                </div>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Iniciar intervalo</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "intervalo-encerrar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.ajudaEncerrarIntervalo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Encerrar intervalo</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "intervalo-cancelar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.cancelarIntervaloCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Voltar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-danger" disabled={{this.dialogoEnviando}}>Cancelar intervalo</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "jornada-iniciar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.iniciarJornadaCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Iniciar jornada</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "jornada-encerrar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.encerrarJornadaCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Encerrar jornada</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "horas-aprovar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.aprovarHorasCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Aprovar horas</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "horas-recusar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.recusarHorariosCorpo}}</p>
+                                <div class="nexus-p42-04-field">
+                                    <label for="nexus-p42-04-dialogo-motivo">{{this.ui.confirmacoes.motivoRecusa}}</label>
+                                    <input
+                                        id="nexus-p42-04-dialogo-motivo"
+                                        type="text"
+                                        maxlength="200"
+                                        class="nexus-p42-04-input {{if this.dialogoMotivoErro "is-invalid"}}"
+                                        placeholder={{this.ui.confirmacoes.motivoRecusaHorariosPlaceholder}}
+                                        value={{this.dialogoMotivo}}
+                                        aria-invalid={{if this.dialogoMotivoErro "true" "false"}}
+                                        data-test-p4204-dialogo-motivo
+                                        {{on "input" this.atualizarDialogoMotivo}}
+                                    />
+                                    {{#if this.dialogoMotivoErro}}
+                                        <small class="nexus-p42-04-error" role="alert" data-test-p4204-dialogo-motivo-erro>{{this.dialogoMotivoErro}}</small>
+                                    {{/if}}
+                                </div>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Recusar horários</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "horarios-editar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.avisoEditarHorarios}}</p>
+                                <p class="nexus-p42-04-alert is-warn" data-test-p4204-horarios-aviso>{{this.ui.avisoSubstituirEscala}}</p>
+                                <div class="nexus-p42-04-horarios-rows">
+                                    {{#each this.formHorarios as |row index|}}
+                                        <fieldset class="nexus-p42-04-horario-row" data-test-p4204-horario-linha={{row.day}}>
+                                            <legend>{{row.diaLongo}}</legend>
+                                            <div class="nexus-p42-04-horario-fields">
+                                                <div class="nexus-p42-04-field is-compact">
+                                                    <label for="nexus-p42-04-horario-{{row.day}}-estado">Disponibilidade</label>
+                                                    <select
+                                                        id="nexus-p42-04-horario-{{row.day}}-estado"
+                                                        class="nexus-p42-04-input"
+                                                        value={{row.estado}}
+                                                        data-test-p4204-horario-estado={{row.day}}
+                                                        {{on "change" (fn this.alterarDispoDia index)}}
+                                                    >
+                                                        {{#each this.ui.opcoesDia as |opcao|}}
+                                                            <option value={{opcao.valor}} selected={{eq row.estado opcao.valor}}>{{opcao.rotulo}}</option>
+                                                        {{/each}}
+                                                    </select>
+                                                </div>
+                                                {{#if (eq row.estado "disponivel")}}
+                                                    <div class="nexus-p42-04-field is-compact">
+                                                        <label for="nexus-p42-04-horario-{{row.day}}-de">De</label>
+                                                        <input
+                                                            id="nexus-p42-04-horario-{{row.day}}-de"
+                                                            type="time"
+                                                            class="nexus-p42-04-input {{if row.erroDe "is-invalid"}}"
+                                                            value={{row.de}}
+                                                            aria-invalid={{if row.erroDe "true" "false"}}
+                                                            data-test-p4204-horario-de={{row.day}}
+                                                            {{on "input" (fn this.alterarHoraDia index "de")}}
+                                                        />
+                                                        {{#if row.erroDe}}
+                                                            <small class="nexus-p42-04-error" role="alert" data-test-p4204-horario-de-erro={{row.day}}>{{row.erroDe}}</small>
+                                                        {{/if}}
+                                                    </div>
+                                                    <div class="nexus-p42-04-field is-compact">
+                                                        <label for="nexus-p42-04-horario-{{row.day}}-ate">Até</label>
+                                                        <input
+                                                            id="nexus-p42-04-horario-{{row.day}}-ate"
+                                                            type="time"
+                                                            class="nexus-p42-04-input {{if row.erroAte "is-invalid"}}"
+                                                            value={{row.ate}}
+                                                            aria-invalid={{if row.erroAte "true" "false"}}
+                                                            data-test-p4204-horario-ate={{row.day}}
+                                                            {{on "input" (fn this.alterarHoraDia index "ate")}}
+                                                        />
+                                                        {{#if row.erroAte}}
+                                                            <small class="nexus-p42-04-error" role="alert" data-test-p4204-horario-ate-erro={{row.day}}>{{row.erroAte}}</small>
+                                                        {{/if}}
+                                                    </div>
+                                                {{/if}}
+                                            </div>
+                                        </fieldset>
+                                    {{/each}}
+                                </div>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>
+                                        {{if this.dialogoEnviando "Salvando…" "Salvar horários"}}
+                                    </button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "afastamento-adicionar")}}
+                                <div class="nexus-p42-04-field-grid">
+                                    <div class="nexus-p42-04-field">
+                                        <label for="nexus-p42-04-afastamento-de">De</label>
+                                        <input
+                                            id="nexus-p42-04-afastamento-de"
+                                            type="date"
+                                            class="nexus-p42-04-input {{if this.dialogoErrosCampo.de "is-invalid"}}"
+                                            value={{this.formAfastamento.de}}
+                                            aria-invalid={{if this.dialogoErrosCampo.de "true" "false"}}
+                                            data-test-p4204-afastamento-de
+                                            {{on "input" (fn this.atualizarCampoAfastamento "de")}}
+                                        />
+                                        {{#if this.dialogoErrosCampo.de}}
+                                            <small class="nexus-p42-04-error" role="alert" data-test-p4204-afastamento-de-erro>{{this.dialogoErrosCampo.de}}</small>
+                                        {{/if}}
+                                    </div>
+                                    <div class="nexus-p42-04-field">
+                                        <label for="nexus-p42-04-afastamento-ate">Até</label>
+                                        <input
+                                            id="nexus-p42-04-afastamento-ate"
+                                            type="date"
+                                            class="nexus-p42-04-input {{if this.dialogoErrosCampo.ate "is-invalid"}}"
+                                            value={{this.formAfastamento.ate}}
+                                            aria-invalid={{if this.dialogoErrosCampo.ate "true" "false"}}
+                                            data-test-p4204-afastamento-ate
+                                            {{on "input" (fn this.atualizarCampoAfastamento "ate")}}
+                                        />
+                                        {{#if this.dialogoErrosCampo.ate}}
+                                            <small class="nexus-p42-04-error" role="alert" data-test-p4204-afastamento-ate-erro>{{this.dialogoErrosCampo.ate}}</small>
+                                        {{/if}}
+                                    </div>
+                                </div>
+                                <div class="nexus-p42-04-field">
+                                    <label for="nexus-p42-04-afastamento-motivo">Motivo (opcional)</label>
+                                    <input
+                                        id="nexus-p42-04-afastamento-motivo"
+                                        type="text"
+                                        maxlength="200"
+                                        class="nexus-p42-04-input {{if this.dialogoErrosCampo.motivo "is-invalid"}}"
+                                        placeholder="Ex.: Férias"
+                                        value={{this.formAfastamento.motivo}}
+                                        aria-invalid={{if this.dialogoErrosCampo.motivo "true" "false"}}
+                                        data-test-p4204-afastamento-motivo
+                                        {{on "input" (fn this.atualizarCampoAfastamento "motivo")}}
+                                    />
+                                    {{#if this.dialogoErrosCampo.motivo}}
+                                        <small class="nexus-p42-04-error" role="alert" data-test-p4204-afastamento-motivo-erro>{{this.dialogoErrosCampo.motivo}}</small>
+                                    {{/if}}
+                                </div>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>
+                                        {{if this.dialogoEnviando "Adicionando…" "Adicionar afastamento"}}
+                                    </button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "afastamento-aprovar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.aprovarAfastamentoCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Aprovar afastamento</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "afastamento-recusar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.recusarAfastamentoCorpo}}</p>
+                                <div class="nexus-p42-04-field">
+                                    <label for="nexus-p42-04-dialogo-motivo">{{this.ui.confirmacoes.motivoRecusa}}</label>
+                                    <input
+                                        id="nexus-p42-04-dialogo-motivo"
+                                        type="text"
+                                        maxlength="200"
+                                        class="nexus-p42-04-input {{if this.dialogoMotivoErro "is-invalid"}}"
+                                        value={{this.dialogoMotivo}}
+                                        aria-invalid={{if this.dialogoMotivoErro "true" "false"}}
+                                        data-test-p4204-dialogo-motivo
+                                        {{on "input" this.atualizarDialogoMotivo}}
+                                    />
+                                    {{#if this.dialogoMotivoErro}}
+                                        <small class="nexus-p42-04-error" role="alert" data-test-p4204-dialogo-motivo-erro>{{this.dialogoMotivoErro}}</small>
+                                    {{/if}}
+                                </div>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Cancelar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-primary" disabled={{this.dialogoEnviando}}>Recusar afastamento</button>
+                                </div>
+                            {{else if (eq this.dialogoTipo "afastamento-cancelar")}}
+                                <p class="nexus-p42-04-copy">{{this.ui.confirmacoes.cancelarAfastamentoCorpo}}</p>
+                                <div class="nexus-p42-04-dialog-actions">
+                                    <button type="button" class="nexus-p42-04-btn" data-foco-inicial disabled={{this.dialogoEnviando}} {{on "click" this.fecharDialogo}}>Voltar</button>
+                                    <button type="submit" class="nexus-p42-04-btn is-danger" disabled={{this.dialogoEnviando}}>Cancelar afastamento</button>
+                                </div>
+                            {{/if}}
+                        </form>
+                    </div>
+                </div>
+            {{/if}}
+        {{/in-element}}
+    {{/if}}
+</section>
