@@ -811,7 +811,7 @@ export default class NexusP4204TurnosEHorasComponent extends Component {
     }
 
     @action
-    tecladoMenuTurno(event, turnoId) {
+    tecladoMenuTurno(turnoId, event) {
         if (event.key === 'Escape') {
             event.preventDefault();
             this.fecharMenuTurno();
@@ -1631,7 +1631,18 @@ export default class NexusP4204TurnosEHorasComponent extends Component {
             this.desativado = true;
             return;
         }
-        next(() => this._focarPrimeiroCampoInvalido());
+        next(() => {
+            if (this.isDestroyed || this.isDestroying) return;
+            if (this._focarPrimeiroCampoInvalido()) return;
+            const alerta = document.querySelector('[data-test-p4204-dialogo-erro]');
+            if (alerta) {
+                if (!alerta.hasAttribute('tabindex')) alerta.setAttribute('tabindex', '-1');
+                focarElemento(alerta);
+                return;
+            }
+            const inicial = document.querySelector('.nexus-p42-04-modal [data-foco-inicial]');
+            if (inicial) focarElemento(inicial);
+        });
     }
 
     _ofereceRecarregar(e) {
@@ -1668,18 +1679,18 @@ export default class NexusP4204TurnosEHorasComponent extends Component {
     }
 
     _focarPrimeiroCampoInvalido() {
-        if (typeof document === 'undefined') return;
+        if (typeof document === 'undefined') return false;
         if (this.dialogoTipo === 'horarios-editar') {
             const row = (this.formHorarios ?? []).find((r) => r.erroDe || r.erroAte || r.erro);
             if (row) {
                 const campo = row.erroDe ? 'de' : 'ate';
                 const id = this._focoHorarioId || `nexus-p42-04-horario-${row.day}-${campo}`;
                 focarElemento(document.getElementById(id));
-                return;
+                return true;
             }
         }
         const chaves = Object.keys(this.dialogoErrosCampo ?? {});
-        if (!chaves.length) return;
+        if (!chaves.length) return false;
         const campo = chaves[0];
         const ids = {
             titulo: 'nexus-p42-04-turno-titulo',
@@ -1693,7 +1704,11 @@ export default class NexusP4204TurnosEHorasComponent extends Component {
             ate: 'nexus-p42-04-afastamento-ate',
         };
         const id = ids[campo] || (campo.startsWith('semanal') ? 'nexus-p42-04-horario-1-de' : null);
-        if (id) focarElemento(document.getElementById(id));
+        if (id) {
+            focarElemento(document.getElementById(id));
+            return true;
+        }
+        return false;
     }
 
     @action
