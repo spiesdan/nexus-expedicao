@@ -101,6 +101,10 @@ class RouteServiceProvider extends ServiceProvider
                 // Modificado pela Expedição Nexus em 2026-12-31 (P4.2-09):
                 // settings/flags por organização e relatórios sob demanda.
                 require base_path('routes/expedicao-p4209.php');
+
+                // Modificado pela Expedição Nexus em 2026-12-31 (P4.2-08):
+                // rastreio/portal (Live Operations + tracking público interno).
+                require base_path('routes/expedicao-p4208.php');
             }
         );
     }

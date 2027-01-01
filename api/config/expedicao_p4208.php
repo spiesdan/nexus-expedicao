@@ -1,0 +1,70 @@
+<?php
+
+// Adicionado pela Expedição Nexus em 2026-12-31 (P4.2-08 — rastreio/portal).
+// Defaults seguros: módulo desligado pela flag p4_2_08_rastreio (P4.2-09,
+// default false), provas públicas desligadas, origem pública exigida em https.
+// Contrato em docs/EXPEDICAO-P4-2-08-RASTREIO-PORTAL.md. Sem dado real.
+
+return [
+    'versao_contrato' => 'p4208-v1',
+
+    'max_body_bytes'          => 16384,
+    'public_max_body_bytes'   => 4096,
+    'auditoria_limite_max'    => 200,
+
+    // URL base pública emitida nos links (https, sem userinfo/query/fragmento).
+    'origem_publica' => (string) env('EXPEDICAO_P4208_ORIGEM_PUBLICA', ''),
+
+    // L4/L6: provas (foto/assinatura) desligadas por padrão até parecer DPO.
+    'provas_publicas' => filter_var(env('EXPEDICAO_P4208_PROVAS_PUBLICAS', false), FILTER_VALIDATE_BOOLEAN),
+
+    // Status FleetOps considerados "em rota" (posição só em rota).
+    'status_em_rota' => array_values(array_filter(array_map(
+        static fn ($s) => trim($s),
+        explode(',', (string) env('EXPEDICAO_P4208_STATUS_EM_ROTA', 'dispatched,started'))
+    ))),
+
+    'link' => [
+        'validade_min_min'       => 15,
+        'validade_max_min'       => 10080,
+        'validade_default_min'   => 1440,
+        'max_ativos_por_pedido'  => 3,
+        'max_ativos_por_org'     => 500,
+        'pin_digitos'            => 6,
+        'comprovante_pin_ttl_s'  => 600,
+        'pin_tentativas_max'     => 10,
+        'pin_tentativas_janela_s' => 900,
+    ],
+
+    'live' => [
+        'janela_default_s' => 900,
+        'janela_max_s'     => 86400,
+        'limite_default'   => 50,
+        'limite_max'       => 200,
+        'desatualizada_s'  => 300,
+        'limite_pos_default' => 200,
+        'limite_pos_max'     => 500,
+    ],
+
+    'rate' => [
+        // Console: por API key (hash da credencial da sessão) e por org.
+        'console' => [
+            'window'             => 60,
+            'leitura_por_chave'  => 240,
+            'leitura_por_org'    => 600,
+            'criacao_por_chave'  => 10,
+            'criacao_por_org_h'  => 30,
+            'revogacao_por_chave'=> 60,
+        ],
+        // Público (2a camada na zona; 1a camada é do BFF).
+        'publico' => [
+            'window'              => 60,
+            'token'               => 60,
+            'numero'              => 30,
+            'ip'                  => 120,
+            'global'              => 3000,
+            'pin_por_link'        => 10,
+            'pin_janela_s'        => 900,
+        ],
+    ],
+];
