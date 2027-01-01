@@ -14,7 +14,7 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
         const self = this;
         this.menuItems = {};
         this.menuPanels = {};
-        this.p4209Flags = { relatoriosAtivo: false, garantiu: false, garantirCarregamento() { this.garantiu = true; } };
+        this.p4209Flags = { relatoriosAtivo: false, rastreioAtivo: false, garantiu: false, garantirCarregamento() { this.garantiu = true; } };
         this.services = {
             'service:intl': { t: (key) => `t(${key})` },
             'service:universe/menu-service': {
@@ -88,6 +88,10 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
             scope.pages.some((page) => page.route === 'console.settings.analises'),
             'Análises fica fora do rail enquanto a flag p4_2_09_relatorios_settings está desligada'
         );
+        assert.notOk(
+            scope.pages.some((page) => page.route === 'console.settings.operacao-ao-vivo'),
+            'Operação ao vivo fica fora do rail enquanto a flag p4_2_08_rastreio está desligada'
+        );
 
         this.p4209Flags.relatoriosAtivo = true;
         const scopeComFlag = settingsScopeOf('console.settings.index');
@@ -116,6 +120,20 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
         });
         assert.strictEqual(scope.pages[6].group, 'Portal', 'a panel’s items carry its title');
         assert.false(reportsDrafts('console.settings.index'));
+
+        this.p4209Flags.rastreioAtivo = true;
+        const scopeComRastreio = settingsScopeOf('console.settings.index');
+        assert.deepEqual(
+            scopeComRastreio.pages.slice(4, 7).map((page) => [page.id, page.title, page.route]),
+            [
+                ['operacao-ao-vivo', 'Operação ao vivo', 'console.settings.operacao-ao-vivo'],
+                ['analises', 'Análises', 'console.settings.analises'],
+                ['console.settings.virtual:licenses:', 'Licenses', 'console.settings.virtual'],
+            ],
+            'com a flag de rastreio ativa, Operação ao vivo entra antes de Análises'
+        );
+        this.p4209Flags.rastreioAtivo = false;
+        this.p4209Flags.relatoriosAtivo = false;
         assert.notOk(
             scope.pages.some((page) => page.route === 'console.settings.two-fa'),
             'the removed 2FA route is not listed'

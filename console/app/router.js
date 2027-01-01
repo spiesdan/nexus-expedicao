@@ -33,6 +33,7 @@ Router.map(function () {
             this.route('notifications');
             this.route('expedicao');
             this.route('analises');
+            this.route('operacao-ao-vivo');
         });
         this.route('virtual', { path: '/:slug' });
     });

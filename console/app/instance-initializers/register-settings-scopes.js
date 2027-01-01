@@ -52,6 +52,9 @@ export function initialize(appInstance) {
             const flagsService = appInstance.lookup('service:nexus-p4209-flags');
             if (flagsService) {
                 flagsService.garantirCarregamento?.();
+                if (flagsService.rastreioAtivo) {
+                    pages.push({ id: 'operacao-ao-vivo', title: 'Operação ao vivo', route: 'console.settings.operacao-ao-vivo', icon: 'satellite-dish' });
+                }
                 if (flagsService.relatoriosAtivo) {
                     pages.push({ id: 'analises', title: 'Análises', route: 'console.settings.analises', icon: 'chart-column' });
                 }

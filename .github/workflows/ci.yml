@@ -271,7 +271,7 @@ jobs:
 
       - name: Self-test dos fixes de boot/SRI/atribuição (node:test)
         working-directory: console
-        run: node --test tests/node/sanitize-dist-hosts.test.mjs tests/node/initializers-contract.test.mjs tests/node/engine-ptbr-gate.test.mjs tests/node/p41-ui.test.mjs tests/node/p42-09-ui.test.mjs
+        run: node --test tests/node/sanitize-dist-hosts.test.mjs tests/node/initializers-contract.test.mjs tests/node/engine-ptbr-gate.test.mjs tests/node/p41-ui.test.mjs tests/node/p42-09-ui.test.mjs tests/node/p42-08-ui.test.mjs
 
       - name: Build de produção do console (sem runtime config hospedado)
         working-directory: console
