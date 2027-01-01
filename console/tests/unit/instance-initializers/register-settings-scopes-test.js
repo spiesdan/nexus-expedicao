@@ -75,12 +75,14 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
                 ['organization', 't(common.organization)', 'console.settings.index'],
                 ['auth', 't(common.authentication)', 'console.settings.auth'],
                 ['notifications', 't(common.notifications)', 'console.settings.notifications'],
+                ['expedicao', 'Expedição', 'console.settings.expedicao'],
+                ['analises', 'Análises', 'console.settings.analises'],
                 ['console.settings.virtual:licenses:', 'Licenses', 'console.settings.virtual'],
                 ['console.settings.virtual:billing:plans', 'Billing', 'console.settings.virtual'],
                 ['console.settings.virtual:portal:general', 'Customer portal', 'console.settings.virtual'],
             ]
         );
-        assert.deepEqual(scope.pages[3], {
+        assert.deepEqual(scope.pages[5], {
             id: 'console.settings.virtual:licenses:',
             title: 'Licenses',
             icon: 'id-card',
@@ -89,7 +91,7 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
             view: undefined,
             group: null,
         });
-        assert.strictEqual(scope.pages[5].group, 'Portal', 'a panel’s items carry its title');
+        assert.strictEqual(scope.pages[7].group, 'Portal', 'a panel’s items carry its title');
         assert.false(reportsDrafts('console.settings.index'));
         assert.notOk(
             scope.pages.some((page) => page.route === 'console.settings.two-fa'),

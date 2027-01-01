@@ -46,6 +46,8 @@ export function initialize(appInstance) {
             { id: 'organization', title: intl.t('common.organization'), route: 'console.settings.index', icon: 'building' },
             { id: 'auth', title: intl.t('common.authentication'), route: 'console.settings.auth', icon: 'key' },
             { id: 'notifications', title: intl.t('common.notifications'), route: 'console.settings.notifications', icon: 'bell' },
+            { id: 'expedicao', title: 'Expedição', route: 'console.settings.expedicao', icon: 'gear' },
+            { id: 'analises', title: 'Análises', route: 'console.settings.analises', icon: 'chart-column' },
             ...registryPages(appInstance, 'console:settings', 'console.settings.virtual'),
         ],
     });

@@ -31,6 +31,8 @@ Router.map(function () {
             this.route('virtual', { path: '/:slug' });
             this.route('auth');
             this.route('notifications');
+            this.route('expedicao');
+            this.route('analises');
         });
         this.route('virtual', { path: '/:slug' });
     });

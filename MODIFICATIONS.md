@@ -3,6 +3,90 @@
 Todas as modificações são datadas UTC e ficam neste repositório público AGPL
 (Corresponding Source). Copyright e avisos upstream foram preservados.
 
+## 2026-12-31 — P4.2-09 UI: Configurações, flags P7 e Análises/Relatórios no console tematizado
+
+**Escopo (P4.2-09 UI sobre o contrato `p4209-v1` do backend `8002fbe8`):** duas telas próprias do
+console Ember dentro do rail de Configurações, sem menu paralelo e sem patch AGPL de engine:
+`console.settings.expedicao` (`/settings/expedicao`, item "Expedição") e
+`console.settings.analises` (`/settings/analises`, item "Análises"). Todo tráfego é same-origin
+para o BFF P4.2-09, com o base URL num único ponto (`P4209_BFF_BASE` em
+`console/app/utils/nexus-p42-09.js`), `X-CSRF-Token` do contexto do console e
+`Idempotency-Key` por mutação. Zero regra de negócio no cliente: limites, validação, sobrescritos
+por organização, auditoria e agregados vêm prontos do servidor. Nenhum segredo é lido, guardado,
+logado ou exibido — `provedores` mostra apenas `segredo_configurado` booleano; relatórios não
+exibem PII.
+
+- **Configurações (`NexusP4209::Configuracoes`, abas Configurações / Módulos / Alterações recentes):**
+  10 categorias do catálogo fechado (`mapa`, `notificacoes`, `push`, `routing`, `dispatch`,
+  `orchestrator`, `custom_fields`, `retencao`, `provedores`, `expedicao`) com dicionário de
+  apresentação estático em PT-BR (45 campos, rótulos/ajuda/opções espelhando o adendo de Design/UX
+  e o catálogo do servidor); leitura viewer+ e edição manager+ (viewer lê com nota persistente e
+  sem botão de salvar); rascunho por categoria com diff, badge "Personalizado"/"Padrão" e
+  sobrescritos; troca de categoria com rascunho abre diálogo "Descartar alterações não salvas?"
+  (Cancelar/Descartar, foco preso, Esc devolve foco ao gatilho); botão salvar desabilitado sem
+  alteração e durante o envio; `data-settings-ignore` nas raízes impede o
+  `settings-bar`/`settings-draft` global de marcar "Editado" fantasma; 422 por campo
+  (`aria-invalid`, mensagem traduzida pelo tipo do campo e foco no primeiro inválido),
+  403/404/409/429/5xx tratados em PT-BR sem código cru, 409 com "Recarregar"; sucesso persistente
+  "Configurações salvas." com resumo humano de `meta.alteracoes`; `mapa.tiles_url` recusa exibindo
+  o erro do campo; provedores mostram só `segredo_configurado` e aviso quando ativo sem segredo;
+  retenção com nota L-05 (não promete expurgo); auditoria "Alterações recentes" append-only com
+  limite validado 1..200 (`novalidate`, sem chamada com valor inválido), estados
+  vazio/erro/carregando, ator sem UUID e valores humanos.
+- **Módulos P7 (na mesma tela):** 10 módulos com nomes/descrições humanos (default desativado,
+  nunca "flag"/slug visível); alternância com diálogo de confirmação nos dois sentidos em portal no
+  `<body>` (`{{#in-element}}`, `z-index` `--fb-z-modal`), título "Ativar/Desativar {Módulo}?",
+  corpo específico (o de Relatórios sob demanda não afirma desligar Configurações), foco inicial
+  em "Cancelar", Tab/Shift+Tab presos, Esc cancela e devolve foco ao switch (que só muda após o
+  200); durante o PUT botões desabilitados "Ativando…"/"Desativando…"; erro 403/422/429/5xx inline
+  no diálogo, 409 com "Recarregar"; sucesso "Módulo ativado."/"Módulo desativado." e auditoria
+  recarregada.
+- **Análises (`NexusP4209::Analises`):** blocos independentes `resumo` e `tentativas-entrega` com
+  carga paralela e estados próprios (carregando, vazio, erro com retry, dados), filtro `de`/`ate`
+  (`YYYY-MM-DD`, default 7 dias, máximo 92 validado pelo servidor), botões "Aplicar período" e
+  "Últimos 7 dias", período incompleto bloqueado no cliente, 422 `periodo_invalido`/
+  `periodo_muito_longo` limpa resultados e exibe alerta em PT-BR, 404 `modulo_desativado` vira
+  estado S-12 explicativo sem CTA/dado, 403/429/5xx com texto humano; dicionário PT-BR aprovado
+  para status/motivo/resultado (chave desconhecida → "Outro" sem somar/agrupar, `sem_*` com
+  rótulo informativo, zero PII) e "Calculado em" com fuso visível.
+- **Início (`NexusP4209::WidgetsHome`):** bloco `widgets-home` na página inicial com métricas e
+  tabelas por status/resultado (sem "por motivo", que não existe no envelope) e estados próprios;
+  com a flag desligada (`404 modulo_desativado`) o bloco some por inteiro sem quebrar a Início.
+- **Acessibilidade e marca:** PT-BR 100%, somente tokens `--fb-*` do console tematizado
+  (claro/escuro, white-label), rodapé legal literal preservado, abas com setas/Home/End, seletor
+  nativo de categoria em telas ≤1023 px, alvos ≥44 px em telas pequenas, foco visível, diálogos
+  em portal acima do chrome/rodapé; axe-core com 0 violações nos estados capturados.
+
+**Arquivos (diff real vs `45b827c8`):**
+- `console/app/utils/nexus-p42-09.js` (novo): `P4209_BFF_BASE` (ponto único do proxy BFF),
+  `requisitar` same-origin (CSRF + `Idempotency-Key`, parse de `{error,codigo,erros}`),
+  normalizadores fiéis ao envelope, catálogo de apresentação `CATEGORIAS_P4209`, rótulos PT-BR de
+  auditoria/relatórios e API `carregarSettings`, `salvarCategoria`, `carregarFlags`, `salvarFlag`,
+  `carregarAuditoria`, `carregarRelatorios`, `recarregarBlocoRelatorio`.
+- `console/app/components/nexus-p4209/configuracoes.{js,hbs}` (novos): telas de Configurações,
+  flags e auditoria.
+- `console/app/components/nexus-p4209/analises.{js,hbs}` (novos): filtro de período e os
+  relatórios `resumo`/`tentativas-entrega` com estados independentes e `modulo_desativado`.
+- `console/app/components/nexus-p4209/widgets-home.{js,hbs}` (novos) + inclusão em
+  `console/app/templates/console/home.hbs`: indicadores da página inicial.
+- `console/app/routes/console/settings/{expedicao,analises}.js` e
+  `console/app/templates/console/settings/{expedicao,analises}.hbs` (novos): rotas e templates
+  com `Settings::Page` e `{{window-claim}}`.
+- `console/app/styles/nexus-p4-2-09.css` (novo) + `@import 'nexus-p4-2-09.css'` em
+  `console/app/styles/app.css`: estilos apenas com tokens `--fb-*`, responsivo 1440×900 e
+  390×844, claro/escuro.
+- `console/app/instance-initializers/register-settings-scopes.js`, `console/router.map.js` e
+  `console/app/router.js`: itens "Expedição" e "Análises" no rail de Configurações e rotas em
+  `settings` (sem menu paralelo).
+- `console/tests/node/p42-09-ui.test.mjs` (novo, 16 testes) + linha no self-test de
+  `.github/workflows/ci.yml`: helper same-origin, catálogo/dicionário fechado (10 categorias/45
+  campos/10 módulos), dicionário dos relatórios (cada chave → rótulo exato; desconhecidas →
+  "Outro"; `sem_*` informativos; sem PII), erros PT-BR, normalizadores, ausência de
+  segredo/storage/console, CSRF/Idempotency-Key, 422 por campo, estados independentes e
+  `modulo_desativado`, formulário/diálogo de módulo/descarte/auditoria, widgets-home e rotas.
+- `console/tests/unit/instance-initializers/register-settings-scopes-test.js`: títulos dos novos
+  itens do rail.
+
 ## 2026-12-31 — P4.1 UI/F2: 7 complementos da Expedição no console tematizado (enxerto nos fluxos Fleet-Ops)
 
 **Escopo (P4.1, AD-P4.1-02..08; AD-P4.1-01 "Checagem Google" revogado em 31/12/2026):** os sete
