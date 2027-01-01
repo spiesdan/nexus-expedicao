@@ -301,7 +301,7 @@ final class Motor
         $ultima = $linhas->last();
         $prox = $temMais && $ultima !== null ? Cursor::encode(['inicio_em' => $ultima->inicio_em, 'id' => (int) $ultima->id]) : null;
 
-        return ['data' => $linhas->map(fn ($r) => $this->turnoOut($r))->all(), 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais]];
+        return ['data' => $linhas->map(fn ($r) => $this->turnoOut($r))->all(), 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais, 'timezone' => $this->fuso()->getName()]];
     }
 
     private function sobrepoeTurno(string $motorista, string $inicio, string $fim, ?int $excluirId = null): bool
@@ -722,7 +722,7 @@ final class Motor
         $prox = $temMais && $ultima !== null ? Cursor::encode(['inicio_em' => $ultima->inicio_em, 'id' => (int) $ultima->id]) : null;
         $map = fn ($r) => $tipo === 'intervalo' ? $this->intervaloOut($r) : $this->jornadaOut($r);
 
-        return ['data' => $linhas->map($map)->all(), 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais]];
+        return ['data' => $linhas->map($map)->all(), 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais, 'timezone' => $this->fuso()->getName()]];
     }
 
     public function listarIntervalos(array $q): array
@@ -759,7 +759,7 @@ final class Motor
         $ultima = $linhas->last();
         $prox = $temMais && $ultima !== null ? Cursor::encode(['motorista' => $ultima->motorista_uuid]) : null;
 
-        return ['data' => $linhas->map(fn ($r) => $this->disponibilidadeOut($r))->all(), 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais]];
+        return ['data' => $linhas->map(fn ($r) => $this->disponibilidadeOut($r))->all(), 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais, 'timezone' => $this->fuso()->getName()]];
     }
 
     /** @return array<int, array{day:int, available:?bool, from:?string, to:?string}> */
@@ -932,7 +932,7 @@ final class Motor
         $ultima = $linhas->last();
         $prox = $temMais && $ultima !== null ? Cursor::encode(['criado_em' => $ultima->created_at, 'id' => (int) $ultima->id]) : null;
 
-        return ['data' => $linhas->map(fn ($r) => $this->ausenciaOut($r))->all(), 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais]];
+        return ['data' => $linhas->map(fn ($r) => $this->ausenciaOut($r))->all(), 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais, 'timezone' => $this->fuso()->getName()]];
     }
 
     private function dataYmd(mixed $v, string $campo): string
@@ -1208,6 +1208,6 @@ final class Motor
             'criado_em'  => $this->iso($a->criado_em),
         ])->all();
 
-        return ['data' => $data, 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais]];
+        return ['data' => $data, 'meta' => ['limite' => $limite, 'cursor' => $prox, 'tem_mais' => $temMais, 'timezone' => $this->fuso()->getName()]];
     }
 }

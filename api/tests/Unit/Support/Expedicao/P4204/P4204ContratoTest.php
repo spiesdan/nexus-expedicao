@@ -58,7 +58,8 @@ class P4204ContratoTest extends TestCase
         $this->assertMatchesRegularExpression(AutenticacaoInterna::ATOR_RE, 'usuario:0a000000-0000-4000-8000-0000000000a1');
         $this->assertDoesNotMatchRegularExpression(AutenticacaoInterna::ATOR_RE, 'usuario:0A000000-0000-4000-8000-0000000000A1');
         $this->assertDoesNotMatchRegularExpression(AutenticacaoInterna::ATOR_RE, 'api_key:0a000000-0000-4000-8000-0000000000a1');
-        $this->assertDoesNotMatchRegularExpression(AutenticacaoInterna::ATOR_RE, 'usuario:00000000-0000-4000-8000-0000000000a1');
+        $this->assertDoesNotMatchRegularExpression(AutenticacaoInterna::ATOR_RE, '0a000000-0000-4000-8000-0000000000a1');
+        $this->assertDoesNotMatchRegularExpression(AutenticacaoInterna::ATOR_RE, 'usuario:0a000000-0000-4000-8000-0000000000a');
     }
 
     public function test_segredos_com_dominio_e_fail_closed(): void

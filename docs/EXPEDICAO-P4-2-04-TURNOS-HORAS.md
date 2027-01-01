@@ -47,6 +47,11 @@ Módulo Turnos/Horas na zona (`spiesdan/nexus-expedicao`): 24 rotas de console
   duração inteira dos turnos não cancelados com `inicio_em` na janela;
   `trabalhado_s`/`intervalo_s` = recorte ∩ janela (aberto até `as_of`);
   `situacao="sem_regra"`, `meta.regras=null` (D-10.1).
+- `meta.timezone` = fuso da organização (`expedicao.fuso_horario`, default
+  `America/Sao_Paulo`) em TODA resposta de lista (GET `/turnos`, `/auditoria`,
+  `/intervalos`, `/jornadas`, `/disponibilidade`, `/ausencias`) além de
+  `/horas` (OBS QA/TL: a UI lê `meta.timezone` e não pode cair no default para
+  org com fuso próprio; campo aditivo ao `meta` do contrato);
 - 16 ações de auditoria emitidas em v1; `turno.visto`/`turno.excluido`/
   `escala.recorrente_criada` reservadas; `GET /auditoria` não expõe `ator_uuid`;
   `motivo`/`motivo_recusa`/`titulo`/`notas` nunca vão para auditoria/log.
