@@ -18,6 +18,7 @@ export default class ConsoleRoute extends Route {
     @service consoleLayout;
     @service installation;
     @service notifications;
+    @service('nexus-p4209-flags') flagsModulos;
 
     /**
      * Require authentication to access all `console` routes.
@@ -34,6 +35,7 @@ export default class ConsoleRoute extends Route {
         this.hookService.execute('console:before-model', this.session, this.router, transition);
 
         if (this.session.isAuthenticated) {
+            this.flagsModulos?.garantirCarregamento?.();
             bootReport('account');
 
             // Branding does not depend on the user, so it loads alongside it; `model()`

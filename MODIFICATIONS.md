@@ -3,6 +3,105 @@
 Todas as modificações são datadas UTC e ficam neste repositório público AGPL
 (Corresponding Source). Copyright e avisos upstream foram preservados.
 
+## 2027-01-01 — P4.2-04 UI: Turnos e horas (Turnos, Horas/Jornada, Intervalos, Escala, Alterações recentes)
+
+**Escopo (P4.2-04 UI sobre o contrato `p4204-v1`, PR `spiesdan/nexus#1443` head
+`abda8eec`, e o adendo Design/UX Rev. 2 sha256 `c71226a0…`):** tela própria do
+console Ember em `console.turnos-e-horas` (`/turnos-e-horas`), bloco **Equipe** ›
+**Turnos e horas**, com todo tráfego same-origin para o BFF
+`/api/v1/expedicao/turnos/**` (base única `P4204_BFF_BASE` em
+`console/app/utils/nexus-p42-04.js`), sessão por cookie, `X-CSRF-Token` do
+contexto do console, `Idempotency-Key` por mutação (reutilizada no retry do
+mesmo corpo em falha de rede/5xx) e `Accept: application/json`. O cliente não
+calcula regra de negócio: status exibido = `status` do servidor, horas/segundos/
+contagens/situação/fuso vêm do contrato; durações só formatam segundos por
+truncamento (`0 min`, `menos de 1 min`, `Xh`, `Xh Ymin`).
+
+- **Menu e rota (DD-01):** `app/utils/nexus-equipe-menu.js` +
+  `NexusP4209FlagsService` registram o bloco "Equipe" › item "Turnos e horas"
+  somente com `p4_2_04_turnos=true` (`GET /flags`, default `false`); a flag
+  desligada remove o bloco — rota direta mostra S-12 "Este recurso não está
+  ativado para esta organização." + "Fale com o administrador da sua organização
+  para ativar este recurso." sem dado/abas/filtro/CTA. `routes/console.js`
+  dispara o carregamento das flags após autenticar. Rota registrada em
+  `app/router.js` e `router.map.js`; template em `templates/console/turnos-e-horas.hbs`.
+- **Cabeçalho e seções:** `<h1>` "Turnos e horas", subtítulo "Turnos, intervalos,
+  horas trabalhadas e disponibilidade da equipe."; seletor `Motorista`
+  (`GET /api/v1/expedicao/drivers?limit=100`, nomes do cadastro P4.2-01; um
+  motorista por vez; placeholder "Selecione um motorista"); abas acessíveis no
+  desktop (`role=tablist`/`tab`/`tabpanel`, `aria-controls` só na ativa, ←/→/Home/End)
+  e seletor "Seção" no mobile (≤1023 px, alvos ≥44 px), na ordem **Turnos · Horas ·
+  Intervalos · Escala · Alterações recentes**.
+- **Papéis:** viewer lê todos os painéis e vê a nota persistente "Você tem acesso
+  de leitura. Só um gestor pode alterar turnos, intervalos e escala." sem qualquer
+  botão de escrita; manager executa as ações. Papel vem do contexto da sessão
+  (`/api/v1/expedicao/console/context`), nunca do corpo. 403 de leitura/escrita
+  usa os literais do adendo; 401, 404 uniforme por recurso, 409 por `codigo`
+  (`conflito_de_versao`, `turno_sobreposto`, `transicao_invalida`,
+  `intervalo_aberto`, `intervalo_encerrado`, `jornada_aberta`, `jornada_encerrada`,
+  `sem_pedido_pendente`, `ausencia_sobreposta`, `ausencia_ja_revisada`,
+  `idempotency_*`), 422 geral + mensagens por campo, 429 + `Retry-After`
+  ("Tentar novamente em N s"), 503 e 5xx/rede têm literais próprios.
+- **Turnos:** semana de calendário (segunda a domingo) no fuso da organização
+  (nunca do navegador), navegação "Semana anterior"/"Próxima semana"/"Hoje",
+  grade de 7 dias no desktop e lista vertical no mobile, cartões com faixa
+  `HH:MM–HH:MM`, título opcional, selos status (ícone+palavra) e publicação
+  (Publicado/Não publicado), motivo do cancelamento, menu "Ações do turno"
+  acessível (Editar/Publicar/Iniciar/Concluir/Cancelar conforme estado; terminais
+  somente leitura). Diálogos de turno único (sem recorrência/exclusão em v1),
+  edição com `versao` e somente campos alterados, confirmações e sucessos
+  persistentes pós-2xx; 422 preserva rascunho e foca o primeiro campo inválido;
+  409 de versão oferece "Recarregar". Fuso do formulário: "Horário no fuso da
+  organização (…)"; entrada `datetime-local` convertida para ISO UTC pelo fuso
+  do servidor.
+- **Horas / Jornada (v1):** "Horas de serviço" com situação "Sem regra
+  configurada" + literal "Nenhuma regra de jornada configurada para esta
+  organização." (sem cartões de limite/zeros inventados), "Resumo do período"
+  (Planejado/Trabalhado/Intervalos a partir de `planejado_s`/`trabalhado_s`/
+  `intervalo_s`), "Turnos no período", "Jornadas no período", carimbo "Atualizado
+  em … (UTC−hh:mm)" + "Atualizar", bloco "Jornada" (Iniciar/Encerrar com
+  confirmação; `POST /jornadas {motorista_id}` e `PATCH /jornadas/{id}
+  {fim_em}`) e "Jornadas registradas" (Início/Fim/Duração/Origem, aberta "Em
+  andamento"). Estados de carga/erro/vazio próprios.
+- **Intervalos:** estado atual "Em intervalo"/"Sem intervalo em andamento",
+  "Em intervalo desde …", duração prevista (se houver), ações manager Iniciar/
+  Encerrar/Cancelar com confirmações e ajuda honesta (online/localização, sem
+  novos pedidos), histórico Início/Fim/Duração/Previsto (previsto vazio → "—" +
+  texto para leitor de tela), vazio "Nenhum intervalo registrado neste período.";
+  `POST /intervalos {motorista_id, duracao_prevista_min?}`, `PATCH {fim_em}`,
+  `DELETE` (204).
+- **Escala:** "Horas em que o motorista pode trabalhar" em tabela no desktop e
+  lista por dia no mobile (Dia/Horários atuais/Pedido do motorista; Folga/—),
+  banner de pedido pendente (texto + Aprovar horas/Recusar) ou recusado (texto +
+  motivo), confirmações e diálogo "Editar horários" (7 dias, Não definido/
+  Disponível/Folga, De/Até, aviso de substituição; `PUT /disponibilidade/{motorista}
+  {semanal}` sem `timezone`, `Idempotency-Key` + CSRF). "Afastamentos e exceções":
+  botão "Adicionar afastamento", lista com período/status/motivo/motivo da
+  recusa/origem, ações apenas em pendente (Aprovar/Recusar/Cancelar afastamento),
+  confirmação "Cancelar afastamento pendente?" e sucessos do adendo;
+  `POST /ausencias`, `/aprovar`, `/recusar`, `DELETE` (204).
+- **Alterações recentes:** texto fixo somente leitura, campo "Registros por
+  página (1 a 200)" (padrão 50) + "Atualizar", tabela Quando/Quem/O que/Recurso
+  humanizada (16 ações emitidas + 3 reservadas com fallback "Outro", ator/recurso
+  com fallback "Outro"; sem `id`/`recurso_id`/`ator_uuid`/`antes`/`depois`),
+  carregar mais por cursor quando `meta.tem_mais`, estados vazio/carregando/erro.
+- **Acessibilidade/tema/portais:** só tokens `--fb-*` (claro/escuro/white-label),
+  sem hex novo; alvos ≥44 px em <1024 px; foco visível 2 px; diálogos em portal
+  no `body` (`in-element`) com `role=dialog aria-modal=true`, foco inicial em
+  Cancelar/Voltar, armadilha de foco Tab/Shift+Tab, Esc fecha e devolve o foco ao
+  gatilho; menu do turno com foco no primeiro item e Esc; `aria-busy` nos
+  carregamentos; nenhum script inline/refresh/polling; rodapé legal global
+  preservado.
+- **Arquivos:** `console/app/components/nexus-p4204/turnos-e-horas.{js,hbs}`,
+  `console/app/utils/nexus-p42-04.js`, `console/app/utils/nexus-equipe-menu.js`,
+  `console/app/styles/nexus-p4-2-04.css` (import em `app.css`),
+  `console/app/routes/console/turnos-e-horas.js`,
+  `console/app/templates/console/turnos-e-horas.hbs`,
+  `console/app/services/nexus-p4209-flags.js`, `console/app/routes/console.js`,
+  `console/app/router.js`, `console/router.map.js`, `.github/workflows/ci.yml`
+  (teste node incluído), `console/tests/node/p42-04-ui.test.mjs` (17 testes).
+  `.changes/` não editado nesta frente.
+
 ## 2027-01-01 — P4.2-08 UI: Operação ao vivo, links públicos e alterações recentes de rastreio
 
 **Escopo (P4.2-08 UI sobre o contrato `p4208-v1` do backend `d076d01b` e do BFF `spiesdan/nexus` #1441):**
