@@ -448,7 +448,10 @@ test('diálogo de módulo: título/corpo por módulo, foco seguro, erro inline e
 });
 
 test('análises: filtro, estados, S-12 sem CTA, dicionário por tipo e sem widgets/motivo', () => {
-    assert.match(analisesHbs, /<h1 class="nexus-p42-title">Análises<\/h1>/);
+    assert.match(analisesHbs, /<h2 class="nexus-p42-title">Análises<\/h2>/);
+    assert.doesNotMatch(analisesHbs, /<h1[\s>]/);
+    assert.doesNotMatch(configHbs, /<h1[\s>]/);
+    assert.doesNotMatch(widgetsHbs, /<h1[\s>]/);
     assert.match(analisesHbs, /Resumo/);
     assert.match(analisesHbs, /Tentativas de entrega/);
     assert.match(analisesHbs, /Este recurso não está ativado para esta organização/);
