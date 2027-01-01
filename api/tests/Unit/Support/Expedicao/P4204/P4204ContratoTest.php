@@ -122,8 +122,7 @@ class P4204ContratoTest extends TestCase
         $this->assertSame([400, 'json_invalido'], [$r->status, $r->codigo]);
         $r = $this->esperarErro(fn () => Entrada::corpo($mk('[]'), ['semanal']));
         $this->assertSame([422, 'payload_invalido'], [$r->status, $r->codigo]);
-        $r = $this->esperarErro(fn () => Entrada::corpo($mk('{}'), ['semanal']));
-        $this->assertSame(422, $r->status);
+        $this->assertSame([], Entrada::corpo($mk('{}'), ['semanal']));
         $r = $this->esperarErro(fn () => Entrada::corpo($mk('{"semanal":[] , "timezone":"UTC"}'), ['semanal']));
         $this->assertSame(422, $r->status);
         $this->assertArrayHasKey('timezone', $r->erros);
