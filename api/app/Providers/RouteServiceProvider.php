@@ -105,6 +105,10 @@ class RouteServiceProvider extends ServiceProvider
                 // Modificado pela Expedição Nexus em 2026-12-31 (P4.2-08):
                 // rastreio/portal (Live Operations + tracking público interno).
                 require base_path('routes/expedicao-p4208.php');
+
+                // Modificado pela Expedição Nexus em 2027-01-01 (P4.2-04):
+                // turnos/horas (24 rotas de console; flag p4_2_04_turnos).
+                require base_path('routes/expedicao-p4204.php');
             }
         );
     }
