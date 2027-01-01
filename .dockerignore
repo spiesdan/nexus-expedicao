@@ -9,6 +9,8 @@ typings/*
 !THIRD_PARTY_NOTICES.md
 !LICENSE
 !NOTICE
+!MODIFICATIONS.md
+!UPSTREAM.md
 ci/
 .circleci/
 Vagrantfile
