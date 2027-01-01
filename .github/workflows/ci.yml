@@ -196,7 +196,7 @@ jobs:
         working-directory: api
         run: composer install --no-interaction --prefer-dist --no-scripts --no-progress
 
-      - name: Seed G2 2x + P4.2-09 em MySQL 8.4 limpo (FK owner_uuid + idempotencia + credenciais + settings/flags)
+      - name: Seed G2 2x + P4.2-09 + P4.2-08 em MySQL 8.4 limpo (FK owner_uuid + idempotencia + credenciais + settings/flags + rastreio)
         working-directory: api
         env:
           APP_ENV: testing
@@ -215,7 +215,7 @@ jobs:
           DB_USERNAME: expedicao
           DB_PASSWORD: expedicao-sintetico-ci
           G2_MYSQL_TEST: 'true'
-        run: vendor/bin/phpunit --colors=never --filter 'ExpedicaoSeedG2MysqlTest|ExpedicaoP4209MysqlTest'
+        run: vendor/bin/phpunit --colors=never --filter 'ExpedicaoSeedG2MysqlTest|ExpedicaoP4209MysqlTest|ExpedicaoP4208MysqlTest'
 
   socket:
     name: socket (node test)

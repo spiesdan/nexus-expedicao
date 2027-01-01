@@ -24,7 +24,9 @@ return [
     |
     */
 
-    'paths' => ['v1/*', 'int/v1/*', 'sanctum/csrf-cookie'],
+    // P4.2-08 / C-01: /int/v1/* é interno (BFF->zona, HMAC) e NÃO recebe CORS;
+    // o edge/proxy deve negar /int/v1/* vindo de fora.
+    'paths' => ['v1/*', 'sanctum/csrf-cookie'],
 
     'allowed_methods' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
 
