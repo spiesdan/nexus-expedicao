@@ -71,7 +71,7 @@ return new class extends Migration {
                 $table->unique(['company_uuid', 'aberta_chave'], 'exp_p4204_'.substr($sufixo, 0, 3).'_org_aberta_unique');
             });
             if (DB::getDriverName() === 'mysql') {
-                DB::statement("ALTER TABLE `{$tabela}` MODIFY `aberta_chave` CHAR(36) NULL AS (CASE WHEN `fim_em` IS NULL THEN `motorista_uuid` ELSE NULL END) STORED");
+                DB::statement("ALTER TABLE `{$tabela}` MODIFY `aberta_chave` CHAR(36) GENERATED ALWAYS AS (CASE WHEN `fim_em` IS NULL THEN `motorista_uuid` ELSE NULL END) STORED");
             }
         }
 
