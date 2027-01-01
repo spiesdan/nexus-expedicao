@@ -652,31 +652,32 @@ class ExpedicaoP4204MysqlTest extends TestCase
 
         // B em ids de A: 404 uniforme comparado a inexistente
         $inexist = '00000000-0000-4000-8000-00000000dead';
+        // rota completa com {id}; o inexistente usa a mesma rota trocando só o id.
         $pares = [
-            ['GET', '/expedicao/turnos/', $turno->json('data.id')],
-            ['PATCH', '/expedicao/turnos/', $turno->json('data.id')],
-            ['POST', '/expedicao/turnos/', $turno->json('data.id').'/publicar'],
-            ['POST', '/expedicao/turnos/', $turno->json('data.id').'/cancelar'],
-            ['PATCH', '/expedicao/turnos/jornadas/', $jorn->json('data.id')],
-            ['PATCH', '/expedicao/turnos/intervalos/', $inter->json('data.id')],
-            ['DELETE', '/expedicao/turnos/intervalos/', $inter->json('data.id')],
-            ['POST', '/expedicao/turnos/ausencias/', $aus->json('data.id').'/aprovar'],
-            ['POST', '/expedicao/turnos/ausencias/', $aus->json('data.id').'/recusar'],
-            ['DELETE', '/expedicao/turnos/ausencias/', $aus->json('data.id')],
+            ['GET', '/expedicao/turnos/{id}', $turno->json('data.id')],
+            ['PATCH', '/expedicao/turnos/{id}', $turno->json('data.id')],
+            ['POST', '/expedicao/turnos/{id}/publicar', $turno->json('data.id')],
+            ['POST', '/expedicao/turnos/{id}/cancelar', $turno->json('data.id')],
+            ['PATCH', '/expedicao/turnos/jornadas/{id}', $jorn->json('data.id')],
+            ['PATCH', '/expedicao/turnos/intervalos/{id}', $inter->json('data.id')],
+            ['DELETE', '/expedicao/turnos/intervalos/{id}', $inter->json('data.id')],
+            ['POST', '/expedicao/turnos/ausencias/{id}/aprovar', $aus->json('data.id')],
+            ['POST', '/expedicao/turnos/ausencias/{id}/recusar', $aus->json('data.id')],
+            ['DELETE', '/expedicao/turnos/ausencias/{id}', $aus->json('data.id')],
         ];
-        foreach ($pares as [$metodo, $prefixo, $sufixo]) {
-            $body = $metodo === 'PATCH' && str_contains($prefixo, '/turnos/') && !str_contains($prefixo, 'jornadas') && !str_contains($prefixo, 'intervalos') ? ['versao' => 1, 'titulo' => 'x'] : ($metodo === 'PATCH' ? ['fim_em' => '2027-07-01T12:00:00Z'] : null);
-            $idem = 'idem-iso-b-'.substr(hash('sha256', $metodo.$prefixo.$sufixo), 0, 12);
-            $rA = $this->chamar(self::B, $metodo, $prefixo.$sufixo, $body, $idem);
-            $rN = $this->chamar(self::B, $metodo, $prefixo.$inexist, $body, $idem.'n');
+        foreach ($pares as [$metodo, $rota, $id]) {
+            $body = $metodo === 'PATCH' && str_contains($rota, '/turnos/{id}') ? ['versao' => 1, 'titulo' => 'x'] : ($metodo === 'PATCH' ? ['fim_em' => '2027-07-01T12:00:00Z'] : null);
+            $idem = 'idem-iso-b-'.substr(hash('sha256', $metodo.$rota.(string) $id), 0, 12);
+            $rA = $this->chamar(self::B, $metodo, str_replace('{id}', (string) $id, $rota), $body, $idem);
+            $rN = $this->chamar(self::B, $metodo, str_replace('{id}', $inexist, $rota), $body, $idem.'n');
             if ($rA->getStatusCode() === 409 || $rA->getStatusCode() === 422) {
                 // recurso não resolvido na B nunca deve expor existência: compara com inexistente
-                $this->assertSame($rN->getStatusCode(), $rA->getStatusCode(), $metodo.' '.$prefixo);
-                $this->assertSame($rN->getContent(), $rA->getContent(), $metodo.' '.$prefixo);
+                $this->assertSame($rN->getStatusCode(), $rA->getStatusCode(), $metodo.' '.$rota);
+                $this->assertSame($rN->getContent(), $rA->getContent(), $metodo.' '.$rota);
             } else {
                 $rA->assertStatus(404);
                 $this->assertSame('nao_encontrado', $rA->json('codigo'));
-                $this->assertSame($rN->getContent(), $rA->getContent(), $metodo.' '.$prefixo);
+                $this->assertSame($rN->getContent(), $rA->getContent(), $metodo.' '.$rota);
             }
         }
 
