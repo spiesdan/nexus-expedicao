@@ -48,7 +48,7 @@ return new class extends Migration {
             if (Schema::hasTable($tabela)) {
                 continue;
             }
-            Schema::create($tabela, function (Blueprint $table) use ($comPlanejado) {
+            Schema::create($tabela, function (Blueprint $table) use ($comPlanejado, $sufixo) {
                 $table->bigIncrements('id');
                 $table->uuid('uuid')->unique();
                 $table->uuid('company_uuid');
