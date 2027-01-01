@@ -787,8 +787,9 @@ textarea.nexus-p42-04-input {
 }
 
 .nexus-p42-04-check input {
-    width: 18px;
-    height: 18px;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
     accent-color: var(--fb-primary);
 }
 
@@ -903,8 +904,14 @@ textarea.nexus-p42-04-input {
     .nexus-p42-04-input,
     .nexus-p42-04-tab,
     .nexus-p42-04-menu-item,
-    .nexus-p42-04-check {
+    .nexus-p42-04-check,
+    .nexus-p42-04-check input {
         min-height: 44px;
+    }
+
+    .nexus-p42-04-check input {
+        width: 44px;
+        height: 44px;
     }
 
     .nexus-p42-04-week {

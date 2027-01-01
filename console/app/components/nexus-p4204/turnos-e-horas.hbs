@@ -106,18 +106,18 @@
             </div>
         </div>
 
-        {{#if (and (not (eq this.secao "alteracoes")) (not this.motoristaSel))}}
-            <div class="nexus-p42-04-empty-card is-soft" role="status" data-test-p4204-sem-motorista>
-                <p>{{this.ui.vazios.sem_motorista}}</p>
-            </div>
-        {{else}}
-            <div
-                id="nexus-p42-04-painel-{{this.secao}}"
-                role="tabpanel"
-                aria-label={{this.secaoRotulo}}
-                class="nexus-p42-04-painel"
-                data-test-p4204-painel={{this.secao}}
-            >
+        <div
+            id="nexus-p42-04-painel-{{this.secao}}"
+            role="tabpanel"
+            aria-label={{this.secaoRotulo}}
+            class="nexus-p42-04-painel"
+            data-test-p4204-painel={{this.secao}}
+        >
+            {{#if (and (not (eq this.secao "alteracoes")) (not this.motoristaSel))}}
+                <div class="nexus-p42-04-empty-card is-soft" role="status" data-test-p4204-sem-motorista>
+                    <p>{{this.ui.vazios.sem_motorista}}</p>
+                </div>
+            {{else}}
                 {{#if (eq this.secao "turnos")}}
                     {{! ===================== TURNOS ===================== }}
                     <div class="nexus-p42-04-panel-head">
@@ -674,8 +674,8 @@
                         {{/if}}
                     {{/if}}
                 {{/if}}
-            </div>
-        {{/if}}
+            {{/if}}
+        </div>
     {{/if}}
 
     {{#if this.dialogHost}}

@@ -835,7 +835,8 @@ export default class NexusP4204TurnosEHorasComponent extends Component {
     @action
     abrirAcaoTurno(tipo, turnoOriginal, event) {
         if (!this.podeGerir || !turnoOriginal) return;
-        this._abrirDialogo(tipo, turnoOriginal, event);
+        const tipoDialogo = String(tipo ?? '').startsWith('turno-') ? tipo : `turno-${tipo}`;
+        this._abrirDialogo(tipoDialogo, turnoOriginal, event);
         const id = turnoOriginal.id;
         this.turnosMenuId = null;
         this._gatilho = document.getElementById(`nexus-p42-04-acoes-${id}`) || event?.currentTarget || null;

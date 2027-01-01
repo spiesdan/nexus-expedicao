@@ -506,6 +506,7 @@ export function mensagemCampo(campo, motivo = '') {
         return MENSAGENS_CAMPO.invalido;
     }
     if (c.startsWith('semanal')) {
+        if (/ordem|depois|maior|apos|anterior/.test(m)) return MENSAGENS_CAMPO.ordem;
         if (/from|to|hora|horario|inicio|fim/.test(c + m)) {
             if (/formato|hh:mm|inval/.test(m)) return MENSAGENS_CAMPO.hora;
             return MENSAGENS_CAMPO.horario_inicio_fim;
