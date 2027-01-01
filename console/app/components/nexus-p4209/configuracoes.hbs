@@ -1,0 +1,494 @@
+{{! P4.2-09 UI — Configurações (10 categorias), módulos P7 e alterações recentes (contrato de configurações). }}
+<section
+    class="nexus-p42"
+    data-settings-ignore
+    data-test-nexus-p42="configuracoes"
+    aria-label="Configurações da Expedição"
+    {{on "input" this.silenciarRascunhoGlobal}}
+    {{on "change" this.silenciarRascunhoGlobal}}
+    {{did-insert this.prepararDialogHost}}
+    {{will-destroy this.limparDialogHost}}
+>
+    <header class="nexus-p42-head">
+        <div>
+            <h2 class="nexus-p42-title">Configurações da Expedição</h2>
+            <p class="nexus-p42-sub">Ajustes desta organização para a operação da Expedição.</p>
+        </div>
+    </header>
+
+    {{#if this.carregando}}
+        <div class="nexus-p42-skeleton-wrap" aria-busy="true" data-test-p42-loading>
+            <p class="nexus-p42-meta">Carregando configurações…</p>
+            <div class="nexus-p42-skeleton is-title"></div>
+            <div class="nexus-p42-skeleton is-block"></div>
+            <div class="nexus-p42-skeleton is-block"></div>
+        </div>
+    {{else if this.erroGlobal}}
+        <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-erro-global>
+            {{#if (eq this.erroGlobal.status 404)}}
+                <strong>Configurações não encontradas.</strong>
+                <button type="button" class="nexus-p42-btn" data-test-p42-voltar-config {{on "click" this.recarregar}}>Recarregar</button>
+            {{else}}
+                <strong>Não foi possível carregar as configurações.</strong>
+                <p>{{this.erroGlobal.message}}</p>
+                <button type="button" class="nexus-p42-btn" data-test-p42-tentar {{on "click" this.recarregar}}>Tentar novamente</button>
+            {{/if}}
+        </div>
+    {{else}}
+        {{#if this.motivoSomenteLeitura}}
+            <div class="nexus-p42-alert is-info" role="status" data-test-p42-somente-leitura>
+                <p>{{this.motivoSomenteLeitura}}</p>
+            </div>
+        {{/if}}
+
+        <div class="nexus-p42-tabs" role="tablist" aria-label="Seções de configuração">
+            <button
+                type="button"
+                id="nexus-p42-aba-configuracoes"
+                role="tab"
+                class="nexus-p42-tab {{if (eq this.aba "configuracoes") "is-active"}}"
+                aria-selected={{if (eq this.aba "configuracoes") "true" "false"}}
+                aria-controls={{if (eq this.aba "configuracoes") "nexus-p42-painel-configuracoes"}}
+                tabindex={{if (eq this.aba "configuracoes") "0" "-1"}}
+                data-test-p42-aba="configuracoes"
+                {{on "click" (fn this.selecionarAba "configuracoes")}}
+                {{on "keydown" this.tratarTecladoAbas}}
+            >Configurações</button>
+            <button
+                type="button"
+                id="nexus-p42-aba-flags"
+                role="tab"
+                class="nexus-p42-tab {{if (eq this.aba "flags") "is-active"}}"
+                aria-selected={{if (eq this.aba "flags") "true" "false"}}
+                aria-controls={{if (eq this.aba "flags") "nexus-p42-painel-flags"}}
+                tabindex={{if (eq this.aba "flags") "0" "-1"}}
+                data-test-p42-aba="flags"
+                {{on "click" (fn this.selecionarAba "flags")}}
+                {{on "keydown" this.tratarTecladoAbas}}
+            >Módulos</button>
+            <button
+                type="button"
+                id="nexus-p42-aba-auditoria"
+                role="tab"
+                class="nexus-p42-tab {{if (eq this.aba "auditoria") "is-active"}}"
+                aria-selected={{if (eq this.aba "auditoria") "true" "false"}}
+                aria-controls={{if (eq this.aba "auditoria") "nexus-p42-painel-auditoria"}}
+                tabindex={{if (eq this.aba "auditoria") "0" "-1"}}
+                data-test-p42-aba="auditoria"
+                {{on "click" (fn this.selecionarAba "auditoria")}}
+                {{on "keydown" this.tratarTecladoAbas}}
+            >Alterações recentes</button>
+        </div>
+
+        {{#if (eq this.aba "configuracoes")}}
+            <div id="nexus-p42-painel-configuracoes" role="tabpanel" aria-labelledby="nexus-p42-aba-configuracoes" class="nexus-p42-painel" data-test-p42-painel="configuracoes">
+                <div class="nexus-p42-cat-select-wrap">
+                    <label for="nexus-p42-categoria-select">Categoria</label>
+                    <select
+                        id="nexus-p42-categoria-select"
+                        class="nexus-p42-input"
+                        disabled={{this.salvando}}
+                        data-test-p42-categoria-select
+                        {{on "change" this.selecionarCategoriaSelect}}
+                    >
+                        {{#each this.categoriasAtivas as |cat|}}
+                            <option value={{cat.chave}} selected={{eq cat.chave this.categoriaAtiva}}>{{cat.rotulo}}</option>
+                        {{/each}}
+                    </select>
+                </div>
+                <div class="nexus-p42-grid">
+                    <nav class="nexus-p42-cats" aria-label="Categorias de configuração">
+                        {{#each this.categoriasAtivas as |cat|}}
+                            <button
+                                type="button"
+                                class="nexus-p42-cat {{if cat.ativa "is-active"}}"
+                                aria-current={{if cat.ativa "true" "false"}}
+                                disabled={{this.salvando}}
+                                data-test-p42-categoria={{cat.chave}}
+                                {{on "click" (fn this.selecionarCategoria cat.chave)}}
+                            >
+                                <span>{{cat.rotulo}}</span>
+                                {{#if cat.sujo}}
+                                    <span class="nexus-p42-dot" title="Alterações não salvas" aria-label="Alterações não salvas"></span>
+                                {{/if}}
+                            </button>
+                        {{/each}}
+                    </nav>
+
+                    <form class="nexus-p42-card" novalidate aria-label="Configurações da categoria" data-test-p42-formulario {{on "submit" this.salvar}}>
+                        <div class="nexus-p42-card-head">
+                            <h2 id="nexus-p42-cat-titulo">{{this.categoriaRotulo}}</h2>
+                            <p class="nexus-p42-help">{{this.categoriaDescricao}}</p>
+                        </div>
+
+                        {{#if (eq this.categoriaAtiva "retencao")}}
+                            <div class="nexus-p42-alert is-info" role="note" data-test-p42-nota-retencao>
+                                <p>Os prazos abaixo são declarados como política de retenção da organização. Alterar estes valores não apaga nem expurga dados automaticamente.</p>
+                            </div>
+                        {{/if}}
+
+                        {{#if this.sucesso}}
+                            <div class="nexus-p42-status" role="status" data-test-p42-sucesso>
+                                <p>{{this.sucesso}}</p>
+                                {{#if this.sucessoDetalhes.length}}
+                                    <ul class="nexus-p42-success-details" data-test-p42-sucesso-detalhes>
+                                        {{#each this.sucessoDetalhes as |detalhe|}}
+                                            <li><span>{{detalhe.rotulo}}:</span> {{detalhe.antes}} → <strong>{{detalhe.depois}}</strong></li>
+                                        {{/each}}
+                                    </ul>
+                                {{/if}}
+                            </div>
+                        {{/if}}
+                        {{#if this.erroSalvar}}
+                            <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-erro-salvar>
+                                <p>{{this.erroSalvar.message}}</p>
+                                {{#if this.erroSalvar.conflito}}
+                                    <button type="button" class="nexus-p42-btn" data-test-p42-recarregar {{on "click" this.recarregar}}>Recarregar</button>
+                                {{/if}}
+                            </div>
+                        {{/if}}
+
+                        <div class="nexus-p42-fields">
+                            {{#each this.camposAtivos as |campo|}}
+                                {{#if (eq campo.tipo "bool")}}
+                                    <div class="nexus-p42-field is-check">
+                                        <div class="nexus-p42-check-row">
+                                            <label class="nexus-p42-check" for={{campo.id}}>
+                                                <input
+                                                    id={{campo.id}}
+                                                    type="checkbox"
+                                                    checked={{campo.valor}}
+                                                    disabled={{campo.desabilitado}}
+                                                    aria-invalid={{if campo.invalido "true" "false"}}
+                                                    aria-describedby={{if campo.erro (concat "nexus-p42-erro-" campo.id) ""}}
+                                                    data-test-p42-campo={{campo.chave}}
+                                                    {{on "change" (fn this.atualizarCampo campo.chave)}}
+                                                />
+                                                <span>{{campo.rotulo}}</span>
+                                            </label>
+                                            <span class="nexus-p42-badge {{if campo.sobrescrito "is-custom"}}" data-test-p42-badge={{campo.chave}}>{{campo.badge}}</span>
+                                        </div>
+                                        {{#if campo.ajuda}}
+                                            <p class="nexus-p42-help">{{campo.ajuda}}</p>
+                                        {{/if}}
+                                        {{#if campo.erro}}
+                                            <small id="nexus-p42-erro-{{campo.id}}" class="nexus-p42-error" role="alert">{{campo.erro}}</small>
+                                        {{/if}}
+                                    </div>
+                                {{else if (eq campo.tipo "enum")}}
+                                    <div class="nexus-p42-field">
+                                        <div class="nexus-p42-field-label">
+                                            <label for={{campo.id}}>{{campo.rotulo}}</label>
+                                            <span class="nexus-p42-badge {{if campo.sobrescrito "is-custom"}}" data-test-p42-badge={{campo.chave}}>{{campo.badge}}</span>
+                                        </div>
+                                        <select
+                                            id={{campo.id}}
+                                            class="nexus-p42-input {{if campo.invalido "is-invalid"}}"
+                                            disabled={{campo.desabilitado}}
+                                            aria-invalid={{if campo.invalido "true" "false"}}
+                                            aria-describedby={{if campo.erro (concat "nexus-p42-erro-" campo.id) ""}}
+                                            data-test-p42-campo={{campo.chave}}
+                                            {{on "change" (fn this.atualizarCampo campo.chave)}}
+                                        >
+                                            {{#each campo.opcoes as |opcao|}}
+                                                <option value={{opcao.valor}} selected={{eq campo.valor opcao.valor}}>{{opcao.rotulo}}</option>
+                                            {{/each}}
+                                        </select>
+                                        {{#if campo.ajuda}}
+                                            <p class="nexus-p42-help">{{campo.ajuda}}</p>
+                                        {{/if}}
+                                        {{#if campo.erro}}
+                                            <small id="nexus-p42-erro-{{campo.id}}" class="nexus-p42-error" role="alert">{{campo.erro}}</small>
+                                        {{/if}}
+                                    </div>
+                                {{else if (eq campo.tipo "lista")}}
+                                    <fieldset class="nexus-p42-fieldset {{if campo.invalido "is-invalid"}}" data-test-p42-campo={{campo.chave}}>
+                                        <legend>
+                                            {{campo.rotulo}}
+                                            <span class="nexus-p42-badge {{if campo.sobrescrito "is-custom"}}" data-test-p42-badge={{campo.chave}}>{{campo.badge}}</span>
+                                        </legend>
+                                        <div class="nexus-p42-list-options">
+                                            {{#each campo.opcoesLista as |opcao|}}
+                                                <label class="nexus-p42-check">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={{opcao.marcado}}
+                                                        disabled={{campo.desabilitado}}
+                                                        aria-invalid={{if campo.invalido "true" "false"}}
+                                                        data-test-p42-opcao={{opcao.valor}}
+                                                        {{on "change" (fn this.alternarLista campo.chave opcao.valor)}}
+                                                    />
+                                                    <span>{{opcao.rotulo}}</span>
+                                                </label>
+                                            {{/each}}
+                                        </div>
+                                        {{#if campo.erro}}
+                                            <small class="nexus-p42-error" role="alert">{{campo.erro}}</small>
+                                        {{/if}}
+                                    </fieldset>
+                                {{else}}
+                                    <div class="nexus-p42-field">
+                                        <div class="nexus-p42-field-label">
+                                            <label for={{campo.id}}>{{campo.rotulo}}</label>
+                                            <span class="nexus-p42-badge {{if campo.sobrescrito "is-custom"}}" data-test-p42-badge={{campo.chave}}>{{campo.badge}}</span>
+                                        </div>
+                                        <div class="nexus-p42-input-row">
+                                            <input
+                                                id={{campo.id}}
+                                                type="text"
+                                                inputmode={{if (eq campo.tipo "int") "numeric" "text"}}
+                                                class="nexus-p42-input {{if campo.invalido "is-invalid"}}"
+                                                placeholder={{campo.placeholder}}
+                                                value={{campo.valor}}
+                                                disabled={{campo.desabilitado}}
+                                                aria-invalid={{if campo.invalido "true" "false"}}
+                                                aria-describedby={{if campo.erro (concat "nexus-p42-erro-" campo.id) ""}}
+                                                data-test-p42-campo={{campo.chave}}
+                                                {{on "input" (fn this.atualizarCampo campo.chave)}}
+                                            />
+                                            {{#if campo.sufixo}}
+                                                <span class="nexus-p42-suffix">{{campo.sufixo}}</span>
+                                            {{/if}}
+                                        </div>
+                                        {{#if campo.ajuda}}
+                                            <p class="nexus-p42-help">{{campo.ajuda}}</p>
+                                        {{/if}}
+                                        {{#if campo.erro}}
+                                            <small id="nexus-p42-erro-{{campo.id}}" class="nexus-p42-error" role="alert">{{campo.erro}}</small>
+                                        {{/if}}
+                                    </div>
+                                {{/if}}
+                            {{/each}}
+                        </div>
+
+                        {{#if this.provedoresStatus.length}}
+                            <section class="nexus-p42-providers" aria-labelledby="nexus-p42-provedores-titulo" data-test-p42-provedores>
+                                <h3 id="nexus-p42-provedores-titulo">Segredos no ambiente do servidor</h3>
+                                <ul class="nexus-p42-provider-list">
+                                    {{#each this.provedoresStatus as |provedor|}}
+                                        <li data-test-p42-provedor={{provedor.chave}}>
+                                            <span>{{provedor.rotulo}}</span>
+                                            <span class="nexus-p42-pill {{if provedor.segredo_configurado "is-on" "is-off"}}">
+                                                <span aria-hidden="true">{{if provedor.segredo_configurado "✓" "!"}}</span>
+                                                {{if provedor.segredo_configurado "Segredo configurado no servidor" "Segredo não configurado no servidor"}}
+                                            </span>
+                                            {{#if provedor.aviso}}
+                                                <p class="nexus-p42-warn" role="note" data-test-p42-aviso-provedor={{provedor.chave}}>O segredo deste provedor não está configurado no servidor. Esta opção não configura o segredo, peça ao administrador para configurá-lo no ambiente.</p>
+                                            {{/if}}
+                                        </li>
+                                    {{/each}}
+                                </ul>
+                                <p class="nexus-p42-help">Os segredos são configurados no ambiente do servidor e nunca aparecem nesta tela.</p>
+                            </section>
+                        {{/if}}
+
+                        {{#if this.podeGerir}}
+                            <div class="nexus-p42-actions">
+                                <button
+                                    type="submit"
+                                    class="nexus-p42-btn is-primary"
+                                    disabled={{or this.semAlteracoes this.salvando}}
+                                    data-test-p42-salvar={{this.categoriaAtiva}}
+                                >{{if this.salvando "Salvando…" "Salvar alterações"}}</button>
+                                <button
+                                    type="button"
+                                    class="nexus-p42-btn"
+                                    disabled={{or this.semAlteracoes this.salvando}}
+                                    data-test-p42-descartar
+                                    {{on "click" this.descartarAlteracoes}}
+                                >Descartar alterações</button>
+                            </div>
+                        {{/if}}
+                        <p class="nexus-p42-help">Alterações são gravadas apenas para esta organização e registradas na auditoria.</p>
+                    </form>
+                </div>
+            </div>
+        {{/if}}
+
+        {{#if (eq this.aba "flags")}}
+            <div id="nexus-p42-painel-flags" role="tabpanel" aria-labelledby="nexus-p42-aba-flags" class="nexus-p42-painel" data-test-p42-painel="flags">
+                <div class="nexus-p42-card-head">
+                    <h2>Módulos da organização</h2>
+                    <p class="nexus-p42-help">Ative somente os módulos que a sua organização decidiu usar. Todos começam desativados.</p>
+                </div>
+                {{#if this.flagSucesso}}
+                    <p class="nexus-p42-status" role="status" data-test-p42-flag-sucesso>{{this.flagSucesso}}</p>
+                {{/if}}
+                {{#if this.flagsCarregando}}
+                    <div class="nexus-p42-skeleton-wrap" aria-busy="true" data-test-p42-flags-loading>
+                        <p class="nexus-p42-meta">Carregando módulos…</p>
+                        <div class="nexus-p42-skeleton is-block"></div>
+                        <div class="nexus-p42-skeleton is-block"></div>
+                    </div>
+                {{else if this.flagsErro}}
+                    <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-flags-erro>
+                        <strong>Não foi possível carregar os módulos.</strong>
+                        <p>{{this.flagsErro.message}}</p>
+                        <button type="button" class="nexus-p42-btn" data-test-p42-flags-tentar {{on "click" this.carregarFlags}}>Tentar novamente</button>
+                    </div>
+                {{else if this.flagsLista.length}}
+                    <ul class="nexus-p42-flag-list">
+                        {{#each this.flagsLista as |flag|}}
+                            <li class="nexus-p42-flag" data-test-p42-flag-item={{flag.flag}}>
+                                <div class="nexus-p42-flag-info">
+                                    <strong>{{flag.rotuloExibido}}</strong>
+                                    <p class="nexus-p42-help">{{flag.ajuda}}</p>
+                                    <p class="nexus-p42-meta">Padrão: {{if flag.padrao "ativado" "desativado"}}</p>
+                                    {{#if flag.atualizadaFormatada}}
+                                        <p class="nexus-p42-meta">Atualizado em {{flag.atualizadaFormatada}}</p>
+                                    {{/if}}
+                                </div>
+                                <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={{if flag.habilitada "true" "false"}}
+                                    aria-label="{{flag.rotuloExibido}}: {{if flag.habilitada "Ativado" "Desativado"}}"
+                                    class="nexus-p42-switch {{if flag.habilitada "is-on"}}"
+                                    disabled={{flag.desabilitada}}
+                                    data-test-p42-flag-toggle={{flag.flag}}
+                                    {{on "click" (fn this.pedirAlternarFlag flag)}}
+                                >
+                                    <span class="nexus-p42-switch-dot" aria-hidden="true"></span>
+                                    <span class="nexus-p42-switch-label">{{if flag.habilitada "Ativado" "Desativado"}}</span>
+                                </button>
+                            </li>
+                        {{/each}}
+                    </ul>
+                {{else}}
+                    <p class="nexus-p42-empty" data-test-p42-flags-vazio>Nenhum módulo disponível para esta organização.</p>
+                {{/if}}
+            </div>
+        {{/if}}
+
+        {{#if (eq this.aba "auditoria")}}
+            <div id="nexus-p42-painel-auditoria" role="tabpanel" aria-labelledby="nexus-p42-aba-auditoria" class="nexus-p42-painel" data-test-p42-painel="auditoria">
+                <div class="nexus-p42-card-head">
+                    <h2>Alterações recentes</h2>
+                </div>
+                <div class="nexus-p42-alert is-info" role="note">
+                    <p>Registro somente leitura: as alterações são registradas em sequência e não podem ser editadas nem excluídas. Mostra apenas alterações desta organização.</p>
+                </div>
+                <form class="nexus-p42-audit-form" novalidate aria-label="Alterações recentes" {{on "submit" this.carregarAuditoriaAtual}}>
+                    <label for="nexus-p42-audit-limite">Quantidade de registros (1 a 200)</label>
+                    <div class="nexus-p42-input-row">
+                        <input
+                            id="nexus-p42-audit-limite"
+                            type="number"
+                            min="1"
+                            max="200"
+                            step="1"
+                            class="nexus-p42-input {{if this.erroLimite "is-invalid"}}"
+                            value={{this.auditoriaLimite}}
+                            aria-invalid={{if this.erroLimite "true" "false"}}
+                            data-test-p42-auditoria-limite
+                            {{on "input" this.atualizarLimite}}
+                        />
+                        <button type="submit" class="nexus-p42-btn" disabled={{this.auditoriaCarregando}} data-test-p42-auditoria-carregar>{{if this.auditoriaCarregando "Carregando…" "Atualizar"}}</button>
+                    </div>
+                    {{#if this.erroLimite}}
+                        <small class="nexus-p42-error" role="alert" data-test-p42-auditoria-limite-erro>{{this.erroLimite}}</small>
+                    {{/if}}
+                </form>
+                {{#if this.auditoriaCarregando}}
+                    <div class="nexus-p42-skeleton-wrap" aria-busy="true" data-test-p42-auditoria-loading>
+                        <p class="nexus-p42-meta">Carregando alterações recentes…</p>
+                        <div class="nexus-p42-skeleton is-block"></div>
+                        <div class="nexus-p42-skeleton is-block"></div>
+                    </div>
+                {{else if this.auditoriaErro}}
+                    <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-auditoria-erro>
+                        <strong>Não foi possível carregar as alterações recentes.</strong>
+                        <p>{{this.auditoriaErro.message}}</p>
+                        <button type="button" class="nexus-p42-btn" data-test-p42-auditoria-tentar {{on "click" this.carregarAuditoriaAtual}}>Tentar novamente</button>
+                    </div>
+                {{else if this.auditoriaVazia}}
+                    <p class="nexus-p42-empty" data-test-p42-auditoria-vazio>Nenhuma alteração registrada ainda.</p>
+                {{else}}
+                    {{#if this.auditoriaResumo}}
+                        <p class="nexus-p42-meta" data-test-p42-auditoria-total>{{this.auditoriaResumo}}</p>
+                    {{/if}}
+                    <ol class="nexus-p42-audit-list">
+                        {{#each this.auditoriaItens as |item|}}
+                            <li class="nexus-p42-audit-item" data-test-p42-audit-item>
+                                <div class="nexus-p42-audit-head">
+                                    <strong>{{item.acao}}</strong>
+                                    <span class="nexus-p42-meta">Quando: {{item.quando}} · Quem: {{item.ator}}</span>
+                                </div>
+                                <p class="nexus-p42-meta">O que: {{item.recurso}}</p>
+                                {{#if item.mudancas.length}}
+                                    <ul class="nexus-p42-audit-changes">
+                                        {{#each item.mudancas as |mudanca|}}
+                                            <li>
+                                                <span class="nexus-p42-audit-label">{{mudanca.rotulo}}:</span>
+                                                <span class="nexus-p42-audit-old">{{mudanca.antes}}</span>
+                                                <span aria-hidden="true">→</span>
+                                                <strong>{{mudanca.depois}}</strong>
+                                            </li>
+                                        {{/each}}
+                                    </ul>
+                                {{/if}}
+                            </li>
+                        {{/each}}
+                    </ol>
+                {{/if}}
+            </div>
+        {{/if}}
+    {{/if}}
+
+    {{#if this.dialogHost}}
+        {{#in-element this.dialogHost insertBefore=null}}
+            {{#if this.dialogoFlagAberto}}
+                <div class="nexus-p42-modal-backdrop" role="presentation">
+                    <div
+                        class="nexus-p42-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="nexus-p42-flag-title"
+                        aria-describedby="nexus-p42-flag-desc"
+                        tabindex="-1"
+                        data-test-p42-dialogo-flag
+                        {{did-insert this.focarModalFlag}}
+                        {{on "keydown" this.tratarTecladoFlag}}
+                    >
+                        <h2 id="nexus-p42-flag-title">{{this.tituloDialogoFlag}}</h2>
+                        <p id="nexus-p42-flag-desc">{{this.corpoDialogoFlag}}</p>
+                        {{#if this.flagErro}}
+                            <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-flag-erro>
+                                <p>{{this.flagErro.message}}</p>
+                                {{#if this.flagErro.conflito}}
+                                    <button type="button" class="nexus-p42-btn" data-test-p42-flag-recarregar {{on "click" this.recarregarFlagsConflito}}>Recarregar</button>
+                                {{/if}}
+                            </div>
+                        {{/if}}
+                        <div class="nexus-p42-actions nexus-p42-modal-actions">
+                            <button type="button" class="nexus-p42-btn" disabled={{this.flagBusy}} data-test-p42-flag-cancelar {{on "click" this.cancelarFlag}}>Cancelar</button>
+                            <button type="button" class="nexus-p42-btn is-primary" disabled={{this.flagBusy}} data-test-p42-flag-confirmar {{on "click" this.confirmarFlag}}>{{this.textoBotaoFlag}}</button>
+                        </div>
+                    </div>
+                </div>
+            {{/if}}
+            {{#if this.dialogoDescartarAberto}}
+                <div class="nexus-p42-modal-backdrop" role="presentation">
+                    <div
+                        class="nexus-p42-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="nexus-p42-descartar-title"
+                        aria-describedby="nexus-p42-descartar-desc"
+                        tabindex="-1"
+                        data-test-p42-dialogo-descartar
+                        {{did-insert this.focarModalDescartar}}
+                        {{on "keydown" this.tratarTecladoDescartar}}
+                    >
+                        <h2 id="nexus-p42-descartar-title">Descartar alterações não salvas?</h2>
+                        <p id="nexus-p42-descartar-desc">As alterações feitas nesta categoria serão perdidas.</p>
+                        <div class="nexus-p42-actions nexus-p42-modal-actions">
+                            <button type="button" class="nexus-p42-btn" data-test-p42-descartar-cancelar {{on "click" this.cancelarDescartar}}>Cancelar</button>
+                            <button type="button" class="nexus-p42-btn is-primary" data-test-p42-descartar-confirmar {{on "click" this.confirmarDescartar}}>Descartar</button>
+                        </div>
+                    </div>
+                </div>
+            {{/if}}
+        {{/in-element}}
+    {{/if}}
+</section>

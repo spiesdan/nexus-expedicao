@@ -1,0 +1,75 @@
+{{! P4.2-09 UI — widgets-home (Início): some por inteiro quando o módulo está desligado. }}
+{{#unless (eq this.estado "ausente")}}
+    <section class="nexus-p42 nexus-p42-home" data-settings-ignore data-test-p42-widgets-home aria-label="Indicadores da Expedição">
+        <section class="nexus-p42-card" aria-labelledby="nexus-p42-widgets-home-titulo">
+            <div class="nexus-p42-card-head">
+                <h2 id="nexus-p42-widgets-home-titulo">Indicadores da Expedição</h2>
+                {{#if this.periodo}}
+                    <p class="nexus-p42-meta" data-test-p42-widgets-home-periodo>Período: {{this.periodo}} · Calculado em {{this.geradoEm}}</p>
+                {{/if}}
+            </div>
+            {{#if (eq this.estado "carregando")}}
+                <div class="nexus-p42-skeleton-wrap" aria-busy="true" data-test-p42-widgets-home-carregando>
+                    <p class="nexus-p42-meta">Carregando indicadores…</p>
+                    <div class="nexus-p42-skeleton is-block"></div>
+                    <div class="nexus-p42-skeleton is-line"></div>
+                </div>
+            {{else if (eq this.estado "erro")}}
+                <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-widgets-home-erro>
+                    <strong>Não foi possível carregar os indicadores.</strong>
+                    <p>{{this.erro}}</p>
+                    <button type="button" class="nexus-p42-btn" data-test-p42-widgets-home-tentar {{on "click" this.carregar}}>Tentar novamente</button>
+                </div>
+            {{else if this.vazio}}
+                <p class="nexus-p42-empty" data-test-p42-widgets-home-vazio>Sem movimento no período.</p>
+            {{else}}
+                <div class="nexus-p42-metrics">
+                    {{#each this.metricas as |metrica|}}
+                        <div class="nexus-p42-metric" data-test-p42-widgets-home-metrica={{metrica.chave}}>
+                            <span>{{metrica.rotulo}}</span>
+                            <strong>{{metrica.valor}}</strong>
+                        </div>
+                    {{/each}}
+                </div>
+                <div class="nexus-p42-breakdowns">
+                    <div class="nexus-p42-breakdown" data-test-p42-widgets-home-pedidos-status>
+                        <h3>Pedidos por status</h3>
+                        {{#if this.pedidosStatus.length}}
+                            <ul>
+                                {{#each this.pedidosStatus as |linha|}}
+                                    <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                {{/each}}
+                            </ul>
+                        {{else}}
+                            <p class="nexus-p42-empty">Sem pedidos no período.</p>
+                        {{/if}}
+                    </div>
+                    <div class="nexus-p42-breakdown" data-test-p42-widgets-home-tentativas-status>
+                        <h3>Tentativas por status</h3>
+                        {{#if this.tentativasStatus.length}}
+                            <ul>
+                                {{#each this.tentativasStatus as |linha|}}
+                                    <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                {{/each}}
+                            </ul>
+                        {{else}}
+                            <p class="nexus-p42-empty">Sem tentativas no período.</p>
+                        {{/if}}
+                    </div>
+                    <div class="nexus-p42-breakdown" data-test-p42-widgets-home-tentativas-resultado>
+                        <h3>Tentativas por resultado</h3>
+                        {{#if this.tentativasResultado.length}}
+                            <ul>
+                                {{#each this.tentativasResultado as |linha|}}
+                                    <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                {{/each}}
+                            </ul>
+                        {{else}}
+                            <p class="nexus-p42-empty">Sem tentativas no período.</p>
+                        {{/if}}
+                    </div>
+                </div>
+            {{/if}}
+        </section>
+    </section>
+{{/unless}}

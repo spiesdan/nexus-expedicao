@@ -1,0 +1,204 @@
+{{! P4.2-09 UI — Análises/Relatórios sob demanda (resumo e tentativas-entrega) sem PII. }}
+<section class="nexus-p42" data-settings-ignore data-test-nexus-p42="analises" aria-label="Análises" {{on "input" this.silenciarRascunhoGlobal}} {{on "change" this.silenciarRascunhoGlobal}}>
+    <header class="nexus-p42-head">
+        <div>
+            <h2 class="nexus-p42-title">Análises</h2>
+            <p class="nexus-p42-sub">Relatórios agregados sob demanda, sem dados pessoais. Período padrão: últimos 7 dias; máximo: 92 dias.</p>
+        </div>
+    </header>
+
+    {{#if this.moduloDesativado}}
+        <div class="nexus-p42-empty-card" role="status" data-test-p42-modulo-desativado>
+            <span class="nexus-p42-empty-icon" aria-hidden="true">!</span>
+            <h2>Este recurso não está ativado para esta organização</h2>
+            <p>Fale com o administrador da sua organização para ativar este recurso.</p>
+        </div>
+    {{else}}
+        <form class="nexus-p42-filter" novalidate aria-label="Filtro de período" data-test-p42-filtro {{on "submit" this.carregar}}>
+            <div class="nexus-p42-filter-fields">
+                <div class="nexus-p42-field">
+                    <label for="nexus-p42-de">De</label>
+                    <input
+                        id="nexus-p42-de"
+                        type="date"
+                        class="nexus-p42-input {{if this.erroFiltro "is-invalid"}}"
+                        value={{this.de}}
+                        data-test-p42-de
+                        {{on "input" this.atualizarDe}}
+                    />
+                </div>
+                <div class="nexus-p42-field">
+                    <label for="nexus-p42-ate">Até</label>
+                    <input
+                        id="nexus-p42-ate"
+                        type="date"
+                        class="nexus-p42-input {{if this.erroFiltro "is-invalid"}}"
+                        value={{this.ate}}
+                        data-test-p42-ate
+                        {{on "input" this.atualizarAte}}
+                    />
+                </div>
+            </div>
+            <div class="nexus-p42-filter-actions">
+                <button type="submit" class="nexus-p42-btn is-primary" disabled={{this.carregando}} data-test-p42-atualizar-analises>{{if this.carregando "Carregando…" "Aplicar período"}}</button>
+                <button type="button" class="nexus-p42-btn" disabled={{this.carregando}} data-test-p42-limpar-periodo {{on "click" this.limparPeriodo}}>Últimos 7 dias</button>
+            </div>
+            <p class="nexus-p42-help">Deixe as duas datas em branco para usar os últimos 7 dias. Período máximo de 92 dias.</p>
+            {{#if this.erroFiltro}}
+                <p id="nexus-p42-erro-filtro" class="nexus-p42-error" role="alert" data-test-p42-erro-filtro>{{this.erroFiltro}}</p>
+            {{/if}}
+            {{#if this.erroPeriodo}}
+                <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-erro-periodo>
+                    <p>{{this.erroPeriodo}}</p>
+                </div>
+            {{/if}}
+        </form>
+
+        {{#unless this.erroPeriodo}}
+            <div class="nexus-p42-reports">
+                <section class="nexus-p42-card" aria-labelledby="nexus-p42-resumo-titulo" data-test-p42-relatorio="resumo">
+                    <div class="nexus-p42-card-head">
+                        <h2 id="nexus-p42-resumo-titulo">Resumo</h2>
+                        {{#if this.periodoResumo}}
+                            <p class="nexus-p42-meta" data-test-p42-periodo-resumo>Período: {{this.periodoResumo}} · Calculado em {{this.geradoResumo}}</p>
+                        {{/if}}
+                    </div>
+                    {{#if (eq this.blocoResumo.estado "carregando")}}
+                        <div class="nexus-p42-skeleton-wrap" aria-busy="true" data-test-p42-resumo-carregando>
+                            <p class="nexus-p42-meta">Carregando relatório…</p>
+                            <div class="nexus-p42-skeleton is-block"></div>
+                            <div class="nexus-p42-skeleton is-line"></div>
+                        </div>
+                    {{else if (eq this.blocoResumo.estado "erro")}}
+                        <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-resumo-erro>
+                            <strong>Não foi possível carregar o relatório.</strong>
+                            <p>{{this.blocoResumo.erro.message}}</p>
+                            <button type="button" class="nexus-p42-btn" data-test-p42-resumo-tentar {{on "click" (fn this.recarregarBloco "resumo")}}>Tentar novamente</button>
+                        </div>
+                    {{else if this.resumoVazio}}
+                        <div class="nexus-p42-empty" data-test-p42-resumo-vazio>
+                            <p>Nenhum pedido no período.</p>
+                            <p>Nenhuma tentativa de entrega no período.</p>
+                        </div>
+                    {{else}}
+                        <div class="nexus-p42-metrics">
+                            {{#each this.resumoMetricas as |metrica|}}
+                                <div class="nexus-p42-metric" data-test-p42-resumo-metrica={{metrica.chave}}>
+                                    <span>{{metrica.rotulo}}</span>
+                                    <strong>{{metrica.valor}}</strong>
+                                </div>
+                            {{/each}}
+                        </div>
+                        <div class="nexus-p42-breakdowns">
+                            <div class="nexus-p42-breakdown" data-test-p42-resumo-pedidos-status>
+                                <h3>Pedidos por status</h3>
+                                {{#if this.resumoPedidosStatus.length}}
+                                    <ul>
+                                        {{#each this.resumoPedidosStatus as |linha|}}
+                                            <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                        {{/each}}
+                                    </ul>
+                                {{else}}
+                                    <p class="nexus-p42-empty">Sem pedidos no período.</p>
+                                {{/if}}
+                            </div>
+                            <div class="nexus-p42-breakdown" data-test-p42-resumo-tentativas-status>
+                                <h3>Tentativas por status</h3>
+                                {{#if this.resumoTentativasStatus.length}}
+                                    <ul>
+                                        {{#each this.resumoTentativasStatus as |linha|}}
+                                            <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                        {{/each}}
+                                    </ul>
+                                {{else}}
+                                    <p class="nexus-p42-empty">Sem tentativas no período.</p>
+                                {{/if}}
+                            </div>
+                            <div class="nexus-p42-breakdown" data-test-p42-resumo-tentativas-motivo>
+                                <h3>Tentativas por motivo</h3>
+                                {{#if this.resumoTentativasMotivo.length}}
+                                    <ul>
+                                        {{#each this.resumoTentativasMotivo as |linha|}}
+                                            <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                        {{/each}}
+                                    </ul>
+                                {{else}}
+                                    <p class="nexus-p42-empty">Sem tentativas no período.</p>
+                                {{/if}}
+                            </div>
+                            <div class="nexus-p42-breakdown" data-test-p42-resumo-tentativas-resultado>
+                                <h3>Tentativas por resultado</h3>
+                                {{#if this.resumoTentativasResultado.length}}
+                                    <ul>
+                                        {{#each this.resumoTentativasResultado as |linha|}}
+                                            <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                        {{/each}}
+                                    </ul>
+                                {{else}}
+                                    <p class="nexus-p42-empty">Sem tentativas no período.</p>
+                                {{/if}}
+                            </div>
+                        </div>
+                    {{/if}}
+                </section>
+
+                <section class="nexus-p42-card" aria-labelledby="nexus-p42-tentativas-titulo" data-test-p42-relatorio="tentativas">
+                    <div class="nexus-p42-card-head">
+                        <h2 id="nexus-p42-tentativas-titulo">Tentativas de entrega</h2>
+                        {{#if this.periodoTentativas}}
+                            <p class="nexus-p42-meta" data-test-p42-periodo-tentativas>Período: {{this.periodoTentativas}} · Calculado em {{this.geradoTentativas}}</p>
+                        {{/if}}
+                    </div>
+                    {{#if (eq this.blocoTentativas.estado "carregando")}}
+                        <div class="nexus-p42-skeleton-wrap" aria-busy="true" data-test-p42-tentativas-carregando>
+                            <p class="nexus-p42-meta">Carregando relatório…</p>
+                            <div class="nexus-p42-skeleton is-block"></div>
+                            <div class="nexus-p42-skeleton is-line"></div>
+                        </div>
+                    {{else if (eq this.blocoTentativas.estado "erro")}}
+                        <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-tentativas-erro>
+                            <strong>Não foi possível carregar o relatório.</strong>
+                            <p>{{this.blocoTentativas.erro.message}}</p>
+                            <button type="button" class="nexus-p42-btn" data-test-p42-tentativas-tentar {{on "click" (fn this.recarregarBloco "tentativas")}}>Tentar novamente</button>
+                        </div>
+                    {{else if this.tentativasVazio}}
+                        <p class="nexus-p42-empty" data-test-p42-tentativas-vazio>Nenhuma tentativa de entrega no período.</p>
+                    {{else}}
+                        <div class="nexus-p42-metrics">
+                            <div class="nexus-p42-metric" data-test-p42-tentativas-total>
+                                <span>Tentativas no período</span>
+                                <strong>{{this.tentativasTotalTexto}}</strong>
+                            </div>
+                        </div>
+                        <div class="nexus-p42-breakdowns">
+                            <div class="nexus-p42-breakdown" data-test-p42-tentativas-por-status>
+                                <h3>Tentativas por status</h3>
+                                <ul>
+                                    {{#each this.tentativasStatus as |linha|}}
+                                        <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                    {{/each}}
+                                </ul>
+                            </div>
+                            <div class="nexus-p42-breakdown" data-test-p42-tentativas-por-motivo>
+                                <h3>Tentativas por motivo</h3>
+                                <ul>
+                                    {{#each this.tentativasMotivo as |linha|}}
+                                        <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                    {{/each}}
+                                </ul>
+                            </div>
+                            <div class="nexus-p42-breakdown" data-test-p42-tentativas-por-resultado>
+                                <h3>Tentativas por resultado</h3>
+                                <ul>
+                                    {{#each this.tentativasResultado as |linha|}}
+                                        <li><span>{{linha.rotulo}}</span><strong>{{linha.totalTexto}}</strong></li>
+                                    {{/each}}
+                                </ul>
+                            </div>
+                        </div>
+                    {{/if}}
+                </section>
+            </div>
+        {{/unless}}
+    {{/if}}
+</section>

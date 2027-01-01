@@ -1,0 +1,1028 @@
+/* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (P4.2-09 UI — Configurações/Análises). */
+
+/* Usa só tokens --fb-* do console tematizado (white-label, claro/escuro/AA). */
+
+.nexus-p42 {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 4px 2px 24px;
+    color: var(--fb-text);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.nexus-p42 *,
+.nexus-p42 *::before,
+.nexus-p42 *::after,
+.nexus-p42-modal-backdrop,
+.nexus-p42-modal-backdrop * {
+    box-sizing: border-box;
+}
+
+.nexus-p42-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.nexus-p42-title {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.nexus-p42-sub {
+    margin: 4px 0 0;
+    max-width: 72ch;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+    line-height: 18px;
+}
+
+.nexus-p42-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 2px 8px;
+    border: 1px solid var(--fb-border);
+    border-radius: 999px;
+    background: var(--fb-subtle);
+    color: var(--fb-text);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nexus-p42-chip.is-soft {
+    margin: 2px 4px 0 0;
+    background: var(--fb-surface);
+    font-weight: 500;
+}
+
+.nexus-p42-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--fb-border);
+    padding-bottom: 6px;
+}
+
+.nexus-p42-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fb-muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nexus-p42-tab:hover {
+    background: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.nexus-p42-tab.is-active {
+    border-color: var(--fb-border);
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+}
+
+.nexus-p42-tab:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+.nexus-p42-painel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.nexus-p42-grid {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.nexus-p42-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.nexus-p42-cat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--fb-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nexus-p42-cat:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+.nexus-p42-cat:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.nexus-p42-cat:hover:not(:disabled) {
+    background: var(--fb-subtle);
+}
+
+.nexus-p42-cat.is-active {
+    border-color: var(--fb-border);
+    background: var(--fb-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+}
+
+.nexus-p42-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--fb-warn);
+}
+
+.nexus-p42-card,
+.nexus-p42-empty-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background: var(--fb-surface);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+}
+
+.nexus-p42-empty-card {
+    align-items: flex-start;
+    gap: 8px;
+    padding: 20px;
+}
+
+.nexus-p42-empty-card h2 {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.nexus-p42-empty-card p {
+    margin: 0;
+    max-width: 70ch;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+    line-height: 19px;
+}
+
+.nexus-p42-card-head h2 {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.nexus-p42-card-head p {
+    margin: 4px 0 0;
+}
+
+.nexus-p42-help {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+    line-height: 17px;
+}
+
+.nexus-p42-meta {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+    line-height: 17px;
+}
+
+.nexus-p42-alert {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-subtle);
+    color: var(--fb-text);
+    font-size: 12.5px;
+    line-height: 18px;
+}
+
+.nexus-p42-alert p {
+    margin: 0;
+}
+
+.nexus-p42-alert.is-critical {
+    border-color: color-mix(in srgb, var(--fb-critical) 38%, transparent);
+    background: var(--fb-critical-subtle);
+    color: var(--fb-critical);
+}
+
+.nexus-p42-alert.is-info {
+    border-color: color-mix(in srgb, var(--fb-info) 30%, transparent);
+    background: var(--fb-info-subtle);
+    color: var(--fb-info);
+}
+
+.nexus-p42-status {
+    margin: 0;
+    padding: 8px 10px;
+    border-top: 1px solid var(--fb-border);
+    border-bottom: 1px solid var(--fb-border);
+    background: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.nexus-p42-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nexus-p42-btn:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+.nexus-p42-btn:disabled {
+    border-color: var(--fb-border);
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+    cursor: not-allowed;
+}
+
+.nexus-p42-btn:hover:not(:disabled) {
+    background: var(--fb-subtle);
+}
+
+.nexus-p42-btn.is-primary {
+    border-color: transparent;
+    background: var(--fb-primary);
+    color: var(--fb-primary-fg);
+}
+
+.nexus-p42-btn.is-primary:disabled {
+    border-color: var(--fb-border);
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+}
+
+.nexus-p42-btn.is-primary:hover:not(:disabled) {
+    background: var(--fb-primary-hover);
+}
+
+.nexus-p42-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+}
+
+.nexus-p42-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.nexus-p42-field > label {
+    color: var(--fb-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nexus-p42-field.is-check {
+    justify-content: center;
+}
+
+.nexus-p42-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.nexus-p42-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-bg);
+    color: var(--fb-text);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.3;
+}
+
+.nexus-p42-input:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+.nexus-p42-input::placeholder {
+    color: var(--fb-muted);
+}
+
+.nexus-p42-input.is-invalid {
+    border-color: var(--fb-critical);
+}
+
+.nexus-p42-input:disabled {
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+    cursor: not-allowed;
+}
+
+.nexus-p42-suffix {
+    flex: none;
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.nexus-p42-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    color: var(--fb-text);
+    font-size: 12.5px;
+    cursor: pointer;
+}
+
+.nexus-p42-check input {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    accent-color: var(--fb-primary);
+}
+
+.nexus-p42-check input:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+.nexus-p42-fieldset {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 10px 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+}
+
+.nexus-p42-fieldset.is-invalid {
+    border-color: var(--fb-critical);
+}
+
+.nexus-p42-fieldset legend {
+    padding: 0 4px;
+    color: var(--fb-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nexus-p42-list-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 12px;
+}
+
+.nexus-p42-error {
+    margin: 0;
+    color: var(--fb-critical);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+}
+
+.nexus-p42-providers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+    border-top: 1px solid var(--fb-border);
+}
+
+.nexus-p42-providers h3 {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.nexus-p42-provider-list,
+.nexus-p42-flag-list,
+.nexus-p42-audit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nexus-p42-provider-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 6px 8px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-bg);
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.nexus-p42-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid var(--fb-border);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nexus-p42-pill.is-on {
+    border-color: color-mix(in srgb, var(--fb-ok) 32%, transparent);
+    background: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.nexus-p42-pill.is-off {
+    border-color: color-mix(in srgb, var(--fb-warn) 34%, transparent);
+    background: var(--fb-warn-subtle);
+    color: var(--fb-warn);
+}
+
+.nexus-p42-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.nexus-p42-flag {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+}
+
+.nexus-p42-flag-info {
+    display: flex;
+    flex: 1 1 260px;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.nexus-p42-flag-info strong {
+    color: var(--fb-text);
+    font-size: 13px;
+}
+
+.nexus-p42-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 112px;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 999px;
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nexus-p42-switch:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+.nexus-p42-switch-dot {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--fb-muted);
+}
+
+.nexus-p42-switch.is-on {
+    border-color: color-mix(in srgb, var(--fb-ok) 35%, transparent);
+    background: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.nexus-p42-switch.is-on .nexus-p42-switch-dot {
+    background: var(--fb-ok);
+}
+
+.nexus-p42-switch:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.nexus-p42-empty {
+    margin: 0;
+    padding: 12px;
+    border: 1px dashed var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 12.5px;
+}
+
+.nexus-p42-audit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 360px;
+}
+
+.nexus-p42-audit-form > label {
+    color: var(--fb-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nexus-p42-audit-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+}
+
+.nexus-p42-audit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.nexus-p42-audit-head strong {
+    color: var(--fb-text);
+    font-size: 13px;
+}
+
+.nexus-p42-audit-changes {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 0;
+    padding-left: 16px;
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.nexus-p42-audit-label {
+    font-weight: 600;
+}
+
+.nexus-p42-audit-old {
+    color: var(--fb-muted);
+    text-decoration: line-through;
+}
+
+.nexus-p42-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background: var(--fb-surface);
+}
+
+.nexus-p42-filter-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    max-width: 440px;
+}
+
+.nexus-p42-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nexus-p42-reports {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.nexus-p42-reports > section:first-child {
+    grid-column: 1 / -1;
+}
+
+.nexus-p42-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.nexus-p42-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-bg);
+}
+
+.nexus-p42-metric span {
+    color: var(--fb-muted);
+    font-size: 12px;
+}
+
+.nexus-p42-metric strong {
+    color: var(--fb-text);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.nexus-p42-breakdowns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.nexus-p42-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-bg);
+}
+
+.nexus-p42-breakdown h3 {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.nexus-p42-breakdown ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nexus-p42-breakdown li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.nexus-p42-breakdown li span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.nexus-p42-skeleton-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nexus-p42-skeleton {
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--fb-subtle), var(--fb-border), var(--fb-subtle));
+    background-size: 200% 100%;
+    animation: nexus-p42-shimmer 1.4s linear infinite;
+}
+
+.nexus-p42-skeleton.is-title {
+    width: 40%;
+    height: 22px;
+}
+
+.nexus-p42-skeleton.is-line {
+    height: 12px;
+}
+
+.nexus-p42-skeleton.is-block {
+    height: 88px;
+}
+
+@keyframes nexus-p42-shimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nexus-p42-skeleton {
+        animation: none;
+    }
+}
+
+.nexus-p42-dialog-host,
+.nexus-p42-modal-backdrop,
+.nexus-p42-modal-backdrop * {
+    box-sizing: border-box;
+}
+
+.nexus-p42-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--fb-z-modal, 1060);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: var(--fb-scrim);
+}
+
+.nexus-p42-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(480px, 100%);
+    max-height: min(88vh, 620px, calc(100vh - 32px));
+    overflow-y: auto;
+    padding: 16px;
+    border: 1px solid var(--fb-border);
+    border-radius: 14px;
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    box-shadow: 0 18px 48px rgb(0 0 0 / 28%);
+}
+
+.nexus-p42-modal h2 {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.nexus-p42-modal p {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 13px;
+    line-height: 19px;
+}
+
+.nexus-p42-modal strong {
+    color: var(--fb-text);
+}
+
+@media (width <= 1023px) {
+    .nexus-p42-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nexus-p42-cats {
+        flex-flow: row wrap;
+    }
+
+    .nexus-p42-cat {
+        min-height: 44px;
+    }
+
+    .nexus-p42-btn {
+        min-height: 44px;
+    }
+
+    .nexus-p42-tab {
+        min-height: 44px;
+    }
+
+    .nexus-p42-input {
+        min-height: 44px;
+    }
+}
+
+@media (width <= 640px) {
+    .nexus-p42 {
+        padding-bottom: 16px;
+    }
+
+    .nexus-p42-fields,
+    .nexus-p42-filter-fields,
+    .nexus-p42-reports,
+    .nexus-p42-list-options {
+        grid-template-columns: 1fr;
+    }
+
+    .nexus-p42-reports > section:first-child {
+        grid-column: auto;
+    }
+
+    .nexus-p42-card {
+        padding: 12px;
+    }
+
+    .nexus-p42-check {
+        min-height: 44px;
+    }
+
+    .nexus-p42-check input {
+        width: 44px;
+        height: 44px;
+    }
+
+    .nexus-p42-audit-form {
+        max-width: 100%;
+    }
+}
+
+/* P4.2-09 UI — ajustes do adendo Design/UX (dicionário, badges, seletor mobile). */
+
+.nexus-p42-cat-select-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nexus-p42-cat-select-wrap label {
+    color: var(--fb-text);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.nexus-p42-field-label,
+.nexus-p42-check-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+}
+
+.nexus-p42-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border: 1px solid var(--fb-border);
+    border-radius: 999px;
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: nowrap;
+}
+
+.nexus-p42-badge.is-custom {
+    border-color: color-mix(in srgb, var(--fb-primary) 48%, transparent);
+    background: color-mix(in srgb, var(--fb-primary) 10%, transparent);
+    color: var(--fb-text);
+}
+
+.nexus-p42-warn {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--fb-critical);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+}
+
+.nexus-p42-success-details {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.nexus-p42-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--fb-border);
+    border-radius: 999px;
+    background: var(--fb-subtle);
+    color: var(--fb-text);
+    font-weight: 700;
+}
+
+.nexus-p42-modal-actions {
+    justify-content: flex-end;
+    margin-top: 4px;
+}
+
+.nexus-p42-home {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 2px 16px;
+}
+
+@media (width <= 1023px) {
+    .nexus-p42-cats {
+        display: none;
+    }
+
+    .nexus-p42-cat-select-wrap {
+        display: flex;
+    }
+
+    .nexus-p42-cat-select-wrap .nexus-p42-input {
+        min-height: 44px;
+    }
+
+    .nexus-p42-modal-actions {
+        flex-wrap: wrap;
+    }
+
+    .nexus-p42-modal-actions .nexus-p42-btn {
+        flex: 1 1 auto;
+        min-height: 44px;
+    }
+}
