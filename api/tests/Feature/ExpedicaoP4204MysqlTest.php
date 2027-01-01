@@ -109,6 +109,7 @@ class ExpedicaoP4204MysqlTest extends TestCase
         foreach ([self::MOT_A => self::A, self::MOT_B => self::B] as $uuid => $company) {
             DB::table('drivers')->updateOrInsert(['uuid' => $uuid], [
                 'company_uuid' => $company, 'status' => 'available', 'online' => 1,
+                'location' => DB::raw("ST_GeomFromText('POINT(-46.63 -23.55)', 4326, 'axis-order=long-lat')"),
                 'created_at' => '2026-12-01 00:00:00', 'updated_at' => '2026-12-01 00:00:00',
             ]);
         }
