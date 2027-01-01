@@ -52,9 +52,16 @@ class ExpedicaoP4204MysqlTest extends TestCase
             self::$migrado = true;
         }
         foreach (['expedicao_p4204_auditoria', 'expedicao_p4204_idempotencia', 'expedicao_p4204_ausencias', 'expedicao_p4204_disponibilidade', 'expedicao_p4204_intervalos', 'expedicao_p4204_jornadas', 'expedicao_p4204_turnos', 'expedicao_p4209_flags', 'expedicao_p4209_configuracoes', 'drivers', 'companies'] as $tabela) {
-            if (DB::getSchemaBuilder()->hasTable($tabela)) {
-                DB::table($tabela)->delete();
+            if (!DB::getSchemaBuilder()->hasTable($tabela)) {
+                continue;
             }
+            // auditoria é append-only: trigger BEFORE DELETE (45000) impede DELETE;
+            // TRUNCATE não dispara trigger e preserva a trigger para o teste.
+            if ($tabela === 'expedicao_p4204_auditoria' && DB::getDriverName() === 'mysql') {
+                DB::table($tabela)->truncate();
+                continue;
+            }
+            DB::table($tabela)->delete();
         }
         Cache::flush();
         config([
@@ -183,9 +190,9 @@ class ExpedicaoP4204MysqlTest extends TestCase
         $d = $this->chamar(self::A, 'GET', '/expedicao/turnos', null, null, self::ATOR, str_repeat('p', 40));
         $d->assertOk();
         // nonce repetido -> 401
-        $h1 = $this->chamar(self::A, 'GET', '/expedicao/turnos', null, null, self::ATOR, null, time(), 'nonce-sintetico-fixo-1');
+        $h1 = $this->chamar(self::A, 'GET', '/expedicao/turnos', null, null, self::ATOR, self::SEGREDO, time(), 'nonce-sintetico-fixo-1');
         $h1->assertOk();
-        $h2 = $this->chamar(self::A, 'GET', '/expedicao/turnos', null, null, self::ATOR, null, time(), 'nonce-sintetico-fixo-1');
+        $h2 = $this->chamar(self::A, 'GET', '/expedicao/turnos', null, null, self::ATOR, self::SEGREDO, time(), 'nonce-sintetico-fixo-1');
         $h2->assertStatus(401);
     }
 
