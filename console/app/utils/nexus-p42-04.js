@@ -450,6 +450,125 @@ export function encontrarTextosProibidos(texto) {
     });
 }
 
+// ---------- cliente same-origin do BFF p4204-v1 (§5) ----------
+
+export class ErroP4204 extends Error {
+    constructor(status, codigo, mensagem, erros = null, retryAfterSec = null) {
+        super(mensagem);
+        this.name = 'ErroP4204';
+        this.status = Number(status) || 0;
+        this.codigo = codigo ?? null;
+        this.erros = erros && typeof erros === 'object' ? erros : null;
+        this.retryAfterSec = retryAfterSec ?? null;
+    }
+}
+
+/**
+ * Só aceita caminho under `/api/v1/expedicao/turnos` (allowlist fechada do
+ * BFF, §5.1). Rejeita URL absoluta, `..`, `//` e query/hash embutidos.
+ */
+export function caminhoTurnosP4204(caminho) {
+    const s = String(caminho ?? '');
+    if (!s.startsWith(P4204_BFF_BASE)) return null;
+    const resto = s.slice(P4204_BFF_BASE.length);
+    if (resto && !resto.startsWith('/')) return null;
+    if (s.includes('?') || s.includes('#') || s.includes('..') || s.includes('//')) return null;
+    if (!/^[A-Za-z0-9/_-]*$/.test(resto)) return null;
+    return s;
+}
+
+export function montarQueryP4204(parametros) {
+    if (!parametros || typeof parametros !== 'object') return '';
+    const partes = [];
+    for (const chave of Object.keys(parametros).sort()) {
+        const valor = parametros[chave];
+        if (valor === null || valor === undefined || valor === '') continue;
+        partes.push(`${encodeURIComponent(chave)}=${encodeURIComponent(String(valor))}`);
+    }
+    return partes.length ? `?${partes.join('&')}` : '';
+}
+
+export function gerarIdempotencyKeyP4204() {
+    try {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+    } catch {
+        // fallback abaixo
+    }
+    return `p4204-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function csrfP4204(ctx) {
+    const token = ctx?.csrf_token ?? ctx?.csrfToken ?? (typeof window !== 'undefined' ? window.__NEXUS_CONTEXT__?.csrf_token : null);
+    return typeof token === 'string' && token ? token : null;
+}
+
+function lerRetryAfter(resposta) {
+    const bruto = resposta?.headers?.get?.('retry-after') ?? null;
+    if (bruto === null || bruto === undefined || bruto === '') return null;
+    const n = Number(bruto);
+    if (!Number.isFinite(n)) return null;
+    const inteiro = Math.trunc(n);
+    return inteiro >= 1 ? inteiro : null;
+}
+
+/**
+ * Requisição same-origin ao BFF `/api/v1/expedicao/turnos/**` (§5):
+ * sessão por cookie (`credentials: same-origin`), sem cache, CSRF em
+ * POST/PATCH/PUT/DELETE, `Idempotency-Key` obrigatória em toda mutação
+ * (gerada quando ausente), `Accept: application/json` e corpo JSON.
+ * Erros viram `ErroP4204` com o literal PT-BR do adendo §1.7.
+ */
+export async function requisitarP4204(caminho, { method = 'GET', query = null, body = null, ctx = null, idempotencyKey = null, contexto = 'acao', recurso = 'turno' } = {}) {
+    const metodo = String(method || 'GET').toUpperCase();
+    const base = caminhoTurnosP4204(caminho);
+    if (!base) throw new ErroP4204(400, 'invalid_request', ERRO_CARREGAR_GENERICO);
+    const url = `${base}${montarQueryP4204(query)}`;
+    const headers = { Accept: 'application/json' };
+    const opcoes = { method: metodo, credentials: 'same-origin', cache: 'no-store', headers };
+    const mutacao = metodo !== 'GET';
+    if (mutacao) {
+        if (body !== null && body !== undefined) {
+            headers['Content-Type'] = 'application/json';
+            opcoes.body = JSON.stringify(body);
+        }
+        const token = csrfP4204(ctx);
+        if (token) headers['X-CSRF-Token'] = token;
+        headers['Idempotency-Key'] = idempotencyKey || gerarIdempotencyKeyP4204();
+    }
+    let resposta;
+    try {
+        resposta = await fetch(url, opcoes);
+    } catch {
+        throw new ErroP4204(0, 'unavailable', mensagemErro(0, { contexto: mutacao ? 'acao' : 'leitura', recurso }));
+    }
+    if (resposta.status === 204) return { data: null, meta: null, status: 204, replayed: false };
+    let corpo = null;
+    try {
+        corpo = await resposta.json();
+    } catch {
+        corpo = null;
+    }
+    if (!resposta.ok) {
+        const erro = corpo && typeof corpo === 'object' ? corpo : {};
+        const codigo = typeof erro.codigo === 'string' ? erro.codigo : null;
+        const retryAfterSec = lerRetryAfter(resposta);
+        const mensagem = mensagemErro(resposta.status, {
+            contexto: codigo === 'modulo_desativado' ? 'leitura' : contexto,
+            codigo,
+            recurso,
+            retryAfterSec,
+        });
+        throw new ErroP4204(resposta.status, codigo, mensagem, erro.erros ?? null, retryAfterSec);
+    }
+    const envelope = corpo && typeof corpo === 'object' ? corpo : {};
+    return {
+        data: envelope.data ?? null,
+        meta: envelope.meta ?? null,
+        status: resposta.status,
+        replayed: resposta.headers?.get?.('idempotency-replayed') === 'true',
+    };
+}
+
 export const DICIONARIO_P4204 = {
     titulo: TITULO_TELA,
     subtitulo: SUBTITULO_TELA,

@@ -299,6 +299,122 @@ test('dicionário visível não contém termos proibidos do adendo', () => {
     }
 });
 
+test('cliente same-origin: caminho fechado, query determinística e CSRF/Idempotency-Key', async () => {
+    assert.equal(h.caminhoTurnosP4204('/api/v1/expedicao/turnos'), '/api/v1/expedicao/turnos');
+    assert.equal(h.caminhoTurnosP4204('/api/v1/expedicao/turnos/intervalos/abc'), '/api/v1/expedicao/turnos/intervalos/abc');
+    assert.equal(h.caminhoTurnosP4204('/api/v1/expedicao/turnos/../outra'), null);
+    assert.equal(h.caminhoTurnosP4204('https://evil.invalid/api/v1/expedicao/turnos'), null);
+    assert.equal(h.caminhoTurnosP4204('/api/v1/expedicao/rastreio'), null);
+    assert.equal(h.caminhoTurnosP4204('/api/v1/expedicao/turnos?x=1'), null);
+    assert.equal(h.caminhoTurnosP4204('/api/v1/expedicao/turnos//x'), null);
+    assert.equal(h.montarQueryP4204({ limite: 50, de: '2027-01-01', motorista: null, ate: '2027-01-07' }), '?ate=2027-01-07&de=2027-01-01&limite=50');
+
+    const original = globalThis.fetch;
+    const calls = [];
+    globalThis.fetch = async (url, opts = {}) => {
+        calls.push({ url, opts });
+        return {
+            ok: true,
+            status: 201,
+            headers: { get: () => null },
+            json: async () => ({ data: { id: 'turno-1' } }),
+        };
+    };
+    try {
+        const r = await h.requisitarP4204('/api/v1/expedicao/turnos', {
+            method: 'POST',
+            body: { motorista_id: 'm1', inicio_em: '2027-01-06T11:00:00Z', fim_em: '2027-01-06T20:00:00Z' },
+            ctx: { csrf_token: 'csrf-sintetico' },
+            idempotencyKey: 'chave-sintetica-0001',
+        });
+        assert.equal(r.data.id, 'turno-1');
+        assert.equal(r.status, 201);
+        assert.equal(calls.length, 1);
+        const { url, opts } = calls[0];
+        assert.equal(url, '/api/v1/expedicao/turnos');
+        assert.equal(opts.method, 'POST');
+        assert.equal(opts.credentials, 'same-origin');
+        assert.equal(opts.cache, 'no-store');
+        assert.equal(opts.headers['Content-Type'], 'application/json');
+        assert.equal(opts.headers.Accept, 'application/json');
+        assert.equal(opts.headers['X-CSRF-Token'], 'csrf-sintetico');
+        assert.equal(opts.headers['Idempotency-Key'], 'chave-sintetica-0001');
+        assert.deepEqual(JSON.parse(opts.body), { motorista_id: 'm1', inicio_em: '2027-01-06T11:00:00Z', fim_em: '2027-01-06T20:00:00Z' });
+
+        await h.requisitarP4204('/api/v1/expedicao/turnos', { method: 'GET', query: { de: '2027-01-01', ate: '2027-01-07' } });
+        const get = calls[1];
+        assert.equal(get.url, '/api/v1/expedicao/turnos?ate=2027-01-07&de=2027-01-01');
+        assert.equal(get.opts.body, undefined);
+        assert.equal(get.opts.headers['Idempotency-Key'], undefined);
+        assert.equal(get.opts.headers['Content-Type'], undefined);
+
+        globalThis.fetch = async () => ({ ok: true, status: 204, headers: { get: () => null } });
+        const del = await h.requisitarP4204('/api/v1/expedicao/turnos/ausencias/a1', { method: 'DELETE', ctx: { csrf_token: 'csrf-sintetico' } });
+        assert.equal(del.data, null);
+        assert.equal(del.status, 204);
+    } finally {
+        globalThis.fetch = original;
+    }
+});
+
+test('cliente: erros viram ErroP4204 com literal PT-BR, Retry-After e erros por campo', async () => {
+    const original = globalThis.fetch;
+    try {
+        globalThis.fetch = async () => ({
+            ok: false,
+            status: 429,
+            headers: { get: (nome) => (nome.toLowerCase() === 'retry-after' ? '17' : null) },
+            json: async () => ({ error: 'Too many requests', codigo: 'muitas_requisicoes' }),
+        });
+        await assert.rejects(
+            () => h.requisitarP4204('/api/v1/expedicao/turnos', { method: 'GET', contexto: 'leitura' }),
+            (e) => e instanceof h.ErroP4204 && e.status === 429 && e.retryAfterSec === 17 && e.mensagem === undefined && e.message === 'Muitas tentativas. Aguarde um momento e tente novamente. Tentar novamente em 17 s',
+        );
+
+        globalThis.fetch = async () => ({
+            ok: false,
+            status: 404,
+            headers: { get: () => null },
+            json: async () => ({ error: 'Not found', codigo: 'modulo_desativado' }),
+        });
+        await assert.rejects(
+            () => h.requisitarP4204('/api/v1/expedicao/turnos', { method: 'GET' }),
+            (e) => e.message === 'Este recurso não está ativado para esta organização' && e.codigo === 'modulo_desativado',
+        );
+
+        globalThis.fetch = async () => ({
+            ok: false,
+            status: 422,
+            headers: { get: () => null },
+            json: async () => ({ error: 'Unprocessable', codigo: 'payload_invalido', erros: { inicio_em: 'obrigatorio' } }),
+        });
+        await assert.rejects(
+            () => h.requisitarP4204('/api/v1/expedicao/turnos', { method: 'POST', body: {} }),
+            (e) => e.status === 422 && e.codigo === 'payload_invalido' && e.message === 'Não foi possível salvar. Corrija os campos destacados.' && e.erros.inicio_em === 'obrigatorio',
+        );
+
+        globalThis.fetch = async () => ({ ok: false, status: 403, headers: { get: () => null }, json: async () => ({ error: 'Forbidden', codigo: 'forbidden_role' }) });
+        await assert.rejects(
+            () => h.requisitarP4204('/api/v1/expedicao/turnos', { method: 'GET', contexto: 'leitura' }),
+            (e) => e.message === 'Você não tem permissão para ver os turnos e horas.',
+        );
+        await assert.rejects(
+            () => h.requisitarP4204('/api/v1/expedicao/turnos', { method: 'POST', body: {} }),
+            (e) => e.message === 'Você não tem permissão para alterar turnos e escala. Peça a um gestor da sua organização.',
+        );
+
+        globalThis.fetch = async () => {
+            throw new Error('rede');
+        };
+        await assert.rejects(
+            () => h.requisitarP4204('/api/v1/expedicao/turnos', { method: 'POST', body: {} }),
+            (e) => e.status === 0 && e.message === 'Não foi possível salvar. Tente novamente.',
+        );
+    } finally {
+        globalThis.fetch = original;
+    }
+});
+
 test('serviço reativo de flags acompanha p4_2_04_turnos (default false)', () => {
     assert.ok(serviceJs.includes("FLAG_TURNOS = 'p4_2_04_turnos'"));
     assert.ok(serviceJs.includes('@tracked turnosAtivo = false'));
