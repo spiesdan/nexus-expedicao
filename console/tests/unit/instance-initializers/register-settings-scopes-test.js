@@ -14,12 +14,14 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
         const self = this;
         this.menuItems = {};
         this.menuPanels = {};
+        this.p4209Flags = { relatoriosAtivo: false, garantiu: false, garantirCarregamento() { this.garantiu = true; } };
         this.services = {
             'service:intl': { t: (key) => `t(${key})` },
             'service:universe/menu-service': {
                 getMenuItems: (registry) => self.menuItems[registry],
                 getMenuPanels: (registry) => self.menuPanels[registry],
             },
+            'service:nexus-p4209-flags': this.p4209Flags,
         };
         this.lookups = [];
         this.appInstance = {
@@ -76,13 +78,34 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
                 ['auth', 't(common.authentication)', 'console.settings.auth'],
                 ['notifications', 't(common.notifications)', 'console.settings.notifications'],
                 ['expedicao', 'Expedição', 'console.settings.expedicao'],
-                ['analises', 'Análises', 'console.settings.analises'],
                 ['console.settings.virtual:licenses:', 'Licenses', 'console.settings.virtual'],
                 ['console.settings.virtual:billing:plans', 'Billing', 'console.settings.virtual'],
                 ['console.settings.virtual:portal:general', 'Customer portal', 'console.settings.virtual'],
             ]
         );
-        assert.deepEqual(scope.pages[5], {
+        assert.true(this.p4209Flags.garantiu, 'o rail pede o carregamento da flag da organização');
+        assert.notOk(
+            scope.pages.some((page) => page.route === 'console.settings.analises'),
+            'Análises fica fora do rail enquanto a flag p4_2_09_relatorios_settings está desligada'
+        );
+
+        this.p4209Flags.relatoriosAtivo = true;
+        const scopeComFlag = settingsScopeOf('console.settings.index');
+        assert.deepEqual(
+            scopeComFlag.pages.map((page) => [page.id, page.route]),
+            [
+                ['organization', 'console.settings.index'],
+                ['auth', 'console.settings.auth'],
+                ['notifications', 'console.settings.notifications'],
+                ['expedicao', 'console.settings.expedicao'],
+                ['analises', 'console.settings.analises'],
+                ['console.settings.virtual:licenses:', 'console.settings.virtual'],
+                ['console.settings.virtual:billing:plans', 'console.settings.virtual'],
+                ['console.settings.virtual:portal:general', 'console.settings.virtual'],
+            ],
+            'com a flag ativa, Análises entra no rail antes das extensões'
+        );
+        assert.deepEqual(scope.pages[4], {
             id: 'console.settings.virtual:licenses:',
             title: 'Licenses',
             icon: 'id-card',
@@ -91,7 +114,7 @@ module('Unit | Instance Initializer | register-settings-scopes', function (hooks
             view: undefined,
             group: null,
         });
-        assert.strictEqual(scope.pages[7].group, 'Portal', 'a panel’s items carry its title');
+        assert.strictEqual(scope.pages[6].group, 'Portal', 'a panel’s items carry its title');
         assert.false(reportsDrafts('console.settings.index'));
         assert.notOk(
             scope.pages.some((page) => page.route === 'console.settings.two-fa'),

@@ -3,6 +3,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { next } from '@ember/runloop';
+import { inject as service } from '@ember/service';
 import {
     CATEGORIAS_P4209,
     ErroP4209,
@@ -94,6 +95,8 @@ function prenderFocoNoModal(event) {
 }
 
 export default class NexusP4209ConfiguracoesComponent extends Component {
+    @service('nexus-p4209-flags') nexusFlags;
+
     @tracked carregando = true;
     @tracked erroGlobal = null;
     @tracked papel = 'viewer';
@@ -642,6 +645,7 @@ export default class NexusP4209ConfiguracoesComponent extends Component {
             const res = await carregarFlags(this.ctx);
             this.flags = res.itens;
             this.flagsCarregadas = true;
+            this.nexusFlags?.sincronizar?.(res.itens);
         } catch (erro) {
             const e = erroNormalizado(erro);
             this.flagsErro = { status: e.status, code: e.code, message: mensagemErroFlag(e.status, e.code, e.message, e.erros) };
@@ -698,6 +702,7 @@ export default class NexusP4209ConfiguracoesComponent extends Component {
         try {
             const res = await salvarFlag(alvo.flag, !alvo.habilitada, this.ctx);
             this.flags = (this.flags ?? []).map((item) => (item.flag === res.flag ? { ...item, ...res } : item));
+            this.nexusFlags?.atualizarFlag?.(res.flag, res.habilitada);
             this.flagSucesso = res.habilitada ? 'Módulo ativado.' : 'Módulo desativado.';
             this.dialogoFlagAberto = false;
             this.flagPendente = null;

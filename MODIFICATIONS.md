@@ -30,9 +30,16 @@ exibem PII.
   403/404/409/429/5xx tratados em PT-BR sem código cru, 409 com "Recarregar"; sucesso persistente
   "Configurações salvas." com resumo humano de `meta.alteracoes`; `mapa.tiles_url` recusa exibindo
   o erro do campo; provedores mostram só `segredo_configurado` e aviso quando ativo sem segredo;
-  retenção com nota L-05 (não promete expurgo); auditoria "Alterações recentes" append-only com
-  limite validado 1..200 (`novalidate`, sem chamada com valor inválido), estados
-  vazio/erro/carregando, ator sem UUID e valores humanos.
+  retenção com nota L-05 (não promete expurgo); auditoria "Alterações recentes" append-only
+  (texto visível em PT-BR: "as alterações são registradas em sequência e não podem ser editadas
+  nem excluídas") com limite validado 1..200 (`novalidate`, sem chamada com valor inválido),
+  estados vazio/erro/carregando, ator sem UUID e valores humanos; 409 com copy própria de
+  configurações; datas/horas com offset neutro `UTC−03:00`.
+- **Rail de Configurações:** o item "Análises" só aparece quando a flag da organização
+  `p4_2_09_relatorios_settings` está ativa (default oculto), lido por serviço reativo
+  (`nexus-p4209-flags`) via `GET /flags` do BFF; a rota direta continua existindo e mostra o
+  estado explicativo S-12 quando a flag está desligada. Ao alternar a flag em Módulos o rail é
+  atualizado na hora.
 - **Módulos P7 (na mesma tela):** 10 módulos com nomes/descrições humanos (default desativado,
   nunca "flag"/slug visível); alternância com diálogo de confirmação nos dois sentidos em portal no
   `<body>` (`{{#in-element}}`, `z-index` `--fb-z-modal`), título "Ativar/Desativar {Módulo}?",
@@ -75,9 +82,10 @@ exibem PII.
 - `console/app/styles/nexus-p4-2-09.css` (novo) + `@import 'nexus-p4-2-09.css'` em
   `console/app/styles/app.css`: estilos apenas com tokens `--fb-*`, responsivo 1440×900 e
   390×844, claro/escuro.
-- `console/app/instance-initializers/register-settings-scopes.js`, `console/router.map.js` e
-  `console/app/router.js`: itens "Expedição" e "Análises" no rail de Configurações e rotas em
-  `settings` (sem menu paralelo).
+- `console/app/instance-initializers/register-settings-scopes.js`, `console/app/services/nexus-p4209-flags.js`
+  (novo), `console/router.map.js` e `console/app/router.js`: item "Expedição" e item "Análises"
+  condicionado à flag da organização no rail de Configurações, rotas em `settings` (sem menu
+  paralelo).
 - `console/tests/node/p42-09-ui.test.mjs` (novo, 16 testes) + linha no self-test de
   `.github/workflows/ci.yml`: helper same-origin, catálogo/dicionário fechado (10 categorias/45
   campos/10 módulos), dicionário dos relatórios (cada chave → rótulo exato; desconhecidas →

@@ -42,14 +42,22 @@ export function initialize(appInstance) {
         get title() {
             return intl.t('common.organization');
         },
-        pages: () => [
-            { id: 'organization', title: intl.t('common.organization'), route: 'console.settings.index', icon: 'building' },
-            { id: 'auth', title: intl.t('common.authentication'), route: 'console.settings.auth', icon: 'key' },
-            { id: 'notifications', title: intl.t('common.notifications'), route: 'console.settings.notifications', icon: 'bell' },
-            { id: 'expedicao', title: 'Expedição', route: 'console.settings.expedicao', icon: 'gear' },
-            { id: 'analises', title: 'Análises', route: 'console.settings.analises', icon: 'chart-column' },
-            ...registryPages(appInstance, 'console:settings', 'console.settings.virtual'),
-        ],
+        pages: () => {
+            const pages = [
+                { id: 'organization', title: intl.t('common.organization'), route: 'console.settings.index', icon: 'building' },
+                { id: 'auth', title: intl.t('common.authentication'), route: 'console.settings.auth', icon: 'key' },
+                { id: 'notifications', title: intl.t('common.notifications'), route: 'console.settings.notifications', icon: 'bell' },
+                { id: 'expedicao', title: 'Expedição', route: 'console.settings.expedicao', icon: 'gear' },
+            ];
+            const flagsService = appInstance.lookup('service:nexus-p4209-flags');
+            if (flagsService) {
+                flagsService.garantirCarregamento?.();
+                if (flagsService.relatoriosAtivo) {
+                    pages.push({ id: 'analises', title: 'Análises', route: 'console.settings.analises', icon: 'chart-column' });
+                }
+            }
+            return [...pages, ...registryPages(appInstance, 'console:settings', 'console.settings.virtual')];
+        },
     });
 
     registerSettingsScope('console.account', {

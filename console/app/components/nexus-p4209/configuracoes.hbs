@@ -27,7 +27,7 @@
         <div class="nexus-p42-alert is-critical" role="alert" data-test-p42-erro-global>
             {{#if (eq this.erroGlobal.status 404)}}
                 <strong>Configurações não encontradas.</strong>
-                <button type="button" class="nexus-p42-btn" data-test-p42-voltar-config {{on "click" this.recarregar}}>Voltar para Configurações</button>
+                <button type="button" class="nexus-p42-btn" data-test-p42-voltar-config {{on "click" this.recarregar}}>Recarregar</button>
             {{else}}
                 <strong>Não foi possível carregar as configurações.</strong>
                 <p>{{this.erroGlobal.message}}</p>
@@ -48,7 +48,7 @@
                 role="tab"
                 class="nexus-p42-tab {{if (eq this.aba "configuracoes") "is-active"}}"
                 aria-selected={{if (eq this.aba "configuracoes") "true" "false"}}
-                aria-controls="nexus-p42-painel-configuracoes"
+                aria-controls={{if (eq this.aba "configuracoes") "nexus-p42-painel-configuracoes"}}
                 tabindex={{if (eq this.aba "configuracoes") "0" "-1"}}
                 data-test-p42-aba="configuracoes"
                 {{on "click" (fn this.selecionarAba "configuracoes")}}
@@ -60,7 +60,7 @@
                 role="tab"
                 class="nexus-p42-tab {{if (eq this.aba "flags") "is-active"}}"
                 aria-selected={{if (eq this.aba "flags") "true" "false"}}
-                aria-controls="nexus-p42-painel-flags"
+                aria-controls={{if (eq this.aba "flags") "nexus-p42-painel-flags"}}
                 tabindex={{if (eq this.aba "flags") "0" "-1"}}
                 data-test-p42-aba="flags"
                 {{on "click" (fn this.selecionarAba "flags")}}
@@ -72,7 +72,7 @@
                 role="tab"
                 class="nexus-p42-tab {{if (eq this.aba "auditoria") "is-active"}}"
                 aria-selected={{if (eq this.aba "auditoria") "true" "false"}}
-                aria-controls="nexus-p42-painel-auditoria"
+                aria-controls={{if (eq this.aba "auditoria") "nexus-p42-painel-auditoria"}}
                 tabindex={{if (eq this.aba "auditoria") "0" "-1"}}
                 data-test-p42-aba="auditoria"
                 {{on "click" (fn this.selecionarAba "auditoria")}}
@@ -366,7 +366,7 @@
                     <h2>Alterações recentes</h2>
                 </div>
                 <div class="nexus-p42-alert is-info" role="note">
-                    <p>Registro somente leitura: a auditoria é append-only e não pode ser editada nem excluída. Mostra apenas alterações desta organização.</p>
+                    <p>Registro somente leitura: as alterações são registradas em sequência e não podem ser editadas nem excluídas. Mostra apenas alterações desta organização.</p>
                 </div>
                 <form class="nexus-p42-audit-form" novalidate aria-label="Alterações recentes" {{on "submit" this.carregarAuditoriaAtual}}>
                     <label for="nexus-p42-audit-limite">Quantidade de registros (1 a 200)</label>

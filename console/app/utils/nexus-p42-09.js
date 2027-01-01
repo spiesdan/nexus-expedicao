@@ -333,6 +333,7 @@ export function mensagemErro(status, code, message, erros) {
 export function mensagemErroConfig(status, code, message, erros) {
     if (status === 403) return 'Você não tem permissão para alterar configurações. Peça a um gestor da sua organização.';
     if (status === 404) return code === 'modulo_desativado' ? mensagemErro(status, code, message, erros) : 'Configurações não encontradas.';
+    if (status === 409) return 'As configurações mudaram enquanto você editava. Recarregue antes de tentar novamente.';
     if (status === 422) {
         if (code === 'chave_secreta_proibida') return 'Segredos não são aceitos nas configurações. Configure-os no ambiente do servidor.';
         if (erros && Object.keys(erros).length > 0) return 'Não foi possível salvar. Corrija os campos destacados.';
@@ -630,8 +631,7 @@ export function opcoesPorCampo(categoria, campo) {
 
 function fusoVisivelP4209(iso) {
     const m = /([+-])(\d{2}):?(\d{2})$/.exec(String(iso ?? ''));
-    if (!m) return 'horário de Brasília';
-    if (m[1] === '-' && m[2] === '03' && m[3] === '00') return 'horário de Brasília';
+    if (!m) return 'UTC';
     return `UTC${m[1] === '-' ? '−' : '+'}${m[2]}:${m[3]}`;
 }
 
@@ -661,7 +661,7 @@ export function formatarDataHoraP4209(iso) {
             return `${partesDataHora(ajustada, 'UTC')} (${fusoVisivelP4209(iso)})`;
         }
         if (/Z$/i.test(String(iso))) return `${partesDataHora(d, 'UTC')} (UTC)`;
-        return `${partesDataHora(d, 'America/Sao_Paulo')} (horário de Brasília)`;
+        return `${partesDataHora(d, 'UTC')} (UTC)`;
     } catch {
         return '—';
     }

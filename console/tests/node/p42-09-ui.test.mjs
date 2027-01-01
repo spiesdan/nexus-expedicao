@@ -18,6 +18,7 @@ const widgetsJsPath = join(consoleRoot, 'app', 'components', 'nexus-p4209', 'wid
 const widgetsHbsPath = join(consoleRoot, 'app', 'components', 'nexus-p4209', 'widgets-home.hbs');
 const homeHbsPath = join(consoleRoot, 'app', 'templates', 'console', 'home.hbs');
 const scopePath = join(consoleRoot, 'app', 'instance-initializers', 'register-settings-scopes.js');
+const serviceFlagsPath = join(consoleRoot, 'app', 'services', 'nexus-p4209-flags.js');
 const routerMapPath = join(consoleRoot, 'router.map.js');
 const routerPath = join(consoleRoot, 'app', 'router.js');
 
@@ -30,6 +31,7 @@ const widgetsJs = readFileSync(widgetsJsPath, 'utf8');
 const widgetsHbs = readFileSync(widgetsHbsPath, 'utf8');
 const homeHbs = readFileSync(homeHbsPath, 'utf8');
 const scopeJs = readFileSync(scopePath, 'utf8');
+const serviceFlagsJs = readFileSync(serviceFlagsPath, 'utf8');
 const helper = await import(`data:text/javascript;base64,${Buffer.from(helperSource, 'utf8').toString('base64')}`);
 
 function stubFetch(handler) {
@@ -180,6 +182,7 @@ test('erros do contrato viram mensagens PT-BR sem código/inglês cru na tela', 
     assert.equal(helper.mensagemErroConfig(404, 'not_found', null, null), 'Configurações não encontradas.');
     assert.equal(helper.mensagemErroFlag(404, 'flag_desconhecida', null, null), 'Módulo não encontrado.');
     assert.equal(helper.mensagemErroFlag(409, 'state_conflict', null, null), 'O módulo mudou enquanto você editava. Recarregue a lista.');
+    assert.equal(helper.mensagemErroConfig(409, 'state_conflict', null, null), 'As configurações mudaram enquanto você editava. Recarregue antes de tentar novamente.');
     assert.match(helper.mensagemErroRelatorio(429, 'rate_limited', null, null), /Muitas tentativas/);
     assert.equal(helper.mensagemErro(422, 'periodo_muito_longo', 'O período máximo é de 92 dias.', null), 'O período máximo é de 92 dias.');
     assert.equal(helper.mensagemErro(422, 'periodo_invalido', 'A data inicial não pode ser posterior à final.', null), 'A data inicial não pode ser posterior à final.');
@@ -242,12 +245,12 @@ test('normalizadores preservam o envelope do servidor (settings, flags, auditori
     assert.equal(helper.formatarValorConfiguracao('mapa', 'provedor', 'openfreemap'), 'OpenFreeMap');
     assert.equal(helper.formatarValorConfiguracao('notificacoes', 'eventos', ['pedido_publicado', 'atraso']), 'Pedido publicado, Atraso');
     assert.equal(helper.formatarDataCurta('2026-12-31'), '31/12/2026');
-    assert.match(helper.formatarDataHoraP4209('2026-12-31T22:00:00-03:00'), /^31\/12\/2026 22:00 \(horário de Brasília\)$/);
+    assert.match(helper.formatarDataHoraP4209('2026-12-31T22:00:00-03:00'), /^31\/12\/2026 22:00 \(UTC−03:00\)$/);
     assert.match(helper.formatarDataHoraP4209('2026-12-31T22:00:00Z'), /^31\/12\/2026 22:00 \(UTC\)$/);
 });
 
 test('dados sensíveis: nada de segredo, storage, console ou marca proibida no código P4.2-09', () => {
-    for (const fonte of [helperSource, configJs, configHbs, analisesJs, analisesHbs, widgetsJs, widgetsHbs]) {
+    for (const fonte of [helperSource, configJs, configHbs, analisesJs, analisesHbs, widgetsJs, widgetsHbs, serviceFlagsJs]) {
         assert.doesNotMatch(fonte, /console\.log\(/);
         assert.doesNotMatch(fonte, /localStorage|sessionStorage/);
         assert.doesNotMatch(fonte, /AIza[0-9A-Za-z_-]{10,}/);
@@ -405,6 +408,10 @@ test('formulário de configurações: contrato do adendo, 422 por campo, provedo
     assert.match(configHbs, /Ações recentes|Alterações recentes/);
     assert.match(configHbs, /Quantidade de registros \(1 a 200\)/);
     assert.match(configHbs, /<form class="nexus-p42-audit-form" novalidate/);
+    assert.match(configHbs, /Registro somente leitura: as alterações são registradas em sequência e não podem ser editadas nem excluídas\./);
+    assert.doesNotMatch(configHbs.replace(/\{\{!.*?\}\}/gs, ''), /append-only/);
+    assert.match(configHbs, /aria-controls=\{\{if \(eq this\.aba "flags"\) "nexus-p42-painel-flags"\}\}/);
+    assert.match(configHbs, /data-test-p42-voltar-config[^>]*>Recarregar</);
     assert.match(configHbs, /Nenhuma alteração registrada ainda\./);
     assert.match(configHbs, /data-settings-ignore/);
     assert.match(configHbs, /\{\{on "input" this\.silenciarRascunhoGlobal\}\}/);
@@ -501,7 +508,13 @@ test('rotas e rail de Configurações incluem Expedição e Análises sem menu p
         assert.match(fonte, /this\.route\('expedicao'\);\s+this\.route\('analises'\);/);
     }
     assert.match(scopeJs, /id: 'expedicao', title: 'Expedição', route: 'console\.settings\.expedicao'/);
-    assert.match(scopeJs, /id: 'analises', title: 'Análises', route: 'console\.settings\.analises'/);
+    assert.match(scopeJs, /flagsService\.garantirCarregamento\?\.\(\)/);
+    assert.match(scopeJs, /if \(flagsService\.relatoriosAtivo\) \{\s*pages\.push\(\{ id: 'analises', title: 'Análises', route: 'console\.settings\.analises'/);
+    assert.doesNotMatch(scopeJs, /\n\s*\{ id: 'analises', title: 'Análises', route: 'console\.settings\.analises', icon: 'chart-column' \},\n\s*\.\.\.registryPages/);
+    assert.match(serviceFlagsJs, /relatoriosAtivo = false/);
+    assert.match(serviceFlagsJs, /P4209_BFF_BASE\}\/flags/);
+    assert.match(serviceFlagsJs, /atualizarFlag\(flag, habilitada\)/);
+    assert.match(serviceFlagsJs, /sincronizar\(lista\)/);
     const expHbs = readFileSync(join(consoleRoot, 'app', 'templates', 'console', 'settings', 'expedicao.hbs'), 'utf8');
     const anaHbs = readFileSync(join(consoleRoot, 'app', 'templates', 'console', 'settings', 'analises.hbs'), 'utf8');
     assert.match(expHbs, /<NexusP4209::Configuracoes \/>/);
