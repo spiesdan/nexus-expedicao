@@ -408,6 +408,30 @@ test('UI do detalhe: voltar, itens, totais do servidor, 404 uniforme e erro com 
     assert.match(detalheHbs, /data-test-pedido-sem-itens/);
 });
 
+test('acessibilidade: foco no erro/resultado ao concluir ações e seta decorativa aria-hidden', () => {
+    // Containers de estado que recebem foco programático nascem focáveis por script.
+    assert.match(listaHbs, /class="nexus-pedidos-alert is-critical" role="alert" tabindex="-1" data-test-pedidos-erro>/);
+    assert.match(listaHbs, /class="nexus-pedidos-vazio" role="status" tabindex="-1" data-test-pedidos-vazio>/);
+    assert.match(listaHbs, /class="nexus-pedidos-meta" role="status" tabindex="-1" data-test-pedidos-total>/);
+    assert.match(detalheHbs, /class="nexus-pedidos-alert is-critical" role="alert" tabindex="-1" data-test-pedido-erro>/);
+    assert.match(detalheHbs, /class="nexus-pedidos-vazio" role="status" tabindex="-1" data-test-pedido-nao-encontrado>/);
+    assert.match(detalheHbs, /<h1 class="nexus-pedidos-title" tabindex="-1" data-test-pedido-numero>/);
+    // Seta é decorativa: fica fora do nome acessível do link Voltar.
+    assert.match(detalheHbs, /data-test-pedido-voltar><span aria-hidden="true">←<\/span> Voltar para pedidos<\/LinkTo>/);
+    // Lista: erro foca o alerta; filtrar/limpar/paginar/retry concluídos focam resumo ou vazio.
+    assert.match(listaJs, /import \{ next \} from '@ember\/runloop';/);
+    assert.match(listaJs, /this\._focarErro\(\);/);
+    assert.match(listaJs, /focarContainer\('\[data-test-pedidos-erro\]'\)/);
+    assert.match(listaJs, /if \(!focarContainer\('\[data-test-pedidos-vazio\]'\)\) focarContainer\('\[data-test-pedidos-total\]'\);/);
+    assert.equal((listaJs.match(/carregar\(\{ focarResultado: true \}\)/g) ?? []).length, 5);
+    // Detalhe: erro/404 focam o container do estado; retry concluído foca o título.
+    assert.match(detalheJs, /import \{ next \} from '@ember\/runloop';/);
+    assert.match(detalheJs, /this\._focarErro\(\);/);
+    assert.match(detalheJs, /this\.naoEncontrado \? '\[data-test-pedido-nao-encontrado\]' : '\[data-test-pedido-erro\]'/);
+    assert.match(detalheJs, /focarContainer\('\[data-test-pedido-numero\]'\)/);
+    assert.equal((detalheJs.match(/carregar\(\{ focarResultado: true \}\)/g) ?? []).length, 1);
+});
+
 test('segurança da UI: sem HTML cru com dado de API, sem iframe, CSS com tokens --fb-*', () => {
     for (const [nome, fonte] of [
         ['lista.hbs', listaHbs],

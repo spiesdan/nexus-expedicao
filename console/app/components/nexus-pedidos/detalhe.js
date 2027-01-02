@@ -10,6 +10,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { next } from '@ember/runloop';
 import {
     carregarPedido,
     enderecoDoContato,
@@ -23,6 +24,25 @@ import {
     rotuloStatus,
     rotuloVendedor,
 } from '../../utils/nexus-pedidos';
+
+function focarElemento(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try {
+        if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } catch {
+        // rolagem pode falhar em ambiente sem layout
+    }
+    el.focus();
+}
+
+function focarContainer(seletor) {
+    if (typeof document === 'undefined') return null;
+    const el = document.querySelector(seletor);
+    if (!el) return null;
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    focarElemento(el);
+    return el;
+}
 
 function nomeDoContato(contato) {
     if (!contato || typeof contato !== 'object') return '';
@@ -103,10 +123,10 @@ export default class NexusPedidosDetalheComponent extends Component {
 
     @action async tentarNovamente(event) {
         event?.preventDefault?.();
-        await this.carregar();
+        await this.carregar({ focarResultado: true });
     }
 
-    async carregar() {
+    async carregar(opcoes = {}) {
         this.estado = 'carregando';
         this.erro = null;
         try {
@@ -116,9 +136,28 @@ export default class NexusPedidosDetalheComponent extends Component {
             this.contato = res.contato;
             this.totais = res.totais;
             this.estado = 'ok';
+            if (opcoes.focarResultado) this._focarResultado();
         } catch (erro) {
             this.erro = erroNormalizado(erro);
             this.estado = 'erro';
+            this._focarErro();
         }
+    }
+
+    // O botão de retry some durante o carregamento: ao concluir, o foco vai para o
+    // alerta, para o estado 404 ou para o título do pedido, nunca fica no body.
+    _focarErro() {
+        next(() => {
+            if (this.isDestroyed || this.isDestroying) return;
+            const seletor = this.naoEncontrado ? '[data-test-pedido-nao-encontrado]' : '[data-test-pedido-erro]';
+            focarContainer(seletor);
+        });
+    }
+
+    _focarResultado() {
+        next(() => {
+            if (this.isDestroyed || this.isDestroying) return;
+            focarContainer('[data-test-pedido-numero]');
+        });
     }
 }

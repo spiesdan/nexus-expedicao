@@ -11,6 +11,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
+import { next } from '@ember/runloop';
 import {
     ORIGENS_PEDIDO,
     PEDIDOS_LIMITE,
@@ -23,6 +24,25 @@ import {
     rotuloStatus,
     validarFiltrosPedidos,
 } from '../../utils/nexus-pedidos';
+
+function focarElemento(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try {
+        if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    } catch {
+        // rolagem pode falhar em ambiente sem layout
+    }
+    el.focus();
+}
+
+function focarContainer(seletor) {
+    if (typeof document === 'undefined') return null;
+    const el = document.querySelector(seletor);
+    if (!el) return null;
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    focarElemento(el);
+    return el;
+}
 
 function filtrosVazios() {
     return {
@@ -142,7 +162,7 @@ export default class NexusPedidosListaComponent extends Component {
     @action async filtrar(event) {
         event?.preventDefault?.();
         this.pagina = 1;
-        await this.carregar();
+        await this.carregar({ focarResultado: true });
     }
 
     @action async limparFiltros(event) {
@@ -158,29 +178,29 @@ export default class NexusPedidosListaComponent extends Component {
         this.ate = vazios.ate;
         this.pagina = 1;
         this.erroFiltro = null;
-        await this.carregar();
+        await this.carregar({ focarResultado: true });
     }
 
     @action async paginaAnterior(event) {
         event?.preventDefault?.();
         if (!this.podeAnterior) return;
         this.pagina -= 1;
-        await this.carregar();
+        await this.carregar({ focarResultado: true });
     }
 
     @action async proximaPagina(event) {
         event?.preventDefault?.();
         if (!this.podeProxima) return;
         this.pagina += 1;
-        await this.carregar();
+        await this.carregar({ focarResultado: true });
     }
 
     @action async tentarNovamente(event) {
         event?.preventDefault?.();
-        await this.carregar();
+        await this.carregar({ focarResultado: true });
     }
 
-    async carregar() {
+    async carregar(opcoes = {}) {
         const filtros = this.filtrosAtuais;
         const erroLocal = validarFiltrosPedidos(filtros);
         if (erroLocal) {
@@ -200,9 +220,28 @@ export default class NexusPedidosListaComponent extends Component {
             this.vendedores = res.vendedores;
             this.opcoes = res.opcoes;
             this.estado = 'ok';
+            if (opcoes.focarResultado) this._focarResultado();
         } catch (erro) {
             this.erro = erroNormalizado(erro);
             this.estado = 'erro';
+            this._focarErro();
         }
+    }
+
+    // O botão de retry some e Filtrar/Limpar/paginação desabilitam ou somem durante
+    // o carregamento: ao concluir, o foco vai para o alerta ou para o resumo/estado
+    // vazio em vez de cair no body.
+    _focarErro() {
+        next(() => {
+            if (this.isDestroyed || this.isDestroying) return;
+            focarContainer('[data-test-pedidos-erro]');
+        });
+    }
+
+    _focarResultado() {
+        next(() => {
+            if (this.isDestroyed || this.isDestroying) return;
+            if (!focarContainer('[data-test-pedidos-vazio]')) focarContainer('[data-test-pedidos-total]');
+        });
     }
 }
