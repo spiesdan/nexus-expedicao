@@ -1,0 +1,675 @@
+/* Modificado/adicionado pela Expedição Nexus em 2027-01-02 (Cargas F1 leitura — lista, detalhe, mapa/rota). */
+
+/* Só tokens --fb-* do console tematizado (white-label, claro/escuro/AA). */
+
+.nexus-cargas-body {
+    overflow-y: auto;
+    min-height: 0;
+    max-height: 100%;
+    overscroll-behavior: contain;
+}
+
+.nexus-cargas-body:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: -2px;
+}
+
+.nexus-cargas {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    max-width: 1180px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    padding: 4px 2px 24px;
+    color: var(--fb-text);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.nexus-cargas > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.nexus-cargas *,
+.nexus-cargas *::before,
+.nexus-cargas *::after {
+    box-sizing: border-box;
+}
+
+.nexus-cargas-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.nexus-cargas-title {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.nexus-cargas-sub {
+    margin: 4px 0 0;
+    max-width: 72ch;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+    line-height: 18px;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-sub span + span {
+    margin-left: 10px;
+}
+
+.nexus-cargas-topo {
+    margin: 0;
+}
+
+.nexus-cargas-voltar {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    min-width: 24px;
+    color: var(--fb-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nexus-cargas-voltar:hover,
+.nexus-cargas-voltar:focus-visible {
+    text-decoration: underline;
+}
+
+.nexus-cargas-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+}
+
+.nexus-cargas-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px 10px;
+    align-items: end;
+}
+
+.nexus-cargas-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.nexus-cargas-campo label {
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nexus-cargas-input {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-bg);
+    color: var(--fb-text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.nexus-cargas-acoes-filtro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nexus-cargas-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nexus-cargas-btn.is-primary {
+    border-color: var(--fb-primary);
+    background: var(--fb-primary);
+    color: var(--fb-primary-fg);
+}
+
+body[data-theme] a.nexus-cargas-btn.is-primary,
+body[data-theme] a.nexus-cargas-btn.is-primary:visited,
+body[data-theme] a.nexus-cargas-btn.is-primary:hover,
+body[data-theme] a.nexus-cargas-btn.is-primary:focus {
+    color: var(--fb-primary-fg);
+}
+
+.nexus-cargas-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.nexus-cargas-erro {
+    margin: 0;
+    color: var(--fb-critical);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.nexus-cargas-alert {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-subtle);
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-alert.is-critical {
+    border-color: var(--fb-critical);
+    background: var(--fb-critical-subtle);
+}
+
+.nexus-cargas-alert p {
+    margin: 0;
+}
+
+.nexus-cargas-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 20px 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-subtle);
+    text-align: center;
+}
+
+.nexus-cargas-vazio p {
+    margin: 0;
+    color: var(--fb-muted);
+}
+
+.nexus-cargas-meta {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+}
+
+.nexus-cargas-muted {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-secundario {
+    display: block;
+    color: var(--fb-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-aviso {
+    margin: 0;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-aviso.is-warn {
+    padding: 8px 10px;
+    border: 1px solid var(--fb-warn);
+    border-radius: 8px;
+    background: var(--fb-warn-subtle);
+    color: var(--fb-text);
+}
+
+.nexus-cargas-rota-erro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.nexus-cargas-tabela-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+}
+
+.nexus-cargas-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.nexus-cargas-tabela th,
+.nexus-cargas-tabela td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--fb-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.nexus-cargas-tabela th {
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.nexus-cargas-tabela tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.nexus-cargas-tabela tbody tr {
+    position: relative;
+}
+
+.nexus-cargas-tabela tbody tr:hover {
+    background: var(--fb-subtle);
+}
+
+.nexus-cargas-tabela tbody tr:focus-within {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: -2px;
+}
+
+.nexus-cargas-tabela .nexus-cargas-num {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.nexus-cargas-veiculo-placa {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    min-width: 24px;
+    color: var(--fb-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nexus-cargas-linha .nexus-cargas-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    cursor: pointer;
+}
+
+.nexus-cargas-link:hover,
+.nexus-cargas-tabela tbody tr:hover .nexus-cargas-link {
+    text-decoration: underline;
+}
+
+.nexus-cargas-input:focus-visible,
+.nexus-cargas-btn:focus-visible,
+.nexus-cargas-link:focus-visible,
+.nexus-cargas-voltar:focus-visible,
+.nexus-cargas-tabela-wrap:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+.nexus-cargas-pill {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 2px 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-pill.is-ok {
+    border-color: color-mix(in srgb, var(--fb-ok) 32%, transparent);
+    background: var(--fb-ok-subtle);
+    color: var(--fb-ok);
+}
+
+.nexus-cargas-pill.is-warn {
+    border-color: color-mix(in srgb, var(--fb-warn) 32%, transparent);
+    background: var(--fb-warn-subtle);
+    color: var(--fb-warn);
+}
+
+.nexus-cargas-pill.is-critical {
+    border-color: color-mix(in srgb, var(--fb-critical) 32%, transparent);
+    background: var(--fb-critical-subtle);
+    color: var(--fb-critical);
+}
+
+.nexus-cargas-pill.is-info {
+    border-color: color-mix(in srgb, var(--fb-info) 30%, transparent);
+    background: var(--fb-info-subtle);
+    color: var(--fb-info);
+}
+
+.nexus-cargas-pill.is-neutral {
+    border-color: var(--fb-border);
+    background: var(--fb-subtle);
+    color: var(--fb-text);
+}
+
+.nexus-cargas-paginacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.nexus-cargas-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+}
+
+.nexus-cargas-card-titulo {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.nexus-cargas-fatos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px 12px;
+    margin: 0;
+}
+
+.nexus-cargas-fato {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nexus-cargas-fato dt {
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nexus-cargas-fato dd {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-mapa {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    min-width: 0;
+}
+
+.nexus-cargas-mapa-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-subtle);
+    object-fit: contain;
+}
+
+.nexus-cargas-mapa-atribuicao {
+    display: block;
+    color: var(--fb-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-mapa-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px;
+    border: 1px dashed var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-subtle);
+    color: var(--fb-text);
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-mapa-fallback-titulo {
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.nexus-cargas-rota-legenda {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Amostra na mesma cor do traço da polyline desenhada pelo BFF em /mapa. */
+.nexus-cargas-rota-amostra {
+    display: inline-block;
+    width: 28px;
+    height: 0;
+    border-top: 3px solid rgb(29 78 216);
+    border-radius: 2px;
+}
+
+.nexus-cargas-paradas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nexus-cargas-parada {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--fb-border);
+}
+
+.nexus-cargas-parada:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.nexus-cargas-marcador {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--fb-primary);
+    border-radius: 999px;
+    background: var(--fb-primary);
+    color: var(--fb-primary-fg);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.nexus-cargas-marcador.is-sem-posicao {
+    border: 1px dashed var(--fb-muted);
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+}
+
+.nexus-cargas-parada-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.nexus-cargas-parada-endereco {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.nexus-cargas-parada-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.nexus-cargas-skeleton-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nexus-cargas-skeleton {
+    border-radius: 8px;
+    background: var(--fb-subtle);
+}
+
+.nexus-cargas-skeleton.is-line {
+    height: 14px;
+    width: 40%;
+}
+
+.nexus-cargas-skeleton.is-block {
+    height: 120px;
+    width: 100%;
+}
+
+.nexus-cargas-skeleton.is-mapa {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.nexus-cargas-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (width <= 767px) {
+    .nexus-cargas {
+        width: 100%;
+    }
+
+    /* Rev. 3 / C-09: em <768 px a tabela mantém largura mínima (~Pedidos) e
+       rola no wrapper; pílula de status e placa ficam em 1 linha. */
+    .nexus-cargas-tabela {
+        min-width: 640px;
+    }
+
+    .nexus-cargas-tabela .nexus-cargas-pill,
+    .nexus-cargas-veiculo-placa {
+        white-space: nowrap;
+        overflow-wrap: normal;
+    }
+}
+
+@media (width <= 1023px) {
+    .nexus-cargas-input,
+    .nexus-cargas-btn,
+    .nexus-cargas-voltar,
+    .nexus-cargas-link {
+        min-height: 44px;
+    }
+
+    .nexus-cargas-voltar,
+    .nexus-cargas-link {
+        min-width: 44px;
+    }
+
+    .nexus-cargas-voltar {
+        margin-left: -8px;
+        padding: 0 8px;
+    }
+
+    .nexus-cargas-link {
+        margin-left: -4px;
+        padding: 0 4px;
+    }
+}
+
+@media (width <= 640px) {
+    .nexus-cargas-campos {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .nexus-cargas-campo.is-busca {
+        grid-column: 1 / -1;
+    }
+}

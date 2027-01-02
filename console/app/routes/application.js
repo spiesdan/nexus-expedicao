@@ -29,15 +29,17 @@ export default class ApplicationRoute extends Route {
      * @memberof ApplicationRoute
      */
     @action willTransition(transition) {
-        // PR-C: só Pedidos Fase 1, a tela "Use o console atual" e o login do
-        // console seguem; a raiz vai para Pedidos e o resto cai na tela restrita.
+        // Escopo do console (módulos Nexus + flags): Pedidos, Cargas (quando
+        // liberadas), Turnos e horas, Configurações › Expedição/Operação ao
+        // vivo/Análises, tela restrita e login seguem; a raiz vai para Pedidos
+        // e o resto (stock/virtuais/Account/Configurações stock) cai na restrita.
         if (!this.aplicarGuardaConsole(transition)) return;
         this.hookService.execute('application:will-transition', this.session, this.router, transition);
     }
 
     /**
-     * PR-C: decide a transição pelo allowlist de rotas do console. Aborta e
-     * substitui a rota quando a tela não tem BFF same-origin nesta fase.
+     * Decide a transição pelo allowlist de rotas do console. Aborta e substitui
+     * a rota quando a tela não tem BFF same-origin (ou Cargas fora da janela).
      *
      * @param {Transition} transition
      * @returns {Boolean} true quando a transição pode seguir
@@ -119,7 +121,7 @@ export default class ApplicationRoute extends Route {
 
         this.hookService.execute('application:before-model', this.session, this.router, transition);
 
-        // PR-C: entrada direta (documento novo) numa rota stock também é desviada.
+        // Entrada direta (documento novo) numa rota stock também é desviada.
         if (!this.aplicarGuardaConsole(transition)) return;
 
         const shift = this.urlSearchParams.get('shift');

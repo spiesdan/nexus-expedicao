@@ -492,3 +492,112 @@
         margin-left: 0;
     }
 }
+
+
+/* Agrupamento por dia civil (spec Design a2321283, Rev.2): uma tabela, um tbody por grupo.
+   Sem container-type no wrap (encolhia o painel no desktop); o cabecalho fica preso a
+   largura visivel do wrapper no phone via max-width de viewport (geometria B5) e, no
+   desktop, a propria celula (sem rolagem horizontal). */
+.nexus-pedidos-tabela tbody tr.nexus-pedidos-grupo-linha {
+    position: static;
+    background: var(--fb-subtle);
+}
+
+.nexus-pedidos-tabela tbody tr.nexus-pedidos-grupo-linha:hover {
+    background: var(--fb-subtle);
+}
+
+.nexus-pedidos-tabela tbody tr.nexus-pedidos-grupo-linha:focus-within {
+    outline: none;
+}
+
+.nexus-pedidos-tabela tbody:not(:first-of-type) tr.nexus-pedidos-grupo-linha th,
+.nexus-pedidos-tabela tbody:not(:first-of-type) tr.nexus-pedidos-grupo-linha td {
+    border-top: 1px solid var(--fb-border);
+}
+
+.nexus-pedidos-tabela .nexus-pedidos-grupo-celula {
+    padding: 0;
+    border-bottom: 1px solid var(--fb-border);
+    background: var(--fb-subtle);
+    font-weight: 400;
+    font-size: 13px;
+    text-align: left;
+    /* th herda uppercase + nowrap do thead; o cabecalho do grupo nao pode herdar. */
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+}
+
+.nexus-pedidos-grupo-cabecalho {
+    position: sticky;
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 10px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding: 7px 10px;
+    background: var(--fb-subtle);
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+}
+
+/* Phone (<768): o cabecalho nao pode passar da largura visivel do wrapper (B5: 294 em
+   320, 364 em 390), mesmo com a tabela rolada para o lado. O wrap tem 13px de gutter
+   de cada lado; 32px deixa folga sem rolar o proprio cabecalho. */
+@media (width <= 767px) {
+    .nexus-pedidos-grupo-cabecalho {
+        max-width: calc(100vw - 32px);
+    }
+}
+
+.nexus-pedidos-grupo-rotulo {
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.nexus-pedidos-grupo-rotulo-curto {
+    display: inline;
+}
+
+.nexus-pedidos-grupo-rotulo-longo {
+    display: none;
+}
+
+@media (width >= 768px) {
+    .nexus-pedidos-grupo-rotulo-longo {
+        display: inline;
+    }
+
+    .nexus-pedidos-grupo-rotulo-curto {
+        display: none;
+    }
+}
+
+.nexus-pedidos-grupo-resumo {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.nexus-pedidos-grupo-resumo-cancelados {
+    color: var(--fb-critical);
+}

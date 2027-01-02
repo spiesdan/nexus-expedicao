@@ -9,10 +9,12 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const consoleRoot = join(here, '..', '..');
-const engineRoot = join(consoleRoot, 'node_modules', '@fleetbase', 'fleetops-engine', 'addon');
-const helperPath = join(engineRoot, 'utils', 'nexus-p41.js');
-const hbsPath = join(engineRoot, 'components', 'nexus-p41', 'panel.hbs');
-const panelPath = join(engineRoot, 'components', 'nexus-p41', 'panel.js');
+// P4.1 portado para o app do console (console/app/**) para ser resolvível sem
+// reabilitar as engenharias stock (EXTENSOES_PERMITIDAS = []).
+const appRoot = join(consoleRoot, 'app');
+const helperPath = join(appRoot, 'utils', 'nexus-p41.js');
+const hbsPath = join(appRoot, 'components', 'nexus-p41', 'panel.hbs');
+const panelPath = join(appRoot, 'components', 'nexus-p41', 'panel.js');
 
 const helperSource = readFileSync(helperPath, 'utf8');
 const hbs = readFileSync(hbsPath, 'utf8');

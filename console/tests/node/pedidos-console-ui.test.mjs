@@ -564,3 +564,155 @@ test('segurança da UI: sem HTML cru com dado de API, sem iframe, CSS com tokens
 test('CI roda o teste node da tela Pedidos', () => {
     assert.match(ciYml, /tests\/node\/pedidos-console-ui\.test\.mjs/);
 });
+
+test('agrupamento por dia: chave no fuso da organização, fronteiras e envelope fuso_horario (G-01/G-04)', async () => {
+    assert.equal(h.chaveDoDia('2026-10-15T02:59:59Z', 'America/Sao_Paulo'), '2026-10-14');
+    assert.equal(h.chaveDoDia('2026-10-15T03:00:00Z', 'America/Sao_Paulo'), '2026-10-15');
+    // Fuso da organização vindo do envelope (#1457): Manaus é UTC-4.
+    // 03:30Z = 23:30 do dia anterior; 04:00Z = 00:00 do próprio dia (mesma fronteira de SP, +1h).
+    assert.equal(h.chaveDoDia('2026-10-15T03:30:00Z', 'America/Manaus'), '2026-10-14');
+    assert.equal(h.chaveDoDia('2026-10-15T04:00:00Z', 'America/Manaus'), '2026-10-15');
+    // Ausente/inválido → '' (grupo "Sem data"), nunca lança nem vira data inventada.
+    for (const ruim of [undefined, null, '', 'torto', '2026-13-40T00:00:00Z']) {
+        assert.equal(h.chaveDoDia(ruim, 'America/Sao_Paulo'), '', String(ruim));
+    }
+    // Fuso inválido/ausente cai em America/Sao_Paulo (fallback do contrato).
+    assert.equal(h.chaveDoDia('2026-10-15T02:59:59Z', 'Fuso/QueNaoExiste'), '2026-10-14');
+    assert.equal(h.fusoOuPadrao('America/Manaus'), 'America/Manaus');
+    assert.equal(h.fusoOuPadrao('Fuso/QueNaoExiste'), 'America/Sao_Paulo');
+    assert.equal(h.chaveAnterior('2026-10-15'), '2026-10-14');
+    assert.equal(h.chaveAnterior('2027-01-01'), '2026-12-31');
+    assert.equal(h.chaveAnterior('2026-03-08'), '2026-03-07');
+    assert.equal(h.chaveAnterior('torto'), '');
+
+    // O envelope pode trazer data.fuso_horario; ausência/inválido → SP.
+    const stub = stubFetch(() =>
+        respostaJson({ data: { pedidos: [], total: 0, fuso_horario: 'America/Manaus' } }),
+    );
+    try {
+        const res = await h.carregarPedidos({});
+        assert.equal(res.fusoHorario, 'America/Manaus');
+    } finally {
+        stub.restore();
+    }
+    const stubSem = stubFetch(() => respostaJson({ data: { pedidos: [], total: 0, fuso_horario: 'Invalido/X' } }));
+    try {
+        const res = await h.carregarPedidos({});
+        assert.equal(res.fusoHorario, 'America/Sao_Paulo');
+    } finally {
+        stubSem.restore();
+    }
+});
+
+test('agrupamento por dia: rótulos CRM Hoje/Ontem/extenso MAIÚSCULO/dd-mm/Sem data (G-02)', () => {
+    const ref = { hoje: '2026-10-16', ontem: '2026-10-15' };
+    assert.equal(h.rotuloDiaLongo('2026-10-16', ref), 'Hoje');
+    assert.equal(h.rotuloDiaLongo('2026-10-15', ref), 'Ontem');
+    assert.equal(h.rotuloDiaLongo('2026-10-15', { hoje: '2026-10-20', ontem: '2026-10-19' }), 'QUINTA-FEIRA, 15 DE OUTUBRO DE 2026');
+    assert.equal(h.rotuloDiaLongo('2026-10-05', { hoje: '2026-10-20', ontem: '2026-10-19' }), 'SEGUNDA-FEIRA, 05 DE OUTUBRO DE 2026');
+    assert.equal(h.rotuloDiaLongo('', ref), 'Sem data');
+    assert.equal(h.rotuloDiaCurto('2026-10-16', ref), 'Hoje');
+    assert.equal(h.rotuloDiaCurto('2026-10-15', ref), 'Ontem');
+    assert.equal(h.rotuloDiaCurto('2026-10-15', { hoje: '2026-10-20', ontem: '2026-10-19' }), '15/10');
+    assert.equal(h.rotuloDiaCurto('2026-10-05', { hoje: '2026-10-20', ontem: '2026-10-19' }), '05/10');
+    assert.equal(h.rotuloDiaCurto('', ref), 'Sem data');
+});
+
+test('agrupamento por dia: ordem desc, Sem data no fim, ordem do servidor e resumo aplicável (G-03/G-05)', () => {
+    const pedido = (id, numero, status, created_at, total_cents, moeda = 'BRL') => ({
+        id,
+        numero,
+        status,
+        created_at,
+        total_cents,
+        moeda,
+        cliente_nome: `Cliente ${numero}`,
+    });
+    const lista = [
+        pedido('p1', 10, 'aprovado', '2026-10-15T03:00:00Z', 345000),
+        pedido('p2', 9, 'entregue', '2026-10-15T02:59:59Z', 100000),
+        pedido('p3', 8, 'rascunho', '2026-10-15T12:00:00Z', 89000),
+        pedido('p4', 7, 'cancelado', '2026-10-15T13:00:00Z', 3000),
+        pedido('p5', 6, 'aprovado', '2026-10-16T12:00:00Z', 5000),
+        pedido('p6', 5, 'aprovado', '', 1000),
+        pedido('p7', 4, 'aprovado', 'torto', 2000),
+    ];
+    const agora = '2026-10-16T15:00:00Z';
+    const grupos = h.agruparPedidosPorDia(lista, { fuso: 'America/Sao_Paulo', agora, resumir: true });
+    assert.deepEqual(grupos.map((g) => g.chave), ['2026-10-16', '2026-10-15', '2026-10-14', '']);
+    assert.equal(grupos[grupos.length - 1].chaveDado, 'sem-data');
+    assert.equal(grupos[0].rotuloLongo, 'Hoje');
+    // 02:59:59Z ainda é dia 14 em SP; por isso o grupo do dia 15 é "Ontem" e o do 14 é data extensa.
+    assert.equal(grupos[1].rotuloLongo, 'Ontem');
+    assert.equal(grupos[2].rotuloLongo, 'QUARTA-FEIRA, 14 DE OUTUBRO DE 2026');
+    // Ordem do servidor preservada dentro do grupo (não reordena por created_at/numero).
+    assert.deepEqual(grupos[1].linhas.map((l) => l.id), ['p1', 'p3', 'p4']);
+    assert.deepEqual(grupos[2].linhas.map((l) => l.id), ['p2']);
+    assert.deepEqual(grupos[3].linhas.map((l) => l.id), ['p6', 'p7']);
+    // "Criado em" usa o mesmo fuso do agrupamento: 02:59:59Z é dia 14 às 23:59 em SP.
+    assert.match(grupos[2].linhas[0].criadoEm, /14\/10\/2026/);
+    // Resumo aplicável: vendas (p1), orçamento (p3), cancelado (p4) no dia 15; p2 no dia 14.
+    const norm = (t) => t.replace(/\u00a0/g, ' ');
+    assert.equal(norm(grupos[1].resumo.principal), '1 pedido · R$ 3.450,00 · 1 orçamento · R$ 890,00');
+    assert.equal(norm(grupos[1].resumo.cancelados), ' · 1 cancelado · R$ 30,00');
+    assert.equal(norm(grupos[1].resumo.texto), '1 pedido · R$ 3.450,00 · 1 orçamento · R$ 890,00 · 1 cancelado · R$ 30,00');
+    assert.equal(norm(grupos[2].resumo.principal), '1 pedido · R$ 1.000,00');
+    assert.equal(grupos[2].resumo.cancelados, '');
+    // Com total > 50 (paginado/recortado) ou resumir=false, cabeçalho só com rótulo.
+    const semResumo = h.agruparPedidosPorDia(lista, { fuso: 'America/Sao_Paulo', agora, resumir: false });
+    assert.ok(semResumo.every((g) => g.resumo === null));
+    // Mais de uma moeda no grupo: só contagens, sem valores monetários.
+    const misto = h.agruparPedidosPorDia(
+        [pedido('m1', 1, 'aprovado', '2026-10-15T12:00:00Z', 1000, 'BRL'), pedido('m2', 2, 'aprovado', '2026-10-15T12:00:00Z', 2000, 'USD')],
+        { fuso: 'America/Sao_Paulo', agora, resumir: true },
+    );
+    assert.equal(misto[0].resumo.principal, '2 pedidos');
+    assert.equal(misto[0].resumo.moedaMista, true);
+    // Todos sem data → um único grupo "Sem data".
+    const semData = h.agruparPedidosPorDia([pedido('x1', 1, 'aprovado', undefined, 100)], { fuso: 'America/Sao_Paulo', agora, resumir: false });
+    assert.deepEqual(semData.map((g) => g.chave), ['']);
+    assert.equal(semData[0].chaveDado, 'sem-data');
+    assert.equal(semData[0].rotuloLongo, 'Sem data');
+});
+
+test('UI agrupada: um tbody por grupo, th scope=rowgroup, rótulos responsivos e tokens (G-07/G-08/G-09)', () => {
+    assert.match(listaJs, /this\.fusoHorario = res\.fusoHorario \|\| FUSO_PADRAO/);
+    assert.match(listaJs, /resumir: this\.pedidos\.length > 0 && this\.pedidos\.length === this\.total/);
+    assert.match(listaJs, /agruparPedidosPorDia\(this\.pedidos/);
+    assert.match(listaHbs, /\{\{#each this\.grupos as \|grupo\|\}\}/);
+    assert.match(listaHbs, /data-test-pedidos-grupo=\{\{grupo\.chaveDado\}\}/);
+    assert.match(listaHbs, /<th colspan="7" scope="rowgroup" class="nexus-pedidos-grupo-celula">/);
+    assert.match(listaHbs, /data-test-pedidos-grupo-resumo/);
+    assert.match(listaHbs, /grupo\.rotuloLongo/);
+    assert.match(listaHbs, /grupo\.rotuloCurto/);
+    assert.doesNotMatch(listaHbs, /<tr[^>]*class="nexus-pedidos-grupo-linha"[^>]*(role|tabindex|onclick)/i);
+    assert.match(css, /\.nexus-pedidos-tabela tbody tr\.nexus-pedidos-grupo-linha\s*\{[^}]*position:\s*static;/s);
+    assert.match(css, /\.nexus-pedidos-grupo-resumo-cancelados\s*\{[^}]*color:\s*var\(--fb-critical\);/s);
+    assert.match(css, /@media \(width >= 768px\)/);
+    assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
+});
+
+test('cabecalho de grupo nao herda uppercase/nowrap do th e o wrap nao usa container-type (G-07/G-08)', () => {
+    // th do thead tem uppercase + nowrap; a celula do grupo precisa neutralizar os dois.
+    assert.match(css, /\.nexus-pedidos-tabela th\s*\{[^}]*text-transform:\s*uppercase;[^}]*white-space:\s*nowrap;/s);
+    const celula = css.match(/\.nexus-pedidos-tabela \.nexus-pedidos-grupo-celula\s*\{([^}]*)\}/s);
+    assert.ok(celula, 'regra da celula do grupo existe');
+    assert.match(celula[1], /text-transform:\s*none;/);
+    assert.match(celula[1], /letter-spacing:\s*normal;/);
+    assert.match(celula[1], /white-space:\s*normal;/);
+    const cabecalho = css.match(/\.nexus-pedidos-grupo-cabecalho\s*\{([^}]*)\}/s);
+    assert.ok(cabecalho, 'regra do cabecalho do grupo existe');
+    assert.match(cabecalho[1], /text-transform:\s*none;/);
+    assert.match(cabecalho[1], /white-space:\s*normal;/);
+    const resumo = css.match(/\.nexus-pedidos-grupo-resumo\s*\{([^}]*)\}/s);
+    assert.ok(resumo, 'regra do resumo do grupo existe');
+    assert.match(resumo[1], /min-width:\s*0;/);
+    assert.match(resumo[1], /text-transform:\s*none;/);
+    assert.match(resumo[1], /white-space:\s*normal;/);
+    // Sem container-type/cqw: o wrap nao pode encolher o painel no desktop; o cabecalho
+    // no phone cabe na largura visivel via media query (B5: 320/390 sem overflow).
+    assert.doesNotMatch(css, /container-type\s*:/);
+    assert.doesNotMatch(css, /cqw/);
+    assert.match(css, /@media \(width <= 767px\)\s*\{\s*\.nexus-pedidos-grupo-cabecalho\s*\{[^}]*max-width:\s*calc\(100vw - 32px\);/s);
+    assert.match(listaHbs, /<th colspan="7" scope="rowgroup" class="nexus-pedidos-grupo-celula">/);
+});

@@ -1,0 +1,207 @@
+{{! Cargas F1 leitura — detalhe da carga, mapa/rota, paradas numeradas, pedidos e painel P4.1 (somente leitura). }}
+<section class="nexus-cargas" data-settings-ignore data-test-nexus-cargas="detalhe" aria-label="Detalhe da carga">
+    <p class="nexus-cargas-topo">
+        <LinkTo @route="console.cargas" class="nexus-cargas-voltar" data-test-carga-voltar><span aria-hidden="true">←</span> Voltar para cargas</LinkTo>
+    </p>
+
+    {{#if (eq this.estado "carregando")}}
+        <div class="nexus-cargas-skeleton-wrap" aria-busy="true" role="status" data-test-carga-carregando>
+            <h1 class="nexus-cargas-title" data-test-carga-carregando-titulo>Carregando carga…</h1>
+            <div class="nexus-cargas-skeleton is-line" aria-hidden="true"></div>
+            <div class="nexus-cargas-skeleton is-block" aria-hidden="true"></div>
+        </div>
+    {{else if (eq this.estado "erro")}}
+        {{#if this.naoEncontrado}}
+            <div class="nexus-cargas-vazio" role="status" tabindex="-1" data-test-carga-nao-encontrado>
+                <h1 class="nexus-cargas-title" data-test-carga-nao-encontrado-titulo>Carga não encontrada</h1>
+                <p>A carga não existe ou não pertence à organização desta sessão.</p>
+                <LinkTo @route="console.cargas" class="nexus-cargas-btn is-primary" data-test-carga-voltar-lista>Voltar para cargas</LinkTo>
+            </div>
+        {{else}}
+            <div class="nexus-cargas-alert is-critical" role="alert" tabindex="-1" data-test-carga-erro>
+                <h1 class="nexus-cargas-title" data-test-carga-erro-titulo>Não foi possível carregar a carga.</h1>
+                <p>{{this.erro.message}}</p>
+                <button type="button" class="nexus-cargas-btn" data-test-carga-tentar {{on "click" this.tentarNovamente}}>Tentar novamente</button>
+            </div>
+        {{/if}}
+    {{else}}
+        <header class="nexus-cargas-head">
+            <div>
+                <h1 class="nexus-cargas-title" tabindex="-1" data-test-carga-titulo>{{this.cargaView.numero}}</h1>
+                <p class="nexus-cargas-sub">
+                    {{#if this.cargaView.fatoPlaca}}<span data-test-carga-placa>{{this.cargaView.fatoPlaca}}</span>{{/if}}
+                    {{#if this.cargaView.fatoMotorista}}<span data-test-carga-motorista>{{this.cargaView.fatoMotorista}}</span>{{/if}}
+                </p>
+            </div>
+            <span class="nexus-cargas-pill {{this.cargaView.statusTom}}" data-test-carga-status>{{this.cargaView.statusRotulo}}</span>
+        </header>
+
+        <section class="nexus-cargas-card" aria-labelledby="nexus-carga-resumo-titulo" data-test-carga-resumo>
+            <h2 id="nexus-carga-resumo-titulo" class="nexus-cargas-card-titulo">Resumo</h2>
+            <dl class="nexus-cargas-fatos">
+                <div class="nexus-cargas-fato">
+                    <dt>Criada em</dt>
+                    <dd data-test-carga-criada-em>{{this.resumoView.criadaEm}}</dd>
+                </div>
+                <div class="nexus-cargas-fato">
+                    <dt>Rota</dt>
+                    <dd data-test-carga-rota-resumo>{{this.rotaResumo}}</dd>
+                </div>
+                <div class="nexus-cargas-fato">
+                    <dt>Pedidos</dt>
+                    <dd data-test-carga-total-pedidos>{{this.resumoView.pedidos}}</dd>
+                </div>
+                <div class="nexus-cargas-fato">
+                    <dt>Paradas</dt>
+                    <dd data-test-carga-total-paradas>{{this.resumoView.paradas}}</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="nexus-cargas-card" aria-labelledby="nexus-carga-mapa-titulo" data-test-carga-mapa>
+            <h2 id="nexus-carga-mapa-titulo" class="nexus-cargas-card-titulo">Mapa e rota</h2>
+
+            {{#if (eq this.enderecosEstado "carregando")}}
+                <div class="nexus-cargas-skeleton-wrap" aria-busy="true" role="status" data-test-carga-mapa-carregando>
+                    <p class="nexus-cargas-meta">Carregando mapa e paradas…</p>
+                    <div class="nexus-cargas-skeleton is-mapa" aria-hidden="true"></div>
+                </div>
+            {{else if this.mostrarFallbackMapa}}
+                <div class="nexus-cargas-mapa-fallback" role="alert" data-test-carga-mapa-fallback>
+                    <strong class="nexus-cargas-mapa-fallback-titulo">Mapa em modo alternativo</strong>
+                    <span>Mapa indisponível no navegador — use a lista de paradas abaixo.</span>
+                    {{#if this.enderecosErroMensagem}}<span class="nexus-cargas-secundario">{{this.enderecosErroMensagem}}</span>{{/if}}
+                    {{#if this.mapaInfo.atribuicao}}<small class="nexus-cargas-mapa-atribuicao" data-test-carga-mapa-atribuicao>{{this.mapaInfo.atribuicao}}</small>{{/if}}
+                    <button type="button" class="nexus-cargas-btn" data-test-carga-mapa-tentar {{on "click" this.tentarNovamenteMapa}}>Tentar novamente</button>
+                </div>
+            {{else if this.semCoordenadas}}
+                <div class="nexus-cargas-mapa-fallback" role="status" data-test-carga-sem-coordenadas>
+                    <strong class="nexus-cargas-mapa-fallback-titulo">Sem coordenadas para exibir no mapa.</strong>
+                    <span>As paradas continuam na lista abaixo.</span>
+                    {{#if this.mapaInfo.atribuicao}}<small class="nexus-cargas-mapa-atribuicao" data-test-carga-mapa-atribuicao>{{this.mapaInfo.atribuicao}}</small>{{/if}}
+                </div>
+            {{else}}
+                <figure class="nexus-cargas-mapa">
+                    <img
+                        class="nexus-cargas-mapa-img"
+                        src={{this.urlMapa}}
+                        alt={{this.altMapa}}
+                        decoding="async"
+                        data-test-carga-mapa-img
+                        {{on "error" this.mapaFalhou}}
+                    />
+                    <figcaption class="nexus-cargas-mapa-atribuicao" data-test-carga-mapa-atribuicao>{{this.mapaInfo.atribuicao}}</figcaption>
+                </figure>
+            {{/if}}
+
+            {{#if this.mapaInfo.degradado}}
+                <p class="nexus-cargas-aviso is-warn" role="note" data-test-carga-mapa-degradado>
+                    Fonte alternativa em uso{{#if this.mapaInfo.motivo_degradacao}}: {{this.mapaInfo.motivo_degradacao}}{{/if}}
+                </p>
+            {{/if}}
+
+            {{#if (eq this.rotaEstado "ok")}}
+                {{#if this.temGeometria}}
+                    <p class="nexus-cargas-rota-legenda" data-test-carga-rota-legenda>
+                        <span class="nexus-cargas-rota-amostra" aria-hidden="true"></span>
+                        {{this.rotaLegenda}}
+                    </p>
+                {{else}}
+                    <p class="nexus-cargas-muted" data-test-carga-sem-rota>Sem rota salva</p>
+                {{/if}}
+            {{/if}}
+            {{#if (eq this.rotaEstado "erro")}}
+                <div class="nexus-cargas-aviso is-warn nexus-cargas-rota-erro" role="alert" data-test-carga-rota-erro>
+                    <span>Rota indisponível agora.{{#if this.rotaErroMensagem}} {{this.rotaErroMensagem}}{{/if}}</span>
+                    <button type="button" class="nexus-cargas-btn" data-test-carga-rota-tentar {{on "click" this.tentarNovamenteRota}}>Tentar novamente</button>
+                </div>
+            {{/if}}
+        </section>
+
+        <section class="nexus-cargas-card" aria-labelledby="nexus-carga-paradas-titulo" data-test-carga-paradas-secao>
+            <h2 id="nexus-carga-paradas-titulo" class="nexus-cargas-card-titulo">{{this.paradasTitulo}}</h2>
+            {{#if (eq this.enderecosEstado "carregando")}}
+                <p class="nexus-cargas-meta" role="status">Carregando paradas…</p>
+            {{else if (eq this.enderecosEstado "erro")}}
+                <p class="nexus-cargas-muted" data-test-carga-paradas-erro>Paradas indisponíveis agora.</p>
+            {{else if (eq this.paradasView.length 0)}}
+                <p class="nexus-cargas-muted">Nenhuma parada com endereço nesta carga.</p>
+            {{else}}
+                <ol class="nexus-cargas-paradas" data-test-carga-paradas>
+                    {{#each this.paradasView as |parada|}}
+                        <li class="nexus-cargas-parada" data-test-carga-parada={{parada.destinationId}} data-parada-numero={{parada.numero}}>
+                            <span class="nexus-cargas-marcador {{if parada.semPosicao "is-sem-posicao"}}">{{parada.numero}}</span>
+                            <div class="nexus-cargas-parada-corpo">
+                                <p class="nexus-cargas-parada-endereco">{{parada.endereco}}</p>
+                                <div class="nexus-cargas-parada-pills">
+                                    <span class="nexus-cargas-pill is-neutral">{{parada.precisao}}</span>
+                                    <span class="nexus-cargas-pill is-neutral">{{parada.fonte}}</span>
+                                    {{#if parada.semPosicao}}
+                                        <span class="nexus-cargas-pill is-warn" data-test-carga-parada-sem-posicao>Sem posição recebida · Fora do mapa</span>
+                                    {{/if}}
+                                </div>
+                                {{#if parada.cliente}}
+                                    <p class="nexus-cargas-secundario">
+                                        {{parada.cliente}}{{#if parada.pedidosTexto}} · {{parada.pedidosTexto}}{{/if}}{{#if parada.totalFormatado}} · {{parada.totalFormatado}}{{/if}}
+                                    </p>
+                                {{else if parada.pedidosTexto}}
+                                    <p class="nexus-cargas-secundario">{{parada.pedidosTexto}}{{#if parada.totalFormatado}} · {{parada.totalFormatado}}{{/if}}</p>
+                                {{/if}}
+                                <p class="nexus-cargas-muted" data-test-carga-parada-eaqui>
+                                    {{#if parada.confirmada}}
+                                        Confirmado por quem entregou{{#if parada.confirmadaEm}} · {{parada.confirmadaEm}}{{/if}}{{#if parada.confirmadaPor}} · {{parada.confirmadaPor}}{{/if}}
+                                    {{else}}
+                                        Ainda não confirmada por quem entregou.
+                                    {{/if}}
+                                </p>
+                            </div>
+                        </li>
+                    {{/each}}
+                </ol>
+            {{/if}}
+        </section>
+
+        <section class="nexus-cargas-card" aria-labelledby="nexus-carga-pedidos-titulo" data-test-carga-pedidos>
+            <h2 id="nexus-carga-pedidos-titulo" class="nexus-cargas-card-titulo">Pedidos e itens da carga</h2>
+            {{#if this.itensView.length}}
+                <div class="nexus-cargas-tabela-wrap" role="region" aria-label="Pedidos da carga" tabindex="0">
+                    <table class="nexus-cargas-tabela">
+                        <caption class="nexus-cargas-sr">Pedidos da carga</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Pedido</th>
+                                <th scope="col">Cliente</th>
+                                <th scope="col">Status na carga</th>
+                                <th scope="col" class="nexus-cargas-num">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each this.itensView as |item|}}
+                                <tr class="nexus-cargas-pedido-linha" data-test-carga-pedido-linha={{item.id}}>
+                                    <td>
+                                        {{#if item.orderUuid}}
+                                            <LinkTo @route="console.pedido" @model={{item.orderUuid}} class="nexus-cargas-link">{{item.numero}}</LinkTo>
+                                        {{else}}
+                                            {{item.numero}}
+                                        {{/if}}
+                                    </td>
+                                    <td>{{item.cliente}}</td>
+                                    <td><span class="nexus-cargas-pill is-neutral">{{item.statusRotulo}}</span></td>
+                                    <td class="nexus-cargas-num">{{item.totalFormatado}}</td>
+                                </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            {{else}}
+                <p class="nexus-cargas-muted">Nenhum pedido vinculado a esta carga.</p>
+            {{/if}}
+        </section>
+
+        <section class="nexus-cargas-card" aria-labelledby="nexus-carga-p41-titulo" data-test-carga-p41>
+            <h2 id="nexus-carga-p41-titulo" class="nexus-cargas-card-titulo">Complementos da Expedição</h2>
+            <p class="nexus-cargas-sub">Operação da carga: separação, endereços, publicação, fechamento e atividade.</p>
+            <NexusP41::Panel @context="manifest" @manifest={{this.detalhe.carga}} @manifestId={{this.id}} />
+        </section>
+    {{/if}}
+</section>
