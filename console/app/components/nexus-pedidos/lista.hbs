@@ -96,21 +96,36 @@
                         <th scope="col">Criado em</th>
                     </tr>
                 </thead>
-                <tbody>
-                    {{#each this.pedidosView as |pedido|}}
-                        <tr class="nexus-pedidos-linha" data-test-pedidos-linha={{pedido.id}}>
-                            <td>
-                                <LinkTo @route="console.pedido" @model={{pedido.id}} class="nexus-pedidos-link" data-test-pedidos-abrir={{pedido.id}}>{{pedido.numero}}</LinkTo>
-                            </td>
-                            <td>{{pedido.cliente}}</td>
-                            <td><span class="nexus-pedidos-badge">{{pedido.statusRotulo}}</span></td>
-                            <td>{{pedido.origemRotulo}}</td>
-                            <td>{{pedido.vendedor}}</td>
-                            <td class="nexus-pedidos-num">{{pedido.totalFormatado}}</td>
-                            <td>{{pedido.criadoEm}}</td>
+                {{#each this.grupos as |grupo|}}
+                    <tbody data-test-pedidos-grupo={{grupo.chaveDado}}>
+                        <tr class="nexus-pedidos-grupo-linha">
+                            <th colspan="7" scope="rowgroup" class="nexus-pedidos-grupo-celula">
+                                <div class="nexus-pedidos-grupo-cabecalho">
+                                    <span class="nexus-pedidos-grupo-rotulo">
+                                        <span class="nexus-pedidos-grupo-rotulo-longo">{{grupo.rotuloLongo}}</span>
+                                        <span class="nexus-pedidos-grupo-rotulo-curto">{{grupo.rotuloCurto}}</span>
+                                    </span>
+                                    {{#if grupo.resumo}}
+                                        <span class="nexus-pedidos-grupo-resumo" data-test-pedidos-grupo-resumo>{{grupo.resumo.principal}}{{#if grupo.resumo.cancelados}}<span class="nexus-pedidos-grupo-resumo-cancelados">{{grupo.resumo.cancelados}}</span>{{/if}}</span>
+                                    {{/if}}
+                                </div>
+                            </th>
                         </tr>
-                    {{/each}}
-                </tbody>
+                        {{#each grupo.linhas as |pedido|}}
+                            <tr class="nexus-pedidos-linha" data-test-pedidos-linha={{pedido.id}}>
+                                <td>
+                                    <LinkTo @route="console.pedido" @model={{pedido.id}} class="nexus-pedidos-link" data-test-pedidos-abrir={{pedido.id}}>{{pedido.numero}}</LinkTo>
+                                </td>
+                                <td>{{pedido.cliente}}</td>
+                                <td><span class="nexus-pedidos-badge">{{pedido.statusRotulo}}</span></td>
+                                <td>{{pedido.origemRotulo}}</td>
+                                <td>{{pedido.vendedor}}</td>
+                                <td class="nexus-pedidos-num">{{pedido.totalFormatado}}</td>
+                                <td>{{pedido.criadoEm}}</td>
+                            </tr>
+                        {{/each}}
+                    </tbody>
+                {{/each}}
             </table>
         </div>
         {{#if this.avisoRecorte}}

@@ -492,3 +492,89 @@
         margin-left: 0;
     }
 }
+
+
+/* Agrupamento por dia civil (spec Design a2321283): uma tabela, um tbody por grupo. */
+.nexus-pedidos-tabela-wrap {
+    container-type: inline-size;
+}
+
+.nexus-pedidos-tabela tbody tr.nexus-pedidos-grupo-linha {
+    position: static;
+    background: var(--fb-subtle);
+}
+
+.nexus-pedidos-tabela tbody tr.nexus-pedidos-grupo-linha:hover {
+    background: var(--fb-subtle);
+}
+
+.nexus-pedidos-tabela tbody tr.nexus-pedidos-grupo-linha:focus-within {
+    outline: none;
+}
+
+.nexus-pedidos-tabela tbody:not(:first-of-type) tr.nexus-pedidos-grupo-linha th,
+.nexus-pedidos-tabela tbody:not(:first-of-type) tr.nexus-pedidos-grupo-linha td {
+    border-top: 1px solid var(--fb-border);
+}
+
+.nexus-pedidos-tabela .nexus-pedidos-grupo-celula {
+    padding: 0;
+    border-bottom: 1px solid var(--fb-border);
+    background: var(--fb-subtle);
+    font-weight: 400;
+    text-align: left;
+}
+
+.nexus-pedidos-grupo-cabecalho {
+    position: sticky;
+    left: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 10px;
+    box-sizing: border-box;
+    max-width: calc(100cqw - 20px);
+    padding: 7px 10px;
+    background: var(--fb-subtle);
+}
+
+.nexus-pedidos-grupo-rotulo {
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.nexus-pedidos-grupo-rotulo-curto {
+    display: inline;
+}
+
+.nexus-pedidos-grupo-rotulo-longo {
+    display: none;
+}
+
+@media (width >= 768px) {
+    .nexus-pedidos-grupo-rotulo-longo {
+        display: inline;
+    }
+
+    .nexus-pedidos-grupo-rotulo-curto {
+        display: none;
+    }
+}
+
+.nexus-pedidos-grupo-resumo {
+    color: var(--fb-text);
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.nexus-pedidos-grupo-resumo-cancelados {
+    color: var(--fb-critical);
+}
