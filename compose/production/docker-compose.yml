@@ -1,0 +1,311 @@
+# Zona AGPL Nexus Expedição — stack de PRODUÇÃO (self-host real).
+# Derivado de compose/staging; modo real (EXPEDICAO_SYNTHETIC_STAGING=false),
+# imagens pinadas por digest do release-map (nunca :latest). Não copiar
+# segredos daqui: copie .env.production.example para .env.production (ignorado
+# pelo git), preencha com segredos gerados no servidor e use --env-file.
+# Nomes de projeto/redes/volumes são fixos para preservar dados entre updates e
+# casar com os overlays do kit Nexus (nexus-expedicao_expedicao-bff,
+# nexus-expedicao_expedicao_ca e nexus-expedicao_expedicao-public-edge).
+name: nexus-expedicao
+
+x-expedicao-env: &expedicao-env
+  APP_NAME: "Nexus Expedição"
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_KEY: ${APP_KEY:?defina APP_KEY}
+  APP_URL: ${APP_PUBLIC_URL:?defina APP_PUBLIC_URL}
+  APP_VERSION: ${NEXUS_EXPEDICAO_VERSION:?defina NEXUS_EXPEDICAO_VERSION}
+  APP_COMMIT: ${NEXUS_EXPEDICAO_COMMIT:?defina NEXUS_EXPEDICAO_COMMIT}
+  APP_SOURCE_URL: https://github.com/spiesdan/nexus-expedicao
+  LOG_CHANNEL: stdout
+  LOG_LEVEL: info
+  DB_CONNECTION: mysql
+  DATABASE_URL: "mysql://expedicao:${DB_PASSWORD:?}@database:3306/expedicao"
+  DB_HOST: database
+  DB_PORT: "3306"
+  DB_DATABASE: expedicao
+  DB_USERNAME: expedicao
+  DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD}
+  CACHE_DRIVER: redis
+  REDIS_URL: "tcp://cache:6379"
+  REDIS_HOST: cache
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?defina REDIS_PASSWORD}
+  REDIS_QUEUE_DB: "1"
+  QUEUE_CONNECTION: redis
+  BROADCAST_DRIVER: socketcluster
+  SOCKETCLUSTER_PUBLISH_URL: http://socket:8001
+  SOCKETCLUSTER_ORIGIN: ${APP_PUBLIC_URL:?}
+  SOCKETCLUSTER_AUTH_ENABLED: "true"
+  SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:?defina SOCKETCLUSTER_AUTH_KEY}
+  SOCKETCLUSTER_AUTH_MODE: enforce
+  OAUTH_ENABLED: "false"
+  OAUTH_ALLOW_REGISTRATION: "false"
+  OAUTH_SERVER_ENABLED: "false"
+  OAUTH_SERVER_REGISTRATION_ENABLED: "false"
+  OAUTH_GOOGLE_ENABLED: "false"
+  OAUTH_MICROSOFT_ENABLED: "false"
+  OAUTH_GITHUB_ENABLED: "false"
+  OAUTH_APPLE_ENABLED: "false"
+  EXPEDICAO_ONBOARDING_ENABLED: "false"
+  UPDATE_CHECK_ENABLED: "false"
+  ROUTING_AUTO_REGISTER: "false"
+  ROUTING_API_HOST: http://valhalla:8002
+  FILE_RESOLVER_ALLOW_REMOTE_URLS: "false"
+  REGISTRY_SERVICE_URL: ""
+  REGISTRY_INSTALLER_WORKER: "false"
+  SENTRY_LARAVEL_DSN: ""
+  TELESCOPE_ENABLED: "false"
+  EGRESS_ALLOWLIST_ENABLED: "true"
+  EGRESS_ALLOWLIST: "localhost,127.0.0.1,::1,application,database,cache,socket"
+  EXPEDICAO_GATE_SECRET: ${EXPEDICAO_GATE_SECRET:?defina EXPEDICAO_GATE_SECRET}
+  EXPEDICAO_GATE_SECRET_PREVIOUS: ${EXPEDICAO_GATE_SECRET_PREVIOUS:-}
+  EXPEDICAO_GATE_MAX_SKEW_SECONDS: "300"
+  EXPEDICAO_BFF_ORIGINS: ${EXPEDICAO_BFF_ORIGINS:?defina EXPEDICAO_BFF_ORIGINS}
+  EXPEDICAO_SSO_JWT_PUBLIC_KEYS: ${EXPEDICAO_SSO_JWT_PUBLIC_KEYS:?defina EXPEDICAO_SSO_JWT_PUBLIC_KEYS}
+  EXPEDICAO_SSO_JWT_KID: ${EXPEDICAO_SSO_JWT_KID:-v1}
+  EXPEDICAO_SSO_TOKEN_TTL: "1200"
+  EXPEDICAO_UPLOAD_MAX_BYTES: "8388608"
+  EXPEDICAO_UPLOAD_RETENTION_DAYS: "30"
+  FILESYSTEM_DRIVER: local
+  FILESYSTEM_DISK: local
+  WEBHOOK_VERIFY_SSL: "true"
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_HTTP_ONLY: "true"
+  SESSION_SAME_SITE: lax
+  EXPEDICAO_SYNTHETIC_STAGING: "false"
+  LEGAL_CONTROLLER_NAME: ${LEGAL_CONTROLLER_NAME:?defina LEGAL_CONTROLLER_NAME}
+  LEGAL_DPO_CONTACT: ${LEGAL_DPO_CONTACT:?defina LEGAL_DPO_CONTACT}
+  LEGAL_PRIVACY_URL: ${LEGAL_PRIVACY_URL:?defina LEGAL_PRIVACY_URL}
+  LEGAL_TERMS_URL: ${LEGAL_TERMS_URL:?defina LEGAL_TERMS_URL}
+  EXPEDICAO_P4204_BFF_SECRET: ${EXPEDICAO_P4204_BFF_SECRET:?defina P4204_BFF_SECRET}
+  EXPEDICAO_P4204_BFF_SECRET_PREVIOUS: ${EXPEDICAO_P4204_BFF_SECRET_PREVIOUS:-}
+  EXPEDICAO_P4204_BFF_MAX_SKEW_SECONDS: "300"
+  EXPEDICAO_P4204_BFF_NONCE_TTL_S: "600"
+  EXPEDICAO_P4204_FUSO_HORARIO: America/Sao_Paulo
+  EXPEDICAO_P4204_RATE_SECRET: ${EXPEDICAO_P4204_RATE_SECRET:?defina P4204_RATE_SECRET}
+  EXPEDICAO_P4208_BFF_SECRET: ${EXPEDICAO_P4208_BFF_SECRET:?defina P4208_BFF_SECRET}
+  EXPEDICAO_P4208_BFF_SECRET_PREVIOUS: ${EXPEDICAO_P4208_BFF_SECRET_PREVIOUS:-}
+  EXPEDICAO_P4208_IP_HMAC_SECRET: ${EXPEDICAO_P4208_IP_HMAC_SECRET:?defina P4208_IP_HMAC_SECRET}
+  EXPEDICAO_P4208_IP_HMAC_SECRET_PREVIOUS: ${EXPEDICAO_P4208_IP_HMAC_SECRET_PREVIOUS:-}
+  EXPEDICAO_P4208_IP_KEY_ID: ${EXPEDICAO_P4208_IP_KEY_ID:?defina P4208_IP_KEY_ID}
+  EXPEDICAO_P4208_RATE_SECRET: ${EXPEDICAO_P4208_RATE_SECRET:?defina P4208_RATE_SECRET}
+  EXPEDICAO_P4208_BFF_MAX_SKEW_SECONDS: "60"
+  EXPEDICAO_P4208_PROVAS_PUBLICAS: "false"
+  EXPEDICAO_P4208_ORIGEM_PUBLICA: ""
+  EXPEDICAO_P4208_LOGO_HOSTS: ""
+  EXPEDICAO_P4208_STATUS_EM_ROTA: EN_ROUTE
+  EXPEDICAO_P4209_APNS_SECRET: ""
+  EXPEDICAO_P4209_FCM_SECRET: ""
+  EXPEDICAO_P4209_GOOGLE_MAPS_SECRET: ""
+  EXPEDICAO_P4209_SMTP_SECRET: ""
+  EXPEDICAO_P4209_WHATSAPP_SECRET: ""
+
+services:
+  database:
+    image: mysql:8.4-oracle@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea
+    command: ["mysqld", "--skip-log-bin", "--log-bin-trust-function-creators=1"]
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: expedicao
+      MYSQL_USER: expedicao
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - expedicao_db:/var/lib/mysql
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u expedicao -p$$MYSQL_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  cache:
+    image: valkey/valkey:8.1-alpine@sha256:082126f460d612af52b7266ca1b20e870a2f03487c680fabd1d6c053f6d2d6b1
+    restart: unless-stopped
+    command: ["valkey-server", "--requirepass", "${REDIS_PASSWORD:?defina REDIS_PASSWORD}", "--appendonly", "yes"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?defina REDIS_PASSWORD}
+    volumes:
+      - expedicao_cache:/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  application:
+    image: ${NEXUS_EXPEDICAO_API_IMAGE:?use a imagem do CI pinada por digest}
+    restart: unless-stopped
+    environment:
+      <<: *expedicao-env
+    volumes:
+      - expedicao_storage:/fleetbase/api/storage/app
+    networks: [internal]
+    depends_on:
+      database: { condition: service_healthy }
+      cache: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  queue:
+    image: ${NEXUS_EXPEDICAO_API_IMAGE:?use a imagem do CI pinada por digest}
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=120", "--sleep=3"]
+    environment:
+      <<: *expedicao-env
+    volumes:
+      - expedicao_storage:/fleetbase/api/storage/app
+    networks: [internal]
+    depends_on:
+      database: { condition: service_healthy }
+      cache: { condition: service_healthy }
+      application: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q queue:work"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  scheduler:
+    image: ${NEXUS_EXPEDICAO_API_IMAGE:?use a imagem do CI pinada por digest}
+    restart: unless-stopped
+    command: ["sh", "./run-scheduler.sh"]
+    environment:
+      <<: *expedicao-env
+    volumes:
+      - expedicao_storage:/fleetbase/api/storage/app
+    networks: [internal]
+    depends_on:
+      application: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "tr '\\0' ' ' < /proc/1/cmdline | grep -q run-scheduler"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  console:
+    image: ${NEXUS_EXPEDICAO_CONSOLE_IMAGE:?use a imagem console do CI pinada por digest}
+    restart: unless-stopped
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -T 4 -O /dev/null http://127.0.0.1:4200/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  socket:
+    image: ${NEXUS_EXPEDICAO_SOCKET_IMAGE:?use a imagem socket do CI pinada por digest}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      SOCKETCLUSTER_PORT: "8000"
+      SOCKETCLUSTER_AUTH_ENABLED: "true"
+      SOCKETCLUSTER_AUTH_KEY: ${SOCKETCLUSTER_AUTH_KEY:?defina SOCKETCLUSTER_AUTH_KEY}
+      SOCKETCLUSTER_AUTH_MODE: enforce
+      SOCKETCLUSTER_AUTHORIZE_URL: http://application:8000/int/v1/socket/authorize
+      SOCKETCLUSTER_OPTIONS: "{\"origins\":\"${APP_PUBLIC_URL:?}\"}"
+    networks: [internal]
+    depends_on:
+      application: { condition: service_healthy }
+
+  ingress:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${INGRESS_PORT:-18088}:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [internal, edge, expedicao-public-edge]
+    depends_on:
+      application: { condition: service_healthy }
+
+  zona-tls:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile.zona:/etc/caddy/Caddyfile:ro
+      - expedicao_caddy_tls:/data
+    networks:
+      internal: {}
+      expedicao-bff:
+        ipv4_address: 198.41.0.10
+
+  ca-export:
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    restart: "no"
+    entrypoint:
+      - sh
+      - -c
+      - |
+        for i in $$(seq 1 60); do
+          if [ -s /caddy-data/caddy/pki/authorities/local/root.crt ]; then
+            cp /caddy-data/caddy/pki/authorities/local/root.crt /caddy-ca/root.crt
+            chmod 0644 /caddy-ca/root.crt
+            exit 0
+          fi
+          sleep 1
+        done
+        echo "ca-export: root.crt do Caddy nao apareceu" >&2
+        exit 1
+    volumes:
+      - expedicao_caddy_tls:/caddy-data:ro
+      - expedicao_ca:/caddy-ca
+    depends_on:
+      zona-tls:
+        condition: service_started
+
+networks:
+  # Backend isolado: sem gateway/rota para a internet (egress deny-all).
+  internal:
+    name: nexus-expedicao_internal
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.237.0/24
+  # Só para publicar a porta loopback do ingress (Docker não publica porta em
+  # rede internal). Fechada no firewall do host por scripts/egress-lockdown.sh.
+  edge:
+    name: nexus-expedicao_edge
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+    ipam:
+      config:
+        - subnet: 172.31.238.0/24
+  # BFF Nexus <-> zona-tls (TLS interno): bridge interna sem saída à internet.
+  expedicao-bff:
+    name: nexus-expedicao_expedicao-bff
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 198.41.0.0/24
+  # Ingress da zona <-> Caddy do host (override do kit Nexus): interna.
+  expedicao-public-edge:
+    name: nexus-expedicao_expedicao-public-edge
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.31.239.0/24
+
+volumes:
+  expedicao_db:
+    name: nexus-expedicao_expedicao_db
+  expedicao_cache:
+    name: nexus-expedicao_expedicao_cache
+  expedicao_storage:
+    name: nexus-expedicao_expedicao_storage
+  expedicao_caddy_tls:
+    name: nexus-expedicao_expedicao_caddy_tls
+  expedicao_ca:
+    name: nexus-expedicao_expedicao_ca
