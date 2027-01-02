@@ -626,6 +626,18 @@ body[data-theme] a.nexus-cargas-btn.is-primary:focus {
     .nexus-cargas {
         width: 100%;
     }
+
+    /* Rev. 3 / C-09: em <768 px a tabela mantém largura mínima (~Pedidos) e
+       rola no wrapper; pílula de status e placa ficam em 1 linha. */
+    .nexus-cargas-tabela {
+        min-width: 640px;
+    }
+
+    .nexus-cargas-tabela .nexus-cargas-pill,
+    .nexus-cargas-veiculo-placa {
+        white-space: nowrap;
+        overflow-wrap: normal;
+    }
 }
 
 @media (width <= 1023px) {

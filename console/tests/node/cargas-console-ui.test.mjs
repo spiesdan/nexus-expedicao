@@ -957,6 +957,12 @@ test('CSS: só tokens --fb-*, zero hex, amostra da rota na cor do BFF, responsiv
     assert.match(mobile[1], /\.nexus-cargas-input[\s\S]*?min-height:\s*44px;/);
     assert.match(mobile[1], /\.nexus-cargas-link[\s\S]*?min-width:\s*44px;/);
     assert.match(css, /@media \(width <= 767px\)/);
+    const mobile767 = css.match(/@media \(width <= 767px\)\s*\{([\s\S]*?)\n\}/);
+    assert.ok(mobile767, 'deve existir breakpoint de 767px');
+    // C-09 Rev. 3: tabela com min-width >=600px em <768 e pílula/placa em 1 linha.
+    assert.match(mobile767[1], /\.nexus-cargas-tabela\s*\{[^}]*min-width:\s*640px;/s);
+    assert.match(mobile767[1], /\.nexus-cargas-tabela \.nexus-cargas-pill[\s\S]*?white-space:\s*nowrap;[^}]*overflow-wrap:\s*normal;/s);
+    assert.match(mobile767[1], /\.nexus-cargas-veiculo-placa\s*\{[^}]*white-space:\s*nowrap;[^}]*overflow-wrap:\s*normal;/s);
     assert.match(css, /@media \(width <= 640px\)/);
     assert.doesNotMatch(css, /expedicao\.billhigiene\.tech/i);
 });
