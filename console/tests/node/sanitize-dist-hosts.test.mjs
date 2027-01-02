@@ -5,6 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { recomputeIntegrity, sanitizeDistHosts } from '../../scripts/sanitize-dist-hosts.mjs';
+import { verifyIndexIntegrity } from '../../scripts/verify-index-sri.mjs';
 
 const ATTRIBUTION =
     'Derivado de Fleetbase/Fleet-Ops (copyright Fleetbase Pte Ltd. e autores), sob AGPL-3.0-or-later; não afiliado nem endossado pela Fleetbase.';
@@ -70,7 +71,7 @@ test('sanitize remove hosts hospedados, protege a atribuição legal e recalcula
     }
 });
 
-test('build com ROOT_URL em prefixo recalcula o SRI dos assets sob /app/expedicao/console/', () => {
+test('build com ROOT_URL em prefixo injeta/recalcula o SRI sob /app/expedicao/console/', () => {
     const dist = mkdtempSync(join(tmpdir(), 'nexus-sanitize-prefixo-'));
     try {
         mkdirSync(join(dist, 'assets'), { recursive: true });
@@ -81,44 +82,105 @@ test('build com ROOT_URL em prefixo recalcula o SRI dos assets sob /app/expedica
             join(dist, 'index.html'),
             [
                 '<!DOCTYPE html><html><head>',
-                `<base href="${prefix}" />`,
+                `<meta name="nexus-root-url" content="${prefix}" />`,
                 `<link rel="stylesheet" href="${prefix}assets/vendor-prefixo.css" integrity="sha256-abc">`,
                 `<script src="${prefix}assets/vendor-prefixo.js" integrity="sha256-abc"></script>`,
+                `<link rel="stylesheet" href="${prefix}assets/vendor-prefixo.css" integrity="">`,
+                `<script src="${prefix}assets/vendor-prefixo.js"></script>`,
                 '</head><body></body></html>',
             ].join('\n')
         );
         writeFileSync(join(dist, 'assets/vendor-prefixo.css'), '.a{}');
 
         const result = recomputeIntegrity(dist);
-        assert.equal(result.checked, 2);
-        assert.equal(result.updated, 2);
+        assert.equal(result.checked, 4);
+        assert.equal(result.updated, 4);
         const index = readFileSync(join(dist, 'index.html'), 'utf8');
         assert.ok(index.includes(`src="${prefix}assets/vendor-prefixo.js" integrity="${sri('sha256', vendor)}"`));
         assert.ok(index.includes(`href="${prefix}assets/vendor-prefixo.css" integrity="${sri('sha256', '.a{}')}"`));
+        assert.match(index, /integrity="sha256-[A-Za-z0-9+/=]+ sha512-[A-Za-z0-9+/=]+"/);
+        assert.ok(!index.includes('integrity=""'), 'integrity vazio do template é preenchido no build prefixado');
+        assert.ok(!index.includes('integrity="sha256-abc"'), 'digest inválido é substituído');
+        const again = recomputeIntegrity(dist);
+        assert.equal(again.checked, 4);
+        assert.equal(again.updated, 0, 'idempotente');
     } finally {
         rmSync(dist, { recursive: true, force: true });
     }
 });
 
-test('integrity vazio fica intocado e asset ausente reprova', () => {
+test('verify-index-sri exige integrity não vazio e válido em todo asset local sob o rootURL', () => {
+    const dist = mkdtempSync(join(tmpdir(), 'nexus-sri-verify-'));
+    try {
+        mkdirSync(join(dist, 'assets'), { recursive: true });
+        const css = '.a{}';
+        const js = 'window.x = 1;';
+        writeFileSync(join(dist, 'assets/app.css'), css);
+        writeFileSync(join(dist, 'assets/app.js'), js);
+        const prefix = '/app/expedicao/console/';
+        const head = `<meta name="nexus-root-url" content="${prefix}" />`;
+        const cssTag = `<link rel="stylesheet" href="${prefix}assets/app.css" integrity="${sri('sha256', css)} ${sri('sha512', css)}">`;
+        const jsTag = `<script src="${prefix}assets/app.js" integrity="${sri('sha256', js)} ${sri('sha512', js)}"></script>`;
+        writeFileSync(
+            join(dist, 'index.html'),
+            `${head}\n${cssTag}\n${jsTag}\n<link rel="icon" href="${prefix}favicon.svg">\n<link rel="stylesheet" href="https://cdn.example/x.css">`
+        );
+
+        const ok = verifyIndexIntegrity(dist);
+        assert.equal(ok.checked, 2);
+
+        writeFileSync(join(dist, 'index.html'), `${head}\n<link rel="stylesheet" href="${prefix}assets/app.css">\n${jsTag}`);
+        assert.throws(() => verifyIndexIntegrity(dist), /sem integrity/);
+
+        writeFileSync(join(dist, 'index.html'), `${head}\n<link rel="stylesheet" href="${prefix}assets/app.css" integrity="">\n${jsTag}`);
+        assert.throws(() => verifyIndexIntegrity(dist), /sem integrity/);
+
+        writeFileSync(join(dist, 'index.html'), `${head}\n<link rel="stylesheet" href="${prefix}assets/app.css" integrity="sha256-AAAA">\n${jsTag}`);
+        assert.throws(() => verifyIndexIntegrity(dist), /não confere/);
+
+        writeFileSync(join(dist, 'index.html'), `${head}\n<link rel="stylesheet" href="/assets/app.css" integrity="${sri('sha256', css)}">\n${jsTag}`);
+        assert.throws(() => verifyIndexIntegrity(dist), /fora do rootURL/);
+    } finally {
+        rmSync(dist, { recursive: true, force: true });
+    }
+});
+
+test('SRI preenche integrity vazio/ausente, ignora externo e reprova asset ausente/fora do rootURL', () => {
     const dist = mkdtempSync(join(tmpdir(), 'nexus-sanitize-'));
     try {
         mkdirSync(join(dist, 'assets'));
+        writeFileSync(join(dist, 'assets/vendor.css'), '.v{}');
         writeFileSync(join(dist, 'assets/vendor.js'), 'Fleetbase');
         writeFileSync(
             join(dist, 'index.html'),
-            '<link integrity="" rel="stylesheet" href="/assets/vendor.js"><script src="/assets/vendor.js" integrity="sha256-abc"></script>'
+            [
+                '<link integrity="" rel="stylesheet" href="/assets/vendor.css">',
+                '<script src="/assets/vendor.js" integrity="sha256-abc sha512-def"></script>',
+                '<link rel="icon" href="/favicon.svg">',
+                '<link rel="stylesheet" href="https://cdn.example/x.css">',
+            ].join('\n')
         );
 
         const result = sanitizeDistHosts(dist);
-        assert.equal(result.integrity.checked, 1);
-        assert.equal(result.integrity.updated, 1);
+        assert.equal(result.integrity.checked, 2);
+        assert.equal(result.integrity.updated, 2);
         const index = readFileSync(join(dist, 'index.html'), 'utf8');
-        assert.ok(index.includes('integrity=""'));
-        assert.match(index, /integrity="sha256-[A-Za-z0-9+/=]+"/);
+        const css = readFileSync(join(dist, 'assets/vendor.css'), 'utf8');
+        const js = readFileSync(join(dist, 'assets/vendor.js'), 'utf8');
+        assert.ok(index.includes(`integrity="${sri('sha256', css)} ${sri('sha512', css)}"`));
+        assert.ok(index.includes(`integrity="${sri('sha256', js)} ${sri('sha512', js)}"`));
+        assert.ok(!index.includes('integrity=""'));
+        assert.ok(index.includes('href="https://cdn.example/x.css"'), 'stylesheet externo não recebe SRI local');
+        assert.ok(index.includes('<link rel="icon" href="/favicon.svg">'), 'favicon não é asset SRI');
 
         writeFileSync(join(dist, 'index.html'), '<script src="/assets/missing.js" integrity="sha256-abc"></script>');
         assert.throws(() => recomputeIntegrity(dist), /arquivo ausente/);
+
+        writeFileSync(
+            join(dist, 'index.html'),
+            '<meta name="nexus-root-url" content="/app/expedicao/console/" /><script src="/assets/vendor.js"></script>'
+        );
+        assert.throws(() => recomputeIntegrity(dist), /fora do rootURL/);
     } finally {
         rmSync(dist, { recursive: true, force: true });
     }

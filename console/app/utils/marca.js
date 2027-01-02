@@ -15,10 +15,17 @@
  * url()/expressões/strings arbitrárias entram no CSS injetado.
  */
 
+import config from '@fleetbase/console/config/environment';
+
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const STYLE_ID = 'nexus-marca-rampa';
 const TITLE_FALLBACK = 'Expedição';
-const FAVICON_FALLBACK = '/favicon.svg';
+
+// PR-Z: fallback do favicon vive sob o rootURL do build (/app/expedicao/console/).
+function faviconFallback() {
+    const rootPrefix = (config.rootURL || '/').replace(/\/+$/, '');
+    return `${rootPrefix}/favicon.svg`;
+}
 
 // chave semântica da rampa -> custom properties de marca do contrato --fb-* do console.
 export const VARIAVEIS_DE_MARCA = {
@@ -105,7 +112,7 @@ function aplicarFavicon(favicon) {
     }
     const url = texto(favicon);
     const seguro = url && (/^\/(?!\/)/.test(url) || /^data:image\/(?:png|svg\+xml|webp|gif);/.test(url));
-    link.setAttribute('href', seguro ? url : FAVICON_FALLBACK);
+    link.setAttribute('href', seguro ? url : faviconFallback());
 }
 
 /**

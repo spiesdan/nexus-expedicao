@@ -20,8 +20,14 @@ O prefixo do Ember vem de `ROOT_URL` (`console/config/environment.js`:
 `rootURL: getenv('ROOT_URL', '/')`, default `/` preserva staging/CI sem
 prefixo). O CI e a imagem `docker/console/Dockerfile` (`ARG ROOT_URL=/`)
 constroem com `ROOT_URL=/app/expedicao/console/`: o `dist/index.html` declara
-`<base href="/app/expedicao/console/">` e referencia os assets em
-`/app/expedicao/console/assets/...` (os arquivos ficam em `dist/assets/`; o
-proxy do Nexus/smoke remove o prefixo). O `scripts/sanitize-dist-hosts.mjs`
-resolve o SRI removendo o prefixo do `<base>` e o
-`scripts/smoke-console-boot.mjs` exercita o build prefixado.
+`<meta name="nexus-root-url" content="/app/expedicao/console/" />` (sem tag
+base: o `HistoryLocation` do Ember soma `baseURL + rootURL` e duplicaria o
+prefixo) e referencia os assets em `/app/expedicao/console/assets/...`
+(inclusive `nexus-boot-*`, `socketcluster-client.min.js`, ícones do Leaflet e
+favicon; `extensions.json` vem do patch de `@fleetbase/ember-core`). Os
+arquivos ficam em `dist/assets/`; o proxy do Nexus/smoke remove o prefixo. O
+`scripts/sanitize-dist-hosts.mjs` injeta/recalcula o SRI sha256+sha512 de todo
+script/stylesheet local (mesmo com `integrity=""` ou ausente) e falha fechado
+sem integrity; o `scripts/smoke-console-boot.mjs` lê o meta, exige SRI nos
+assets do index, zero 404 de JS/CSS e exercita o build prefixado. A suíte
+`tests/node/root-url.test.mjs` cobre isso no job `console`.

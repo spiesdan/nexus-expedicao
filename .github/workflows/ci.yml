@@ -292,7 +292,7 @@ jobs:
           API_HOST: ''
           API_NAMESPACE: api/v1/expedicao/console
           # Prefixo same-origin servido pelo BFF do Nexus (/app/expedicao/console/);
-          # o smoke lê o <base href> do dist e exercita o build prefixado.
+          # o smoke lê o meta nexus-root-url do dist e exercita o build prefixado.
           ROOT_URL: /app/expedicao/console/
           DISABLE_FLEETBASE_ATTRIBUTION: 'true'
           APP_VERSION: 0.0.0-dev
@@ -301,15 +301,30 @@ jobs:
         run: |
           pnpm build --environment production
           node scripts/sanitize-dist-hosts.mjs dist
+          node scripts/verify-index-sri.mjs dist
           node scripts/precompress-assets.mjs dist
           test -f dist/index.html
-          grep -q '<base href="/app/expedicao/console/"' dist/index.html
+          grep -q '<meta name="nexus-root-url" content="/app/expedicao/console/"' dist/index.html
+          if grep -q '<base ' dist/index.html; then
+            echo "ERRO: index.html com tag base (HistoryLocation do Ember duplica rootURL)"; exit 1
+          fi
           grep -qE 'href="/app/expedicao/console/assets/vendor([.-][0-9a-f]+)?\.css"' dist/index.html
           grep -qE 'src="/app/expedicao/console/assets/vendor([.-][0-9a-f]+)?\.js"' dist/index.html
-          ! grep -qE '(href|src)="/(assets|favicon)' dist/index.html
-          ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates/status|ember_simple_auth-session' dist
+          grep -qE '(href|src)="/app/expedicao/console/assets/nexus-boot-[^"]+"' dist/index.html
+          grep -qE 'integrity="sha256-[A-Za-z0-9+/=]+ sha512-[A-Za-z0-9+/=]+"' dist/index.html
+          if grep -qE '(href|src)="/(assets|favicon)' dist/index.html; then
+            echo "ERRO: asset/favicon sem prefixo no index.html"; exit 1
+          fi
+          if grep -q 'integrity=""' dist/index.html; then
+            echo "ERRO: integrity vazio no index.html"; exit 1
+          fi
+          if grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates/status|ember_simple_auth-session' dist; then
+            echo "ERRO: host proibido remanescente no dist"; exit 1
+          fi
           test -f dist/assets/nexus-boot-screen-*.css
-          ! grep -RInE '<script[^>]*>[^<]|<style[^>]*>' dist/index.html
+          if grep -RInE '<script[^>]*>[^<]|<style[^>]*>' dist/index.html; then
+            echo "ERRO: script/style inline no index.html"; exit 1
+          fi
 
       - name: Gate PT-BR do engine (sem literais ingleses conhecidos no bundle)
         working-directory: console

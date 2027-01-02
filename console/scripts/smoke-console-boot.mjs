@@ -38,6 +38,29 @@ const MIME = {
 
 const APP_PREFIXES = ['/assets/', '/engines-dist/', '/icons/', '/fonts/', '/images/', '/favicon/'];
 
+/** Tags locais de script/stylesheet do index.html (para exigir SRI não vazio). */
+function localAssetTags(html) {
+    const out = [];
+    for (const match of html.matchAll(/<(script|link)\b[^>]*>/gi)) {
+        const tag = match[0];
+        const attrs = {};
+        for (const attr of tag.matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*"([^"]*)"/g)) {
+            attrs[attr[1].toLowerCase()] = attr[2];
+        }
+        const isScript = match[1].toLowerCase() === 'script' && attrs.src !== undefined;
+        const isStylesheet = match[1].toLowerCase() === 'link' && /(?:^|\s)stylesheet(?:\s|$)/i.test(attrs.rel || '') && attrs.href !== undefined;
+        if (!isScript && !isStylesheet) {
+            continue;
+        }
+        const url = isScript ? attrs.src : attrs.href;
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url)) {
+            continue;
+        }
+        out.push({ url, integrity: (attrs.integrity || '').trim() });
+    }
+    return out;
+}
+
 function loadPlaywrightCore() {
     const moduleDir = process.env.PW_MODULE_DIR;
     const requireFrom = moduleDir ? createRequire(join(moduleDir, 'noop.js')) : createRequire(import.meta.url);
@@ -66,10 +89,10 @@ function findChrome() {
 }
 
 function startStaticServer(dist, rootUrl = '/') {
-    // O build com ROOT_URL=/app/expedicao/console/ declara <base href> nesse
-    // prefixo: o browser pede /app/expedicao/console/assets/..., e o BFF do
-    // Nexus (em produção) faz o strip antes de chegar ao nginx. Aqui o server
-    // do smoke faz o mesmo strip para exercitar o build prefixado de verdade.
+    // O build com ROOT_URL=/app/expedicao/console/ declara o prefixo no meta
+    // nexus-root-url: o browser pede /app/expedicao/console/assets/..., e o
+    // BFF do Nexus (em produção) faz o strip antes de chegar ao nginx. Aqui o
+    // server do smoke faz o mesmo strip para exercitar o build prefixado.
     const prefix = rootUrl === '/' ? '' : rootUrl.replace(/\/+$/, '');
     const server = createServer((request, response) => {
         try {
@@ -138,14 +161,17 @@ async function main() {
     if (!existsSync(join(dist, 'index.html'))) {
         throw new Error(`${dist} não tem index.html`);
     }
-    // Prefixo do build (rootURL) lido do <base href> do index.html gerado.
+    // Prefixo do build (rootURL) lido do meta nexus-root-url do index.html
+    // gerado. Não usamos <base href>: o HistoryLocation do Ember soma
+    // baseURL + rootURL e um <base> igual ao rootURL duplicaria o prefixo.
     const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
-    const baseMatch = indexHtml.match(/<base\s+href="([^"]*)"/i);
-    const rootUrl = baseMatch && baseMatch[1] ? baseMatch[1] : '/';
+    const rootMeta = indexHtml.match(/<meta\s+name="nexus-root-url"\s+content="([^"]*)"/i);
+    const rootUrl = rootMeta && rootMeta[1] ? rootMeta[1] : '/';
     if (!/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(rootUrl) || rootUrl.includes('..')) {
         throw new Error(`rootURL inválido no index.html: ${rootUrl}`);
     }
     const prefix = rootUrl === '/' ? '' : rootUrl.replace(/\/+$/, '');
+    const missingIntegrity = localAssetTags(indexHtml).filter((asset) => !asset.integrity);
 
     const { chromium } = loadPlaywrightCore();
     const server = await startStaticServer(dist, rootUrl);
@@ -242,6 +268,7 @@ async function main() {
             noSriFailures: sriFailures.length === 0,
             noInitializeFailures: initializeFailures.length === 0,
             noFailedJsCssAssets: failedAssets.length === 0,
+            indexAssetsHaveIntegrity: missingIntegrity.length === 0,
             noBootErrorScreen: !bootErrorVisible,
             noForbiddenExternalRequests: forbiddenExternal.length === 0,
             hasTitle: typeof state.title === 'string' && state.title.trim().length > 0,
@@ -263,6 +290,7 @@ async function main() {
             initializeFailures,
             pageErrors,
             failedAssets,
+            missingIntegrity: missingIntegrity.map((asset) => asset.url).slice(0, 20),
             forbiddenExternal,
             externalRequests: [...new Set(externalRequests)].slice(0, 10),
             consoleErrors: consoleErrors.slice(0, 20),

@@ -16,7 +16,7 @@
 //   node scripts/sanitize-dist-hosts.mjs <dist>
 
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
@@ -207,7 +207,7 @@ function walk(dir) {
         .map((entry) => join(entry.parentPath, entry.name));
 }
 
-const INTEGRITY_ALGORITHMS = ['sha256', 'sha384', 'sha512'];
+export const SRI_ALGORITHMS = ['sha256', 'sha384', 'sha512'];
 
 function sriDigest(file, algorithms) {
     const content = readFileSync(file);
@@ -225,9 +225,32 @@ function parseAttributes(tag) {
 }
 
 /**
- * Recalcula os `integrity` de dist/index.html com o conteúdo final dos arquivos
- * (depois do sanitize). Mantém os algoritmos que o build já usava no atributo;
- * atributos vazios (`integrity=""`) ficam intocados; URL local ausente reprova.
+ * Prefixo público do build (ex.: `/app/expedicao/console/`) lido do
+ * `<meta name="nexus-root-url" content="...">`; aceita `<base href>` como
+ * fallback de builds antigos. Sem prefixo (`/`) devolve ''.
+ */
+export function rootPathFromHtml(html) {
+    const meta = html.match(/<meta\s+name="nexus-root-url"\s+content="([^"]*)"/i);
+    const base = html.match(/<base\s+href="([^"]*)"/i);
+    const raw = (meta && meta[1]) || (base && base[1]) || '';
+    if (!raw || raw === '/') {
+        return '';
+    }
+    if (!raw.startsWith('/') || raw.includes('..') || raw.includes('//')) {
+        throw new Error(`index.html: rootURL inválido para SRI: ${raw}`);
+    }
+    return raw.replace(/^\/+|\/+$/g, '');
+}
+
+/**
+ * Injeta/recalcula os `integrity` (sha256 + sha512, ou os algoritmos já
+ * declarados) de TODO `<script src>` e `<link rel="stylesheet" href>` local
+ * em dist/index.html com o conteúdo final dos arquivos (depois do sanitize).
+ *
+ * PR-Z: com ROOT_URL em prefixo o `ember-cli-sri` não acha os arquivos
+ * (`/app/expedicao/console/assets/...` não existe no dist), então este passo é
+ * quem garante o SRI: preenche `integrity=""`/ausente, troca o digest quando o
+ * conteúdo mudou, rejeita asset local fora do rootURL e asset ausente.
  *
  * @returns {{checked: number, updated: number}}
  */
@@ -235,24 +258,11 @@ export function recomputeIntegrity(dist) {
     dist = resolve(dist);
     const indexPath = join(dist, 'index.html');
     const html = readFileSync(indexPath, 'utf8');
-    // Build com ROOT_URL (ex.: /app/expedicao/console/): o index.html referencia
-    // os assets já com o prefixo (<base href="/app/.../"> e href/src="/app/.../assets/...")
-    // mas no dist eles continuam em dist/assets/. O prefixo sai antes de resolver
-    // o arquivo local; sem prefixo (default '/') nada muda.
-    const baseMatch = html.match(/<base\s+href="([^"]*)"/i);
-    const rootPath = baseMatch && baseMatch[1] ? baseMatch[1].replace(/^\/+|\/+$/g, '') : '';
+    const rootPath = rootPathFromHtml(html);
     let checked = 0;
     let updated = 0;
 
-    const next = html.replace(/<(script|link)\b[^>]*>/gi, (tag) => {
-        const attributes = parseAttributes(tag);
-        if (!('integrity' in attributes) || attributes.integrity.trim() === '') {
-            return tag;
-        }
-        const rawUrl = attributes.src || attributes.href;
-        if (!rawUrl || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(rawUrl)) {
-            return tag;
-        }
+    const resolveLocalAsset = (rawUrl) => {
         const cleanUrl = rawUrl.replace(/[?#].*$/, '');
         let urlPath;
         try {
@@ -261,34 +271,75 @@ export function recomputeIntegrity(dist) {
             urlPath = cleanUrl;
         }
         let relPath = urlPath.startsWith('/') ? urlPath.slice(1) : urlPath;
-        if (rootPath && urlPath.startsWith('/')) {
-            if (relPath === rootPath) {
-                relPath = '';
-            } else if (relPath.startsWith(`${rootPath}/`)) {
-                relPath = relPath.slice(rootPath.length + 1);
+        if (urlPath.startsWith('/')) {
+            if (rootPath) {
+                if (relPath === rootPath) {
+                    relPath = '';
+                } else if (relPath.startsWith(`${rootPath}/`)) {
+                    relPath = relPath.slice(rootPath.length + 1);
+                } else {
+                    throw new Error(`index.html: asset local fora do rootURL /${rootPath}/: ${rawUrl}`);
+                }
             }
+            const filePath = join(dist, relPath);
+            if (filePath !== dist && !filePath.startsWith(dist + sep)) {
+                throw new Error(`index.html: integrity para caminho fora do dist: ${rawUrl}`);
+            }
+            return filePath;
         }
-        const filePath = urlPath.startsWith('/') ? join(dist, relPath) : resolve(dist, urlPath);
+        const filePath = resolve(dist, urlPath);
         if (filePath !== dist && !filePath.startsWith(dist + sep)) {
             throw new Error(`index.html: integrity para caminho fora do dist: ${rawUrl}`);
         }
+        return filePath;
+    };
+
+    const next = html.replace(/<(script|link)\b[^>]*>/gi, (tag, tagName) => {
+        const attributes = parseAttributes(tag);
+        const isScript = tagName.toLowerCase() === 'script' && attributes.src !== undefined;
+        const isStylesheet = tagName.toLowerCase() === 'link' && /(?:^|\s)stylesheet(?:\s|$)/i.test(attributes.rel || '') && attributes.href !== undefined;
+        const rawUrl = isScript ? attributes.src : isStylesheet ? attributes.href : undefined;
+        if (!rawUrl || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(rawUrl)) {
+            return tag;
+        }
+        const filePath = resolveLocalAsset(rawUrl);
         if (!existsSync(filePath) || !statSync(filePath).isFile()) {
             throw new Error(`index.html: integrity aponta para arquivo ausente no dist: ${rawUrl}`);
         }
         checked += 1;
-        const declared = attributes.integrity
+        const declared = (attributes.integrity || '')
             .trim()
             .split(/\s+/)
             .map((token) => token.split('-', 1)[0].toLowerCase())
-            .filter((algorithm) => INTEGRITY_ALGORITHMS.includes(algorithm));
+            .filter((algorithm) => SRI_ALGORITHMS.includes(algorithm));
         const algorithms = declared.length ? [...new Set(declared)] : ['sha256', 'sha512'];
         const value = sriDigest(filePath, algorithms);
-        if (value === attributes.integrity.trim()) {
+        if (attributes.integrity !== undefined && value === attributes.integrity.trim()) {
             return tag;
         }
         updated += 1;
-        return tag.replace(/(\bintegrity\s*=\s*")([^"]*)(")/i, (_all, start, _previous, end) => `${start}${value}${end}`);
+        if (attributes.integrity !== undefined) {
+            return tag.replace(/(\bintegrity\s*=\s*")([^"]*)(")/i, (_all, start, _previous, end) => `${start}${value}${end}`);
+        }
+        return tag.replace(/\s*(\/?)>$/, (_all, slash) => ` integrity="${value}"${slash ? ' /' : ''}>`);
     });
+
+    // Fail-closed: todo script/stylesheet local do index precisa de integrity não vazio.
+    for (const match of next.matchAll(/<(script|link)\b[^>]*>/gi)) {
+        const tag = match[0];
+        const attributes = parseAttributes(tag);
+        const relevant = (match[1].toLowerCase() === 'script' && attributes.src !== undefined) || (/(?:^|\s)stylesheet(?:\s|$)/i.test(attributes.rel || '') && attributes.href !== undefined);
+        if (!relevant) {
+            continue;
+        }
+        const url = match[1].toLowerCase() === 'script' ? attributes.src : attributes.href;
+        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url || '')) {
+            continue;
+        }
+        if (!(attributes.integrity || '').trim()) {
+            throw new Error(`index.html: asset local sem integrity: ${tag.slice(0, 160)}`);
+        }
+    }
 
     if (next !== html) {
         writeFileSync(indexPath, next);
@@ -337,7 +388,7 @@ export function sanitizeDistHosts(dist) {
     return { filesChanged, replacements, remaining, integrity };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
     const [dist] = process.argv.slice(2);
     if (!dist) {
         console.error('Usage: node scripts/sanitize-dist-hosts.mjs <dist>');
@@ -350,8 +401,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
             for (const file of result.remaining.slice(0, 20)) console.error(`  - ${file}`);
             process.exit(1);
         }
+        if (result.integrity.checked === 0) {
+            console.error('sanitize-dist-hosts FALHOU: nenhum asset local (script/stylesheet) com integrity no index.html');
+            process.exit(1);
+        }
         console.log(
-            `sanitize-dist-hosts OK: ${result.filesChanged} arquivo(s), ${result.replacements} ocorrência(s) removida(s), ${result.integrity.updated} integrity recalculado(s) de ${result.integrity.checked}`
+            `sanitize-dist-hosts OK: ${result.filesChanged} arquivo(s), ${result.replacements} ocorrência(s) removida(s), ${result.integrity.updated} integrity atualizado(s) de ${result.integrity.checked}`
         );
     } catch (error) {
         console.error(`sanitize-dist-hosts FALHOU: ${error.message}`);

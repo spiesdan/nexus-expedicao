@@ -72,7 +72,11 @@ O build do console no CI (job `console` e job `images`, via
 `docker/console/Dockerfile`, default `ARG ROOT_URL=/`) usa
 `ROOT_URL=/app/expedicao/console/` para servir o Ember sob o prefixo
 same-origin do Nexus; o `index.html` sai com
-`<base href="/app/expedicao/console/">` e os assets sob o mesmo prefixo.
+`<meta name="nexus-root-url" content="/app/expedicao/console/" />` (sem tag
+base, que duplicaria o rootURL no HistoryLocation do Ember), os assets — boot
+`nexus-boot-*`, `socketcluster-client`, ícones do Leaflet e favicon — sob o
+mesmo prefixo, e SRI sha256+sha512 injetado/recalculado pelo
+`sanitize-dist-hosts.mjs` (fail-closed).
 
 O mapa `tag ↔ commit ↔ digest` e os SBOMs CycloneDX de cada imagem (incluindo
 `sbom-console.cyclonedx.json`) saem no resumo/artefato do run e no branch

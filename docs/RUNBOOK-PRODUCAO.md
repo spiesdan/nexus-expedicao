@@ -160,18 +160,32 @@ Sem credencial de usuário; salve a saída em `gates/evidencias-…` sem segredo
   e serve sob o prefixo same-origin.
 - **Build com prefixo (`ROOT_URL`):** `console/config/environment.js` usa
   `rootURL: getenv('ROOT_URL', '/')` (default `/` preserva staging/CI antigos);
-  `console/app/index.html` declara `<base href="{{rootURL}}" />`. O
-  `docker/console/Dockerfile` aceita `ARG ROOT_URL=/` e o CI (job `console` e
-  job `images`, build da imagem) constrói com
-  `ROOT_URL=/app/expedicao/console/`. O `dist/index.html` sai com
-  `<base href="/app/expedicao/console/">` e assets referenciados em
-  `/app/expedicao/console/assets/...` (os arquivos continuam em `dist/assets/`;
-  o proxy do Nexus/smoke remove o prefixo antes do nginx). O
-  `sanitize-dist-hosts.mjs` recalcula o SRI removendo o prefixo do rootURL e o
-  smoke de boot lê o `<base href>` e exercita o build prefixado. Prova no CI:
-  `pnpm build` + `node scripts/smoke-console-boot.mjs dist` no job `console`,
-  `root-url.test.mjs` e `structure_gate.py` (exige `ROOT_URL`, `<base>` e o
-  alias/rede do console em produção).
+  `console/app/index.html` declara `<meta name="nexus-root-url"
+  content="{{rootURL}}" />` e **não** usa tag base (o `HistoryLocation` do
+  Ember compõe `baseURL + rootURL + rota`; uma tag base igual ao rootURL
+  duplicaria o prefixo em `/app/expedicao/console/app/expedicao/console/auth`).
+  O `docker/console/Dockerfile` aceita `ARG ROOT_URL=/` e o CI (job `console`
+  e job `images`, build da imagem) constrói com
+  `ROOT_URL=/app/expedicao/console/`. O `dist/index.html` sai com assets
+  referenciados em `/app/expedicao/console/assets/...` (inclusive boot assets
+  `nexus-boot-*`, `socketcluster-client.min.js` do initializer, ícones do
+  Leaflet e fallback de favicon; `extensions.json` via patch do
+  `@fleetbase/ember-core`); os arquivos continuam em `dist/assets/` e o proxy
+  do Nexus/smoke remove o prefixo antes do nginx. No build prefixado o
+  `ember-cli-sri` não acha os arquivos; o `sanitize-dist-hosts.mjs` **injeta**
+  `integrity` sha256+sha512 em todo `<script src>`/`<link rel="stylesheet">`
+  local (inclusive `integrity=""` do template e os boot assets), recalcula os
+  hashes após a sanitização e falha fechado se faltar integrity, se o asset
+  local estiver fora do rootURL ou ausente. O smoke lê o meta, faz strip do
+  prefixo no servidor estático, exige `indexAssetsHaveIntegrity`, zero assets
+  JS/CSS com 404 e navega `/app/expedicao/console/auth`. Os asserts do CI usam
+  `if grep ...; then exit 1; fi` (nunca `! grep`, que não reprova sob `bash -e`).
+  Prova no CI: `pnpm build` + `sanitize-dist-hosts.mjs` + `verify-index-sri.mjs`
+  (todo script/stylesheet local com integrity não vazio, algoritmo/digest
+  válido e caminho sob o rootURL) + smoke no job `console`,
+  `root-url.test.mjs`, `sanitize-dist-hosts.test.mjs` e
+  `structure_gate.py` (exige `ROOT_URL`, meta, SRI fail-closed, rootURL nos
+  assets de runtime e o alias/rede do console em produção).
 - **Validação:** `docker compose --env-file .env ps` mostra `console` healthy;
   `docker exec` de um container da rede (ex.: `application` no Nexus) alcança
   `http://expedicao-console:4200/healthz` → `ok`; de fora da rede não há rota;

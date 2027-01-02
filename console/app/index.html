@@ -7,7 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
     <title>Expedição</title>
-    <base href="{{rootURL}}" />
+    <!-- PR-Z: sem tag base aqui. O HistoryLocation do Ember compõe
+         baseURL + rootURL + rota; uma tag base igual ao rootURL duplica o
+         prefixo (/app/expedicao/console/app/expedicao/console/auth). O
+         prefixo vem de rootURL (config/environment.js); o smoke lê o meta abaixo. -->
+    <meta name="nexus-root-url" content="{{rootURL}}" />
 
     {{content-for "head"}}
 

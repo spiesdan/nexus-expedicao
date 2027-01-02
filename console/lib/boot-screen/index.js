@@ -102,12 +102,16 @@ function writeAssets(distDir, config = {}) {
     const assetDir = path.join(distDir, 'assets');
     fs.mkdirSync(assetDir, { recursive: true });
 
+    // PR-Z: build com ROOT_URL (ex.: /app/expedicao/console/) publica o console
+    // sob prefixo; os assets de boot precisam nascer com o prefixo, não na raiz
+    // do host. Sem prefixo (rootURL '/') o resultado segue /assets/...
+    const rootPrefix = String(config.rootURL || '/').replace(/\/+$/, '');
     const files = buildFiles(config);
     const urls = {};
     for (const [name, content] of Object.entries(files)) {
         fs.writeFileSync(path.join(assetDir, name), content);
         const unhashed = name.replace(/-[0-9a-f]{32}(?=\.\w+$)/, '');
-        urls[unhashed] = `/assets/${name}`;
+        urls[unhashed] = `${rootPrefix}/assets/${name}`;
     }
 
     const indexPath = path.join(distDir, 'index.html');
