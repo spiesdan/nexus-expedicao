@@ -20,6 +20,7 @@ import {
     itemDaLista,
     nomeDoCliente,
     numeroDoPedido,
+    rotuloFormaPagamento,
     rotuloOrigem,
     rotuloStatus,
     rotuloVendedor,
@@ -82,7 +83,7 @@ export default class NexusPedidosDetalheComponent extends Component {
             criadoEm: formatarDataHora(p.created_at),
             atualizadoEm: formatarDataHora(p.updated_at),
             condicaoPagamento: typeof p.condicao_pagamento === 'string' && p.condicao_pagamento.trim() !== '' ? p.condicao_pagamento.trim() : '—',
-            formaPagamento: typeof p.forma_pagamento === 'string' && p.forma_pagamento.trim() !== '' ? p.forma_pagamento.trim() : '—',
+            formaPagamento: rotuloFormaPagamento(p.forma_pagamento),
             observacoes: typeof p.observacoes === 'string' ? p.observacoes.trim() : '',
             enderecoEntrega: typeof p.endereco_entrega === 'string' ? p.endereco_entrega.trim() : '',
         };

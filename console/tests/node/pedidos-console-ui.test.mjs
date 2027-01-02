@@ -93,6 +93,19 @@ test('constantes e rótulos PT-BR da tela Pedidos', () => {
     assert.equal(h.nomeDoCliente({ cliente_nome: '  ' }), 'Sem nome');
 });
 
+test('forma de pagamento: rótulos canônicos do Nexus e fallback seguro sem vazar enum cru', () => {
+    assert.equal(h.rotuloFormaPagamento('a_vista'), 'À vista');
+    assert.equal(h.rotuloFormaPagamento('agendado_30'), 'Agendado — 30 dias');
+    assert.equal(h.rotuloFormaPagamento('agendado_45'), 'Agendado — 45 dias');
+    assert.equal(h.rotuloFormaPagamento('  a_vista  '), 'À vista');
+    assert.equal(h.rotuloFormaPagamento(''), '—');
+    assert.equal(h.rotuloFormaPagamento(null), '—');
+    assert.equal(h.rotuloFormaPagamento(undefined), '—');
+    assert.equal(h.rotuloFormaPagamento('boleto_30'), '—');
+    assert.match(detalheJs, /rotuloFormaPagamento\(p\.forma_pagamento\)/);
+    assert.doesNotMatch(detalheJs, /formaPagamento:\s*typeof p\.forma_pagamento/);
+});
+
 test('validação local dos filtros', () => {
     assert.equal(h.validarFiltrosPedidos({}), null);
     assert.equal(
@@ -438,6 +451,27 @@ test('acessibilidade: foco no erro/resultado ao concluir ações e seta decorati
     assert.match(detalheJs, /this\.naoEncontrado \? '\[data-test-pedido-nao-encontrado\]' : '\[data-test-pedido-erro\]'/);
     assert.match(detalheJs, /focarContainer\('\[data-test-pedido-numero\]'\)/);
     assert.equal((detalheJs.match(/carregar\(\{ focarResultado: true \}\)/g) ?? []).length, 1);
+});
+
+test('rolagem do corpo, foco visível e linha inteira clicável com alvo de 44px no mobile', () => {
+    for (const [nome, fonte] of [
+        ['pedidos.hbs', templateLista],
+        ['pedido.hbs', templateDetalhe],
+    ]) {
+        assert.match(fonte, /<Layout::Section::Body class="nexus-pedidos-body" tabindex="0"/, `${nome} deve permitir foco/rolagem por teclado`);
+    }
+    assert.match(css, /\.nexus-pedidos-body\s*\{[^}]*overflow-y:\s*auto;[^}]*\}/s);
+    assert.match(css, /\.nexus-pedidos-body:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--fb-focus\);[^}]*\}/s);
+    // Link esticado: um único LinkTo por linha, ::after cobre a linha posicionada.
+    assert.equal((listaHbs.match(/<LinkTo @route="console\.pedido"/g) ?? []).length, 1);
+    assert.doesNotMatch(listaHbs, /<tr[^>]*(onclick|tabindex|role=)/i);
+    assert.match(css, /\.nexus-pedidos-tabela tbody tr\s*\{[^}]*position:\s*relative;[^}]*\}/s);
+    assert.match(css, /\.nexus-pedidos-link::after\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*\}/s);
+    assert.match(css, /\.nexus-pedidos-tabela tbody tr:focus-within\s*\{[^}]*outline:\s*2px solid var\(--fb-focus\);[^}]*\}/s);
+    const mobile = css.match(/@media \(max-width: 1023px\)\s*\{([\s\S]*?)\n\}/);
+    assert.ok(mobile, 'deve existir breakpoint de 1023px');
+    assert.match(mobile[1], /\.nexus-pedidos-link\s*\{[^}]*min-width:\s*44px;[^}]*\}/s);
+    assert.match(mobile[1], /\.nexus-pedidos-link\s*\{[^}]*min-height:\s*44px;[^}]*\}/s);
 });
 
 test('segurança da UI: sem HTML cru com dado de API, sem iframe, CSS com tokens --fb-*', () => {

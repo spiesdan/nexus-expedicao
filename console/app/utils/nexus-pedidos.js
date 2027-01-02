@@ -52,6 +52,13 @@ export const ROTULOS_ORIGEM = {
     b2b: 'B2B',
 };
 
+// Rótulos canônicos de forma_pagamento (lib/comercial/pedido-fiscal.ts do Nexus).
+export const ROTULOS_FORMA_PAGAMENTO = {
+    a_vista: 'À vista',
+    agendado_30: 'Agendado — 30 dias',
+    agendado_45: 'Agendado — 45 dias',
+};
+
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DIA_RE = /^\d{4}-\d{2}-\d{2}$/;
 const FUSO_PADRAO = 'America/Sao_Paulo';
@@ -212,6 +219,12 @@ export function rotuloOrigem(origem) {
     const chave = typeof origem === 'string' ? origem.trim() : '';
     if (chave === '') return '—';
     return ROTULOS_ORIGEM[chave] ?? chave;
+}
+
+export function rotuloFormaPagamento(forma) {
+    const chave = typeof forma === 'string' ? forma.trim() : '';
+    if (chave === '') return '—';
+    return Object.prototype.hasOwnProperty.call(ROTULOS_FORMA_PAGAMENTO, chave) ? ROTULOS_FORMA_PAGAMENTO[chave] : '—';
 }
 
 export function rotuloVendedor(pedido) {
