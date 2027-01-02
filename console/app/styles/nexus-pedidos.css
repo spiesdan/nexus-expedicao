@@ -302,6 +302,7 @@
 }
 
 .nexus-pedidos-input:focus-visible,
+.nexus-pedidos-campo.is-check input:focus-visible,
 .nexus-pedidos-btn:focus-visible,
 .nexus-pedidos-link:focus-visible,
 .nexus-pedidos-voltar:focus-visible,

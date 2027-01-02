@@ -474,6 +474,10 @@ test('acessibilidade: foco no erro/resultado ao concluir ações e seta decorati
     assert.match(detalheHbs, /class="nexus-pedidos-alert is-critical" role="alert" tabindex="-1" data-test-pedido-erro>/);
     assert.match(detalheHbs, /class="nexus-pedidos-vazio" role="status" tabindex="-1" data-test-pedido-nao-encontrado>/);
     assert.match(detalheHbs, /<h1 class="nexus-pedidos-title" tabindex="-1" data-test-pedido-numero>/);
+    // Cada estado do detalhe tem seu h1 (carregando, erro, 404 e ok).
+    assert.match(detalheHbs, /<h1 class="nexus-pedidos-title" data-test-pedido-carregando-titulo>Carregando pedido…<\/h1>/);
+    assert.match(detalheHbs, /<h1 class="nexus-pedidos-title" data-test-pedido-erro-titulo>Não foi possível carregar o pedido\.<\/h1>/);
+    assert.match(detalheHbs, /<h1 class="nexus-pedidos-title" data-test-pedido-nao-encontrado-titulo>Pedido não encontrado<\/h1>/);
     // Seta é decorativa: fica fora do nome acessível do link Voltar.
     assert.match(detalheHbs, /data-test-pedido-voltar><span aria-hidden="true">←<\/span> Voltar para pedidos<\/LinkTo>/);
     // Lista: erro foca o alerta; filtrar/limpar/paginar/retry concluídos focam resumo ou vazio.
@@ -533,6 +537,7 @@ test('segurança da UI: sem HTML cru com dado de API, sem iframe, CSS com tokens
     assert.match(css, /\.nexus-pedidos-tabela tbody tr\s*\{[^}]*position:\s*relative;[^}]*\}/s);
     assert.match(css, /\.nexus-pedidos-link::after\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;/s);
     assert.match(css, /\.nexus-pedidos-tabela-wrap:focus-visible/);
+    assert.match(css, /\.nexus-pedidos-campo\.is-check input:focus-visible\s*,[\s\S]*?outline:\s*2px solid var\(--fb-focus\)/);
     // Design B3: alvos >=44px em telas <=1023px (inputs, botões, check 44x44, voltar e link).
     const mobileStart = css.indexOf('@media (width <= 1023px)');
     assert.ok(mobileStart >= 0, 'media query de 1023px presente');
