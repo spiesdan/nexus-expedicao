@@ -315,6 +315,19 @@ async function main() {
                 if (pathname.includes('/expedicao-bff/flags')) {
                     return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ data: [] }) });
                 }
+                // Componentes stock do shell (Notificações/Chat) ainda consultam rotas sem BFF
+                // nesta fase e não tratam a rejeição do Ember Data. O smoke responde vazio no
+                // formato REST que o serializer espera, só para o shell não gerar pageerror
+                // alheio ao SSO; o BFF real não expõe essas rotas em P3.1.
+                if (pathname === '/api/v1/expedicao/console/notifications') {
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ notifications: [] }) });
+                }
+                if (pathname === '/api/v1/expedicao/console/chat-channels') {
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ 'chat-channels': [] }) });
+                }
+                if (pathname === '/api/v1/expedicao/console/chat-channels/unread-count') {
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ unreadCount: 0, channels: [] }) });
+                }
                 // Stock sem BFF nesta prévia responde 404 como no BFF real; 200 com corpo vazio
                 // faria o Ember Data popular array gerenciado com null (pageerror no vendor).
                 return route.fulfill({
