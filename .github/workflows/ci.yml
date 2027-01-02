@@ -318,9 +318,7 @@ jobs:
           if grep -q 'integrity=""' dist/index.html; then
             echo "ERRO: integrity vazio no index.html"; exit 1
           fi
-          if grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates/status|ember_simple_auth-session' dist; then
-            echo "ERRO: host proibido remanescente no dist"; exit 1
-          fi
+          node scripts/verify-dist-hosts.mjs dist
           test -f dist/assets/nexus-boot-screen-*.css
           if grep -RInE '<script[^>]*>[^<]|<style[^>]*>' dist/index.html; then
             echo "ERRO: script/style inline no index.html"; exit 1

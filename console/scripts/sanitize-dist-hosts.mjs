@@ -388,6 +388,37 @@ export function sanitizeDistHosts(dist) {
     return { filesChanged, replacements, remaining, integrity };
 }
 
+/**
+ * Varredura somente-leitura do dist: devolve os trechos com hosts proibidos
+ * remanescentes usando as MESMAS isenções estritas do sanitize (bloco legal
+ * oficial com os 4 links permitidos e crédito de atribuição). Usada pelo job
+ * `console` no lugar do grep ingênuo, que acusava os links legais oficiais
+ * (`https://www.fleetbase.io/licensing[/commercial]`) preservados no bundle.
+ *
+ * @returns {string[]} trechos (arquivo :: ...contexto...) com host proibido
+ */
+export function findForbiddenHosts(dist) {
+    dist = resolve(dist);
+    if (!existsSync(join(dist, 'index.html'))) {
+        throw new Error(`${dist} is not a console build: it has no index.html`);
+    }
+
+    const remaining = [];
+    for (const file of walk(dist)) {
+        const original = readFileSync(file, 'utf8');
+        const protectedModules = protectLegalModules(original);
+        const restored = protectedModules.restore(maskLegalText(protectedModules.text));
+        const scanText = protectedModules.maskForScan(restored);
+        const match = scanText.match(FORBIDDEN);
+        if (match) {
+            const idx = match.index;
+            const excerpt = scanText.slice(Math.max(0, idx - 60), idx + 120).replace(/\s+/g, ' ');
+            remaining.push(`${relative(dist, file)} :: ...${excerpt}...`);
+        }
+    }
+    return remaining;
+}
+
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {
     const [dist] = process.argv.slice(2);
     if (!dist) {

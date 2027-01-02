@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { recomputeIntegrity, sanitizeDistHosts } from '../../scripts/sanitize-dist-hosts.mjs';
+import { findForbiddenHosts, recomputeIntegrity, sanitizeDistHosts } from '../../scripts/sanitize-dist-hosts.mjs';
 import { verifyIndexIntegrity } from '../../scripts/verify-index-sri.mjs';
 
 const ATTRIBUTION =
@@ -262,6 +262,11 @@ test('sanitize protege bloco legal oficial e atribuição sem vazar isenção de
         // Só os 2 links oficiais com host fleetbase.io permanecem; os 2 links oficiais github não usam esse host.
         assert.equal((after.match(/fleetbase\.io/g) || []).length, 2, 'isenção de host estrita aos links oficiais dentro do bloco legal');
         assert.ok(!after.includes('https://fleetbase.io/images/filled-icon.png'));
+        assert.deepEqual(findForbiddenHosts(dist), [], 'verify-dist-hosts isenta só os links oficiais dentro do bloco legal');
+        writeFileSync(join(dist, 'assets/leak.js'), 'fetch("https://api.fleetbase.io/v1");');
+        const leaked = findForbiddenHosts(dist);
+        assert.equal(leaked.length, 1, 'host proibido fora do bloco legal reprova');
+        assert.match(leaked[0], /^assets\/leak\.js ::/);
     } finally {
         rmSync(dist, { recursive: true, force: true });
     }

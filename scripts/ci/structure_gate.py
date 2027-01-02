@@ -351,6 +351,7 @@ def check(root: Path) -> list[str]:
         "integrity",
         "sanitize-dist-hosts.mjs dist",
         "verify-index-sri.mjs dist",
+        "verify-dist-hosts.mjs dist",
     ):
         if token not in ci_txt:
             errors.append(f"ci.yml: build do console sem o token esperado ({token})")
@@ -372,6 +373,11 @@ def check(root: Path) -> list[str]:
         for token in ("verifyIndexIntegrity", "sem integrity", "não confere", "fora do rootURL"):
             if token not in verify_sri_txt:
                 errors.append(f"console/scripts/verify-index-sri.mjs: falta {token} (SRI não vazio e válido em todo asset local)")
+    verify_hosts_path = root / "console/scripts/verify-dist-hosts.mjs"
+    if not verify_hosts_path.is_file():
+        errors.append("console/scripts/verify-dist-hosts.mjs: ausente (verificação de hosts proibidos no job console)")
+    elif "findForbiddenHosts" not in verify_hosts_path.read_text(encoding="utf-8"):
+        errors.append("console/scripts/verify-dist-hosts.mjs: não usa findForbiddenHosts do sanitize")
     for rel in (
         "console/lib/boot-screen/index.js",
         "console/app/initializers/load-socketcluster-client.js",
@@ -477,7 +483,7 @@ def self_test() -> int:
     copy_paths = (
         REQUIRED_PATHS
         + REQUIRED_DOCS
-        + ["README.md", ".gitignore", ".dockerignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js", "console/pnpm-workspace.yaml", "console/lib/boot-screen/index.js", "console/app/initializers/load-socketcluster-client.js", "console/app/instance-initializers/load-leaflet.js", "console/app/utils/marca.js", "console/scripts/verify-index-sri.mjs"]
+        + ["README.md", ".gitignore", ".dockerignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js", "console/pnpm-workspace.yaml", "console/lib/boot-screen/index.js", "console/app/initializers/load-socketcluster-client.js", "console/app/instance-initializers/load-leaflet.js", "console/app/utils/marca.js", "console/scripts/verify-index-sri.mjs", "console/scripts/verify-dist-hosts.mjs"]
         + [str(p.relative_to(root)) for p in sorted((root / "console/patches").glob("*.patch"))]
     )
     with tempfile.TemporaryDirectory() as tmp:
