@@ -79,6 +79,12 @@ jobs:
           python3 scripts/ci/structure_gate.py
           python3 scripts/ci/structure_gate.py --self-test
 
+      - name: Ingress de producao (302 fixo do console, fonte/legal preservados, resto 404)
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/caddy_ingress_test.py
+          python3 scripts/ci/caddy_ingress_test.py --self-test
+
       - name: THIRD_PARTY_NOTICES.md em dia com os lockfiles
         run: python3 scripts/notices.py --check
 
@@ -277,7 +283,7 @@ jobs:
 
       - name: Self-test dos fixes de boot/SRI/atribuição (node:test)
         working-directory: console
-        run: node --test tests/node/sanitize-dist-hosts.test.mjs tests/node/initializers-contract.test.mjs tests/node/engine-ptbr-gate.test.mjs tests/node/p41-ui.test.mjs tests/node/p42-09-ui.test.mjs tests/node/p42-08-ui.test.mjs tests/node/p42-04-ui.test.mjs
+        run: node --test tests/node/sanitize-dist-hosts.test.mjs tests/node/initializers-contract.test.mjs tests/node/engine-ptbr-gate.test.mjs tests/node/root-url.test.mjs tests/node/p41-ui.test.mjs tests/node/p42-09-ui.test.mjs tests/node/p42-08-ui.test.mjs tests/node/p42-04-ui.test.mjs
 
       - name: Build de produção do console (sem runtime config hospedado)
         working-directory: console
@@ -285,6 +291,9 @@ jobs:
           DISABLE_RUNTIME_CONFIG: 'true'
           API_HOST: ''
           API_NAMESPACE: api/v1/expedicao/console
+          # Prefixo same-origin servido pelo BFF do Nexus (/app/expedicao/console/);
+          # o smoke lê o <base href> do dist e exercita o build prefixado.
+          ROOT_URL: /app/expedicao/console/
           DISABLE_FLEETBASE_ATTRIBUTION: 'true'
           APP_VERSION: 0.0.0-dev
           APP_COMMIT: ${{ github.sha }}
@@ -294,6 +303,9 @@ jobs:
           node scripts/sanitize-dist-hosts.mjs dist
           node scripts/precompress-assets.mjs dist
           test -f dist/index.html
+          grep -q '<base href="/app/expedicao/console/"' dist/index.html
+          grep -q 'href="/app/expedicao/console/assets/vendor.css"' dist/index.html
+          grep -q 'src="/app/expedicao/console/assets/vendor.js"' dist/index.html
           ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates/status|ember_simple_auth-session' dist
           test -f dist/assets/nexus-boot-screen-*.css
           ! grep -RInE '<script[^>]*>[^<]|<style[^>]*>' dist/index.html
@@ -475,6 +487,7 @@ jobs:
             APP_SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
             API_HOST=
             API_NAMESPACE=api/v1/expedicao/console
+            ROOT_URL=/app/expedicao/console/
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}

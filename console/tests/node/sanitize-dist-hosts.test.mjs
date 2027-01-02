@@ -70,6 +70,36 @@ test('sanitize remove hosts hospedados, protege a atribuição legal e recalcula
     }
 });
 
+test('build com ROOT_URL em prefixo recalcula o SRI dos assets sob /app/expedicao/console/', () => {
+    const dist = mkdtempSync(join(tmpdir(), 'nexus-sanitize-prefixo-'));
+    try {
+        mkdirSync(join(dist, 'assets'), { recursive: true });
+        const vendor = 'const marca = "Expedição";';
+        writeFileSync(join(dist, 'assets/vendor-prefixo.js'), vendor);
+        const prefix = '/app/expedicao/console/';
+        writeFileSync(
+            join(dist, 'index.html'),
+            [
+                '<!DOCTYPE html><html><head>',
+                `<base href="${prefix}" />`,
+                `<link rel="stylesheet" href="${prefix}assets/vendor-prefixo.css" integrity="sha256-abc">`,
+                `<script src="${prefix}assets/vendor-prefixo.js" integrity="sha256-abc"></script>`,
+                '</head><body></body></html>',
+            ].join('\n')
+        );
+        writeFileSync(join(dist, 'assets/vendor-prefixo.css'), '.a{}');
+
+        const result = recomputeIntegrity(dist);
+        assert.equal(result.checked, 2);
+        assert.equal(result.updated, 2);
+        const index = readFileSync(join(dist, 'index.html'), 'utf8');
+        assert.ok(index.includes(`src="${prefix}assets/vendor-prefixo.js" integrity="${sri('sha256', vendor)}"`));
+        assert.ok(index.includes(`href="${prefix}assets/vendor-prefixo.css" integrity="${sri('sha256', '.a{}')}"`));
+    } finally {
+        rmSync(dist, { recursive: true, force: true });
+    }
+});
+
 test('integrity vazio fica intocado e asset ausente reprova', () => {
     const dist = mkdtempSync(join(tmpdir(), 'nexus-sanitize-'));
     try {

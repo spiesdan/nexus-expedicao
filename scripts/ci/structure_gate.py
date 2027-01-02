@@ -61,7 +61,12 @@ REQUIRED_PATHS = [
     "console/fleetbase.config.json",
     "console/public/favicon/site.webmanifest",
     "scripts/ci/sbom-console.py",
+    "console/scripts/smoke-console-boot.mjs",
     "compose/staging/docker-compose.yml",
+    "compose/production/docker-compose.yml",
+    "compose/production/Caddyfile",
+    "docs/RUNBOOK-PRODUCAO.md",
+    "scripts/ci/caddy_ingress_test.py",
     "compose/staging/.env.staging.example",
     "api/config/expedicao.php",
     "api/config/cors.php",
@@ -323,6 +328,64 @@ def check(root: Path) -> list[str]:
     if "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in compose or "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in env_example:
         errors.append("compose/env de staging sem a imagem interna do console (NEXUS_EXPEDICAO_CONSOLE_IMAGE)")
 
+    # PR-Z: console Ember servível sob prefixo (/app/expedicao/console/) e
+    # alcançável SÓ pelo BFF do Nexus. Build com ROOT_URL, <base href> no
+    # index, Dockerfile/CI aceitando o build arg e, em produção, console na
+    # rede interna + expedicao-bff (alias expedicao-console, :4200) — nunca em
+    # edge/expedicao-public-edge nem com porta pública; ingress continua 404 em /.
+    if "rootURL: getenv('ROOT_URL', '/')" not in console_env:
+        errors.append("console/config/environment.js: rootURL deve ser getenv('ROOT_URL', '/')")
+    if '<base href="{{rootURL}}"' not in console_index:
+        errors.append('console/app/index.html: <base href="{{rootURL}}"> ausente (build com prefixo quebra)')
+    if "ARG ROOT_URL=/" not in console_dockerfile or "ROOT_URL=" not in console_dockerfile:
+        errors.append("docker/console/Dockerfile: não aceita o build arg ROOT_URL (ARG/ENV ROOT_URL)")
+    ci_txt = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    for token in ("ROOT_URL: /app/expedicao/console/", "ROOT_URL=/app/expedicao/console/"):
+        if token not in ci_txt:
+            errors.append(f"ci.yml: build do console sem o prefixo de produção ({token})")
+    smoke_path = root / "console/scripts/smoke-console-boot.mjs"
+    if smoke_path.is_file():
+        smoke_txt = smoke_path.read_text(encoding="utf-8")
+        if not re.search(r"<base\\s\+href", smoke_txt):
+            errors.append("console/scripts/smoke-console-boot.mjs: smoke não lê o <base href> do dist (build com prefixo)")
+    if "baseMatch" not in console_sanitize:
+        errors.append("console/scripts/sanitize-dist-hosts.mjs: SRI não remove o prefixo do rootURL ao resolver assets")
+    if "baseMatch" not in (root / "console/scripts/smoke-console-boot.mjs").read_text(encoding="utf-8"):
+        errors.append("console/scripts/smoke-console-boot.mjs: smoke não considera o prefixo do rootURL")
+
+    def _sem_comentarios(texto: str) -> str:
+        return "\n".join(ln for ln in texto.splitlines() if not ln.lstrip().startswith("#"))
+
+    prod_compose = (root / "compose/production/docker-compose.yml").read_text(encoding="utf-8")
+    m_console = re.search(
+        r"^  console:\n(.*?)(?=^  [A-Za-z0-9_.-]+:\n|\Z)",
+        prod_compose,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    console_srv = _sem_comentarios(m_console.group(1)) if m_console else ""
+    if not console_srv:
+        errors.append("compose/production/docker-compose.yml: serviço console ausente")
+    else:
+        if not re.search(r"^\s+expedicao-bff:\s*$", console_srv, re.MULTILINE):
+            errors.append("compose/production: console sem a rede expedicao-bff")
+        if not re.search(r"^\s+aliases:\s*\n\s+-\s+expedicao-console\s*$", console_srv, re.MULTILINE):
+            errors.append("compose/production: console sem o alias fixo expedicao-console")
+        if not re.search(r"^\s+internal:", console_srv, re.MULTILINE):
+            errors.append("compose/production: console sem a rede internal")
+        if re.search(r"^\s+(edge|expedicao-public-edge):", console_srv, re.MULTILINE):
+            errors.append("compose/production: console NÃO pode entrar em edge/expedicao-public-edge")
+        if re.search(r"^\s+ports:", console_srv, re.MULTILINE):
+            errors.append("compose/production: console NÃO pode publicar porta no host")
+    if not re.search(r"^  expedicao-bff:\n(?:.*\n)*?\s+internal:\s+true", prod_compose, re.MULTILINE):
+        errors.append("compose/production: rede expedicao-bff precisa continuar internal: true")
+    m_ingress = re.search(
+        r"^  ingress:\n(.*?)(?=^  [A-Za-z0-9_.-]+:\n|\Z)",
+        prod_compose,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    if m_ingress and "console" in _sem_comentarios(m_ingress.group(1)):
+        errors.append("compose/production: ingress não pode rotear/expor o console")
+
     # P3.2/O1: o console Nexus não registra rotas legadas de admin, auth/2FA,
     # onboarding/convite/oauth nem organizações (router.js e router.map.js).
     rotas_proibidas = (
@@ -365,7 +428,7 @@ def check(root: Path) -> list[str]:
             errors.append(f"{rel}: JSON/manifest inválido ({exc.msg} linha {exc.lineno})")
 
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "sanitize-dist-hosts.mjs", "sbom-console.py", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
+    for needle in ("license_gate.py", "structure_gate.py", "caddy_ingress_test.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "sanitize-dist-hosts.mjs", "sbom-console.py", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
         if needle not in workflow:
             errors.append(f"ci.yml não contém o gate/etapa esperada: {needle}")
     use_re = re.compile(r"^\s*uses:\s*([^\s@]+)@([0-9a-f]{40})\b", re.MULTILINE)
@@ -515,7 +578,67 @@ def self_test() -> int:
 
         must_fail("console-sem-patches-antes-do-install", dockerfile_sem_patches)
 
-    print("structure_gate self-test OK: cópia íntegra passa; 15 mutações proibidas reprovam.")
+        def console_rooturl_fixo(r: Path) -> None:
+            p = r / "console/config/environment.js"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("rootURL: getenv('ROOT_URL', '/')", "rootURL: '/'")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei rootURL para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("console-rooturl-fixo", console_rooturl_fixo)
+
+        def console_sem_alias(r: Path) -> None:
+            p = r / "compose/production/docker-compose.yml"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("- expedicao-console", "- console-sem-alias")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei o alias expedicao-console para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("console-compose-sem-alias", console_sem_alias)
+
+        def console_em_rede_publica(r: Path) -> None:
+            p = r / "compose/production/docker-compose.yml"
+            text = p.read_text(encoding="utf-8")
+            marker = "          - expedicao-console\n"
+            if marker not in text:
+                raise AssertionError("autoteste: não achei o bloco de networks do console para mutar")
+            p.write_text(text.replace(marker, marker + "      expedicao-public-edge: {}\n", 1), encoding="utf-8")
+
+        must_fail("console-compose-rede-publica", console_em_rede_publica)
+
+        def console_porta_publica(r: Path) -> None:
+            p = r / "compose/production/docker-compose.yml"
+            text = p.read_text(encoding="utf-8")
+            marker = "          - expedicao-console\n"
+            if marker not in text:
+                raise AssertionError("autoteste: não achei o bloco de networks do console para mutar")
+            p.write_text(text.replace(marker, marker + "    ports:\n      - \"4200:4200\"\n", 1), encoding="utf-8")
+
+        must_fail("console-compose-porta-publica", console_porta_publica)
+
+        def ci_sem_prefixo(r: Path) -> None:
+            p = r / ".github/workflows/ci.yml"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("ROOT_URL: /app/expedicao/console/", "ROOT_URL: /").replace("ROOT_URL=/app/expedicao/console/", "ROOT_URL=/")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei ROOT_URL no ci.yml para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("ci-console-sem-prefixo", ci_sem_prefixo)
+
+        def dockerfile_sem_root_url(r: Path) -> None:
+            p = r / "docker/console/Dockerfile"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("ARG ROOT_URL=/\n", "")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei ARG ROOT_URL para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("dockerfile-sem-root-url", dockerfile_sem_root_url)
+
+    print("structure_gate self-test OK: cópia íntegra passa; 21 mutações proibidas reprovam.")
     return 0
 
 

@@ -1,6 +1,10 @@
 # Modificado/adicionado pela Expedição Nexus em 2026-12-26.
-# Ingress de PRODUCAO: apenas oferta de fonte/legal (Z3) e health check interno.
-# API base (v1/int/v1), console, webhooks e demais rotas são NEGADOS no ingress.
+# Atualizado em 2026-01-02 (PR-Z, decisão do dono §1-A): entrada canônica do
+# console é https://crm.billhigiene.tech/app/expedicao/console (Nexus).
+# Ingress de PRODUCAO: oferta de fonte/legal (Z3) + redirect fixo de /,
+# /console* e /app* para o entry do Nexus. O console NÃO é servido aqui (só
+# na rede interna expedicao-bff); API base (v1/int/v1), webhooks, health e
+# demais rotas continuam NEGADOS (404) no ingress.
 {
 	admin off
 }
@@ -19,6 +23,15 @@
 	@source path /source /source/ /source.json /source/license /source/notice /source/third-party /licenses /licenses/ /legal/privacy /legal/terms
 	handle @source {
 		reverse_proxy application:8000
+	}
+
+	# 302 fixo para o entry do console no Nexus. Alvo LITERAL (sem {uri},
+	# path ou query do request) — sem open redirect e sem refletir nada.
+	# Sessão/cookie ficam host-only em crm.billhigiene.tech; nada de login no
+	# host da zona.
+	@entrada path / /console /console/* /app /app/*
+	handle @entrada {
+		redir https://crm.billhigiene.tech/app/expedicao/console 302
 	}
 
 	handle {

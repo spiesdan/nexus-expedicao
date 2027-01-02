@@ -235,6 +235,12 @@ export function recomputeIntegrity(dist) {
     dist = resolve(dist);
     const indexPath = join(dist, 'index.html');
     const html = readFileSync(indexPath, 'utf8');
+    // Build com ROOT_URL (ex.: /app/expedicao/console/): o index.html referencia
+    // os assets já com o prefixo (<base href="/app/.../"> e href/src="/app/.../assets/...")
+    // mas no dist eles continuam em dist/assets/. O prefixo sai antes de resolver
+    // o arquivo local; sem prefixo (default '/') nada muda.
+    const baseMatch = html.match(/<base\s+href="([^"]*)"/i);
+    const rootPath = baseMatch && baseMatch[1] ? baseMatch[1].replace(/^\/+|\/+$/g, '') : '';
     let checked = 0;
     let updated = 0;
 
@@ -254,7 +260,15 @@ export function recomputeIntegrity(dist) {
         } catch {
             urlPath = cleanUrl;
         }
-        const filePath = urlPath.startsWith('/') ? join(dist, urlPath.slice(1)) : resolve(dist, urlPath);
+        let relPath = urlPath.startsWith('/') ? urlPath.slice(1) : urlPath;
+        if (rootPath && urlPath.startsWith('/')) {
+            if (relPath === rootPath) {
+                relPath = '';
+            } else if (relPath.startsWith(`${rootPath}/`)) {
+                relPath = relPath.slice(rootPath.length + 1);
+            }
+        }
+        const filePath = urlPath.startsWith('/') ? join(dist, relPath) : resolve(dist, urlPath);
         if (filePath !== dist && !filePath.startsWith(dist + sep)) {
             throw new Error(`index.html: integrity para caminho fora do dist: ${rawUrl}`);
         }

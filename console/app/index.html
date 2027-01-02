@@ -7,11 +7,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
     <title>Expedição</title>
+    <base href="{{rootURL}}" />
 
     {{content-for "head"}}
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/favicon/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="{{rootURL}}favicon.svg" />
+    <link rel="manifest" href="{{rootURL}}favicon/site.webmanifest" />
     {{content-for "boot-head"}}
     <link integrity="" rel="stylesheet" href="{{rootURL}}assets/vendor.css">
     <link integrity="" rel="stylesheet" href="{{rootURL}}assets/@fleetbase/console.css">

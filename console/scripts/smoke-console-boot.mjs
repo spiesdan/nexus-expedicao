@@ -11,7 +11,7 @@
 // Uso:
 //   PW_MODULE_DIR=/tmp/pw/node_modules node scripts/smoke-console-boot.mjs dist
 
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { extname, join, normalize, resolve, sep } from 'node:path';
@@ -65,7 +65,12 @@ function findChrome() {
     return candidates.find((candidate) => existsSync(candidate)) || undefined;
 }
 
-function startStaticServer(dist) {
+function startStaticServer(dist, rootUrl = '/') {
+    // O build com ROOT_URL=/app/expedicao/console/ declara <base href> nesse
+    // prefixo: o browser pede /app/expedicao/console/assets/..., e o BFF do
+    // Nexus (em produção) faz o strip antes de chegar ao nginx. Aqui o server
+    // do smoke faz o mesmo strip para exercitar o build prefixado de verdade.
+    const prefix = rootUrl === '/' ? '' : rootUrl.replace(/\/+$/, '');
     const server = createServer((request, response) => {
         try {
             const url = new URL(request.url, 'http://127.0.0.1');
@@ -79,6 +84,17 @@ function startStaticServer(dist) {
                 pathname = decodeURIComponent(url.pathname);
             } catch {
                 pathname = url.pathname;
+            }
+            if (prefix) {
+                if (pathname === prefix) {
+                    pathname = '/';
+                } else if (pathname.startsWith(`${prefix}/`)) {
+                    pathname = pathname.slice(prefix.length);
+                } else {
+                    response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+                    response.end('not found');
+                    return;
+                }
             }
             let file = join(dist, normalize(pathname));
             const insideDist = file === dist || file.startsWith(dist + sep);
@@ -122,9 +138,17 @@ async function main() {
     if (!existsSync(join(dist, 'index.html'))) {
         throw new Error(`${dist} não tem index.html`);
     }
+    // Prefixo do build (rootURL) lido do <base href> do index.html gerado.
+    const indexHtml = readFileSync(join(dist, 'index.html'), 'utf8');
+    const baseMatch = indexHtml.match(/<base\s+href="([^"]*)"/i);
+    const rootUrl = baseMatch && baseMatch[1] ? baseMatch[1] : '/';
+    if (!/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(rootUrl) || rootUrl.includes('..')) {
+        throw new Error(`rootURL inválido no index.html: ${rootUrl}`);
+    }
+    const prefix = rootUrl === '/' ? '' : rootUrl.replace(/\/+$/, '');
 
     const { chromium } = loadPlaywrightCore();
-    const server = await startStaticServer(dist);
+    const server = await startStaticServer(dist, rootUrl);
     const port = server.address().port;
     const base = `http://127.0.0.1:${port}`;
     const executablePath = findChrome();
@@ -188,7 +212,7 @@ async function main() {
             return route.continue();
         });
 
-        await page.goto(`${base}/auth`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+        await page.goto(`${base}${prefix}/auth`, { waitUntil: 'domcontentloaded', timeout: 90000 });
         let loginVisible = true;
         try {
             await page.waitForSelector('[data-test-login-email]', { state: 'visible', timeout: 90000 });
@@ -230,8 +254,9 @@ async function main() {
 
         const summary = {
             dist,
+            rootUrl,
             chrome: executablePath || '(playwright registry)',
-            url: `${base}${state.url || '/auth'}`,
+            url: `${base}${state.url || `${prefix}/auth`}`,
             checks,
             state,
             sriFailures,

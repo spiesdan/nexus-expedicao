@@ -49,9 +49,16 @@ com o kit Nexus:
 
 O `database` sobe com `mysqld --skip-log-bin --log-bin-trust-function-creators=1`
 (triggers da P4.2-04 no `migrate`/restore sem binlog; o backup é dump lógico).
-O `ingress` publica só `127.0.0.1:${INGRESS_PORT:-18088}` e responde apenas
-`/source*`, `/licenses*`, `/legal/privacy|terms`; `/v1/*`, `/int/v1/*`,
-`/health`, `/` respondem **404** no ingress. `zona-tls` serve
+O `console` fica só nas redes `internal` e `expedicao-bff` (alias fixo
+`expedicao-console`, porta 4200, sem porta publicada no host; nunca em `edge`
+nem em `expedicao-public-edge`). O `ingress` publica só
+`127.0.0.1:${INGRESS_PORT:-18088}`: serve a oferta AGPL em `/source*`,
+`/licenses*`, `/legal/privacy|terms` (`reverse_proxy application:8000`) e
+responde **302 fixo** para `https://crm.billhigiene.tech/app/expedicao/console`
+em `/`, `/console`, `/console/*`, `/app`, `/app/*` (alvo literal, sem
+`{uri}`/query — sem open redirect); `/v1/*`, `/int/v1/*`, `/api`, `/health`,
+`/socket` e o resto respondem **404**. Nada de login/console/sessão no host da
+zona (cookie fica host-only em `crm.billhigiene.tech`). `zona-tls` serve
 `https://zona.expedicao.invalid:443` com `tls internal` na rede
 `expedicao-bff` (IP fixo `198.41.0.10`); `ca-export` copia a CA raiz para o
 volume `expedicao_ca`.
@@ -91,9 +98,13 @@ Sem credencial de usuário; salve a saída em `gates/evidencias-…` sem segredo
    - `/source`, `/licenses`, `/source/license`, `/source/notice`,
      `/source/third-party` **200**;
    - `/legal/privacy` e `/legal/terms` **302** para a origem do BFF;
-   - `/v1/version`, `/int/v1/health`, `/api`, `/` **404**.
-3. Local no host: `curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:18088/source.json`
-   → **200**; `.../legal/privacy` → `302` para a URL do BFF;
+   - `/`, `/console`, `/console/*`, `/app`, `/app/*` → **302** com
+     `Location: https://crm.billhigiene.tech/app/expedicao/console` (fixo,
+     mesmo com path/query no request);
+   - `/v1/version`, `/int/v1/health`, `/api`, `/health`, `/socket` **404**.
+3. Local no host: `curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:18088/source.json`
+   → **200**; `.../legal/privacy` → `302` para a URL do BFF; `.../` e
+   `.../console` → `302 https://crm.billhigiene.tech/app/expedicao/console`;
    `docker compose --env-file .env exec -T application curl -fsS http://127.0.0.1:8000/health`
    → **200**; `php artisan migrate:status` sem pendências.
 4. Banco: `SELECT @@GLOBAL.log_bin, @@GLOBAL.log_bin_trust_function_creators`
@@ -130,6 +141,55 @@ Sem credencial de usuário; salve a saída em `gates/evidencias-…` sem segredo
   e o Caddy; os overlays versionados no kit (PR do kit) devem ser reaplicados
   automaticamente. Enquanto o kit não estiver mergeado, reaplique-os após cada
   update e valide o site público e `/health` da zona.
+
+### Console Ember same-origin via Nexus
+
+- **Entrada canônica:** `https://crm.billhigiene.tech/app/expedicao/console`
+  (Nexus). O console não tem porta pública nem é servido em
+  `expedicao.billhigiene.tech`: o ingress da zona só faz o 302 fixo de `/`,
+  `/console*` e `/app*` para esse endereço (§2), preservando `/source*`,
+  `/licenses*` e `/legal/*`. Sessão/cookie (`nexus_session`) ficam host-only no
+  `crm.billhigiene.tech`; nada de cookie `.billhigiene.tech` nem login na zona.
+- **Rede/porta:** no `compose/production/docker-compose.yml`, o serviço
+  `console` está em `internal` + `expedicao-bff` (interna 198.41.0.0/24, sem
+  rota à internet) com o alias fixo `expedicao-console`, escutando `:4200`
+  (nginx interno; healthcheck `/healthz`). Não entra em `edge` nem em
+  `expedicao-public-edge` e não publica porta no host. O BFF do Nexus
+  (`app`/`worker`/`scheduler`, na rede `nexus-expedicao_expedicao-bff`) alcança
+  `http://expedicao-console:4200`; a página do Nexus (PR-N) faz proxy interno
+  e serve sob o prefixo same-origin.
+- **Build com prefixo (`ROOT_URL`):** `console/config/environment.js` usa
+  `rootURL: getenv('ROOT_URL', '/')` (default `/` preserva staging/CI antigos);
+  `console/app/index.html` declara `<base href="{{rootURL}}" />`. O
+  `docker/console/Dockerfile` aceita `ARG ROOT_URL=/` e o CI (job `console` e
+  job `images`, build da imagem) constrói com
+  `ROOT_URL=/app/expedicao/console/`. O `dist/index.html` sai com
+  `<base href="/app/expedicao/console/">` e assets referenciados em
+  `/app/expedicao/console/assets/...` (os arquivos continuam em `dist/assets/`;
+  o proxy do Nexus/smoke remove o prefixo antes do nginx). O
+  `sanitize-dist-hosts.mjs` recalcula o SRI removendo o prefixo do rootURL e o
+  smoke de boot lê o `<base href>` e exercita o build prefixado. Prova no CI:
+  `pnpm build` + `node scripts/smoke-console-boot.mjs dist` no job `console`,
+  `root-url.test.mjs` e `structure_gate.py` (exige `ROOT_URL`, `<base>` e o
+  alias/rede do console em produção).
+- **Validação:** `docker compose --env-file .env ps` mostra `console` healthy;
+  `docker exec` de um container da rede (ex.: `application` no Nexus) alcança
+  `http://expedicao-console:4200/healthz` → `ok`; de fora da rede não há rota;
+  `curl -sS -o /dev/null -w '%{http_code} %{redirect_url}'` em
+  `https://expedicao.billhigiene.tech/` → `302 https://crm.billhigiene.tech/app/expedicao/console`;
+  `/health` e `/v1/version` → `404`; `https://expedicao.billhigiene.tech/source.json`
+  → `200`.
+- **Rollback:** (1) porta/console no Nexus: desligar a flag/allowlist do PR-N
+  (volta 404 uniforme) — o console da zona continua isolado; (2) exposição do
+  redirect/ingress: remover o bloco `@entrada`/`handle @entrada` de
+  `compose/production/Caddyfile` e recriar o `ingress` (volta 404 para `/` e
+  `/console*`/`/app*`, mantendo fonte/legal); (3) imagem do console: voltar o
+  digest em `NEXUS_EXPEDICAO_CONSOLE_IMAGE` no `.env` e `up -d console` (se
+  precisar de build sem prefixo, o default `ROOT_URL=/` continua funcionando);
+  (4) rede: o console pode voltar a só `internal` no compose (sem alias) e
+  `up -d console` — o restante da zona não depende dele. Rollback nunca apaga
+  dados (`console` não tem volume); registrar incidente/hashes e avisar
+  TL/CTO.
 
 ## 6. Backup, retenção e restore
 
