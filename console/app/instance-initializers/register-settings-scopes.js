@@ -1,34 +1,29 @@
+/* Modificado/adicionado pela Expedição Nexus em 2027-01-02 (rail de Configurações só com páginas Nexus; módulos por flag). */
 import { registerSettingsScope } from '@fleetbase/ember-ui/utils/settings-page';
 
 /**
- * The organization's settings and the user's account are settings pages that
- * belong to no dock module: on the canvas they open as settings pages (B1),
- * each in its own window, and the dock's settings rail lists their pages,
- * extension pages (`console:settings`, `console:account`) included.
- *
- * System admin is not exposed by the Nexus console (P3.2): its scope, pages
- * and routes were removed — the BFF is the authority.
+ * O rail de Configurações do console novo só lista páginas Nexus com BFF
+ * same-origin (Design C-07):
+ * - "Expedição" é sempre acessível (viewer lê; manager altera);
+ * - "Operação ao vivo" só com `p4_2_08_rastreio` ativa;
+ * - "Análises" só com `p4_2_09_relatorios_settings` ativa;
+ * - as páginas stock do escopo `console.settings` (Organização, Autenticação,
+ *   Notificações), `console.account` e extensões ficam fora do rail e da busca
+ *   (e a guarda de rotas as desvia para "Use o console atual").
  */
 
-/** A registered menu item as a rail page on its `virtual` route; panel items carry the panel's title as their group. */
-function virtualPage(route, item, group = null) {
-    return { id: `${route}:${item.slug}:${item.view ?? ''}`, title: item.title, icon: item.icon, route, slug: item.slug, view: item.view, group };
-}
-
-/** Extensions' pages in `index` order, as registered where two share one; a page without an index comes after those with one. */
+/**
+ * Orders items by `index`, keeping registration order for ties and putting
+ * items without a numeric index last. Mantido exportado porque o teste unit
+ * do initializer (QUnit) o importa; o rail Nexus não usa mais páginas de
+ * extensão.
+ */
 export function byIndex(items) {
     const rank = (item) => (Number.isFinite(Number(item?.index)) && item?.index !== null ? Number(item.index) : Infinity);
     return items
         .map((item, position) => ({ item, position }))
         .sort((a, b) => rank(a.item) - rank(b.item) || a.position - b.position)
         .map(({ item }) => item);
-}
-
-function registryPages(appInstance, registry, route) {
-    const menuService = appInstance.lookup('service:universe/menu-service');
-    const items = byIndex((menuService.getMenuItems(registry) || []).filter((item) => !item._isPanelItem)).map((item) => virtualPage(route, item));
-    const panels = (menuService.getMenuPanels(registry) || []).flatMap((panel) => (panel.items || []).map((item) => virtualPage(route, item, panel.title)));
-    return [...items, ...panels];
 }
 
 export function initialize(appInstance) {
@@ -44,9 +39,6 @@ export function initialize(appInstance) {
         },
         pages: () => {
             const pages = [
-                { id: 'organization', title: intl.t('common.organization'), route: 'console.settings.index', icon: 'building' },
-                { id: 'auth', title: intl.t('common.authentication'), route: 'console.settings.auth', icon: 'key' },
-                { id: 'notifications', title: intl.t('common.notifications'), route: 'console.settings.notifications', icon: 'bell' },
                 { id: 'expedicao', title: 'Expedição', route: 'console.settings.expedicao', icon: 'gear' },
             ];
             const flagsService = appInstance.lookup('service:nexus-p4209-flags');
@@ -59,7 +51,7 @@ export function initialize(appInstance) {
                     pages.push({ id: 'analises', title: 'Análises', route: 'console.settings.analises', icon: 'chart-column' });
                 }
             }
-            return [...pages, ...registryPages(appInstance, 'console:settings', 'console.settings.virtual')];
+            return pages;
         },
     });
 
@@ -67,11 +59,7 @@ export function initialize(appInstance) {
         get title() {
             return intl.t('common.account');
         },
-        pages: () => [
-            { id: 'profile', title: intl.t('common.profile'), route: 'console.account.index', icon: 'user' },
-            { id: 'auth', title: intl.t('console.account-auth.page-title'), route: 'console.account.auth', icon: 'key' },
-            ...registryPages(appInstance, 'console:account', 'console.account.virtual'),
-        ],
+        pages: () => [],
     });
 
     // P3.2 (segurança): o escopo admin e o registro de rotas admin/2FA/orgs saíram do

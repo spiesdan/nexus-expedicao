@@ -1,0 +1,110 @@
+{{! Cargas F1 leitura — lista no console (somente leitura). }}
+<section class="nexus-cargas" data-settings-ignore data-test-nexus-cargas="lista" aria-label="Cargas">
+    <header class="nexus-cargas-head">
+        <h1 class="nexus-cargas-title" data-test-cargas-titulo>Cargas</h1>
+        <p class="nexus-cargas-sub" data-test-cargas-subtitulo>Cargas da organização (somente leitura).</p>
+    </header>
+
+    <form class="nexus-cargas-filtros" novalidate aria-label="Filtros de cargas" data-test-cargas-filtros {{on "submit" this.filtrar}}>
+        <div class="nexus-cargas-campos">
+            <div class="nexus-cargas-campo">
+                <label for="nexus-cargas-status">Status</label>
+                <select id="nexus-cargas-status" class="nexus-cargas-input" data-test-cargas-status {{on "change" (fn this.atualizarCampo "status")}}>
+                    <option value="" selected={{eq this.status ""}}>Todos</option>
+                    {{#each this.statusOpcoes as |opcao|}}
+                        <option value={{opcao.valor}} selected={{eq this.status opcao.valor}}>{{opcao.rotulo}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="nexus-cargas-campo">
+                <label for="nexus-cargas-de">De</label>
+                <input id="nexus-cargas-de" type="date" class="nexus-cargas-input" value={{this.de}} data-test-cargas-de {{on "input" (fn this.atualizarCampo "de")}} />
+            </div>
+            <div class="nexus-cargas-campo">
+                <label for="nexus-cargas-ate">Até</label>
+                <input id="nexus-cargas-ate" type="date" class="nexus-cargas-input" value={{this.ate}} data-test-cargas-ate {{on "input" (fn this.atualizarCampo "ate")}} />
+            </div>
+            <div class="nexus-cargas-campo is-busca">
+                <label for="nexus-cargas-busca">Número da carga</label>
+                <input id="nexus-cargas-busca" type="search" class="nexus-cargas-input" value={{this.busca}} maxlength="30" autocomplete="off" placeholder="Ex.: 3, 003, #3 ou Carga 3" data-test-cargas-busca {{on "input" (fn this.atualizarCampo "busca")}} />
+            </div>
+        </div>
+        <div class="nexus-cargas-acoes-filtro">
+            <button type="submit" class="nexus-cargas-btn is-primary" disabled={{eq this.estado "carregando"}} data-test-cargas-filtrar>Filtrar</button>
+            <button type="button" class="nexus-cargas-btn" disabled={{eq this.estado "carregando"}} data-test-cargas-limpar {{on "click" this.limparFiltros}}>Limpar</button>
+        </div>
+        {{#if this.erroFiltro}}
+            <p class="nexus-cargas-erro" role="alert" data-test-cargas-erro-filtro>{{this.erroFiltro}}</p>
+        {{/if}}
+    </form>
+
+    {{#if (eq this.estado "carregando")}}
+        <div class="nexus-cargas-skeleton-wrap" aria-busy="true" role="status" data-test-cargas-carregando>
+            <p class="nexus-cargas-meta">Carregando cargas…</p>
+            <div class="nexus-cargas-skeleton is-line" aria-hidden="true"></div>
+            <div class="nexus-cargas-skeleton is-block" aria-hidden="true"></div>
+        </div>
+    {{else if (eq this.estado "erro")}}
+        {{#if this.indisponivel}}
+            <div class="nexus-cargas-vazio" role="status" tabindex="-1" data-test-cargas-indisponivel>
+                <p>Cargas não está disponível neste console.</p>
+                <LinkTo @route="console.pedidos" class="nexus-cargas-btn is-primary" data-test-cargas-ir-pedidos>Ir para Pedidos</LinkTo>
+            </div>
+        {{else}}
+            <div class="nexus-cargas-alert is-critical" role="alert" tabindex="-1" data-test-cargas-erro>
+                <strong>Não foi possível carregar as cargas.</strong>
+                <p>{{this.erro.message}}</p>
+                <button type="button" class="nexus-cargas-btn" data-test-cargas-tentar {{on "click" this.tentarNovamente}}>Tentar novamente</button>
+            </div>
+        {{/if}}
+    {{else if (eq this.cargas.length 0)}}
+        <div class="nexus-cargas-vazio" role="status" tabindex="-1" data-test-cargas-vazio>
+            {{#if this.temFiltroAtivo}}
+                <p>Nenhuma carga encontrada com os filtros atuais.</p>
+                <button type="button" class="nexus-cargas-btn" data-test-cargas-limpar-vazio {{on "click" this.limparFiltros}}>Limpar filtros</button>
+            {{else}}
+                <p>Nenhuma carga registrada ainda.</p>
+            {{/if}}
+        </div>
+    {{else}}
+        <p class="nexus-cargas-meta" role="status" tabindex="-1" data-test-cargas-total>{{this.textoRecorte}}</p>
+        <div class="nexus-cargas-tabela-wrap" role="region" aria-label="Lista de cargas" tabindex="0">
+            <table class="nexus-cargas-tabela" data-test-cargas-tabela>
+                <caption class="nexus-cargas-sr">Cargas da organização</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Carga</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Veículo</th>
+                        <th scope="col">Motorista</th>
+                        <th scope="col">Criada em</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.cargasView as |carga|}}
+                        <tr class="nexus-cargas-linha" data-test-cargas-linha={{carga.id}}>
+                            <td>
+                                <LinkTo @route="console.carga" @model={{carga.id}} class="nexus-cargas-link" data-test-cargas-abrir={{carga.id}}>{{carga.numero}}</LinkTo>
+                            </td>
+                            <td><span class="nexus-cargas-pill {{carga.statusTom}}">{{carga.statusRotulo}}</span></td>
+                            <td>
+                                <span class="nexus-cargas-veiculo-placa">{{carga.placa}}</span>
+                                {{#if carga.veiculoTipo}}<span class="nexus-cargas-secundario">{{carga.veiculoTipo}}</span>{{/if}}
+                            </td>
+                            <td>{{carga.motorista}}</td>
+                            <td>{{carga.criadaEm}}</td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{#if this.avisoRecorte}}
+            <p class="nexus-cargas-aviso" role="note" data-test-cargas-aviso-recorte>{{this.textoAvisoRecorte}}</p>
+        {{/if}}
+        <nav class="nexus-cargas-paginacao" aria-label="Paginação de cargas" data-test-cargas-paginacao>
+            <button type="button" class="nexus-cargas-btn" disabled={{not this.podeAnterior}} data-test-cargas-anterior {{on "click" this.paginaAnterior}}>Anterior</button>
+            <span class="nexus-cargas-meta" data-test-cargas-pagina>{{this.textoPagina}}</span>
+            <button type="button" class="nexus-cargas-btn" disabled={{not this.podeProxima}} data-test-cargas-proxima {{on "click" this.proximaPagina}}>Próxima</button>
+        </nav>
+    {{/if}}
+</section>
