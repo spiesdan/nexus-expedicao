@@ -3,6 +3,40 @@
 Todas as modificações são datadas UTC e ficam neste repositório público AGPL
 (Corresponding Source). Copyright e avisos upstream foram preservados.
 
+## 2027-01-02 — P3.1b: adapter SSO do console ao BFF Nexus (contexto, cookie, CSRF em memória)
+
+**Escopo (desenho P3.1 v2, §2.1/§9, sha256 `b3a9cbef…`; P3.1a `spiesdan/nexus#1433`):** o
+console Ember deixa de autenticar por conta própria e passa a restaurar a sessão pelo
+contexto same-origin do BFF Nexus (`GET /api/v1/expedicao/console/context`, cookie
+HttpOnly `nexus_session` emitido pela porta `/app/expedicao/console`, `credentials:
+'include'`, `cache: 'no-store'`, sem `Authorization`). Nenhum token (de zona, Bearer ou
+CSRF) vai para `localStorage`/`sessionStorage`; a sessão Ember continua no store efêmero
+de memória.
+
+- **Boot e sessão SSO:** `console/app/utils/nexus-sso.js` (busca/validação allowlist A8
+  do contexto, montagem de `/login?next=` do Nexus, logout, CSRF) e
+  `console/app/authenticators/nexus-console.js` (`authenticator:nexus-console`:
+  `authenticate`/`restore` buscam o contexto; 200 restaura a sessão; 401 redireciona a
+  `/login?next=<caminho do console>` e rejeita; `invalidate` chama
+  `POST /api/v1/expedicao/console/logout` com `X-CSRF-Token`). `console/app/services/session.js`
+  entra pelo SSO no boot sem forçar `transitionTo('console')`, preservando o deep-link, e
+  `console/app/routes/application.js` (`garantirSessaoNexus`) faz o boot antes de
+  `waitForBoot`; no 401 aborta a transição e deixa o browser navegar.
+- **Sem login próprio:** `console/app/routes/auth/login.js` só redireciona ao login do
+  Nexus; removidos `console/app/controllers/auth/login.js`, `console/app/templates/auth/login.hbs`
+  e `console/tests/unit/controllers/auth/login-test.js`. Nenhum POST a
+  `/api/v1/expedicao/console/auth/login`.
+- **Dados e CSRF:** `console/app/adapters/application.js` não lê `ember_simple_auth-session`
+  do localStorage nem monta `Authorization`; `console/app/services/fetch.js` remove
+  `Authorization` e ambos anexam `X-CSRF-Token` da sessão em memória. `console/app/services/current-user.js`
+  hidrata usuário/organização/papel do contexto SSO (sem `users/me`, `auth/organizations`
+  nem lookup externo de IP).
+- **Testes/CI:** `console/tests/node/p31b-sso-adapter.test.mjs` (contexto 200/401/200 inválido,
+  allowlist sem campos proibidos, redirect `/login?next=`, logout, store efêmero, ausência
+  de login próprio) entra no `node --test` do job `console`; `console/scripts/smoke-console-boot.mjs`
+  abre `/app/expedicao/console/pedidos` com contexto 200 (sessão restaurada, cookie enviado,
+  sem Bearer, sem POST de login) e 401 (redirect ao login do Nexus).
+
 ## 2027-01-01 — P4.2-04 UI: Turnos e horas (Turnos, Horas/Jornada, Intervalos, Escala, Alterações recentes)
 
 **Escopo (P4.2-04 UI sobre o contrato `p4204-v1`, PR `spiesdan/nexus#1443` head

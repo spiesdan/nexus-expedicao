@@ -1,22 +1,18 @@
-/* Modificado/adicionado pela Expedição Nexus em 2026-12-30 (ver MODIFICATIONS.md). */
+/* Modificado/adicionado pela Expedição Nexus em 2027-01-02 (P3.1b — SSO do console pelo BFF Nexus — ver MODIFICATIONS.md). */
 import Route from '@ember/routing/route';
-import { inject as service } from '@ember/service';
-import { action } from '@ember/object';
-import removeBootLoader from '../../utils/remove-boot-loader';
+import { CONSOLE_ROOT_PATH, redirecionarLoginNexus } from '../../utils/nexus-sso';
 
+/**
+ * P3.1b — o console não tem mais tela de login própria.
+ *
+ * Qualquer entrada em `auth.login` (ex.: `requireAuthentication` de uma rota
+ * do console sem sessão) sai do Ember e vai para o login do Nexus, com
+ * `next` na raiz do console (nunca nesta rota, para não criar laço). Não há
+ * form, controller nem POST `auth/login`.
+ */
 export default class AuthLoginRoute extends Route {
-    @service session;
-    @service universe;
-    @service router;
-
-    @action activate() {
-        removeBootLoader();
-    }
-
-    async beforeModel(transition) {
-        // P3.0: onboarding/install/social desligados; a entrada de tenant sera
-        // substituida pelo bootstrap SSO/BFF do Nexus em P3.1.
-        this.session.prohibitAuthentication('console');
-        return this.universe.virtualRouteRedirect(transition, 'auth:login', 'virtual', { restoreQueryParams: true });
+    beforeModel(transition) {
+        transition?.abort?.();
+        redirecionarLoginNexus({ destino: CONSOLE_ROOT_PATH });
     }
 }
