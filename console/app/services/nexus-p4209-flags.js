@@ -4,6 +4,7 @@ import { tracked } from '@glimmer/tracking';
 import { getOwner } from '@ember/application';
 import { P4209_BFF_BASE, caminhoSeguro } from '../utils/nexus-p42-09';
 import { sincronizarMenuEquipe } from '../utils/nexus-equipe-menu';
+import { sincronizarMenuPedidos } from '../utils/nexus-pedidos-menu';
 
 const FLAG_RELATORIOS = 'p4_2_09_relatorios_settings';
 const FLAG_RASTREIO = 'p4_2_08_rastreio';
@@ -50,6 +51,12 @@ export default class NexusP4209FlagsService extends Service {
             sincronizarMenuEquipe(getOwner(this), this.turnosAtivo);
         } catch {
             // menu ausente: rota direta continua protegida pelo S-12
+        }
+        try {
+            // P4.3 Fase 1: "Pedidos" é função central (sem flag); a autorização é do BFF.
+            sincronizarMenuPedidos(getOwner(this));
+        } catch {
+            // menu ausente: rota direta continua existindo
         }
     }
 

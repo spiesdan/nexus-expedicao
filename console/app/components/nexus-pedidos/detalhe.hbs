@@ -1,0 +1,135 @@
+{{! P4.3 Fase 1 — Pedidos comercial no console (detalhe; somente leitura). }}
+<section class="nexus-pedidos" data-settings-ignore data-test-nexus-pedidos="detalhe" aria-label="Detalhe do pedido">
+    <p class="nexus-pedidos-topo">
+        <LinkTo @route="console.pedidos" class="nexus-pedidos-voltar" data-test-pedido-voltar><span aria-hidden="true">←</span> Voltar para pedidos</LinkTo>
+    </p>
+
+    {{#if (eq this.estado "carregando")}}
+        <div class="nexus-pedidos-skeleton-wrap" aria-busy="true" role="status" data-test-pedido-carregando>
+            <h1 class="nexus-pedidos-title" data-test-pedido-carregando-titulo>Carregando pedido…</h1>
+            <div class="nexus-pedidos-skeleton is-line" aria-hidden="true"></div>
+            <div class="nexus-pedidos-skeleton is-block" aria-hidden="true"></div>
+        </div>
+    {{else if (eq this.estado "erro")}}
+        {{#if this.naoEncontrado}}
+            <div class="nexus-pedidos-vazio" role="status" tabindex="-1" data-test-pedido-nao-encontrado>
+                <h1 class="nexus-pedidos-title" data-test-pedido-nao-encontrado-titulo>Pedido não encontrado</h1>
+                <p>O pedido não existe ou não pertence à organização desta sessão.</p>
+                <LinkTo @route="console.pedidos" class="nexus-pedidos-btn is-primary" data-test-pedido-voltar-lista>Voltar para pedidos</LinkTo>
+            </div>
+        {{else}}
+            <div class="nexus-pedidos-alert is-critical" role="alert" tabindex="-1" data-test-pedido-erro>
+                <h1 class="nexus-pedidos-title" data-test-pedido-erro-titulo>Não foi possível carregar o pedido.</h1>
+                <p>{{this.erro.message}}</p>
+                <button type="button" class="nexus-pedidos-btn" data-test-pedido-tentar {{on "click" this.tentarNovamente}}>Tentar novamente</button>
+            </div>
+        {{/if}}
+    {{else}}
+        <header class="nexus-pedidos-head">
+            <div>
+                <h1 class="nexus-pedidos-title" tabindex="-1" data-test-pedido-numero>Pedido {{this.pedidoView.numero}}</h1>
+                <p class="nexus-pedidos-sub" data-test-pedido-cliente>{{this.pedidoView.cliente}}</p>
+            </div>
+            <span class="nexus-pedidos-badge" data-test-pedido-status>{{this.pedidoView.statusRotulo}}</span>
+        </header>
+
+        <div class="nexus-pedidos-detalhe-grid">
+            <section class="nexus-pedidos-card" aria-labelledby="nexus-pedido-cliente-titulo">
+                <h2 id="nexus-pedido-cliente-titulo" class="nexus-pedidos-card-titulo">Cliente e entrega</h2>
+                <dl class="nexus-pedidos-dl">
+                    <dt>Cliente</dt>
+                    <dd data-test-pedido-contato-nome>{{this.contatoView.nome}}</dd>
+                    {{#if this.contatoView.documento}}
+                        <dt>Documento</dt>
+                        <dd>{{this.contatoView.documento}}</dd>
+                    {{/if}}
+                    {{#if this.contatoView.telefone}}
+                        <dt>Telefone</dt>
+                        <dd>{{this.contatoView.telefone}}</dd>
+                    {{/if}}
+                    {{#if this.contatoView.email}}
+                        <dt>E-mail</dt>
+                        <dd>{{this.contatoView.email}}</dd>
+                    {{/if}}
+                    {{#if this.contatoView.endereco}}
+                        <dt>Endereço</dt>
+                        <dd data-test-pedido-endereco>{{this.contatoView.endereco}}</dd>
+                    {{/if}}
+                    {{#if this.pedidoView.enderecoEntrega}}
+                        <dt>Endereço de entrega</dt>
+                        <dd>{{this.pedidoView.enderecoEntrega}}</dd>
+                    {{/if}}
+                </dl>
+            </section>
+
+            <section class="nexus-pedidos-card" aria-labelledby="nexus-pedido-dados-titulo">
+                <h2 id="nexus-pedido-dados-titulo" class="nexus-pedidos-card-titulo">Dados do pedido</h2>
+                <dl class="nexus-pedidos-dl">
+                    <dt>Origem</dt>
+                    <dd>{{this.pedidoView.origemRotulo}}</dd>
+                    <dt>Vendedor</dt>
+                    <dd>{{this.pedidoView.vendedor}}</dd>
+                    <dt>Criado em</dt>
+                    <dd>{{this.pedidoView.criadoEm}}</dd>
+                    <dt>Condição de pagamento</dt>
+                    <dd>{{this.pedidoView.condicaoPagamento}}</dd>
+                    <dt>Forma de pagamento</dt>
+                    <dd data-test-pedido-forma-pagamento>{{this.pedidoView.formaPagamento}}</dd>
+                    {{#if this.pedidoView.observacoes}}
+                        <dt>Observações</dt>
+                        <dd>{{this.pedidoView.observacoes}}</dd>
+                    {{/if}}
+                </dl>
+            </section>
+        </div>
+
+        <section class="nexus-pedidos-card" aria-labelledby="nexus-pedido-itens-titulo">
+            <h2 id="nexus-pedido-itens-titulo" class="nexus-pedidos-card-titulo">Itens ({{this.totaisView.itens}})</h2>
+            {{#if (eq this.itensView.length 0)}}
+                <p class="nexus-pedidos-meta" data-test-pedido-sem-itens>Pedido sem itens registrados.</p>
+            {{else}}
+                <div class="nexus-pedidos-tabela-wrap" role="region" aria-label="Itens do pedido" tabindex="0">
+                    <table class="nexus-pedidos-tabela" data-test-pedido-itens>
+                        <caption class="nexus-pedidos-sr">Itens do pedido</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Produto</th>
+                                <th scope="col">Código</th>
+                                <th scope="col" class="nexus-pedidos-num">Qtd.</th>
+                                <th scope="col" class="nexus-pedidos-num">Preço unit.</th>
+                                <th scope="col" class="nexus-pedidos-num">Desconto</th>
+                                <th scope="col" class="nexus-pedidos-num">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#each this.itensView as |item|}}
+                                <tr>
+                                    <td>{{item.produtoNome}}</td>
+                                    <td>{{item.produtoCodigo}}</td>
+                                    <td class="nexus-pedidos-num">{{item.quantidade}}</td>
+                                    <td class="nexus-pedidos-num">{{item.precoUnit}}</td>
+                                    <td class="nexus-pedidos-num">{{item.desconto}}</td>
+                                    <td class="nexus-pedidos-num">{{item.subtotal}}</td>
+                                </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                </div>
+            {{/if}}
+        </section>
+
+        <section class="nexus-pedidos-card nexus-pedidos-totais" aria-labelledby="nexus-pedido-totais-titulo">
+            <h2 id="nexus-pedido-totais-titulo" class="nexus-pedidos-card-titulo">Totais</h2>
+            <dl class="nexus-pedidos-dl is-totais">
+                <dt>Subtotal</dt>
+                <dd data-test-pedido-subtotal>{{this.totaisView.subtotal}}</dd>
+                <dt>Desconto</dt>
+                <dd data-test-pedido-desconto>{{this.totaisView.desconto}}</dd>
+                <dt>Frete</dt>
+                <dd data-test-pedido-frete>{{this.totaisView.frete}}</dd>
+                <dt class="is-total">Total</dt>
+                <dd class="is-total" data-test-pedido-total>{{this.totaisView.total}}</dd>
+            </dl>
+        </section>
+    {{/if}}
+</section>
