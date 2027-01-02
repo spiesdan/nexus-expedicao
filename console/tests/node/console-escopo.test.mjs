@@ -29,6 +29,7 @@ const usoTemplate = read('app', 'templates', 'console', 'uso-atual.hbs');
 const usoComponentJs = read('app', 'components', 'nexus-console', 'uso-atual.js');
 const usoComponentHbs = read('app', 'components', 'nexus-console', 'uso-atual.hbs');
 const escopoCss = read('app', 'styles', 'nexus-console-escopo.css');
+const marcaCss = read('app', 'styles', 'marca.css');
 const appCss = read('app', 'styles', 'app.css');
 const ciYml = readRepo('.github', 'workflows', 'ci.yml');
 
@@ -240,6 +241,11 @@ test('tela "Use o console atual": h1, link same-origin /app/expedicao, volta par
     assert.match(escopoCss, /min-height: 44px/);
     assert.doesNotMatch(escopoCss, /#[0-9a-fA-F]{3,8}\b/);
     assert.doesNotMatch(escopoCss, /expedicao\.billhigiene\.tech/i);
+    // B1 (Design): o CTA primário no escuro precisa vencer a regra stock de âncora.
+    assert.match(escopoCss, /body\[data-theme\] a\.nexus-console-uso-btn\.is-primary[\s\S]*?color: var\(--fb-primary-fg\);/);
+    // B2 (Design): o rodapé legal só some nas telas de acesso, não em rota console-*.
+    assert.match(marcaCss, /body\.ember-application\[class\*='auth-'\]:not\(\[class\*='console-'\]\) #nexus-legal-links\s*\{\s*display: none;/);
+    assert.doesNotMatch(marcaCss, /body\.ember-application\[class\*='auth-'\] #nexus-legal-links/);
 });
 
 test('gerador de extensões não monta/carrega as engenharias stock na Fase 1', () => {

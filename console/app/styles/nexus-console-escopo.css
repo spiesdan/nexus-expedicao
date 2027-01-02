@@ -88,6 +88,17 @@
     color: var(--fb-primary-fg);
 }
 
+/* B1 (Design): no tema escuro a regra stock de âncora (body[data-theme='dark']
+   a:not([class*='text-'])) vence por especificidade e pinta o texto do CTA
+   primário com a cor de texto clara sobre a primária. Reforça a especificidade
+   para manter --fb-primary-fg (contraste AA) em todos os estados do link. */
+body[data-theme] a.nexus-console-uso-btn.is-primary,
+body[data-theme] a.nexus-console-uso-btn.is-primary:visited,
+body[data-theme] a.nexus-console-uso-btn.is-primary:hover,
+body[data-theme] a.nexus-console-uso-btn.is-primary:focus {
+    color: var(--fb-primary-fg);
+}
+
 .nexus-console-uso-btn:hover {
     text-decoration: underline;
 }

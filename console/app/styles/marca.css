@@ -312,7 +312,11 @@
     font-size: 12px;
     line-height: 16px;
 }
-body.ember-application[class*='auth-'] #nexus-legal-links {
+
+/* B2 (Design/PR-C): a guarda de rotas pode deixar a classe auth-login no body
+   ao cair em uma rota console-*; só escondemos o rodapé fixo nas telas de
+   acesso de fato (sem rota console-*), onde o AuthShell tem o próprio rodapé. */
+body.ember-application[class*='auth-']:not([class*='console-']) #nexus-legal-links {
     display: none;
 }
 
