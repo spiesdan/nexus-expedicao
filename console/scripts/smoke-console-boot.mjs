@@ -281,7 +281,24 @@ async function main() {
                     }
                     return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(contextoSmoke) });
                 }
-                return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: '{}' });
+                if (pathname.startsWith('/api/v1/expedicao-bff/commercial-orders')) {
+                    // Lista vazia no contrato do BFF para a tela Pedidos renderizar sem dados reais.
+                    return route.fulfill({
+                        status: 200,
+                        contentType: 'application/json; charset=utf-8',
+                        body: JSON.stringify({ data: { pedidos: [], total: 0, pagina: 1, por_pagina: 50, limite: 200, vendedores: [], opcoes: { status: [], origens: [] } } }),
+                    });
+                }
+                if (pathname.includes('/expedicao-bff/flags')) {
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ data: [] }) });
+                }
+                // Stock sem BFF nesta prévia responde 404 como no BFF real; 200 com corpo vazio
+                // faria o Ember Data popular array gerenciado com null (pageerror no vendor).
+                return route.fulfill({
+                    status: 404,
+                    contentType: 'application/json; charset=utf-8',
+                    body: JSON.stringify({ error: { code: 'not_found', message: 'Recurso não disponível nesta prévia.' } }),
+                });
             }
             if (!url.startsWith(base + '/') && !url.startsWith('data:') && !url.startsWith('blob:')) {
                 externalRequests.push(url);
