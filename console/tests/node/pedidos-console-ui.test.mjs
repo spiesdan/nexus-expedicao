@@ -691,3 +691,28 @@ test('UI agrupada: um tbody por grupo, th scope=rowgroup, rótulos responsivos e
     assert.match(css, /@media \(width >= 768px\)/);
     assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b/);
 });
+
+test('cabecalho de grupo nao herda uppercase/nowrap do th e o wrap nao usa container-type (G-07/G-08)', () => {
+    // th do thead tem uppercase + nowrap; a celula do grupo precisa neutralizar os dois.
+    assert.match(css, /\.nexus-pedidos-tabela th\s*\{[^}]*text-transform:\s*uppercase;[^}]*white-space:\s*nowrap;/s);
+    const celula = css.match(/\.nexus-pedidos-tabela \.nexus-pedidos-grupo-celula\s*\{([^}]*)\}/s);
+    assert.ok(celula, 'regra da celula do grupo existe');
+    assert.match(celula[1], /text-transform:\s*none;/);
+    assert.match(celula[1], /letter-spacing:\s*normal;/);
+    assert.match(celula[1], /white-space:\s*normal;/);
+    const cabecalho = css.match(/\.nexus-pedidos-grupo-cabecalho\s*\{([^}]*)\}/s);
+    assert.ok(cabecalho, 'regra do cabecalho do grupo existe');
+    assert.match(cabecalho[1], /text-transform:\s*none;/);
+    assert.match(cabecalho[1], /white-space:\s*normal;/);
+    const resumo = css.match(/\.nexus-pedidos-grupo-resumo\s*\{([^}]*)\}/s);
+    assert.ok(resumo, 'regra do resumo do grupo existe');
+    assert.match(resumo[1], /min-width:\s*0;/);
+    assert.match(resumo[1], /text-transform:\s*none;/);
+    assert.match(resumo[1], /white-space:\s*normal;/);
+    // Sem container-type/cqw: o wrap nao pode encolher o painel no desktop; o cabecalho
+    // no phone cabe na largura visivel via media query (B5: 320/390 sem overflow).
+    assert.doesNotMatch(css, /container-type\s*:/);
+    assert.doesNotMatch(css, /cqw/);
+    assert.match(css, /@media \(width <= 767px\)\s*\{\s*\.nexus-pedidos-grupo-cabecalho\s*\{[^}]*max-width:\s*calc\(100vw - 32px\);/s);
+    assert.match(listaHbs, /<th colspan="7" scope="rowgroup" class="nexus-pedidos-grupo-celula">/);
+});

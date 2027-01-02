@@ -494,11 +494,10 @@
 }
 
 
-/* Agrupamento por dia civil (spec Design a2321283): uma tabela, um tbody por grupo. */
-.nexus-pedidos-tabela-wrap {
-    container-type: inline-size;
-}
-
+/* Agrupamento por dia civil (spec Design a2321283, Rev.2): uma tabela, um tbody por grupo.
+   Sem container-type no wrap (encolhia o painel no desktop); o cabecalho fica preso a
+   largura visivel do wrapper no phone via max-width de viewport (geometria B5) e, no
+   desktop, a propria celula (sem rolagem horizontal). */
 .nexus-pedidos-tabela tbody tr.nexus-pedidos-grupo-linha {
     position: static;
     background: var(--fb-subtle);
@@ -522,7 +521,12 @@
     border-bottom: 1px solid var(--fb-border);
     background: var(--fb-subtle);
     font-weight: 400;
+    font-size: 13px;
     text-align: left;
+    /* th herda uppercase + nowrap do thead; o cabecalho do grupo nao pode herdar. */
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
 }
 
 .nexus-pedidos-grupo-cabecalho {
@@ -534,9 +538,22 @@
     justify-content: space-between;
     gap: 2px 10px;
     box-sizing: border-box;
-    max-width: calc(100cqw - 20px);
+    width: 100%;
+    max-width: 100%;
     padding: 7px 10px;
     background: var(--fb-subtle);
+    text-transform: none;
+    letter-spacing: normal;
+    white-space: normal;
+}
+
+/* Phone (<768): o cabecalho nao pode passar da largura visivel do wrapper (B5: 294 em
+   320, 364 em 390), mesmo com a tabela rolada para o lado. O wrap tem 13px de gutter
+   de cada lado; 32px deixa folga sem rolar o proprio cabecalho. */
+@media (width <= 767px) {
+    .nexus-pedidos-grupo-cabecalho {
+        max-width: calc(100vw - 32px);
+    }
 }
 
 .nexus-pedidos-grupo-rotulo {
@@ -567,11 +584,17 @@
 }
 
 .nexus-pedidos-grupo-resumo {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
     color: var(--fb-text);
     font-size: 13px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.35;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: normal;
     overflow-wrap: anywhere;
 }
 
