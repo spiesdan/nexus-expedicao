@@ -82,10 +82,27 @@ test('constantes e rótulos PT-BR da tela Pedidos', () => {
     assert.equal(h.CONTRATO_PEDIDOS, 'p43-v1');
     assert.equal(h.TITULO_TELA, 'Pedidos');
     assert.equal(h.rotuloStatus('rascunho'), 'Em orçamento');
+    assert.equal(h.rotuloStatus('em_analise'), 'Em análise');
+    assert.equal(h.rotuloStatus('aprovado'), 'Aprovado');
+    assert.equal(h.rotuloStatus('faturado'), 'Faturado');
     assert.equal(h.rotuloStatus('concluido'), 'Em aberto');
+    assert.equal(h.rotuloStatus('expedido'), 'Expedido');
+    assert.equal(h.rotuloStatus('entregue'), 'Entregue');
+    assert.equal(h.rotuloStatus('cancelado'), 'Cancelado');
     assert.equal(h.rotuloStatus('desconhecido'), '—');
     assert.equal(h.rotuloOrigem('vendedor'), 'Vendedor');
     assert.equal(h.rotuloOrigem('mercos'), 'mercos');
+    // Rótulos canônicos de FORMA_DE_PAGAMENTO_LABEL (pedido-fiscal.ts).
+    assert.equal(h.ROTULOS_FORMA_PAGAMENTO.a_vista, 'À vista');
+    assert.equal(h.rotuloFormaPagamento('a_vista'), 'À vista');
+    assert.equal(h.rotuloFormaPagamento('agendado_30'), 'Agendado — 30 dias');
+    assert.equal(h.rotuloFormaPagamento('agendado_45'), 'Agendado — 45 dias');
+    assert.equal(h.rotuloFormaPagamento(null), '—');
+    assert.equal(h.rotuloFormaPagamento('desconhecido'), '—');
+    assert.equal(
+        h.AVISO_RECORTE,
+        'O limite por consulta é de 200 pedidos. Refine os filtros para ver os demais.',
+    );
     assert.equal(h.rotuloVendedor({ vendedor_nome: 'Ana Souza', vendedor_user_id: null }), 'Ana Souza');
     assert.equal(h.rotuloVendedor({ vendedor_user_id: PEDIDO_ID }), PEDIDO_ID.slice(0, 8));
     assert.equal(h.numeroDoPedido({ numero: 1234 }), '1234');
@@ -401,8 +418,23 @@ test('UI da lista: filtros, estados carregando/erro/vazio/lista, recorte 200 e p
     assert.match(listaHbs, /data-test-pedidos-vazio/);
     assert.match(listaHbs, /data-test-pedidos-tabela/);
     assert.match(listaHbs, /@route="console\.pedido" @model=\{\{pedido\.id\}\}/);
+    // Linha inteira clica no detalhe via link esticado no LinkTo do número.
+    assert.match(listaHbs, /<tr class="nexus-pedidos-linha" data-test-pedidos-linha=\{\{pedido\.id\}\}>/);
+    assert.match(
+        listaHbs,
+        /<LinkTo @route="console\.pedido" @model=\{\{pedido\.id\}\} class="nexus-pedidos-link" data-test-pedidos-abrir=\{\{pedido\.id\}\}>\{\{pedido\.numero\}\}<\/LinkTo>/,
+    );
+    assert.doesNotMatch(listaHbs, /<tr[^>]*\bonclick\b/i);
     assert.match(listaHbs, /data-test-pedidos-total/);
     assert.match(listaHbs, /data-test-pedidos-aviso-recorte/);
+    // Aviso de recorte não duplica o texto dentro do resumo "Mostrando N de T".
+    const textoRecorteSrc = listaJs.match(/get textoRecorte\(\) \{[\s\S]*?\n    \}/)?.[0] ?? '';
+    assert.ok(textoRecorteSrc.length > 0);
+    assert.doesNotMatch(textoRecorteSrc, /limite de|refine/i);
+    assert.match(listaJs, /AVISO_RECORTE/);
+    assert.match(listaJs, /get textoAvisoRecorte\(\) \{\s*return AVISO_RECORTE;/);
+    assert.match(listaHbs, /data-test-pedidos-aviso-recorte>\{\{this\.textoAvisoRecorte\}\}<\/p>/);
+    assert.doesNotMatch(listaHbs, /O limite por consulta é de 200 pedidos/);
     assert.match(listaHbs, /data-test-pedidos-anterior/);
     assert.match(listaHbs, /data-test-pedidos-proxima/);
     // Filtros com label associado (for/id) e sem campo de tenant.
@@ -419,12 +451,17 @@ test('UI do detalhe: voltar, itens, totais do servidor, 404 uniforme e erro com 
         assert.ok(detalheJs.includes(campo), `detalhe.js deve tratar ${campo}`);
     }
     assert.match(detalheJs, /this\.estado = 'erro'/);
+    // forma_pagamento sai rotulada pelo mapa canônico, nunca crua no detalhe.
+    assert.match(detalheJs, /import \{[\s\S]*?rotuloFormaPagamento,[\s\S]*?\} from '\.\.\/\.\.\/utils\/nexus-pedidos';/);
+    assert.match(detalheJs, /formaPagamento: rotuloFormaPagamento\(p\.forma_pagamento\)/);
+    assert.doesNotMatch(detalheJs, /formaPagamento:\s*typeof p\.forma_pagamento/);
     assert.match(detalheHbs, /@route="console\.pedidos"/);
     assert.match(detalheHbs, /data-test-pedido-voltar/);
     assert.match(detalheHbs, /data-test-pedido-nao-encontrado/);
     assert.match(detalheHbs, /data-test-pedido-erro/);
     assert.match(detalheHbs, /data-test-pedido-tentar/);
     assert.match(detalheHbs, /data-test-pedido-itens/);
+    assert.match(detalheHbs, /data-test-pedido-forma-pagamento>\{\{this\.pedidoView\.formaPagamento\}\}<\/dd>/);
     assert.match(detalheHbs, /data-test-pedido-total/);
     assert.match(detalheHbs, /data-test-pedido-sem-itens/);
 });
@@ -468,7 +505,7 @@ test('rolagem do corpo, foco visível e linha inteira clicável com alvo de 44px
     assert.match(css, /\.nexus-pedidos-tabela tbody tr\s*\{[^}]*position:\s*relative;[^}]*\}/s);
     assert.match(css, /\.nexus-pedidos-link::after\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*\}/s);
     assert.match(css, /\.nexus-pedidos-tabela tbody tr:focus-within\s*\{[^}]*outline:\s*2px solid var\(--fb-focus\);[^}]*\}/s);
-    const mobile = css.match(/@media \(max-width: 1023px\)\s*\{([\s\S]*?)\n\}/);
+    const mobile = css.match(/@media \(width <= 1023px\)\s*\{([\s\S]*?)\n\}/);
     assert.ok(mobile, 'deve existir breakpoint de 1023px');
     assert.match(mobile[1], /\.nexus-pedidos-link\s*\{[^}]*min-width:\s*44px;[^}]*\}/s);
     assert.match(mobile[1], /\.nexus-pedidos-link\s*\{[^}]*min-height:\s*44px;[^}]*\}/s);
@@ -490,6 +527,30 @@ test('segurança da UI: sem HTML cru com dado de API, sem iframe, CSS com tokens
     assert.match(css, /var\(--fb-border\)/);
     assert.match(css, /\.nexus-pedidos-tabela/);
     assert.match(css, /:focus-visible/);
+    // B4: corpo standalone rola (lista longa/detalhe extenso não ficam cortados).
+    assert.match(css, /\.nexus-pedidos-body\s*\{[^}]*overflow-y:\s*auto;[^}]*\}/s);
+    // B3: linha inteira abre o detalhe pelo link esticado; wrapper rolável tem foco visível.
+    assert.match(css, /\.nexus-pedidos-tabela tbody tr\s*\{[^}]*position:\s*relative;[^}]*\}/s);
+    assert.match(css, /\.nexus-pedidos-link::after\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;/s);
+    assert.match(css, /\.nexus-pedidos-tabela-wrap:focus-visible/);
+    // Design B3: alvos >=44px em telas <=1023px (inputs, botões, check 44x44, voltar e link).
+    const mobileStart = css.indexOf('@media (width <= 1023px)');
+    assert.ok(mobileStart >= 0, 'media query de 1023px presente');
+    const mobileEnd = css.indexOf('@media (width <= 640px)', mobileStart);
+    const mobileCss = css.slice(mobileStart, mobileEnd > mobileStart ? mobileEnd : undefined);
+    for (const seletor of [
+        '.nexus-pedidos-input',
+        '.nexus-pedidos-btn',
+        '.nexus-pedidos-campo.is-check',
+        '.nexus-pedidos-campo.is-check input',
+        '.nexus-pedidos-voltar',
+        '.nexus-pedidos-link',
+    ]) {
+        assert.ok(mobileCss.includes(seletor), `media <=1023px deve cobrir ${seletor}`);
+    }
+    assert.match(mobileCss, /min-height:\s*44px;/);
+    assert.match(mobileCss, /min-width:\s*44px;/);
+    assert.match(mobileCss, /\.nexus-pedidos-campo\.is-check input\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px;/s);
     // Nada de token/segredo no bundle do console.
     assert.doesNotMatch(utilSrc + listaJs + detalheJs, /EXPEDICAO_.*SECRET|service_role|Bearer\s/);
     assert.doesNotMatch(utilSrc + listaJs + detalheJs, /console\.(log|error|warn)\(/);

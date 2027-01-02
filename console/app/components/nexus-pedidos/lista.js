@@ -13,6 +13,7 @@ import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { next } from '@ember/runloop';
 import {
+    AVISO_RECORTE,
     ORIGENS_PEDIDO,
     PEDIDOS_LIMITE,
     PEDIDOS_POR_PAGINA,
@@ -134,15 +135,15 @@ export default class NexusPedidosListaComponent extends Component {
     }
 
     get textoRecorte() {
-        const base = `Mostrando ${this.pedidos.length} de ${this.total} pedido${this.total === 1 ? '' : 's'}`;
-        if (this.total > (this.limite || PEDIDOS_LIMITE)) {
-            return `${base} — limite de ${this.limite || PEDIDOS_LIMITE} por consulta; refine os filtros para ver os demais.`;
-        }
-        return base;
+        return `Mostrando ${this.pedidos.length} de ${this.total} pedido${this.total === 1 ? '' : 's'}`;
     }
 
     get avisoRecorte() {
         return this.total > (this.limite || PEDIDOS_LIMITE);
+    }
+
+    get textoAvisoRecorte() {
+        return AVISO_RECORTE;
     }
 
     get textoPagina() {

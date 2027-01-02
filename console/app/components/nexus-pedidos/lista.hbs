@@ -98,7 +98,7 @@
                 </thead>
                 <tbody>
                     {{#each this.pedidosView as |pedido|}}
-                        <tr data-test-pedidos-linha={{pedido.id}}>
+                        <tr class="nexus-pedidos-linha" data-test-pedidos-linha={{pedido.id}}>
                             <td>
                                 <LinkTo @route="console.pedido" @model={{pedido.id}} class="nexus-pedidos-link" data-test-pedidos-abrir={{pedido.id}}>{{pedido.numero}}</LinkTo>
                             </td>
@@ -114,7 +114,7 @@
             </table>
         </div>
         {{#if this.avisoRecorte}}
-            <p class="nexus-pedidos-aviso" role="note" data-test-pedidos-aviso-recorte>O limite por consulta é de 200 pedidos. Refine os filtros para ver os demais.</p>
+            <p class="nexus-pedidos-aviso" role="note" data-test-pedidos-aviso-recorte>{{this.textoAvisoRecorte}}</p>
         {{/if}}
         <nav class="nexus-pedidos-paginacao" aria-label="Paginação de pedidos" data-test-pedidos-paginacao>
             <button type="button" class="nexus-pedidos-btn" disabled={{not this.podeAnterior}} data-test-pedidos-anterior {{on "click" this.paginaAnterior}}>Anterior</button>
