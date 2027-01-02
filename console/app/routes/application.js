@@ -116,6 +116,7 @@ export default class ApplicationRoute extends Route {
      */
     async beforeModel(transition) {
         await this.session.setup();
+        if (!(await this.garantirSessaoNexus(transition))) return;
         await this.extensionManager.waitForBoot();
 
         this.hookService.execute('application:before-model', this.session, this.router, transition);
@@ -126,6 +127,31 @@ export default class ApplicationRoute extends Route {
         const shift = this.urlSearchParams.get('shift');
         if (this.session.isAuthenticated && shift) {
             return this.router.transitionTo(pathToRoute(shift));
+        }
+    }
+
+    /**
+     * P3.1b — no boot, restaura a sessão Ember pelo contexto same-origin do
+     * BFF Nexus (`authenticator:nexus-console`, cookie HttpOnly, sem token em
+     * storage). 401 já disparou o redirecionamento ao login do Nexus: aborta
+     * esta transição e deixa o browser navegar. Falha de rede/5xx sobe para o
+     * `error` do application route (tela de boot), sem virar sessão anônima.
+     *
+     * @param {Transition} transition
+     * @returns {Promise<Boolean>} false quando o redirecionamento ao login já começou
+     * @memberof ApplicationRoute
+     */
+    async garantirSessaoNexus(transition) {
+        if (this.session.isAuthenticated) return true;
+        try {
+            await this.session.entrarPeloSsoNexus();
+            return true;
+        } catch (error) {
+            if (error && error.redirecionandoLogin) {
+                transition?.abort?.();
+                return false;
+            }
+            throw error;
         }
     }
 

@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 /* Modificado/adicionado pela Expedição Nexus em 2026-12-31 (ver MODIFICATIONS.md). */
-// P3.0.3 — smoke de boot do console no artefato real (dist do build de produção):
-// sobe o dist num servidor estático local, abre /auth no Chromium headless e
-// reprova se o SRI recusar scripts, se o initializer sem `initialize` quebrar o
-// boot ou se o shell/login não renderizar. Usado no job `console` do CI.
+// P3.0.3 + P3.1b — smoke de boot do console no artefato real (dist do build de produção):
+// sobe o dist num servidor estático local e abre /pedidos no Chromium headless.
+// P3.1b: o contexto same-origin do BFF (`GET /api/v1/expedicao/console/context`,
+// cookie/credentials) restaura a sessão Ember sem form próprio; 401 leva ao
+// login do Nexus (`/login?next=`) e não há POST em `console/auth/login`.
+// Reprova se o SRI recusar scripts, se o initializer sem `initialize` quebrar o
+// boot ou se o shell/Pedidos não renderizar. Usado no job `console` do CI.
 //
 // Requer `playwright-core` (PW_MODULE_DIR=<dir com node_modules>) e um Chrome/Chromium
 // instalado (CHROME_PATH ou caminhos padrão; o runner ubuntu tem google-chrome).
@@ -184,10 +187,34 @@ async function main() {
         args: ['--no-sandbox', '--disable-dev-shm-usage'],
     });
 
+    // Contexto sintético mínimo (A8) devolvido pelo BFF no smoke; nenhum dado real.
+    const contextoSmoke = {
+        data: {
+            usuario: { id: '00000000-0000-4000-8000-000000000001', nome: 'Pessoa Sintética' },
+            organizacao: { id_publico: 'org-sintetica', nome: 'Organização Sintética' },
+            papel: 'manager',
+            escopo: ['expedicao:read', 'expedicao:write', 'expedicao:dispatch', 'expedicao:manage'],
+            capabilities: { read: true, write: true, dispatch: true, manage: true },
+            locale: 'pt-BR',
+            build: { version: '0.0.0-dev', commit: 'smoke', source_url: 'https://github.com/spiesdan/nexus-expedicao' },
+            marca: { nome: 'Organização Sintética' },
+            flags: { console_habilitado: true, white_label: false },
+            csrf_token: 'csrf-smoke-nao-secreto',
+            expira_em: '2099-01-01T00:00:00.000Z',
+        },
+    };
+
     const pageErrors = [];
     const consoleErrors = [];
     const failedAssets = [];
     const externalRequests = [];
+    const authLoginRequests = [];
+    const contextRequests = [];
+    const apiRequests = [];
+    const httpErrors = [];
+    let contextStatus = 200;
+    const pedidosPath = `${prefix}/pedidos`;
+    const nextEsperado = prefix ? pedidosPath : '/app/expedicao/console';
 
     try {
         const context = await browser.newContext({
@@ -195,41 +222,119 @@ async function main() {
             locale: 'pt-BR',
             colorScheme: 'dark',
         });
-        const page = await context.newPage();
-        page.on('pageerror', (error) => pageErrors.push(String(error).slice(0, 500)));
-        page.on('console', (message) => {
-            if (message.type() === 'error' || message.type() === 'warning') {
-                consoleErrors.push(`${message.type()}: ${message.text().slice(0, 400)}`);
-            }
-        });
-        page.on('requestfailed', (request) => {
-            const url = request.url();
-            if (/\.(?:js|css|mjs)(?:[?#]|$)/i.test(url)) {
-                failedAssets.push(`${url} :: ${request.failure()?.errorText || 'failed'}`);
-            }
-        });
-        page.on('response', (response) => {
-            const url = response.url();
-            if (response.status() >= 400 && /\.(?:js|css|mjs)(?:[?#]|$)/i.test(url)) {
-                failedAssets.push(`${url} :: HTTP ${response.status()}`);
-            }
-        });
+        // Cookie de sessão sintético: o smoke prova que o GET do contexto o envia.
+        await context.addCookies([{ name: 'nexus_session', value: 'sessao-sintetica-smoke', url: base }]);
 
-        await page.route('**/*', async (route) => {
+        const wire = (page, cenario) => {
+            page.on('pageerror', (error) => pageErrors.push(`${cenario}: ${String(error?.stack || error).slice(0, 1200)}`));
+            page.on('console', (message) => {
+                if (message.type() === 'error' || message.type() === 'warning') {
+                    consoleErrors.push(`${cenario} ${message.type()}: ${message.text().slice(0, 600)}`);
+                }
+            });
+            page.on('requestfailed', (request) => {
+                const url = request.url();
+                if (/\.(?:js|css|mjs)(?:[?#]|$)/i.test(url)) {
+                    failedAssets.push(`${url} :: ${request.failure()?.errorText || 'failed'}`);
+                }
+            });
+            page.on('response', (response) => {
+                const url = response.url();
+                let pathname = '';
+                try {
+                    pathname = new URL(url).pathname;
+                } catch {
+                    pathname = '';
+                }
+                if (response.status() >= 400 && /\.(?:js|css|mjs)(?:[?#]|$)/i.test(url)) {
+                    failedAssets.push(`${url} :: HTTP ${response.status()}`);
+                }
+                if (response.status() >= 400 && pathname.startsWith('/api/')) {
+                    httpErrors.push(`${cenario} ${response.status()} ${response.request().method()} ${pathname}`);
+                }
+            });
+        };
+        const instrumentar = (page) => {
+            return page.addInitScript(() => {
+                window.addEventListener('unhandledrejection', (event) => {
+                    const motivo = event.reason;
+                    const detalhe = motivo && typeof motivo === 'object' ? motivo.stack || motivo.message || String(motivo) : String(motivo);
+                    console.error(`P31B_UNHANDLED_REJECTION ${detalhe}`.slice(0, 900));
+                });
+            });
+        };
+
+        await context.route('**/*', async (route) => {
             const request = route.request();
             const url = request.url();
-            let pathname = '';
+            let parsed = null;
             try {
-                pathname = new URL(url).pathname;
+                parsed = new URL(url);
             } catch {
-                pathname = '';
+                parsed = null;
+            }
+            const pathname = parsed ? parsed.pathname : '';
+            if (pathname === '/login') {
+                return route.fulfill({
+                    status: 200,
+                    contentType: 'text/html; charset=utf-8',
+                    body: '<!doctype html><html lang="pt-BR"><body><h1>Login do Nexus (stub do smoke)</h1></body></html>',
+                });
             }
             if (pathname.startsWith('/api/')) {
-                const isContext = pathname.includes('/console/context');
-                const body = isContext
-                    ? { marca: null, controlador: null, build: { version: '0.0.0-dev', source_url: 'https://github.com/spiesdan/nexus-expedicao' } }
-                    : {};
-                return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(body) });
+                if (!apiRequests.includes(`${request.method()} ${pathname}`)) {
+                    apiRequests.push(`${request.method()} ${pathname}`);
+                }
+                if (pathname.includes('/console/auth/login')) {
+                    authLoginRequests.push(`${request.method()} ${pathname}`);
+                }
+                if (pathname === '/api/v1/expedicao/console/context') {
+                    const headers = request.headers();
+                    contextRequests.push({
+                        method: request.method(),
+                        cookie: headers['cookie'] || '',
+                        authorization: headers['authorization'] || '',
+                    });
+                    if (contextStatus === 401) {
+                        return route.fulfill({
+                            status: 401,
+                            contentType: 'application/json; charset=utf-8',
+                            body: JSON.stringify({ error: { code: 'unauthenticated', message: 'Sessão inválida.' } }),
+                        });
+                    }
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify(contextoSmoke) });
+                }
+                if (pathname.startsWith('/api/v1/expedicao-bff/commercial-orders')) {
+                    // Lista vazia no contrato do BFF para a tela Pedidos renderizar sem dados reais.
+                    return route.fulfill({
+                        status: 200,
+                        contentType: 'application/json; charset=utf-8',
+                        body: JSON.stringify({ data: { pedidos: [], total: 0, pagina: 1, por_pagina: 50, limite: 200, vendedores: [], opcoes: { status: [], origens: [] } } }),
+                    });
+                }
+                if (pathname.includes('/expedicao-bff/flags')) {
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ data: [] }) });
+                }
+                // Componentes stock do shell (Notificações/Chat) ainda consultam rotas sem BFF
+                // nesta fase e não tratam a rejeição do Ember Data. O smoke responde vazio no
+                // formato REST que o serializer espera, só para o shell não gerar pageerror
+                // alheio ao SSO; o BFF real não expõe essas rotas em P3.1.
+                if (pathname === '/api/v1/expedicao/console/notifications') {
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ notifications: [] }) });
+                }
+                if (pathname === '/api/v1/expedicao/console/chat-channels') {
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ 'chat-channels': [] }) });
+                }
+                if (pathname === '/api/v1/expedicao/console/chat-channels/unread-count') {
+                    return route.fulfill({ status: 200, contentType: 'application/json; charset=utf-8', body: JSON.stringify({ unreadCount: 0, channels: [] }) });
+                }
+                // Stock sem BFF nesta prévia responde 404 como no BFF real; 200 com corpo vazio
+                // faria o Ember Data popular array gerenciado com null (pageerror no vendor).
+                return route.fulfill({
+                    status: 404,
+                    contentType: 'application/json; charset=utf-8',
+                    body: JSON.stringify({ error: { code: 'not_found', message: 'Recurso não disponível nesta prévia.' } }),
+                });
             }
             if (!url.startsWith(base + '/') && !url.startsWith('data:') && !url.startsWith('blob:')) {
                 externalRequests.push(url);
@@ -238,12 +343,16 @@ async function main() {
             return route.continue();
         });
 
-        await page.goto(`${base}${prefix}/auth`, { waitUntil: 'domcontentloaded', timeout: 90000 });
-        let loginVisible = true;
+        // 1) Contexto 200 → sessão Ember restaurada e Pedidos renderiza, sem form próprio.
+        const page = await context.newPage();
+        await instrumentar(page);
+        wire(page, '200');
+        await page.goto(`${base}${pedidosPath}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+        let pedidosVisible = true;
         try {
-            await page.waitForSelector('[data-test-login-email]', { state: 'visible', timeout: 90000 });
+            await page.waitForSelector('[data-test-nexus-pedidos="lista"]', { state: 'visible', timeout: 90000 });
         } catch {
-            loginVisible = false;
+            pedidosVisible = false;
         }
         await page.waitForTimeout(1500);
 
@@ -255,15 +364,57 @@ async function main() {
             url: window.location.pathname,
             bodyText: document.body ? (document.body.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 500) : '',
             loginPresent: Boolean(document.querySelector('[data-test-login-email]')),
+            pedidosPresent: Boolean(document.querySelector('[data-test-nexus-pedidos="lista"]')),
+            pedidosTitulo: Boolean(document.querySelector('[data-test-pedidos-titulo]')),
+        }));
+
+        // 2) Contexto 401 → login do Nexus com next same-origin; sem form próprio.
+        // A página do cenário 200 é fechada antes para o 401 não atingir requisições tardias dela.
+        await page.close();
+        contextStatus = 401;
+        const page401 = await context.newPage();
+        await instrumentar(page401);
+        wire(page401, '401');
+        try {
+            await page401.goto(`${base}${pedidosPath}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
+        } catch {
+            // o redirecionamento ao login pode interromper a navegação inicial; o waitForURL abaixo decide
+        }
+        let loginNexus = true;
+        try {
+            await page401.waitForURL((url) => url.pathname === '/login', { timeout: 60000 });
+        } catch {
+            loginNexus = false;
+        }
+        const redirectUrl = page401.url();
+        let redirect = null;
+        try {
+            redirect = new URL(redirectUrl);
+        } catch {
+            redirect = null;
+        }
+        const loginState = await page401.evaluate(() => ({
+            url: window.location.pathname + window.location.search,
+            loginPresent: Boolean(document.querySelector('[data-test-login-email]')),
+            stubLoginPresent: Boolean(document.querySelector('h1')),
         }));
 
         const sriFailures = consoleErrors.filter((text) => /integrity/i.test(text) && /digest|attribute|load/i.test(text));
         const initializeFailures = [...consoleErrors, ...pageErrors].filter((text) => /initialize is not a function/i.test(text));
         const bootErrorVisible = /não conseguiu iniciar/i.test(state.bodyText);
         const forbiddenExternal = externalRequests.filter((url) => /fleetbase|fleet-ops|project-osrm/i.test(url));
+        const nextRecebido = redirect ? redirect.searchParams.get('next') : null;
 
         const checks = {
-            loginVisible: loginVisible && state.loginPresent,
+            ssoContexto200: pedidosVisible && state.pedidosPresent && state.pedidosTitulo,
+            ssoUrlPreservada: state.url === pedidosPath,
+            ssoSemFormProprio: !state.loginPresent,
+            ssoContextoComCookie: contextRequests.some((request) => request.method === 'GET' && /(?:^|;\s*)nexus_session=/.test(request.cookie)),
+            ssoContextoSemBearer: contextRequests.every((request) => request.authorization === ''),
+            ssoSemPostLoginProprio: authLoginRequests.length === 0,
+            sso401RedirecionaLoginNexus: loginNexus && Boolean(redirect) && redirect.pathname === '/login',
+            sso401NextSameOrigin: nextRecebido === nextEsperado,
+            sso401SemFormProprio: !loginState.loginPresent && loginState.stubLoginPresent,
             noPageErrors: pageErrors.length === 0,
             noSriFailures: sriFailures.length === 0,
             noInitializeFailures: initializeFailures.length === 0,
@@ -283,9 +434,14 @@ async function main() {
             dist,
             rootUrl,
             chrome: executablePath || '(playwright registry)',
-            url: `${base}${state.url || `${prefix}/auth`}`,
+            url: `${base}${state.url || pedidosPath}`,
             checks,
             state,
+            redirect: { url: redirect ? `${redirect.pathname}${redirect.search}` : redirectUrl, next: nextRecebido, nextEsperado, loginState },
+            contextRequests: contextRequests.slice(0, 10),
+            authLoginRequests: authLoginRequests.slice(0, 10),
+            apiRequests: apiRequests.slice(0, 40),
+            httpErrors: httpErrors.slice(0, 20),
             sriFailures,
             initializeFailures,
             pageErrors,
@@ -308,7 +464,8 @@ async function main() {
                     title: state.title,
                     lang: state.lang,
                     theme: state.theme,
-                    login: state.loginPresent,
+                    sso: 'contexto200+sessaoEmber',
+                    redirect401: summary.redirect,
                     checks: Object.keys(checks).length,
                     externalRequests: summary.externalRequests,
                 })
