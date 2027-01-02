@@ -11,6 +11,17 @@ const builders = recast.types.builders;
 const chokidar = require('chokidar');
 const bootScreen = require('../boot-screen');
 
+/**
+ * PR-C (Expedição Nexus, Fase 1): atrás do BFF same-origin o console só
+ * oferece Pedidos (rotas locais da app, sem engine). As engenharias stock
+ * (Fleet-Ops, IAM, Ledger, Valhalla, Vroom) não são montadas nem carregadas
+ * enquanto suas telas não tiverem BFF same-origin; quando a fase P3.1c
+ * chegar, inclua aqui o nome do pacote para voltar a montá-lo.
+ *
+ * @type {String[]}
+ */
+const EXTENSOES_PERMITIDAS = [];
+
 module.exports = {
     name: require('./package').name,
 
@@ -176,6 +187,11 @@ module.exports = {
                         }
 
                         if (!packageData || !packageData.keywords || !packageData.keywords.includes('fleetbase-extension') || !packageData.keywords.includes('ember-engine')) {
+                            continue;
+                        }
+
+                        // PR-C: só monta/carrega as engenharias liberadas para a fase atual.
+                        if (!EXTENSOES_PERMITIDAS.includes(packageData.name)) {
                             continue;
                         }
 

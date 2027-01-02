@@ -1,0 +1,117 @@
+/* Modificado/adicionado pela Expedição Nexus em 2027-01-02 (PR-C — menu/rotas restritos ao BFF same-origin). */
+
+/* Só tokens --fb-* do console tematizado (white-label, claro/escuro/AA). */
+
+.nexus-console-uso-atual-body {
+    overflow-y: auto;
+    min-height: 0;
+    max-height: 100%;
+    overscroll-behavior: contain;
+}
+
+.nexus-console-uso-atual {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 24px 12px;
+    color: var(--fb-text);
+}
+
+.nexus-console-uso-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 560px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 20px;
+    border: 1px solid var(--fb-border);
+    border-radius: 12px;
+    background: var(--fb-surface);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.nexus-console-uso-eyebrow {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.nexus-console-uso-titulo {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.nexus-console-uso-texto {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.nexus-console-uso-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.nexus-console-uso-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nexus-console-uso-btn.is-primary {
+    border-color: var(--fb-primary);
+    background: var(--fb-primary);
+    color: var(--fb-primary-fg);
+}
+
+/* B1 (Design): no tema escuro a regra stock de âncora (body[data-theme='dark']
+   a:not([class*='text-'])) vence por especificidade e pinta o texto do CTA
+   primário com a cor de texto clara sobre a primária. Reforça a especificidade
+   para manter --fb-primary-fg (contraste AA) em todos os estados do link. */
+body[data-theme] a.nexus-console-uso-btn.is-primary,
+body[data-theme] a.nexus-console-uso-btn.is-primary:visited,
+body[data-theme] a.nexus-console-uso-btn.is-primary:hover,
+body[data-theme] a.nexus-console-uso-btn.is-primary:focus {
+    color: var(--fb-primary-fg);
+}
+
+.nexus-console-uso-btn:hover {
+    text-decoration: underline;
+}
+
+.nexus-console-uso-btn:focus-visible,
+.nexus-console-uso-titulo:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+@media (width <= 1023px) {
+    .nexus-console-uso-btn {
+        flex: 1 1 100%;
+        min-height: 44px;
+    }
+}

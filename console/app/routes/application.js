@@ -6,6 +6,7 @@ import pathToRoute from '@fleetbase/ember-core/utils/path-to-route';
 import { isServerUnreachable } from '@fleetbase/ember-core/services/session';
 import removeBootLoader, { keepBootLoader } from '../utils/remove-boot-loader';
 import bootReport from '../utils/boot-report';
+import { decisaoRotaConsole } from '../utils/nexus-console-escopo';
 
 /** How long the start screen waits before it loads the page again when the server cannot be reached, in ms. */
 export const RESTART_DELAY = 10000;
@@ -28,7 +29,29 @@ export default class ApplicationRoute extends Route {
      * @memberof ApplicationRoute
      */
     @action willTransition(transition) {
+        // PR-C: só Pedidos Fase 1, a tela "Use o console atual" e o login do
+        // console seguem; a raiz vai para Pedidos e o resto cai na tela restrita.
+        if (!this.aplicarGuardaConsole(transition)) return;
         this.hookService.execute('application:will-transition', this.session, this.router, transition);
+    }
+
+    /**
+     * PR-C: decide a transição pelo allowlist de rotas do console. Aborta e
+     * substitui a rota quando a tela não tem BFF same-origin nesta fase.
+     *
+     * @param {Transition} transition
+     * @returns {Boolean} true quando a transição pode seguir
+     */
+    aplicarGuardaConsole(transition) {
+        const decisao = decisaoRotaConsole(transition?.targetName);
+        if (decisao.acao === 'permitir') return true;
+        try {
+            transition?.abort?.();
+        } catch {
+            // transição já finalizada
+        }
+        this.router.replaceWith(decisao.para);
+        return false;
     }
 
     /**
@@ -94,6 +117,9 @@ export default class ApplicationRoute extends Route {
         await this.extensionManager.waitForBoot();
 
         this.hookService.execute('application:before-model', this.session, this.router, transition);
+
+        // PR-C: entrada direta (documento novo) numa rota stock também é desviada.
+        if (!this.aplicarGuardaConsole(transition)) return;
 
         const shift = this.urlSearchParams.get('shift');
         if (this.session.isAuthenticated && shift) {
