@@ -304,8 +304,9 @@ jobs:
           node scripts/precompress-assets.mjs dist
           test -f dist/index.html
           grep -q '<base href="/app/expedicao/console/"' dist/index.html
-          grep -q 'href="/app/expedicao/console/assets/vendor.css"' dist/index.html
-          grep -q 'src="/app/expedicao/console/assets/vendor.js"' dist/index.html
+          grep -qE 'href="/app/expedicao/console/assets/vendor([.-][0-9a-f]+)?\.css"' dist/index.html
+          grep -qE 'src="/app/expedicao/console/assets/vendor([.-][0-9a-f]+)?\.js"' dist/index.html
+          ! grep -qE '(href|src)="/(assets|favicon)' dist/index.html
           ! grep -RInE 'flb-assets|api\.fleetbase\.io|registry\.fleetbase\.io|project-osrm\.org|fleetbase\.io|updates/status|ember_simple_auth-session' dist
           test -f dist/assets/nexus-boot-screen-*.css
           ! grep -RInE '<script[^>]*>[^<]|<style[^>]*>' dist/index.html
