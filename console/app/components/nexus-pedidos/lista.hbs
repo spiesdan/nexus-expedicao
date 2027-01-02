@@ -1,0 +1,125 @@
+{{! P4.3 Fase 1 — Pedidos comercial no console (lista; somente leitura). }}
+<section class="nexus-pedidos" data-settings-ignore data-test-nexus-pedidos="lista" aria-label="Pedidos">
+    <header class="nexus-pedidos-head">
+        <h1 class="nexus-pedidos-title" data-test-pedidos-titulo>Pedidos</h1>
+        <p class="nexus-pedidos-sub" data-test-pedidos-subtitulo>Pedidos comerciais da organização (somente leitura).</p>
+    </header>
+
+    <form class="nexus-pedidos-filtros" novalidate aria-label="Filtros de pedidos" data-test-pedidos-filtros {{on "submit" this.filtrar}}>
+        <div class="nexus-pedidos-campos">
+            <div class="nexus-pedidos-campo">
+                <label for="nexus-pedidos-status">Status</label>
+                <select id="nexus-pedidos-status" class="nexus-pedidos-input" data-test-pedidos-status {{on "change" (fn this.atualizarCampo "status")}}>
+                    <option value="" selected={{eq this.status ""}}>Todos</option>
+                    {{#each this.statusOpcoes as |opcao|}}
+                        <option value={{opcao.valor}} selected={{eq this.status opcao.valor}}>{{opcao.rotulo}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="nexus-pedidos-campo">
+                <label for="nexus-pedidos-origem">Origem</label>
+                <select id="nexus-pedidos-origem" class="nexus-pedidos-input" data-test-pedidos-origem {{on "change" (fn this.atualizarCampo "origem")}}>
+                    <option value="" selected={{eq this.origem ""}}>Todas</option>
+                    {{#each this.origensOpcoes as |opcao|}}
+                        <option value={{opcao.valor}} selected={{eq this.origem opcao.valor}}>{{opcao.rotulo}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="nexus-pedidos-campo">
+                <label for="nexus-pedidos-vendedor">Vendedor</label>
+                <select id="nexus-pedidos-vendedor" class="nexus-pedidos-input" data-test-pedidos-vendedor {{on "change" (fn this.atualizarCampo "vendedor")}}>
+                    <option value="" selected={{eq this.vendedor ""}}>Todos</option>
+                    {{#each this.vendedoresOpcoes as |opcao|}}
+                        <option value={{opcao.valor}} selected={{eq this.vendedor opcao.valor}}>{{opcao.rotulo}}</option>
+                    {{/each}}
+                </select>
+            </div>
+            <div class="nexus-pedidos-campo">
+                <label for="nexus-pedidos-de">De</label>
+                <input id="nexus-pedidos-de" type="date" class="nexus-pedidos-input" value={{this.de}} data-test-pedidos-de {{on "input" (fn this.atualizarCampo "de")}} />
+            </div>
+            <div class="nexus-pedidos-campo">
+                <label for="nexus-pedidos-ate">Até</label>
+                <input id="nexus-pedidos-ate" type="date" class="nexus-pedidos-input" value={{this.ate}} data-test-pedidos-ate {{on "input" (fn this.atualizarCampo "ate")}} />
+            </div>
+            <div class="nexus-pedidos-campo">
+                <label for="nexus-pedidos-cidade">Cidade</label>
+                <input id="nexus-pedidos-cidade" type="text" class="nexus-pedidos-input" value={{this.cidade}} maxlength="120" autocomplete="off" data-test-pedidos-cidade {{on "input" (fn this.atualizarCampo "cidade")}} />
+            </div>
+            <div class="nexus-pedidos-campo is-uf">
+                <label for="nexus-pedidos-uf">UF</label>
+                <input id="nexus-pedidos-uf" type="text" class="nexus-pedidos-input" value={{this.uf}} maxlength="2" autocomplete="off" data-test-pedidos-uf {{on "input" (fn this.atualizarCampo "uf")}} />
+            </div>
+            <div class="nexus-pedidos-campo is-check">
+                <input id="nexus-pedidos-sem-cidade" type="checkbox" checked={{this.semCidade}} data-test-pedidos-sem-cidade {{on "change" this.alternarSemCidade}} />
+                <label for="nexus-pedidos-sem-cidade">Sem cidade</label>
+            </div>
+        </div>
+        <div class="nexus-pedidos-acoes-filtro">
+            <button type="submit" class="nexus-pedidos-btn is-primary" disabled={{eq this.estado "carregando"}} data-test-pedidos-filtrar>Filtrar</button>
+            <button type="button" class="nexus-pedidos-btn" disabled={{eq this.estado "carregando"}} data-test-pedidos-limpar {{on "click" this.limparFiltros}}>Limpar</button>
+        </div>
+        {{#if this.erroFiltro}}
+            <p class="nexus-pedidos-erro" role="alert" data-test-pedidos-erro-filtro>{{this.erroFiltro}}</p>
+        {{/if}}
+    </form>
+
+    {{#if (eq this.estado "carregando")}}
+        <div class="nexus-pedidos-skeleton-wrap" aria-busy="true" role="status" data-test-pedidos-carregando>
+            <p class="nexus-pedidos-meta">Carregando pedidos…</p>
+            <div class="nexus-pedidos-skeleton is-line" aria-hidden="true"></div>
+            <div class="nexus-pedidos-skeleton is-block" aria-hidden="true"></div>
+        </div>
+    {{else if (eq this.estado "erro")}}
+        <div class="nexus-pedidos-alert is-critical" role="alert" data-test-pedidos-erro>
+            <strong>Não foi possível carregar os pedidos.</strong>
+            <p>{{this.erro.message}}</p>
+            <button type="button" class="nexus-pedidos-btn" data-test-pedidos-tentar {{on "click" this.tentarNovamente}}>Tentar novamente</button>
+        </div>
+    {{else if (eq this.pedidos.length 0)}}
+        <div class="nexus-pedidos-vazio" role="status" data-test-pedidos-vazio>
+            <p>Nenhum pedido encontrado para os filtros informados.</p>
+        </div>
+    {{else}}
+        <p class="nexus-pedidos-meta" role="status" data-test-pedidos-total>{{this.textoRecorte}}</p>
+        <div class="nexus-pedidos-tabela-wrap" role="region" aria-label="Lista de pedidos" tabindex="0">
+            <table class="nexus-pedidos-tabela" data-test-pedidos-tabela>
+                <caption class="nexus-pedidos-sr">Pedidos comerciais</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Pedido</th>
+                        <th scope="col">Cliente</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Origem</th>
+                        <th scope="col">Vendedor</th>
+                        <th scope="col" class="nexus-pedidos-num">Total</th>
+                        <th scope="col">Criado em</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.pedidosView as |pedido|}}
+                        <tr data-test-pedidos-linha={{pedido.id}}>
+                            <td>
+                                <LinkTo @route="console.pedido" @model={{pedido.id}} class="nexus-pedidos-link" data-test-pedidos-abrir={{pedido.id}}>{{pedido.numero}}</LinkTo>
+                            </td>
+                            <td>{{pedido.cliente}}</td>
+                            <td><span class="nexus-pedidos-badge">{{pedido.statusRotulo}}</span></td>
+                            <td>{{pedido.origemRotulo}}</td>
+                            <td>{{pedido.vendedor}}</td>
+                            <td class="nexus-pedidos-num">{{pedido.totalFormatado}}</td>
+                            <td>{{pedido.criadoEm}}</td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+        {{#if this.avisoRecorte}}
+            <p class="nexus-pedidos-aviso" role="note" data-test-pedidos-aviso-recorte>O limite por consulta é de 200 pedidos. Refine os filtros para ver os demais.</p>
+        {{/if}}
+        <nav class="nexus-pedidos-paginacao" aria-label="Paginação de pedidos" data-test-pedidos-paginacao>
+            <button type="button" class="nexus-pedidos-btn" disabled={{not this.podeAnterior}} data-test-pedidos-anterior {{on "click" this.paginaAnterior}}>Anterior</button>
+            <span class="nexus-pedidos-meta" data-test-pedidos-pagina>{{this.textoPagina}}</span>
+            <button type="button" class="nexus-pedidos-btn" disabled={{not this.podeProxima}} data-test-pedidos-proxima {{on "click" this.proximaPagina}}>Próxima</button>
+        </nav>
+    {{/if}}
+</section>

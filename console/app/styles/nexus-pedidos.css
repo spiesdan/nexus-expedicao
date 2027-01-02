@@ -1,0 +1,387 @@
+/* Modificado/adicionado pela Expedição Nexus em 2027-01-02 (P4.3 Fase 1 — Pedidos comercial no console). */
+/* Usa só tokens --fb-* do console tematizado (white-label, claro/escuro/AA). */
+
+.nexus-pedidos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 4px 2px 24px;
+    color: var(--fb-text);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.nexus-pedidos *,
+.nexus-pedidos *::before,
+.nexus-pedidos *::after {
+    box-sizing: border-box;
+}
+
+.nexus-pedidos-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px 12px;
+}
+
+.nexus-pedidos-title {
+    margin: 0;
+    color: var(--fb-text);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.nexus-pedidos-sub {
+    margin: 4px 0 0;
+    max-width: 72ch;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+    line-height: 18px;
+}
+
+.nexus-pedidos-topo {
+    margin: 0;
+}
+
+.nexus-pedidos-voltar {
+    color: var(--fb-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nexus-pedidos-voltar:hover,
+.nexus-pedidos-voltar:focus-visible {
+    text-decoration: underline;
+}
+
+.nexus-pedidos-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+}
+
+.nexus-pedidos-campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px 10px;
+    align-items: end;
+}
+
+.nexus-pedidos-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.nexus-pedidos-campo.is-uf {
+    max-width: 96px;
+}
+
+.nexus-pedidos-campo.is-check {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+}
+
+.nexus-pedidos-campo label {
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nexus-pedidos-input {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-bg);
+    color: var(--fb-text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.nexus-pedidos-input:focus-visible,
+.nexus-pedidos-btn:focus-visible,
+.nexus-pedidos-link:focus-visible,
+.nexus-pedidos-voltar:focus-visible {
+    outline: 2px solid var(--fb-focus);
+    outline-offset: 2px;
+}
+
+.nexus-pedidos-acoes-filtro {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.nexus-pedidos-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-surface);
+    color: var(--fb-text);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nexus-pedidos-btn.is-primary {
+    border-color: var(--fb-primary);
+    background: var(--fb-primary);
+    color: var(--fb-primary-fg);
+}
+
+.nexus-pedidos-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.nexus-pedidos-erro {
+    margin: 0;
+    color: var(--fb-critical);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.nexus-pedidos-meta {
+    margin: 0;
+    color: var(--fb-muted);
+    font-size: 12.5px;
+}
+
+.nexus-pedidos-aviso {
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--fb-border);
+    border-radius: 8px;
+    background: var(--fb-warn-subtle);
+    color: var(--fb-text);
+    font-size: 12.5px;
+}
+
+.nexus-pedidos-alert {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+}
+
+.nexus-pedidos-alert.is-critical {
+    border-color: var(--fb-critical);
+    background: var(--fb-critical-subtle);
+}
+
+.nexus-pedidos-alert p {
+    margin: 0;
+}
+
+.nexus-pedidos-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 28px 16px;
+    border: 1px dashed var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-subtle);
+    text-align: center;
+}
+
+.nexus-pedidos-vazio p {
+    margin: 0;
+    color: var(--fb-muted);
+}
+
+.nexus-pedidos-tabela-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+}
+
+.nexus-pedidos-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.nexus-pedidos-tabela th,
+.nexus-pedidos-tabela td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--fb-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.nexus-pedidos-tabela th {
+    background: var(--fb-subtle);
+    color: var(--fb-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.nexus-pedidos-tabela tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.nexus-pedidos-tabela .nexus-pedidos-num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.nexus-pedidos-link {
+    color: var(--fb-primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.nexus-pedidos-link:hover {
+    text-decoration: underline;
+}
+
+.nexus-pedidos-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 2px 8px;
+    border: 1px solid var(--fb-border);
+    border-radius: 999px;
+    background: var(--fb-subtle);
+    color: var(--fb-text);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.nexus-pedidos-paginacao {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.nexus-pedidos-detalhe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+}
+
+.nexus-pedidos-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--fb-border);
+    border-radius: 10px;
+    background: var(--fb-surface);
+    min-width: 0;
+}
+
+.nexus-pedidos-card-titulo {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.nexus-pedidos-dl {
+    display: grid;
+    grid-template-columns: minmax(110px, auto) minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0;
+}
+
+.nexus-pedidos-dl dt {
+    color: var(--fb-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nexus-pedidos-dl dd {
+    margin: 0;
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+.nexus-pedidos-totais {
+    max-width: 360px;
+    margin-left: auto;
+}
+
+.nexus-pedidos-dl.is-totais dt.is-total,
+.nexus-pedidos-dl.is-totais dd.is-total {
+    padding-top: 6px;
+    border-top: 1px solid var(--fb-border);
+    color: var(--fb-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.nexus-pedidos-skeleton-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nexus-pedidos-skeleton {
+    border-radius: 8px;
+    background: var(--fb-subtle);
+}
+
+.nexus-pedidos-skeleton.is-line {
+    height: 14px;
+    width: 40%;
+}
+
+.nexus-pedidos-skeleton.is-block {
+    height: 120px;
+    width: 100%;
+}
+
+.nexus-pedidos-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 640px) {
+    .nexus-pedidos-campos {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .nexus-pedidos-totais {
+        max-width: none;
+        margin-left: 0;
+    }
+}

@@ -22,6 +22,9 @@ Router.map(function () {
     this.route('console', { path: '/' }, function () {
         this.route('home', { path: '/' });
         this.route('notifications');
+        // P4.3 Fase 1 (Pedidos comercial no console): lista e detalhe somente leitura.
+        this.route('pedidos');
+        this.route('pedido', { path: 'pedidos/:id' });
         this.route('turnos-e-horas');
         this.route('account', function () {
             this.route('virtual', { path: '/:slug' });
