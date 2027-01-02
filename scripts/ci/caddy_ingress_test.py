@@ -123,12 +123,19 @@ def validar(texto: str) -> list[str]:
         "/": ("redirect", f"{TARGET} 302"),
         "/?x=1": ("redirect", f"{TARGET} 302"),
         "/console": ("redirect", f"{TARGET} 302"),
+        "/console?x=1": ("redirect", f"{TARGET} 302"),
         "/console/": ("redirect", f"{TARGET} 302"),
         "/console/pedidos?next=https://evil.example": ("redirect", f"{TARGET} 302"),
         "/console/../app/ingua": ("redirect", f"{TARGET} 302"),
         "/app": ("redirect", f"{TARGET} 302"),
         "/app/": ("redirect", f"{TARGET} 302"),
+        "/app/expedicao": ("redirect", f"{TARGET} 302"),
+        "/app/expedicao?x=1": ("redirect", f"{TARGET} 302"),
+        "/app/expedicao/": ("redirect", f"{TARGET} 302"),
         "/app/expedicao/console": ("redirect", f"{TARGET} 302"),
+        "/app/expedicao/console/": ("redirect", f"{TARGET} 302"),
+        "/app/expedicao/console?next=https://evil.example": ("redirect", f"{TARGET} 302"),
+        "/app/expedicao/pedidos?x=1": ("redirect", f"{TARGET} 302"),
         "/app/qualquer?x=//evil.example": ("redirect", f"{TARGET} 302"),
         # Oferta AGPL preservada na zona.
         "/source": ("source", ""),
@@ -170,6 +177,8 @@ def self_test() -> int:
         raise AssertionError("self-test: Caddyfile íntegro reprovou: " + "; ".join(validar(base)))
     mutacoes = {
         "sem-entrada": lambda t: t.replace("@entrada path / /console /console/* /app /app/*", "@entrada path /nada"),
+        "sem-app": lambda t: t.replace("@entrada path / /console /console/* /app /app/*", "@entrada path / /console /console/*"),
+        "sem-console": lambda t: t.replace("@entrada path / /console /console/* /app /app/*", "@entrada path / /app /app/*"),
         "alvo-com-uri": lambda t: t.replace(f"redir {TARGET} 302", "redir " + TARGET + "{uri} 302"),
         "alvo-externo": lambda t: t.replace(f"redir {TARGET} 302", "redir https://evil.example/ 302"),
         "codigo-301": lambda t: t.replace(f"redir {TARGET} 302", f"redir {TARGET} 301"),
