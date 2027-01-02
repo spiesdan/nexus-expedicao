@@ -1,8 +1,16 @@
 import { module, test } from 'qunit';
+import config from '@fleetbase/console/config/environment';
 import { initialize } from '@fleetbase/console/initializers/load-socketcluster-client';
 
 module('Unit | Initializer | load-socketcluster-client', function (hooks) {
+    let originalRootURL;
+
+    hooks.beforeEach(function () {
+        originalRootURL = config.rootURL;
+    });
+
     hooks.afterEach(function () {
+        config.rootURL = originalRootURL;
         document.querySelectorAll('script[data-socketcluster-client]').forEach((node) => node.remove());
     });
 
@@ -12,6 +20,14 @@ module('Unit | Initializer | load-socketcluster-client', function (hooks) {
         const script = document.querySelector('script[data-socketcluster-client]');
         assert.ok(script, 'the script tag is added');
         assert.ok(script.src.endsWith('/assets/socketcluster-client.min.js'), 'it points at the bundled client');
+    });
+
+    test('it prefixes the script with rootURL when the build is served under a prefix', function (assert) {
+        config.rootURL = '/app/expedicao/console/';
+        initialize();
+
+        const script = document.querySelector('script[data-socketcluster-client]');
+        assert.ok(script.src.endsWith('/app/expedicao/console/assets/socketcluster-client.min.js'), 'it keeps the rootURL prefix');
     });
 
     test('it does not inject the script twice', function (assert) {

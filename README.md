@@ -20,7 +20,13 @@ pela Fleetbase) e licenciada em **AGPL-3.0-or-later**.
   pública da zona é o ingress de webhook/BFF e a rota de fonte/legal. Em
   staging tudo escuta apenas em `127.0.0.1`/rede interna. O console Ember
   (P3.0) é uma imagem interna atrás do BFF/SSO Nexus (P3.1), sem login/signup/
-  onboarding/join/social próprios e com CSP/headers estritos.
+  onboarding/join/social próprios e com CSP/headers estritos. Em produção ele
+  fica só nas redes `internal` + `expedicao-bff` (alias `expedicao-console`,
+  `:4200`) e é servido same-origin pelo Nexus em
+  `https://crm.billhigiene.tech/app/expedicao/console` (build com
+  `ROOT_URL=/app/expedicao/console/`); o ingress da zona em `/`, `/console*` e
+  `/app*` só responde 302 fixo para essa entrada, preservando `/source*`,
+  `/licenses*` e `/legal/*` (ver `docs/RUNBOOK-PRODUCAO.md`).
 - OAuth server/registro/social/onboarding/join de motorista desligados
   (`OAUTH_SERVER_ENABLED=false`, `OAUTH_SERVER_REGISTRATION_ENABLED=false`,
   `OAUTH_ENABLED=false`, `OAUTH_ALLOW_REGISTRATION=false`); as rotas de
@@ -61,6 +67,16 @@ cp compose/staging/.env.staging.example compose/staging/.env.staging
 bash scripts/egress-lockdown.sh apply   # fecha a saída da rede edge (Linux e Docker Desktop)
 docker compose -f compose/staging/docker-compose.yml --env-file compose/staging/.env.staging up -d --wait
 ```
+
+O build do console no CI (job `console` e job `images`, via
+`docker/console/Dockerfile`, default `ARG ROOT_URL=/`) usa
+`ROOT_URL=/app/expedicao/console/` para servir o Ember sob o prefixo
+same-origin do Nexus; o `index.html` sai com
+`<meta name="nexus-root-url" content="/app/expedicao/console/" />` (sem tag
+base, que duplicaria o rootURL no HistoryLocation do Ember), os assets — boot
+`nexus-boot-*`, `socketcluster-client`, ícones do Leaflet e favicon — sob o
+mesmo prefixo, e SRI sha256+sha512 injetado/recalculado pelo
+`sanitize-dist-hosts.mjs` (fail-closed).
 
 O mapa `tag ↔ commit ↔ digest` e os SBOMs CycloneDX de cada imagem (incluindo
 `sbom-console.cyclonedx.json`) saem no resumo/artefato do run e no branch
