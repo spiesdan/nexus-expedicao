@@ -156,10 +156,7 @@ test('constantes, rótulos PT-BR e formatadores (data em SP, moeda, distância/d
 
 test('validação local e query em allowlist (status, de, ate, busca númerica, paginação)', () => {
     assert.equal(h.validarFiltrosCargas({}), null);
-    assert.equal(
-        h.validarFiltrosCargas({ status: 'em_rota', de: '2027-01-01', ate: '2027-01-31', busca: 'Carga 003', pagina: 1, porPagina: 50 }),
-        null,
-    );
+    assert.equal(h.validarFiltrosCargas({ status: 'em_rota', de: '2027-01-01', ate: '2027-01-31', busca: 'Carga 003', pagina: 1, porPagina: 50 }), null);
     for (const busca of ['3', '003', '#3', 'Carga 003', 'carga 3', ' 12 ']) {
         assert.equal(h.validarFiltrosCargas({ busca }), null, busca);
     }
@@ -234,7 +231,15 @@ test('normalização de lista, detalhe, rota e endereços (envelope data + defau
 
     const rota = h.normalizarRotaCarga({
         data: {
-            carga: { id: CARGA_ID, rota_geojson: { geometria: [[-50.0, -26.0], [-50.1, -26.1]] } },
+            carga: {
+                id: CARGA_ID,
+                rota_geojson: {
+                    geometria: [
+                        [-50.0, -26.0],
+                        [-50.1, -26.1],
+                    ],
+                },
+            },
             paradas: [{ destination_id: 'd1', cliente: 'Cliente A', pedidos: [{ numero: 10 }], total_cents: 12345 }],
             itens: [],
             ultima_posicao: { latitude: -26, longitude: -50 },
@@ -270,7 +275,10 @@ test('normalização de lista, detalhe, rota e endereços (envelope data + defau
         },
     });
     assert.equal(enderecos.total, 3);
-    assert.deepEqual(enderecos.itens.map((i) => i.numero), [1, 2, 3]);
+    assert.deepEqual(
+        enderecos.itens.map((i) => i.numero),
+        [1, 2, 3]
+    );
     assert.equal(enderecos.itens[0].endereco.fonte, 'cnefe');
     assert.equal(enderecos.itens[0].endereco.mapa.degradado, true);
     assert.equal(enderecos.itens[1].endereco.latitude, null);
@@ -279,19 +287,52 @@ test('normalização de lista, detalhe, rota e endereços (envelope data + defau
 });
 
 test('geometria salva: só ≥2 pontos válidos desenha rota (não basta tem_geometria)', () => {
-    const valida = { carga: { rota_geojson: { geometria: [[-50, -26], [-50.1, -26.1]] } } };
+    const valida = {
+        carga: {
+            rota_geojson: {
+                geometria: [
+                    [-50, -26],
+                    [-50.1, -26.1],
+                ],
+            },
+        },
+    };
     assert.equal(h.geometriaDaRota(valida), true);
     assert.equal(h.geometriaDaRota({ carga: { rota_geojson: { geometria: [[-50, -26]] } } }), false);
     assert.equal(h.geometriaDaRota({ carga: { rota_geojson: { geometria: [] } } }), false);
     assert.equal(h.geometriaDaRota({ carga: { rota_geojson: { geometria: [null, ['x', 1]] } } }), false);
-    assert.equal(h.geometriaDaRota({ carga: { rota_geojson: { geometria: [[-50, -26], ['x', -26]] } } }), false);
+    assert.equal(
+        h.geometriaDaRota({
+            carga: {
+                rota_geojson: {
+                    geometria: [
+                        [-50, -26],
+                        ['x', -26],
+                    ],
+                },
+            },
+        }),
+        false
+    );
     assert.equal(h.geometriaDaRota({ carga: { rota_geojson: null } }), false);
     assert.equal(h.geometriaDaRota({ carga: {} }), false);
     assert.equal(h.geometriaDaRota(null), false);
     // `tem_geometria` verdadeiro sem geometria válida não engana a UI.
     assert.equal(h.geometriaDaRota({ carga: { rota_geojson: { geometria: [] } }, rota: { tem_geometria: true } }), false);
     // Objeto {lng, lat} também é aceito (robustez), e o contrato [lng, lat] é o principal.
-    assert.equal(h.geometriaDaRota({ carga: { rota_geojson: { geometria: [{ lng: -50, lat: -26 }, { lng: -50.1, lat: -26.1 }] } } }), true);
+    assert.equal(
+        h.geometriaDaRota({
+            carga: {
+                rota_geojson: {
+                    geometria: [
+                        { lng: -50, lat: -26 },
+                        { lng: -50.1, lat: -26.1 },
+                    ],
+                },
+            },
+        }),
+        true
+    );
 });
 
 test('cliente GET: lista com query/allowlist, detalhe, rota, endereços e erros normalizados', async () => {
@@ -305,7 +346,7 @@ test('cliente GET: lista com query/allowlist, detalhe, rota, endereços e erros 
                 limite: 200,
                 opcoes: { status: ['montando', 'em_rota', 'concluida', 'cancelada'] },
             },
-        }),
+        })
     );
     try {
         const res = await h.carregarCargas({ status: 'em_rota', pagina: 1, porPagina: 50 });
@@ -324,7 +365,10 @@ test('cliente GET: lista com query/allowlist, detalhe, rota, endereços e erros 
     // Filtro inválido nem chama o servidor.
     const semChamada = stubFetch(() => respostaJson({ data: {} }));
     try {
-        await assert.rejects(() => h.carregarCargas({ de: '2027-02-01', ate: '2027-01-01' }), (e) => e.status === 422 && /data inicial/i.test(e.message));
+        await assert.rejects(
+            () => h.carregarCargas({ de: '2027-02-01', ate: '2027-01-01' }),
+            (e) => e.status === 422 && /data inicial/i.test(e.message)
+        );
         assert.equal(semChamada.calls.length, 0);
     } finally {
         semChamada.restore();
@@ -333,7 +377,10 @@ test('cliente GET: lista com query/allowlist, detalhe, rota, endereços e erros 
     // 404 da lista (BFF indisponível): status 404 para a tela mostrar o estado próprio.
     const stub404Lista = stubFetch(() => respostaJson({ error: { code: 'not_found', message: 'Carga não encontrada.' } }, 404));
     try {
-        await assert.rejects(() => h.carregarCargas({}), (e) => e.status === 404 && e.code === 'not_found');
+        await assert.rejects(
+            () => h.carregarCargas({}),
+            (e) => e.status === 404 && e.code === 'not_found'
+        );
     } finally {
         stub404Lista.restore();
     }
@@ -346,7 +393,11 @@ test('cliente GET: lista com query/allowlist, detalhe, rota, endereços e erros 
     ]) {
         const stubErro = stubFetch(() => respostaJson({ error: { code } }, status));
         try {
-            await assert.rejects(() => h.carregarCargas({}), (e) => e.status === status && regex.test(e.message), String(status));
+            await assert.rejects(
+                () => h.carregarCargas({}),
+                (e) => e.status === status && regex.test(e.message),
+                String(status)
+            );
         } finally {
             stubErro.restore();
         }
@@ -382,7 +433,10 @@ test('cliente GET: lista com query/allowlist, detalhe, rota, endereços e erros 
     const semCall = stubFetch(() => respostaJson({ data: {} }));
     try {
         for (const invalido of ['', 'a/b', '../x', 'x y', null, 'a'.repeat(201)]) {
-            await assert.rejects(() => h.carregarCarga(invalido), (e) => e.status === 404);
+            await assert.rejects(
+                () => h.carregarCarga(invalido),
+                (e) => e.status === 404
+            );
         }
         assert.equal(semCall.calls.length, 0);
     } finally {
@@ -391,7 +445,10 @@ test('cliente GET: lista com query/allowlist, detalhe, rota, endereços e erros 
 
     const stub404 = stubFetch(() => respostaJson({ error: { code: 'not_found', message: 'Carga não encontrada.' } }, 404));
     try {
-        await assert.rejects(() => h.carregarCarga(CARGA_ID), (e) => e.status === 404 && /não encontrada/i.test(e.message));
+        await assert.rejects(
+            () => h.carregarCarga(CARGA_ID),
+            (e) => e.status === 404 && /não encontrada/i.test(e.message)
+        );
     } finally {
         stub404.restore();
     }
@@ -399,7 +456,10 @@ test('cliente GET: lista com query/allowlist, detalhe, rota, endereços e erros 
     // Detalhe sem carga no envelope → 404 uniforme, nunca tela vazia silenciosa.
     const stubVazio = stubFetch(() => respostaJson({ data: { itens: [] } }));
     try {
-        await assert.rejects(() => h.carregarCarga(CARGA_ID), (e) => e.status === 404);
+        await assert.rejects(
+            () => h.carregarCarga(CARGA_ID),
+            (e) => e.status === 404
+        );
     } finally {
         stubVazio.restore();
     }
@@ -470,10 +530,7 @@ test('UI da lista: filtros, estados, 404 indisponível, vazio com/sem filtro, pa
     assert.match(listaHbs, /data-test-cargas-filtrar>Filtrar<\/button>/);
     assert.match(listaHbs, /data-test-cargas-limpar [^>]*>Limpar<\/button>/);
     assert.match(listaHbs, /<tr class="nexus-cargas-linha" data-test-cargas-linha=\{\{carga\.id\}\}>/);
-    assert.match(
-        listaHbs,
-        /<LinkTo @route="console\.carga" @model=\{\{carga\.id\}\} class="nexus-cargas-link" data-test-cargas-abrir=\{\{carga\.id\}\}>\{\{carga\.numero\}\}<\/LinkTo>/,
-    );
+    assert.match(listaHbs, /<LinkTo @route="console\.carga" @model=\{\{carga\.id\}\} class="nexus-cargas-link" data-test-cargas-abrir=\{\{carga\.id\}\}>\{\{carga\.numero\}\}<\/LinkTo>/);
     assert.doesNotMatch(listaHbs, /<tr[^>]*\bonclick\b/i);
     assert.match(listaHbs, /@route="console\.pedidos"/);
     assert.match(listaHbs, /aria-label="Paginação de cargas"/);
@@ -511,6 +568,12 @@ test('UI da lista: filtros, estados, 404 indisponível, vazio com/sem filtro, pa
     assert.match(listaHbs, /data-test-cargas-tentar [^>]*>Tentar novamente<\/button>/);
 });
 
+test('filtro inválido em Cargas preserva a página atual (valida antes de zerar pagina)', () => {
+    const filtrar = listaJs.slice(listaJs.indexOf('@action async filtrar(event)'), listaJs.indexOf('@action async limparFiltros(event)'));
+    assert.match(filtrar, /const erroLocal = validarFiltrosCargas\(this\.filtrosAtuais\);/);
+    assert.ok(filtrar.indexOf('validarFiltrosCargas') < filtrar.indexOf('this.pagina = 1'), 'pagina só zera depois de validar');
+});
+
 test('UI do detalhe: hooks, mapa same-origin, paradas numeradas, rota, pedidos e painel P4.1 (C-02..C-06)', () => {
     for (const hook of [
         'data-test-nexus-cargas="detalhe"',
@@ -532,6 +595,9 @@ test('UI do detalhe: hooks, mapa same-origin, paradas numeradas, rota, pedidos e
         'data-test-carga-rota-resumo',
         'data-test-carga-rota-legenda',
         'data-test-carga-sem-rota',
+        'data-test-carga-rota-erro',
+        'data-test-carga-rota-tentar',
+        'data-test-carga-paradas-erro',
         'data-test-carga-paradas',
         'data-test-carga-parada',
         'data-test-carga-parada-sem-posicao',
@@ -563,7 +629,7 @@ test('UI do detalhe: hooks, mapa same-origin, paradas numeradas, rota, pedidos e
     // Imagem do mapa: src same-origin via urlMapa, alt descritivo, sem loading=lazy, sem JS de mapa.
     assert.match(
         detalheHbs,
-        /<img\s+class="nexus-cargas-mapa-img"\s+src=\{\{this\.urlMapa\}\}\s+alt=\{\{this\.altMapa\}\}\s+decoding="async"\s+data-test-carga-mapa-img\s+\{\{on "error" this\.mapaFalhou\}\}\s*\/>/s,
+        /<img\s+class="nexus-cargas-mapa-img"\s+src=\{\{this\.urlMapa\}\}\s+alt=\{\{this\.altMapa\}\}\s+decoding="async"\s+data-test-carga-mapa-img\s+\{\{on "error" this\.mapaFalhou\}\}\s*\/>/s
     );
     const mapaImgTag = detalheHbs.slice(detalheHbs.indexOf('class="nexus-cargas-mapa-img"'), detalheHbs.indexOf('/>', detalheHbs.indexOf('class="nexus-cargas-mapa-img"')));
     assert.doesNotMatch(mapaImgTag, /loading=/, 'mapa é conteúdo principal acima da dobra: sem lazy');
@@ -595,15 +661,16 @@ test('UI do detalhe: hooks, mapa same-origin, paradas numeradas, rota, pedidos e
     // Código do detalhe: carrega os 3 blocos, ignora resposta após destroy, fallback do mapa em error.
     for (const trecho of [
         /carregarCarga\(this\.id\)/,
-        /Promise\.all\(\[carregarRotaCarga\(this\.id\), carregarEnderecosCarga\(this\.id\)\]\)/,
+        /carregarBlocosDoDetalhe\(this\.id\)/,
+        /carregarBlocoEnderecosCarga\(this\.id\)/,
+        /carregarBlocoRotaCarga\(this\.id\)/,
+        /this\.blocoEnderecos = enderecos/,
+        /this\.blocoRota = rota/,
         /this\.estado = 'carregando'/,
         /this\.estado = 'erro'/,
         /this\.estado = 'ok'/,
-        /this\.blocoEstado = 'carregando'/,
-        /this\.blocoEstado = 'erro'/,
-        /this\.blocoEstado = 'ok'/,
         /this\.mapaImgFalhou = true/,
-        /geometriaDaRota\(this\.rota\)/,
+        /avaliarBlocosCarga\(this\.blocoRota, this\.blocoEnderecos, this\.mapaImgFalhou\)/,
         /formatarDistancia\(this\.detalhe\?\.rota\?\.distancia_m/,
         /formatarDuracao\(this\.detalhe\?\.rota\?\.duracao_s/,
         /if \(this\.isDestroyed \|\| this\.isDestroying\) return;/,
@@ -613,9 +680,188 @@ test('UI do detalhe: hooks, mapa same-origin, paradas numeradas, rota, pedidos e
     ]) {
         assert.match(detalheJs, trecho);
     }
+    // B1/C-05: /rota e /enderecos não podem dividir um único estado/Promise.all que descarta o bloco saudável.
+    assert.doesNotMatch(detalheJs, /Promise\.all\(\[carregarRotaCarga\(this\.id\), carregarEnderecosCarga\(this\.id\)\]\)/);
+    assert.doesNotMatch(detalheJs, /blocoEstado|blocoErro/);
+    assert.doesNotMatch(detalheHbs, /blocoEstado|blocoErro/);
+    // Template: mapa/paradas presos só a enderecosEstado; legenda/erro de rota presos só a rotaEstado.
+    assert.match(detalheHbs, /\{\{#if \(eq this\.enderecosEstado "carregando"\)\}\}/);
+    assert.match(detalheHbs, /\{\{else if \(eq this\.enderecosEstado "erro"\)\}\}/);
+    assert.match(detalheHbs, /\{\{#if \(eq this\.rotaEstado "ok"\)\}\}/);
+    assert.match(detalheHbs, /\{\{#if \(eq this\.rotaEstado "erro"\)\}\}/);
+    assert.match(detalheHbs, /data-test-carga-rota-erro>\s*<span>Rota indisponível agora\./s);
+    assert.match(detalheHbs, /data-test-carga-rota-tentar \{\{on "click" this\.tentarNovamenteRota\}\}>Tentar novamente<\/button>/);
     // Parada sem coordenada nunca some da lista nem é renumerada: numero = índice do envelope (1..N).
     assert.match(detalheJs, /numero: item\.numero \?\? indice \+ 1/);
     assert.match(detalheJs, /semPosicao: !\(/);
+});
+
+test('C-05 bloco do detalhe: /rota e /enderecos independentes (rota 500 mantém mapa/paradas; enderecos 500 mantém rota)', async () => {
+    const respostaEnderecos = {
+        data: {
+            total: 3,
+            itens: [
+                {
+                    destination_id: 'd1',
+                    endereco: {
+                        endereco: 'Rua Um, 10',
+                        latitude: -3.1,
+                        longitude: -60,
+                        precisao: 'porta',
+                        fonte: 'google',
+                        mapa: { atribuicao: '© OpenStreetMap', degradado: false },
+                    },
+                },
+                {
+                    destination_id: 'd2',
+                    endereco: {
+                        endereco: 'Rua Dois, 20',
+                        latitude: null,
+                        longitude: null,
+                        precisao: 'pino_cidade',
+                        fonte: 'cnefe',
+                        mapa: { atribuicao: '© OpenStreetMap', degradado: false },
+                    },
+                },
+                {
+                    destination_id: 'd3',
+                    endereco: {
+                        endereco: 'Rua Três, 30',
+                        latitude: -3.2,
+                        longitude: -60.1,
+                        precisao: 'rua',
+                        fonte: 'openstreetmap',
+                        mapa: { atribuicao: '© OpenStreetMap', degradado: false },
+                    },
+                },
+            ],
+        },
+    };
+    const respostaRota = {
+        data: {
+            carga: {
+                rota_versao: 2,
+                distancia_m: 1500,
+                duracao_s: 600,
+                rota_geojson: {
+                    geometria: [
+                        [-60, -3.1],
+                        [-60.1, -3.2],
+                    ],
+                },
+            },
+            paradas: [{ destination_id: 'd1', cliente: 'Cliente Um', pedidos: [{ numero: 10 }], total_cents: 1290 }],
+        },
+    };
+
+    // (a) /rota 500 + /enderecos 200: imagem do mapa e lista de paradas continuam; rota fica indisponível com retry próprio.
+    let stub = stubFetch((call) => {
+        if (call.url.endsWith(`/cargas/${CARGA_ID}/rota`)) {
+            return Promise.resolve(respostaJson({ error: { codigo: 'internal_error', message: 'Falha ao carregar a rota.' } }, 500));
+        }
+        if (call.url.endsWith(`/cargas/${CARGA_ID}/enderecos`)) return Promise.resolve(respostaJson(respostaEnderecos, 200));
+        return Promise.resolve(respostaJson({ error: { codigo: 'not_found', message: 'x' } }, 404));
+    });
+    try {
+        const blocos = await h.carregarBlocosDoDetalhe(CARGA_ID);
+        assert.equal(stub.calls.length, 2);
+        assert.equal(blocos.rota.estado, 'erro');
+        assert.equal(blocos.rota.erro.status, 500);
+        assert.equal(blocos.rota.erro.message, 'Falha ao carregar a rota.');
+        assert.equal(blocos.rota.dado, null);
+        assert.equal(blocos.enderecos.estado, 'ok');
+        assert.equal(blocos.enderecos.erro, null);
+        assert.equal(blocos.enderecos.dado.total, 3);
+        assert.equal(blocos.enderecos.dado.itens.length, 3);
+
+        const visao = h.avaliarBlocosCarga(blocos.rota, blocos.enderecos, false);
+        assert.equal(visao.mostrarFallbackMapa, false, 'falha de /rota não troca o mapa pelo fallback');
+        assert.equal(visao.mostrarImagemMapa, true, 'imagem same-origin do mapa continua');
+        assert.equal(visao.enderecosIndisponiveis, false);
+        assert.equal(visao.mostrarListaParadas, true, 'lista de paradas continua');
+        assert.equal(visao.totalParadas, 3);
+        assert.equal(visao.semCoordenadas, false);
+        assert.equal(visao.rotaIndisponivel, true);
+        assert.equal(visao.rotaOk, false);
+        assert.equal(visao.mostrarLegendaRota, false);
+        assert.equal(visao.mostrarSemRota, false, 'erro de rota não vira "Sem rota salva"');
+        assert.equal(visao.rotaErroMensagem, 'Falha ao carregar a rota.');
+        assert.equal(visao.enderecosErroMensagem, '');
+    } finally {
+        stub.restore();
+    }
+
+    // (b) /enderecos 500 + /rota 200: fallback do mapa e paradas indisponíveis, mas a rota continua legível/desenhável.
+    stub = stubFetch((call) => {
+        if (call.url.endsWith(`/cargas/${CARGA_ID}/rota`)) return Promise.resolve(respostaJson(respostaRota, 200));
+        if (call.url.endsWith(`/cargas/${CARGA_ID}/enderecos`)) {
+            return Promise.resolve(respostaJson({ error: { codigo: 'internal_error', message: 'Falha ao carregar endereços.' } }, 500));
+        }
+        return Promise.resolve(respostaJson({}, 404));
+    });
+    try {
+        const blocos = await h.carregarBlocosDoDetalhe(CARGA_ID);
+        assert.equal(blocos.rota.estado, 'ok');
+        assert.equal(blocos.rota.dado.paradas.length, 1);
+        assert.equal(blocos.enderecos.estado, 'erro');
+        assert.equal(blocos.enderecos.erro.status, 500);
+        assert.equal(blocos.enderecos.dado, null);
+        const visao = h.avaliarBlocosCarga(blocos.rota, blocos.enderecos, false);
+        assert.equal(visao.mostrarFallbackMapa, true, 'falha de /enderecos usa o fallback do mapa');
+        assert.equal(visao.mostrarImagemMapa, false);
+        assert.equal(visao.enderecosIndisponiveis, true);
+        assert.equal(visao.mostrarListaParadas, false);
+        assert.equal(visao.totalParadas, null);
+        assert.equal(visao.rotaOk, true);
+        assert.equal(visao.rotaIndisponivel, false, 'falha de /enderecos não marca rota indisponível');
+        assert.equal(visao.temGeometria, true);
+        assert.equal(visao.mostrarLegendaRota, true, 'legenda da rota salva continua');
+    } finally {
+        stub.restore();
+    }
+
+    // (c) retries independentes: retry de rota não refaz /enderecos; retry de endereços não refaz /rota.
+    let chamadas = [];
+    const soRota = await h.carregarBlocoRotaCarga(CARGA_ID, {
+        carregarRota: async (id) => {
+            chamadas.push(`rota:${id}`);
+            return respostaRota;
+        },
+    });
+    assert.equal(soRota.estado, 'ok');
+    assert.deepEqual(chamadas, [`rota:${CARGA_ID}`]);
+    chamadas = [];
+    const soEnderecos = await h.carregarBlocoEnderecosCarga(CARGA_ID, {
+        carregarEnderecos: async (id) => {
+            chamadas.push(`enderecos:${id}`);
+            return respostaEnderecos;
+        },
+    });
+    assert.equal(soEnderecos.estado, 'ok');
+    assert.deepEqual(chamadas, [`enderecos:${CARGA_ID}`]);
+    const erroSemRota = await h.carregarBlocoRotaCarga(CARGA_ID, {
+        carregarRota: async () => {
+            throw new Error('timeout');
+        },
+    });
+    assert.equal(erroSemRota.estado, 'erro');
+    assert.equal(erroSemRota.dado, null);
+    assert.equal(erroSemRota.erro.message, 'timeout');
+
+    // (d) ambos ok sem coordenadas e sem geometria → "Sem coordenadas" (sem imagem e sem fallback).
+    const blocosSemNada = await h.carregarBlocosDoDetalhe(CARGA_ID, {
+        carregarRota: async () => ({ carga: {}, paradas: [] }),
+        carregarEnderecos: async () => ({
+            total: 1,
+            itens: [{ destination_id: 'x', numero: 1, endereco: { latitude: null, longitude: null } }],
+        }),
+    });
+    const visaoSemNada = h.avaliarBlocosCarga(blocosSemNada.rota, blocosSemNada.enderecos, false);
+    assert.equal(visaoSemNada.semCoordenadas, true);
+    assert.equal(visaoSemNada.mostrarImagemMapa, false);
+    assert.equal(visaoSemNada.mostrarFallbackMapa, false);
+    assert.equal(visaoSemNada.mostrarSemRota, true);
+    assert.equal(visaoSemNada.mostrarListaParadas, true);
 });
 
 test('menu Cargas: registra item de header em console.cargas (ícone truck, prioridade 2) sem duplicar', () => {

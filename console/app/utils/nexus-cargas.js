@@ -183,9 +183,7 @@ export function normalizarListaCargas(corpo) {
     const data = objeto(objeto(corpo).data);
     const cargas = listaDeObjetos(data.cargas);
     const opcoesBruto = objeto(data.opcoes);
-    const statusOpcoes = Array.isArray(opcoesBruto.status)
-        ? opcoesBruto.status.filter((s) => typeof s === 'string' && STATUS_DA_CARGA.includes(s))
-        : [];
+    const statusOpcoes = Array.isArray(opcoesBruto.status) ? opcoesBruto.status.filter((s) => typeof s === 'string' && STATUS_DA_CARGA.includes(s)) : [];
     return {
         cargas,
         total: Math.max(0, numeroSeguro(data.total)),
@@ -261,10 +259,7 @@ export function normalizarEnderecoCarga(bruto) {
             provedor: typeof mapa.provedor === 'string' ? mapa.provedor : 'osm',
             degradado: Boolean(mapa.degradado),
             motivo_degradacao: typeof mapa.motivo_degradacao === 'string' ? mapa.motivo_degradacao : null,
-            atribuicao:
-                typeof mapa.atribuicao === 'string' && mapa.atribuicao.trim() !== ''
-                    ? mapa.atribuicao.trim()
-                    : '© OpenStreetMap contributors',
+            atribuicao: typeof mapa.atribuicao === 'string' && mapa.atribuicao.trim() !== '' ? mapa.atribuicao.trim() : '© OpenStreetMap contributors',
             mapa_url: typeof mapa.mapa_url === 'string' ? mapa.mapa_url : null,
         },
         entrada_confirmada_em: typeof d.entrada_confirmada_em === 'string' ? d.entrada_confirmada_em : null,
@@ -442,15 +437,7 @@ function extrairErro(corpo, status) {
         objetoErro?.code ??
         fonte.codigo ??
         fonte.code ??
-        (status === 401
-            ? 'unauthenticated'
-            : status === 403
-              ? 'forbidden_role'
-              : status === 404
-                ? 'not_found'
-                : status === 422
-                  ? 'invalid_request'
-                  : 'erro');
+        (status === 401 ? 'unauthenticated' : status === 403 ? 'forbidden_role' : status === 404 ? 'not_found' : status === 422 ? 'invalid_request' : 'erro');
     return { code };
 }
 
@@ -476,10 +463,7 @@ async function requisitarGet(caminho) {
     }
     if (!resposta.ok) {
         const e = extrairErro(corpo, resposta.status);
-        const message =
-            typeof corpo?.error?.message === 'string' && corpo.error.message.trim() !== ''
-                ? corpo.error.message.trim()
-                : mensagemErroCargas(resposta.status, e.code);
+        const message = typeof corpo?.error?.message === 'string' && corpo.error.message.trim() !== '' ? corpo.error.message.trim() : mensagemErroCargas(resposta.status, e.code);
         throw new ErroCargas(resposta.status, e.code, message);
     }
     return corpo && typeof corpo === 'object' ? corpo : { data: {} };
@@ -518,6 +502,94 @@ export async function carregarEnderecosCarga(id) {
     if (!idCargaValido(id)) throw new ErroCargas(404, 'not_found', 'Carga não encontrada.');
     const corpo = await requisitarGet(`${CARGAS_BFF_BASE}/${encodeURIComponent(id.trim())}/enderecos`);
     return normalizarEnderecosCarga(corpo);
+}
+
+const BLOCO_ROTA_INICIAL = Object.freeze({ estado: 'carregando', dado: null, erro: null });
+const BLOCO_ENDERECOS_INICIAL = Object.freeze({ estado: 'carregando', dado: null, erro: null });
+
+/** Estado inicial dos blocos independentes do detalhe (rota e endereços/mapa). */
+export function estadoInicialBlocosCarga() {
+    return {
+        rota: { ...BLOCO_ROTA_INICIAL },
+        enderecos: { ...BLOCO_ENDERECOS_INICIAL },
+    };
+}
+
+async function carregarBloco(carregar, normalizarErro) {
+    try {
+        const dado = await carregar();
+        return { estado: 'ok', dado, erro: null };
+    } catch (erro) {
+        return { estado: 'erro', dado: null, erro: normalizarErro(erro) };
+    }
+}
+
+/**
+ * Carrega `/rota` e `/enderecos` de forma independente (C-05): falha de `/rota`
+ * nunca descarta `/enderecos` (mapa + paradas continuam) e falha de `/enderecos`
+ * nunca apaga a rota. Nunca rejeita; devolve cada bloco com estado próprio.
+ */
+export async function carregarBlocosDoDetalhe(id, opcoes = {}) {
+    const carregarRota = typeof opcoes.carregarRota === 'function' ? opcoes.carregarRota : carregarRotaCarga;
+    const carregarEnderecos = typeof opcoes.carregarEnderecos === 'function' ? opcoes.carregarEnderecos : carregarEnderecosCarga;
+    const normalizar = typeof opcoes.normalizarErro === 'function' ? opcoes.normalizarErro : erroNormalizado;
+    const [rota, enderecos] = await Promise.all([carregarBloco(() => carregarRota(id), normalizar), carregarBloco(() => carregarEnderecos(id), normalizar)]);
+    return { rota, enderecos };
+}
+
+/** Recarrega só `/rota` (retry do bloco de rota), sem tocar em `/enderecos`. */
+export async function carregarBlocoRotaCarga(id, opcoes = {}) {
+    const carregarRota = typeof opcoes.carregarRota === 'function' ? opcoes.carregarRota : carregarRotaCarga;
+    const normalizar = typeof opcoes.normalizarErro === 'function' ? opcoes.normalizarErro : erroNormalizado;
+    return carregarBloco(() => carregarRota(id), normalizar);
+}
+
+/** Recarrega só `/enderecos` (retry do mapa/paradas), sem tocar em `/rota`. */
+export async function carregarBlocoEnderecosCarga(id, opcoes = {}) {
+    const carregarEnderecos = typeof opcoes.carregarEnderecos === 'function' ? opcoes.carregarEnderecos : carregarEnderecosCarga;
+    const normalizar = typeof opcoes.normalizarErro === 'function' ? opcoes.normalizarErro : erroNormalizado;
+    return carregarBloco(() => carregarEnderecos(id), normalizar);
+}
+
+/**
+ * Visão derivada dos blocos do detalhe: o mapa e as paradas dependem só de
+ * `/enderecos` (+ erro da `<img>`); legenda/sem rota/indisponível dependem só
+ * de `/rota`. A falha de um bloco nunca derruba o outro.
+ */
+export function avaliarBlocosCarga(blocoRota, blocoEnderecos, mapaImgFalhou = false) {
+    const rotaEstado = blocoRota?.estado ?? 'carregando';
+    const enderecosEstado = blocoEnderecos?.estado ?? 'carregando';
+    const rota = blocoRota?.dado ?? null;
+    const enderecos = blocoEnderecos?.dado && typeof blocoEnderecos.dado === 'object' ? blocoEnderecos.dado : { total: 0, itens: [] };
+    const itens = Array.isArray(enderecos.itens) ? enderecos.itens : [];
+    const temGeometria = Boolean(rota) && geometriaDaRota(rota);
+    const temAlgumaCoordenada = itens.some((item) => {
+        const e = item?.endereco;
+        return e && typeof e.latitude === 'number' && Number.isFinite(e.latitude) && typeof e.longitude === 'number' && Number.isFinite(e.longitude);
+    });
+    const enderecosOk = enderecosEstado === 'ok';
+    const semCoordenadas = enderecosOk && !temAlgumaCoordenada && !temGeometria;
+    return {
+        rotaEstado,
+        enderecosEstado,
+        rota,
+        enderecos,
+        enderecosCarregando: enderecosEstado === 'carregando',
+        enderecosIndisponiveis: enderecosEstado === 'erro',
+        rotaCarregando: rotaEstado === 'carregando',
+        rotaOk: rotaEstado === 'ok',
+        rotaIndisponivel: rotaEstado === 'erro',
+        rotaErroMensagem: typeof blocoRota?.erro?.message === 'string' ? blocoRota.erro.message : '',
+        enderecosErroMensagem: typeof blocoEnderecos?.erro?.message === 'string' ? blocoEnderecos.erro.message : '',
+        temGeometria,
+        semCoordenadas,
+        mostrarFallbackMapa: enderecosEstado === 'erro' || (enderecosOk && Boolean(mapaImgFalhou)),
+        mostrarImagemMapa: enderecosOk && !mapaImgFalhou && !semCoordenadas,
+        mostrarLegendaRota: rotaEstado === 'ok' && temGeometria,
+        mostrarSemRota: rotaEstado === 'ok' && !temGeometria,
+        mostrarListaParadas: enderecosOk && itens.length > 0,
+        totalParadas: enderecosOk ? (enderecos.total ?? 0) : null,
+    };
 }
 
 /** URL same-origin da imagem do mapa da carga (nunca chave/URL externa no browser). */

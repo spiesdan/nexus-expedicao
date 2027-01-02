@@ -253,6 +253,15 @@ body[data-theme] a.nexus-cargas-btn.is-primary:focus {
     color: var(--fb-text);
 }
 
+.nexus-cargas-rota-erro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+}
+
 .nexus-cargas-tabela-wrap {
     max-width: 100%;
     overflow-x: auto;

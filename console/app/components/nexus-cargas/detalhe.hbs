@@ -61,7 +61,7 @@
         <section class="nexus-cargas-card" aria-labelledby="nexus-carga-mapa-titulo" data-test-carga-mapa>
             <h2 id="nexus-carga-mapa-titulo" class="nexus-cargas-card-titulo">Mapa e rota</h2>
 
-            {{#if (eq this.blocoEstado "carregando")}}
+            {{#if (eq this.enderecosEstado "carregando")}}
                 <div class="nexus-cargas-skeleton-wrap" aria-busy="true" role="status" data-test-carga-mapa-carregando>
                     <p class="nexus-cargas-meta">Carregando mapa e paradas…</p>
                     <div class="nexus-cargas-skeleton is-mapa" aria-hidden="true"></div>
@@ -70,7 +70,7 @@
                 <div class="nexus-cargas-mapa-fallback" role="alert" data-test-carga-mapa-fallback>
                     <strong class="nexus-cargas-mapa-fallback-titulo">Mapa em modo alternativo</strong>
                     <span>Mapa indisponível no navegador — use a lista de paradas abaixo.</span>
-                    {{#if this.blocoErro.message}}<span class="nexus-cargas-secundario">{{this.blocoErro.message}}</span>{{/if}}
+                    {{#if this.enderecosErroMensagem}}<span class="nexus-cargas-secundario">{{this.enderecosErroMensagem}}</span>{{/if}}
                     {{#if this.mapaInfo.atribuicao}}<small class="nexus-cargas-mapa-atribuicao" data-test-carga-mapa-atribuicao>{{this.mapaInfo.atribuicao}}</small>{{/if}}
                     <button type="button" class="nexus-cargas-btn" data-test-carga-mapa-tentar {{on "click" this.tentarNovamenteMapa}}>Tentar novamente</button>
                 </div>
@@ -100,7 +100,7 @@
                 </p>
             {{/if}}
 
-            {{#if (eq this.blocoEstado "ok")}}
+            {{#if (eq this.rotaEstado "ok")}}
                 {{#if this.temGeometria}}
                     <p class="nexus-cargas-rota-legenda" data-test-carga-rota-legenda>
                         <span class="nexus-cargas-rota-amostra" aria-hidden="true"></span>
@@ -110,14 +110,20 @@
                     <p class="nexus-cargas-muted" data-test-carga-sem-rota>Sem rota salva</p>
                 {{/if}}
             {{/if}}
+            {{#if (eq this.rotaEstado "erro")}}
+                <div class="nexus-cargas-aviso is-warn nexus-cargas-rota-erro" role="alert" data-test-carga-rota-erro>
+                    <span>Rota indisponível agora.{{#if this.rotaErroMensagem}} {{this.rotaErroMensagem}}{{/if}}</span>
+                    <button type="button" class="nexus-cargas-btn" data-test-carga-rota-tentar {{on "click" this.tentarNovamenteRota}}>Tentar novamente</button>
+                </div>
+            {{/if}}
         </section>
 
         <section class="nexus-cargas-card" aria-labelledby="nexus-carga-paradas-titulo" data-test-carga-paradas-secao>
             <h2 id="nexus-carga-paradas-titulo" class="nexus-cargas-card-titulo">{{this.paradasTitulo}}</h2>
-            {{#if (eq this.blocoEstado "carregando")}}
+            {{#if (eq this.enderecosEstado "carregando")}}
                 <p class="nexus-cargas-meta" role="status">Carregando paradas…</p>
-            {{else if (eq this.blocoEstado "erro")}}
-                <p class="nexus-cargas-muted">Paradas indisponíveis agora.</p>
+            {{else if (eq this.enderecosEstado "erro")}}
+                <p class="nexus-cargas-muted" data-test-carga-paradas-erro>Paradas indisponíveis agora.</p>
             {{else if (eq this.paradasView.length 0)}}
                 <p class="nexus-cargas-muted">Nenhuma parada com endereço nesta carga.</p>
             {{else}}

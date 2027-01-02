@@ -132,6 +132,12 @@ export default class NexusCargasListaComponent extends Component {
 
     @action async filtrar(event) {
         event?.preventDefault?.();
+        // Valida antes de zerar a página: filtro inválido preserva a lista/paginação atuais.
+        const erroLocal = validarFiltrosCargas(this.filtrosAtuais);
+        if (erroLocal) {
+            this.erroFiltro = erroLocal;
+            return;
+        }
         this.pagina = 1;
         await this.carregar({ focarResultado: true });
     }

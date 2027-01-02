@@ -9,25 +9,28 @@
  *   GET /api/v1/expedicao-bff/cargas/{id}/mapa       → imagem same-origin no <img>
  *
  * O BFF é a autoridade (tenant, coordenadas, numeração pino↔parada, polyline e
- * metadado do mapa). Falha de /rota ou /enderecos não derruba o detalhe: o
- * bloco do mapa mostra fallback explícito com "Tentar novamente". O painel
- * P4.1 (`<NexusP41::Panel>`) é renderizado uma vez, abaixo do resumo, com
- * loading/erro próprios.
+ * metadado do mapa). `/rota` e `/enderecos` têm estados independentes (C-05):
+ * falha de `/rota` mantém mapa e paradas e mostra "Rota indisponível agora."
+ * com retry próprio; falha de `/enderecos` (ou da imagem) mostra o fallback do
+ * mapa e mantém a rota. O painel P4.1 (`<NexusP41::Panel>`) é renderizado uma
+ * vez, abaixo do resumo, com loading/erro próprios.
  */
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { next } from '@ember/runloop';
 import {
+    avaliarBlocosCarga,
+    carregarBlocoEnderecosCarga,
+    carregarBlocoRotaCarga,
+    carregarBlocosDoDetalhe,
     carregarCarga,
-    carregarEnderecosCarga,
-    carregarRotaCarga,
     erroNormalizado,
+    estadoInicialBlocosCarga,
     formatarCentavos,
     formatarDataHora,
     formatarDistancia,
     formatarDuracao,
-    geometriaDaRota,
     mapaDaCarga,
     numeroDaCarga,
     rotuloFonte,
@@ -67,10 +70,8 @@ export default class NexusCargasDetalheComponent extends Component {
     @tracked erro = null;
     @tracked detalhe = null;
 
-    @tracked blocoEstado = 'carregando';
-    @tracked blocoErro = null;
-    @tracked rota = null;
-    @tracked enderecos = { total: 0, itens: [] };
+    @tracked blocoRota = estadoInicialBlocosCarga().rota;
+    @tracked blocoEnderecos = estadoInicialBlocosCarga().enderecos;
     @tracked mapaImgFalhou = false;
 
     constructor() {
@@ -111,34 +112,48 @@ export default class NexusCargasDetalheComponent extends Component {
         return mapaDaCarga(this.enderecos);
     }
 
-    get temGeometria() {
-        return Boolean(this.rota) && geometriaDaRota(this.rota);
+    get visaoBlocos() {
+        return avaliarBlocosCarga(this.blocoRota, this.blocoEnderecos, this.mapaImgFalhou);
     }
 
-    get temAlgumaCoordenada() {
-        const itens = Array.isArray(this.enderecos?.itens) ? this.enderecos.itens : [];
-        return itens.some((item) => {
-            const e = item?.endereco;
-            return (
-                e &&
-                typeof e.latitude === 'number' &&
-                Number.isFinite(e.latitude) &&
-                typeof e.longitude === 'number' &&
-                Number.isFinite(e.longitude)
-            );
-        });
+    get rota() {
+        return this.visaoBlocos.rota;
+    }
+
+    get enderecos() {
+        return this.visaoBlocos.enderecos;
+    }
+
+    get rotaEstado() {
+        return this.visaoBlocos.rotaEstado;
+    }
+
+    get enderecosEstado() {
+        return this.visaoBlocos.enderecosEstado;
+    }
+
+    get rotaErroMensagem() {
+        return this.visaoBlocos.rotaErroMensagem;
+    }
+
+    get enderecosErroMensagem() {
+        return this.visaoBlocos.enderecosErroMensagem;
+    }
+
+    get temGeometria() {
+        return this.visaoBlocos.temGeometria;
     }
 
     get semCoordenadas() {
-        return this.blocoEstado === 'ok' && !this.temAlgumaCoordenada && !this.temGeometria;
+        return this.visaoBlocos.semCoordenadas;
     }
 
     get mostrarFallbackMapa() {
-        return this.blocoEstado === 'erro' || (this.blocoEstado === 'ok' && this.mapaImgFalhou);
+        return this.visaoBlocos.mostrarFallbackMapa;
     }
 
     get mostrarImagemMapa() {
-        return this.blocoEstado === 'ok' && !this.mapaImgFalhou && !this.semCoordenadas;
+        return this.visaoBlocos.mostrarImagemMapa;
     }
 
     get altMapa() {
@@ -161,8 +176,8 @@ export default class NexusCargasDetalheComponent extends Component {
     }
 
     get rotaResumo() {
-        if (this.blocoEstado === 'carregando') return 'Carregando rota…';
-        if (this.blocoEstado === 'erro') return 'Rota indisponível agora.';
+        if (this.rotaEstado === 'carregando') return 'Carregando rota…';
+        if (this.rotaEstado === 'erro') return 'Rota indisponível agora.';
         if (!this.temGeometria) return 'Sem rota salva';
         return `Versão ${this.rotaVersao} · ${this.rotaDistancia} · ${this.rotaDuracao}`;
     }
@@ -175,12 +190,12 @@ export default class NexusCargasDetalheComponent extends Component {
         return {
             criadaEm: this.cargaView.criadaEm,
             pedidos: this.detalhe?.resumo?.total_pedidos ?? 0,
-            paradas: this.blocoEstado === 'ok' ? this.enderecos?.total ?? 0 : '—',
+            paradas: this.enderecosEstado === 'ok' ? (this.enderecos?.total ?? 0) : '—',
         };
     }
 
     get paradasTitulo() {
-        if (this.blocoEstado !== 'ok') return 'Paradas';
+        if (this.enderecosEstado !== 'ok') return 'Paradas';
         return `Paradas (${this.enderecos?.total ?? 0})`;
     }
 
@@ -208,12 +223,7 @@ export default class NexusCargasDetalheComponent extends Component {
                 numero: item.numero ?? indice + 1,
                 destinationId: item.destination_id,
                 endereco: textoOuVazio(e.endereco) || 'Endereço não informado',
-                semPosicao: !(
-                    typeof e.latitude === 'number' &&
-                    Number.isFinite(e.latitude) &&
-                    typeof e.longitude === 'number' &&
-                    Number.isFinite(e.longitude)
-                ),
+                semPosicao: !(typeof e.latitude === 'number' && Number.isFinite(e.latitude) && typeof e.longitude === 'number' && Number.isFinite(e.longitude)),
                 precisao: rotuloPrecisao(e.precisao),
                 fonte: rotuloFonte(e.fonte),
                 confirmada: Boolean(e.entrada_confirmada_em),
@@ -250,21 +260,24 @@ export default class NexusCargasDetalheComponent extends Component {
         });
     }
 
+    _resetarBlocos() {
+        const inicial = estadoInicialBlocosCarga();
+        this.blocoRota = inicial.rota;
+        this.blocoEnderecos = inicial.enderecos;
+        this.mapaImgFalhou = false;
+    }
+
     async carregar() {
         this.estado = 'carregando';
         this.erro = null;
         this.detalhe = null;
-        this.rota = null;
-        this.enderecos = { total: 0, itens: [] };
-        this.blocoEstado = 'carregando';
-        this.blocoErro = null;
-        this.mapaImgFalhou = false;
+        this._resetarBlocos();
         try {
             const detalhe = await carregarCarga(this.id);
             if (this.isDestroyed || this.isDestroying) return;
             this.detalhe = detalhe;
             this.estado = 'ok';
-            this.carregarBlocoMapa();
+            this.carregarBlocos();
             next(() => {
                 if (this.isDestroyed || this.isDestroying) return;
                 focarContainer('[data-test-carga-titulo]');
@@ -277,33 +290,25 @@ export default class NexusCargasDetalheComponent extends Component {
         }
     }
 
-    async carregarBlocoMapa() {
-        this.blocoEstado = 'carregando';
-        this.blocoErro = null;
-        this.mapaImgFalhou = false;
-        try {
-            const [rota, enderecos] = await Promise.all([carregarRotaCarga(this.id), carregarEnderecosCarga(this.id)]);
-            if (this.isDestroyed || this.isDestroying) return;
-            this.rota = rota;
-            this.enderecos = enderecos;
-            this.blocoEstado = 'ok';
-        } catch (erro) {
-            if (this.isDestroyed || this.isDestroying) return;
-            this.blocoErro = erroNormalizado(erro);
-            this.blocoEstado = 'erro';
-        }
+    /** `/rota` e `/enderecos` carregam em paralelo e cada um resolve/se rejeita sozinho. */
+    async carregarBlocos() {
+        const { rota, enderecos } = await carregarBlocosDoDetalhe(this.id);
+        if (this.isDestroyed || this.isDestroying) return;
+        this.blocoRota = rota;
+        this.blocoEnderecos = enderecos;
     }
 
     @action async tentarNovamente(event) {
         event?.preventDefault?.();
         this.estado = 'carregando';
         this.erro = null;
+        this._resetarBlocos();
         try {
             const detalhe = await carregarCarga(this.id);
             if (this.isDestroyed || this.isDestroying) return;
             this.detalhe = detalhe;
             this.estado = 'ok';
-            this.carregarBlocoMapa();
+            this.carregarBlocos();
             next(() => {
                 if (this.isDestroyed || this.isDestroying) return;
                 focarContainer('[data-test-carga-titulo]');
@@ -316,9 +321,23 @@ export default class NexusCargasDetalheComponent extends Component {
         }
     }
 
-    @action tentarNovamenteMapa(event) {
+    @action async tentarNovamenteMapa(event) {
         event?.preventDefault?.();
-        this.carregarBlocoMapa();
+        if (this.enderecosEstado === 'carregando') return;
+        this.mapaImgFalhou = false;
+        this.blocoEnderecos = { estado: 'carregando', dado: null, erro: null };
+        const enderecos = await carregarBlocoEnderecosCarga(this.id);
+        if (this.isDestroyed || this.isDestroying) return;
+        this.blocoEnderecos = enderecos;
+    }
+
+    @action async tentarNovamenteRota(event) {
+        event?.preventDefault?.();
+        if (this.rotaEstado === 'carregando') return;
+        this.blocoRota = { estado: 'carregando', dado: null, erro: null };
+        const rota = await carregarBlocoRotaCarga(this.id);
+        if (this.isDestroyed || this.isDestroying) return;
+        this.blocoRota = rota;
     }
 
     @action mapaFalhou() {
