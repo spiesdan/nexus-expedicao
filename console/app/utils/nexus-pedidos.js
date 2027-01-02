@@ -39,7 +39,7 @@ export const ROTULOS_STATUS = {
     em_analise: 'Em análise',
     aprovado: 'Aprovado',
     faturado: 'Faturado',
-    concluido: 'Concluído',
+    concluido: 'Em aberto',
     expedido: 'Expedido',
     entregue: 'Entregue',
     cancelado: 'Cancelado',
@@ -112,8 +112,8 @@ export function validarFiltrosPedidos(filtros = {}) {
 
 /**
  * Monta a query string da lista só com os campos da allowlist e valores
- * não vazios. `vendedor` aceita UUID (usuário do CRM) ou nome do emissor
- * Mercos; o BFF decide o campo.
+ * não vazios. `vendedor` só aceita UUID (usuário do CRM), como o BFF; valor
+ * não-UUID é descartado (busca por nome do emissor Mercos fica para a Fase 2).
  */
 export function montarQueryPedidos(filtros = {}) {
     const params = new URLSearchParams();
@@ -122,7 +122,7 @@ export function montarQueryPedidos(filtros = {}) {
     const origem = textoDeFiltro(filtros?.origem, 30);
     if (origem !== '' && ORIGENS_PEDIDO.includes(origem)) params.set('origem', origem);
     const vendedor = textoDeFiltro(filtros?.vendedor, 120);
-    if (vendedor !== '') params.set('vendedor', vendedor);
+    if (uuidValido(vendedor)) params.set('vendedor', vendedor);
     const cidade = textoDeFiltro(filtros?.cidade, 120);
     if (cidade !== '') params.set('cidade', cidade);
     const uf = textoDeFiltro(filtros?.uf, 2).toUpperCase();

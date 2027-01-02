@@ -82,11 +82,11 @@ test('constantes e rótulos PT-BR da tela Pedidos', () => {
     assert.equal(h.CONTRATO_PEDIDOS, 'p43-v1');
     assert.equal(h.TITULO_TELA, 'Pedidos');
     assert.equal(h.rotuloStatus('rascunho'), 'Em orçamento');
-    assert.equal(h.rotuloStatus('concluido'), 'Concluído');
+    assert.equal(h.rotuloStatus('concluido'), 'Em aberto');
     assert.equal(h.rotuloStatus('desconhecido'), '—');
     assert.equal(h.rotuloOrigem('vendedor'), 'Vendedor');
     assert.equal(h.rotuloOrigem('mercos'), 'mercos');
-    assert.equal(h.rotuloVendedor({ vendedor_nome: 'VENDEDOR JB', vendedor_user_id: null }), 'VENDEDOR JB');
+    assert.equal(h.rotuloVendedor({ vendedor_nome: 'Ana Souza', vendedor_user_id: null }), 'Ana Souza');
     assert.equal(h.rotuloVendedor({ vendedor_user_id: PEDIDO_ID }), PEDIDO_ID.slice(0, 8));
     assert.equal(h.numeroDoPedido({ numero: 1234 }), '1234');
     assert.equal(h.numeroDoPedido({ numero_mercos: 'X9' }), 'Mercos X9');
@@ -99,7 +99,7 @@ test('validação local dos filtros', () => {
         h.validarFiltrosPedidos({
             status: 'aprovado',
             origem: 'vendedor',
-            vendedor: 'VENDEDOR JB',
+            vendedor: PEDIDO_ID,
             cidade: 'Canoinhas',
             uf: 'sc',
             de: '2027-01-01',
@@ -123,7 +123,7 @@ test('montarQueryPedidos usa allowlist e só campos não vazios', () => {
     const qs = h.montarQueryPedidos({
         status: 'aprovado',
         origem: 'vendedor',
-        vendedor: 'VENDEDOR JB',
+        vendedor: PEDIDO_ID,
         cidade: 'Canoinhas',
         uf: 'sc',
         semCidade: true,
@@ -137,7 +137,7 @@ test('montarQueryPedidos usa allowlist e só campos não vazios', () => {
     const params = new URLSearchParams(qs);
     assert.equal(params.get('status'), 'aprovado');
     assert.equal(params.get('origem'), 'vendedor');
-    assert.equal(params.get('vendedor'), 'VENDEDOR JB');
+    assert.equal(params.get('vendedor'), PEDIDO_ID);
     assert.equal(params.get('cidade'), 'Canoinhas');
     assert.equal(params.get('uf'), 'SC');
     assert.equal(params.get('sem_cidade'), '1');
@@ -149,6 +149,11 @@ test('montarQueryPedidos usa allowlist e só campos não vazios', () => {
     assert.equal(params.get('foo'), null);
     // Campos inválidos são descartados da query (o servidor valida de novo).
     assert.equal(h.montarQueryPedidos({ status: 'hack', de: 'ontem', porPagina: 9999 }), '');
+    // Vendedor é UUID-only: nome/valor não-UUID é descartado, sem derrubar o resto.
+    const qsSemUuid = new URLSearchParams(h.montarQueryPedidos({ status: 'aprovado', vendedor: 'Maria Souza' }));
+    assert.equal(qsSemUuid.get('vendedor'), null);
+    assert.equal(qsSemUuid.get('status'), 'aprovado');
+    assert.equal(h.montarQueryPedidos({ vendedor: 'nao-e-uuid' }), '');
 });
 
 test('formatadores PT-BR (moeda, data no fuso de São Paulo, endereço)', () => {
@@ -197,7 +202,10 @@ test('carregarPedidos: GET same-origin, envelope data, query e erro normalizado'
                 pagina: 1,
                 por_pagina: 50,
                 limite: 200,
-                vendedores: [{ id: PEDIDO_ID, nome: 'Ana' }, { user_id: 'VENDEDOR JB', nome: 'VENDEDOR JB', mercos: true }],
+                vendedores: [
+                    { id: PEDIDO_ID, nome: 'Ana' },
+                    { user_id: '22222222-2222-4222-8222-222222222222', nome: 'Bruno Lima', mercos: true },
+                ],
                 opcoes: { status: ['aprovado'], origens: ['vendedor'] },
             },
         }),
