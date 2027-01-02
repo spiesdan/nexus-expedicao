@@ -25,6 +25,8 @@ Router.map(function () {
         // P4.3 Fase 1 (Pedidos comercial no console): lista e detalhe somente leitura.
         this.route('pedidos');
         this.route('pedido', { path: 'pedidos/:id' });
+        // PR-C: tela "Use o console atual" para rotas stock sem BFF same-origin.
+        this.route('uso-atual', { path: 'use-o-console-atual' });
         this.route('turnos-e-horas');
         this.route('account', function () {
             this.route('virtual', { path: '/:slug' });
