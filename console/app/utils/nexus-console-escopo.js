@@ -7,7 +7,7 @@
  * rota stock sem BFF (Fleet-Ops, IAM, Ledger, Valhalla, Vroom, Configurações,
  * Conta, Notificações, Turnos e horas, telas virtuais, admin etc.) é desviada
  * para a tela "Use o console atual", com link para a UI antiga em
- * `/app/expedicao` (mesma origem do Nexus; nunca o domínio da zona).
+ * `/app/expedicao/antigo` (mesma origem do Nexus; nunca o domínio da zona).
  *
  * O menu de módulos (Dock/PhoneNav/busca) também só mostra "Pedidos": o
  * serviço `universe` filtra `headerMenuItems` por esta allowlist e um
@@ -15,7 +15,7 @@
  */
 
 /** Caminho same-origin da UI antiga (console atual), servido pelo Nexus. */
-export const CONSOLE_ATUAL_PATH = '/app/expedicao';
+export const CONSOLE_ATUAL_PATH = '/app/expedicao/antigo';
 
 export const CONSOLE_ROTA_PEDIDOS = 'console.pedidos';
 export const CONSOLE_ROTA_PEDIDO = 'console.pedido';

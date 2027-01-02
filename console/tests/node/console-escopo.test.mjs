@@ -1,7 +1,7 @@
 /* Modificado/adicionado pela Expedição Nexus em 2027-01-02 (PR-C — recorte de menu/rotas do console ao BFF same-origin). */
 // Testes do recorte PR-C: só Pedidos Fase 1 (console.pedidos/console.pedido)
 // aparece no menu e nas rotas do console; o resto cai em "Use o console atual"
-// com link same-origin para /app/expedicao. O #27 fica preservado.
+// com link same-origin para /app/expedicao/antigo (tela antiga sem redirect). O #27 fica preservado.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ const appCss = read('app', 'styles', 'app.css');
 const ciYml = readRepo('.github', 'workflows', 'ci.yml');
 
 test('constantes e decisão de rota: só Pedidos F1, tela restrita e login; raiz cai em Pedidos; resto restringe', () => {
-    assert.equal(h.CONSOLE_ATUAL_PATH, '/app/expedicao');
+    assert.equal(h.CONSOLE_ATUAL_PATH, '/app/expedicao/antigo');
     assert.equal(h.CONSOLE_ROTA_PEDIDOS, 'console.pedidos');
     assert.equal(h.CONSOLE_ROTA_PEDIDO, 'console.pedido');
     assert.equal(h.CONSOLE_ROTA_RESTRITA, 'console.uso-atual');
@@ -215,14 +215,14 @@ test('router mantém #27 byte a byte na estrutura e adiciona a rota uso-atual; c
     assert.doesNotMatch(catchJs, /auth\.login/);
 });
 
-test('tela "Use o console atual": h1, link same-origin /app/expedicao, volta para Pedidos, sem host da zona', () => {
+test('tela "Use o console atual": h1, link same-origin /app/expedicao/antigo, volta para Pedidos, sem host da zona', () => {
     assert.match(usoRouteJs, /export default class ConsoleUsoAtualRoute extends Route/);
     assert.match(usoTemplate, /<NexusConsole::UsoAtual \/>/);
     assert.match(usoTemplate, /page-title "Use o console atual"/);
     assert.match(usoComponentJs, /focarTitulo\(element\)/);
     assert.match(usoComponentHbs, /data-test-uso-console-atual/);
     assert.match(usoComponentHbs, /<h1 id="nexus-console-uso-titulo"[^>]*>Use o console atual<\/h1>/);
-    assert.match(usoComponentHbs, /href="\/app\/expedicao"/);
+    assert.match(usoComponentHbs, /href="\/app\/expedicao\/antigo"/);
     assert.match(usoComponentHbs, /data-test-abrir-console-atual>Abrir o console atual<\/a>/);
     assert.match(usoComponentHbs, /<LinkTo @route="console\.pedidos"[^>]*data-test-uso-ir-pedidos>Ir para Pedidos<\/LinkTo>/);
     for (const fonte of [usoComponentHbs, usoRouteJs, usoTemplate, escopo]) {
