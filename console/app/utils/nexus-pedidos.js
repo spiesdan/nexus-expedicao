@@ -61,7 +61,7 @@ export const ROTULOS_FORMA_PAGAMENTO = {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DIA_RE = /^\d{4}-\d{2}-\d{2}$/;
-const FUSO_PADRAO = 'America/Sao_Paulo';
+export const FUSO_PADRAO = 'America/Sao_Paulo';
 
 export class ErroPedidos extends Error {
     constructor(status, code, message) {
@@ -154,6 +154,200 @@ function numeroSeguro(valor, padrao = 0) {
     return Number.isFinite(n) ? n : padrao;
 }
 
+/** O fuso existe no runtime? (mesma checagem de lib/tempo/fusos.ts do Nexus) */
+export function fusoValido(fuso) {
+    if (typeof fuso !== 'string' || fuso.trim() === '') return false;
+    try {
+        new Intl.DateTimeFormat('en-US', { timeZone: fuso.trim() }).format(new Date());
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** Fuso utilizável: o informado (se válido) ou o padrão da organização (SP). */
+export function fusoOuPadrao(fuso) {
+    return fusoValido(fuso) ? fuso.trim() : FUSO_PADRAO;
+}
+
+/**
+ * Campos numéricos da data civil no fuso pedido. Não depende do fuso do
+ * runtime/navegador e não lança: instante inválido devolve `null`.
+ */
+export function partesNoFuso(instante, fuso = FUSO_PADRAO) {
+    if (instante === null || instante === undefined || instante === '') return null;
+    const d = instante instanceof Date ? instante : new Date(instante);
+    if (Number.isNaN(d.getTime())) return null;
+    try {
+        const partes = new Intl.DateTimeFormat('en-US', {
+            timeZone: fusoOuPadrao(fuso),
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+        }).formatToParts(d);
+        const valor = (tipo) => {
+            const achado = partes.find((parte) => parte.type === tipo);
+            return achado ? Number(achado.value) : NaN;
+        };
+        const ano = valor('year');
+        const mes = valor('month');
+        const dia = valor('day');
+        if (!Number.isFinite(ano) || !Number.isFinite(mes) || !Number.isFinite(dia)) return null;
+        return { ano, mes, dia, hora: valor('hour'), minuto: valor('minute') };
+    } catch {
+        return null;
+    }
+}
+
+const doisDigitos = (n) => String(n).padStart(2, '0');
+
+/**
+ * Chave do dia civil `AAAA-MM-DD` do instante no fuso informado (default SP).
+ * `created_at` ausente/inválido → string vazia (grupo "Sem data"), nunca lança.
+ */
+export function chaveDoDia(instante, fuso = FUSO_PADRAO) {
+    const p = partesNoFuso(instante, fuso);
+    if (!p) return '';
+    return `${p.ano}-${doisDigitos(p.mes)}-${doisDigitos(p.dia)}`;
+}
+
+/** Dia civil anterior `AAAA-MM-DD` (subtração de calendário em UTC, imune a DST). */
+export function chaveAnterior(chave) {
+    if (typeof chave !== 'string' || !DIA_RE.test(chave)) return '';
+    const [ano, mes, dia] = chave.split('-').map((n) => Number(n));
+    const d = new Date(Date.UTC(ano, mes - 1, dia - 1));
+    if (Number.isNaN(d.getTime())) return '';
+    return `${d.getUTCFullYear()}-${doisDigitos(d.getUTCMonth() + 1)}-${doisDigitos(d.getUTCDate())}`;
+}
+
+/** Rótulo longo do grupo (≥768 px): Hoje, Ontem, data extensa MAIÚSCULA ou Sem data. */
+export function rotuloDiaLongo(chave, { hoje = '', ontem = '' } = {}) {
+    if (typeof chave !== 'string' || chave === '') return 'Sem data';
+    if (chave === hoje) return 'Hoje';
+    if (chave === ontem) return 'Ontem';
+    if (!DIA_RE.test(chave)) return 'Sem data';
+    const [ano, mes, dia] = chave.split('-').map((n) => Number(n));
+    try {
+        return new Intl.DateTimeFormat('pt-BR', {
+            timeZone: 'UTC',
+            weekday: 'long',
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+        })
+            .format(new Date(Date.UTC(ano, mes - 1, dia, 12)))
+            .toUpperCase();
+    } catch {
+        return `${doisDigitos(dia)}/${doisDigitos(mes)}/${ano}`;
+    }
+}
+
+/** Rótulo curto do grupo (<768 px): Hoje, Ontem, dd/mm ou Sem data. */
+export function rotuloDiaCurto(chave, { hoje = '', ontem = '' } = {}) {
+    if (typeof chave !== 'string' || chave === '') return 'Sem data';
+    if (chave === hoje) return 'Hoje';
+    if (chave === ontem) return 'Ontem';
+    if (!DIA_RE.test(chave)) return 'Sem data';
+    return `${chave.slice(8, 10)}/${chave.slice(5, 7)}`;
+}
+
+/**
+ * Partição do dia por status, igual a `lib/pedidos/partir-do-dia.ts` do CRM:
+ * vendas = todos menos `rascunho` e `cancelado`; orçamentos = `rascunho`;
+ * cancelados = `cancelado`.
+ */
+export function partirDoDia(itens) {
+    const lista = Array.isArray(itens) ? itens.filter((p) => p && typeof p === 'object') : [];
+    const soma = (arr) =>
+        arr.reduce((s, p) => {
+            const n = Number(p?.total_cents ?? 0);
+            return s + (Number.isFinite(n) ? n : 0);
+        }, 0);
+    const ehOrcamento = (p) => p.status === 'rascunho';
+    const ehCancelado = (p) => p.status === 'cancelado';
+    const vendas = lista.filter((p) => !ehOrcamento(p) && !ehCancelado(p));
+    const orcamentos = lista.filter(ehOrcamento);
+    const cancelados = lista.filter(ehCancelado);
+    return {
+        vendas: { n: vendas.length, total: soma(vendas) },
+        orcamentos: { n: orcamentos.length, total: soma(orcamentos) },
+        cancelados: { n: cancelados.length, total: soma(cancelados) },
+        fecha: soma(lista),
+    };
+}
+
+/**
+ * Resumo do dia (`N pedidos · R$ X · N orçamentos · R$ Y · N cancelados · R$ Z`).
+ * Com mais de uma moeda no grupo, só as contagens (valor não pode mentir).
+ * O trecho de cancelados volta separado para o template pintar com --fb-critical.
+ */
+export function resumoDoDia(itens) {
+    const partes = partirDoDia(itens);
+    const lista = Array.isArray(itens) ? itens.filter((p) => p && typeof p === 'object') : [];
+    const moedas = new Set(
+        lista.map((p) => (typeof p.moeda === 'string' && /^[A-Za-z]{3}$/.test(p.moeda) ? p.moeda.toUpperCase() : 'BRL')),
+    );
+    const mista = moedas.size > 1;
+    const moeda = [...moedas][0] || 'BRL';
+    const plural = (n, singular, pluralForma) => `${n} ${n === 1 ? singular : pluralForma}`;
+    const comValor = (texto, total) => (mista ? texto : `${texto} · ${formatarMoedaCents(total, moeda)}`);
+    const principal = [comValor(plural(partes.vendas.n, 'pedido', 'pedidos'), partes.vendas.total)];
+    if (partes.orcamentos.n > 0) {
+        principal.push(comValor(plural(partes.orcamentos.n, 'orçamento', 'orçamentos'), partes.orcamentos.total));
+    }
+    let cancelados = '';
+    if (partes.cancelados.n > 0) {
+        cancelados = ` · ${comValor(plural(partes.cancelados.n, 'cancelado', 'cancelados'), partes.cancelados.total)}`;
+    }
+    return {
+        principal: principal.join(' · '),
+        cancelados,
+        texto: `${principal.join(' · ')}${cancelados}`,
+        moedaMista: mista,
+    };
+}
+
+/**
+ * Agrupa os pedidos recebidos (a página do servidor) por dia civil no fuso da
+ * organização. Grupos em chave decrescente; "Sem data" sempre no fim. Dentro
+ * do grupo a ordem do servidor é preservada. `resumir` só deve ser true quando
+ * a página contém o conjunto filtrado inteiro (`pedidos.length === total`).
+ */
+export function agruparPedidosPorDia(pedidos, { fuso = FUSO_PADRAO, agora = new Date(), resumir = false } = {}) {
+    const lista = Array.isArray(pedidos) ? pedidos.filter((p) => p && typeof p === 'object') : [];
+    const emVigor = fusoOuPadrao(fuso);
+    const instanteAgora = agora instanceof Date ? agora : new Date(agora ?? Date.now());
+    const hoje = chaveDoDia(instanteAgora, emVigor);
+    const ontem = chaveAnterior(hoje);
+    const mapa = new Map();
+    for (const pedido of lista) {
+        const chave = chaveDoDia(pedido.created_at, emVigor);
+        if (!mapa.has(chave)) mapa.set(chave, []);
+        mapa.get(chave).push(pedido);
+    }
+    const chaves = [...mapa.keys()].sort((a, b) => {
+        if (a === b) return 0;
+        if (a === '') return 1;
+        if (b === '') return -1;
+        return a < b ? 1 : -1;
+    });
+    return chaves.map((chave) => {
+        const itens = mapa.get(chave) || [];
+        return {
+            chave,
+            chaveDado: chave === '' ? 'sem-data' : chave,
+            semData: chave === '',
+            rotuloLongo: rotuloDiaLongo(chave, { hoje, ontem }),
+            rotuloCurto: rotuloDiaCurto(chave, { hoje, ontem }),
+            resumo: resumir ? resumoDoDia(itens) : null,
+            linhas: itens.map((p) => linhaDaLista(p, emVigor)),
+        };
+    });
+}
+
 export function normalizarLista(corpo) {
     const data = corpo && typeof corpo === 'object' && corpo.data && typeof corpo.data === 'object' ? corpo.data : {};
     const pedidos = Array.isArray(data.pedidos) ? data.pedidos.filter((p) => p && typeof p === 'object') : [];
@@ -187,6 +381,7 @@ export function normalizarLista(corpo) {
         pagina: Math.max(1, numeroSeguro(data.pagina, 1)),
         porPagina: Math.max(1, numeroSeguro(data.por_pagina, PEDIDOS_POR_PAGINA)),
         limite: Math.max(1, numeroSeguro(data.limite, PEDIDOS_LIMITE)),
+        fusoHorario: fusoValido(data.fuso_horario) ? data.fuso_horario.trim() : FUSO_PADRAO,
         vendedores,
         opcoes: {
             status: statusOpcoes.length > 0 ? statusOpcoes : [...STATUS_PEDIDO],
@@ -265,13 +460,13 @@ export function formatarMoedaCents(cents, moeda = 'BRL') {
     }
 }
 
-export function formatarDataHora(iso) {
+export function formatarDataHora(iso, fuso = FUSO_PADRAO) {
     if (typeof iso !== 'string' || iso.trim() === '') return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
     try {
         return new Intl.DateTimeFormat('pt-BR', {
-            timeZone: FUSO_PADRAO,
+            timeZone: fusoOuPadrao(fuso),
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -283,13 +478,13 @@ export function formatarDataHora(iso) {
     }
 }
 
-export function formatarData(iso) {
+export function formatarData(iso, fuso = FUSO_PADRAO) {
     if (typeof iso !== 'string' || iso.trim() === '') return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
     try {
         return new Intl.DateTimeFormat('pt-BR', {
-            timeZone: FUSO_PADRAO,
+            timeZone: fusoOuPadrao(fuso),
             day: '2-digit',
             month: '2-digit',
             year: 'numeric',
@@ -316,7 +511,7 @@ export function enderecoDoContato(contato) {
 }
 
 /** Linha da lista já formatada para o template (sem lógica no hbs). */
-export function linhaDaLista(pedido) {
+export function linhaDaLista(pedido, fuso = FUSO_PADRAO) {
     return {
         id: typeof pedido?.id === 'string' ? pedido.id : '',
         numero: numeroDoPedido(pedido),
@@ -325,7 +520,7 @@ export function linhaDaLista(pedido) {
         origemRotulo: rotuloOrigem(pedido?.origem),
         vendedor: rotuloVendedor(pedido),
         totalFormatado: formatarMoedaCents(pedido?.total_cents, pedido?.moeda ?? 'BRL'),
-        criadoEm: formatarDataHora(pedido?.created_at),
+        criadoEm: formatarDataHora(pedido?.created_at, fuso),
     };
 }
 
