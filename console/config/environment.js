@@ -12,7 +12,9 @@ module.exports = function (environment) {
         modulePrefix: '@fleetbase/console',
         version,
         environment,
-        rootURL: '/',
+        // Prefixo onde o console é servido (ex.: /app/expedicao/console/). O
+        // default '/' preserva staging/CI antigos e o build sem prefixo.
+        rootURL: getenv('ROOT_URL', '/'),
         locationType: 'history',
         EmberENV: {
             EXTEND_PROTOTYPES: true,

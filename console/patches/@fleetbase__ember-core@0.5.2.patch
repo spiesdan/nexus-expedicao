@@ -633,3 +633,36 @@ index 69f7cdc0197c1ed73294fd377dd81ab8997ecaeb..a404248a09eb28c6a22e67240029797d
 +        { name: 'Assinatura', value: 'signature' },
      ];
  }
+diff --git a/addon/utils/load-extensions.js b/addon/utils/load-extensions.js
+--- a/addon/utils/load-extensions.js
++++ b/addon/utils/load-extensions.js
+@@ -119,8 +119,11 @@
+     // Cache miss - fetch from server
+     return new Promise((resolve, reject) => {
+         const startTime = performance.now();
++        // Nexus PR-Z: sob rootURL (ex.: /app/expedicao/console/) o extensions.json
++        // do build mora no prefixo; '/' preserva o comportamento sem prefixo.
++        const rootPrefix = String(config?.rootURL || '/').replace(/\/+$/, '');
+
+-        return fetch('/extensions.json', {
++        return fetch(`${rootPrefix}/extensions.json`, {
+             cache: 'default', // Use browser cache if available
+         })
+             .then((resp) => resp.json())
+diff --git a/addon/utils/load-engines.js b/addon/utils/load-engines.js
+--- a/addon/utils/load-engines.js
++++ b/addon/utils/load-engines.js
+@@ -1,9 +1,12 @@
+ import { dasherize } from '@ember/string';
++import config from 'ember-get-config';
+ import hostServices from '../exports/host-services';
+
+ export default async function loadEngines(appInstance, withServices = []) {
++    // Nexus PR-Z: respeita rootURL do build (sem prefixo, '/extensions.json').
++    const rootPrefix = String(config?.rootURL || '/').replace(/\/+$/, '');
+     return new Promise((resolve, reject) => {
+-        return fetch('extensions.json', { cache: 'default' })
++        return fetch(`${rootPrefix}/extensions.json`, { cache: 'default' })
+             .then((resp) => resp.json())
+             .then((extensions) => {
+                 const engines = {};

@@ -61,7 +61,12 @@ REQUIRED_PATHS = [
     "console/fleetbase.config.json",
     "console/public/favicon/site.webmanifest",
     "scripts/ci/sbom-console.py",
+    "console/scripts/smoke-console-boot.mjs",
     "compose/staging/docker-compose.yml",
+    "compose/production/docker-compose.yml",
+    "compose/production/Caddyfile",
+    "docs/RUNBOOK-PRODUCAO.md",
+    "scripts/ci/caddy_ingress_test.py",
     "compose/staging/.env.staging.example",
     "api/config/expedicao.php",
     "api/config/cors.php",
@@ -323,6 +328,103 @@ def check(root: Path) -> list[str]:
     if "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in compose or "NEXUS_EXPEDICAO_CONSOLE_IMAGE" not in env_example:
         errors.append("compose/env de staging sem a imagem interna do console (NEXUS_EXPEDICAO_CONSOLE_IMAGE)")
 
+    # PR-Z: console Ember servível sob prefixo (/app/expedicao/console/) e
+    # alcançável SÓ pelo BFF do Nexus. Build com ROOT_URL, meta nexus-root-url
+    # no index (sem tag base: HistoryLocation do Ember soma baseURL + rootURL e
+    # duplicaria o prefixo), Dockerfile/CI aceitando o build arg, SRI garantido
+    # no build prefixado e, em produção, console na rede interna +
+    # expedicao-bff (alias expedicao-console, :4200) — nunca em
+    # edge/expedicao-public-edge nem com porta pública; ingress continua 404 em /.
+    if "rootURL: getenv('ROOT_URL', '/')" not in console_env:
+        errors.append("console/config/environment.js: rootURL deve ser getenv('ROOT_URL', '/')")
+    if '<meta name="nexus-root-url" content="{{rootURL}}"' not in console_index:
+        errors.append('console/app/index.html: meta nexus-root-url com {{rootURL}} ausente')
+    if re.search(r"<base\b", console_index, re.IGNORECASE):
+        errors.append("console/app/index.html: não pode ter tag base (HistoryLocation do Ember soma baseURL + rootURL e duplica o prefixo)")
+    if "ARG ROOT_URL=/" not in console_dockerfile or "ROOT_URL=" not in console_dockerfile:
+        errors.append("docker/console/Dockerfile: não aceita o build arg ROOT_URL (ARG/ENV ROOT_URL)")
+    ci_txt = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+    for token in (
+        "ROOT_URL: /app/expedicao/console/",
+        "ROOT_URL=/app/expedicao/console/",
+        "nexus-root-url",
+        "integrity",
+        "sanitize-dist-hosts.mjs dist",
+        "verify-index-sri.mjs dist",
+        "verify-dist-hosts.mjs dist",
+    ):
+        if token not in ci_txt:
+            errors.append(f"ci.yml: build do console sem o token esperado ({token})")
+    if re.search(r"^\s*!\s*grep\b", ci_txt, re.IGNORECASE | re.MULTILINE):
+        errors.append("ci.yml: '! grep' sob bash -e não reprova (use 'if grep ...; then echo ...; exit 1; fi')")
+    smoke_path = root / "console/scripts/smoke-console-boot.mjs"
+    smoke_txt = smoke_path.read_text(encoding="utf-8") if smoke_path.is_file() else ""
+    for token in ("nexus-root-url", "indexAssetsHaveIntegrity", "localAssetTags", "failedAssets"):
+        if token not in smoke_txt:
+            errors.append(f"console/scripts/smoke-console-boot.mjs: falta {token} (smoke do build prefixado/SRI)")
+    for token in ("nexus-root-url", "rootPathFromHtml", "asset local sem integrity", "fora do rootURL"):
+        if token not in console_sanitize:
+            errors.append(f"console/scripts/sanitize-dist-hosts.mjs: falta {token} (SRI fail-closed no build prefixado)")
+    verify_sri_path = root / "console/scripts/verify-index-sri.mjs"
+    if not verify_sri_path.is_file():
+        errors.append("console/scripts/verify-index-sri.mjs: ausente (verificação independente do SRI no job console)")
+    else:
+        verify_sri_txt = verify_sri_path.read_text(encoding="utf-8")
+        for token in ("verifyIndexIntegrity", "sem integrity", "não confere", "fora do rootURL"):
+            if token not in verify_sri_txt:
+                errors.append(f"console/scripts/verify-index-sri.mjs: falta {token} (SRI não vazio e válido em todo asset local)")
+    verify_hosts_path = root / "console/scripts/verify-dist-hosts.mjs"
+    if not verify_hosts_path.is_file():
+        errors.append("console/scripts/verify-dist-hosts.mjs: ausente (verificação de hosts proibidos no job console)")
+    elif "findForbiddenHosts" not in verify_hosts_path.read_text(encoding="utf-8"):
+        errors.append("console/scripts/verify-dist-hosts.mjs: não usa findForbiddenHosts do sanitize")
+    for rel in (
+        "console/lib/boot-screen/index.js",
+        "console/app/initializers/load-socketcluster-client.js",
+        "console/app/instance-initializers/load-leaflet.js",
+        "console/app/utils/marca.js",
+    ):
+        path = root / rel
+        if not path.is_file():
+            errors.append(f"{rel}: ausente (asset precisa respeitar rootURL)")
+        elif "config.rootURL" not in path.read_text(encoding="utf-8"):
+            errors.append(f"{rel}: não usa config.rootURL (asset sairia na raiz do host, fora do prefixo)")
+    if '"../favicon.svg"' not in (root / "console/public/favicon/site.webmanifest").read_text(encoding="utf-8"):
+        errors.append("console/public/favicon/site.webmanifest: ícone deve ser relativo ao manifest (../favicon.svg) para funcionar sob prefixo")
+
+    def _sem_comentarios(texto: str) -> str:
+        return "\n".join(ln for ln in texto.splitlines() if not ln.lstrip().startswith("#"))
+
+    prod_compose = (root / "compose/production/docker-compose.yml").read_text(encoding="utf-8")
+    m_console = re.search(
+        r"^  console:\n(.*?)(?=^  [A-Za-z0-9_.-]+:\n|\Z)",
+        prod_compose,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    console_srv = _sem_comentarios(m_console.group(1)) if m_console else ""
+    if not console_srv:
+        errors.append("compose/production/docker-compose.yml: serviço console ausente")
+    else:
+        if not re.search(r"^\s+expedicao-bff:\s*$", console_srv, re.MULTILINE):
+            errors.append("compose/production: console sem a rede expedicao-bff")
+        if not re.search(r"^\s+aliases:\s*\n\s+-\s+expedicao-console\s*$", console_srv, re.MULTILINE):
+            errors.append("compose/production: console sem o alias fixo expedicao-console")
+        if not re.search(r"^\s+internal:", console_srv, re.MULTILINE):
+            errors.append("compose/production: console sem a rede internal")
+        if re.search(r"^\s+(edge|expedicao-public-edge):", console_srv, re.MULTILINE):
+            errors.append("compose/production: console NÃO pode entrar em edge/expedicao-public-edge")
+        if re.search(r"^\s+ports:", console_srv, re.MULTILINE):
+            errors.append("compose/production: console NÃO pode publicar porta no host")
+    if not re.search(r"^  expedicao-bff:\n(?:.*\n)*?\s+internal:\s+true", prod_compose, re.MULTILINE):
+        errors.append("compose/production: rede expedicao-bff precisa continuar internal: true")
+    m_ingress = re.search(
+        r"^  ingress:\n(.*?)(?=^  [A-Za-z0-9_.-]+:\n|\Z)",
+        prod_compose,
+        flags=re.MULTILINE | re.DOTALL,
+    )
+    if m_ingress and "console" in _sem_comentarios(m_ingress.group(1)):
+        errors.append("compose/production: ingress não pode rotear/expor o console")
+
     # P3.2/O1: o console Nexus não registra rotas legadas de admin, auth/2FA,
     # onboarding/convite/oauth nem organizações (router.js e router.map.js).
     rotas_proibidas = (
@@ -365,7 +467,7 @@ def check(root: Path) -> list[str]:
             errors.append(f"{rel}: JSON/manifest inválido ({exc.msg} linha {exc.lineno})")
 
     workflow = (root / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    for needle in ("license_gate.py", "structure_gate.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "sanitize-dist-hosts.mjs", "sbom-console.py", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
+    for needle in ("license_gate.py", "structure_gate.py", "caddy_ingress_test.py", "notices.py --check", "gitleaks", "g2-rota-caso.mjs", "validar_suite_g2.mjs --self-test", "sanitize-dist-hosts.mjs", "sbom-console.py", "linux/amd64", "linux/arm64", "ubuntu-24.04-arm", "sbom", "release-map"):
         if needle not in workflow:
             errors.append(f"ci.yml não contém o gate/etapa esperada: {needle}")
     use_re = re.compile(r"^\s*uses:\s*([^\s@]+)@([0-9a-f]{40})\b", re.MULTILINE)
@@ -381,7 +483,7 @@ def self_test() -> int:
     copy_paths = (
         REQUIRED_PATHS
         + REQUIRED_DOCS
-        + ["README.md", ".gitignore", ".dockerignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js", "console/pnpm-workspace.yaml"]
+        + ["README.md", ".gitignore", ".dockerignore", "LICENSE", "NOTICE", "MODIFICATIONS.md", "UPSTREAM.md", "THIRD_PARTY_NOTICES.md", "compose/staging/Caddyfile", "console/app/router.js", "console/router.map.js", "console/pnpm-workspace.yaml", "console/lib/boot-screen/index.js", "console/app/initializers/load-socketcluster-client.js", "console/app/instance-initializers/load-leaflet.js", "console/app/utils/marca.js", "console/scripts/verify-index-sri.mjs", "console/scripts/verify-dist-hosts.mjs"]
         + [str(p.relative_to(root)) for p in sorted((root / "console/patches").glob("*.patch"))]
     )
     with tempfile.TemporaryDirectory() as tmp:
@@ -515,7 +617,104 @@ def self_test() -> int:
 
         must_fail("console-sem-patches-antes-do-install", dockerfile_sem_patches)
 
-    print("structure_gate self-test OK: cópia íntegra passa; 15 mutações proibidas reprovam.")
+        def console_rooturl_fixo(r: Path) -> None:
+            p = r / "console/config/environment.js"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("rootURL: getenv('ROOT_URL', '/')", "rootURL: '/'")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei rootURL para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("console-rooturl-fixo", console_rooturl_fixo)
+
+        def console_sem_alias(r: Path) -> None:
+            p = r / "compose/production/docker-compose.yml"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("- expedicao-console", "- console-sem-alias")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei o alias expedicao-console para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("console-compose-sem-alias", console_sem_alias)
+
+        def console_em_rede_publica(r: Path) -> None:
+            p = r / "compose/production/docker-compose.yml"
+            text = p.read_text(encoding="utf-8")
+            marker = "          - expedicao-console\n"
+            if marker not in text:
+                raise AssertionError("autoteste: não achei o bloco de networks do console para mutar")
+            p.write_text(text.replace(marker, marker + "      expedicao-public-edge: {}\n", 1), encoding="utf-8")
+
+        must_fail("console-compose-rede-publica", console_em_rede_publica)
+
+        def console_porta_publica(r: Path) -> None:
+            p = r / "compose/production/docker-compose.yml"
+            text = p.read_text(encoding="utf-8")
+            marker = "          - expedicao-console\n"
+            if marker not in text:
+                raise AssertionError("autoteste: não achei o bloco de networks do console para mutar")
+            p.write_text(text.replace(marker, marker + "    ports:\n      - \"4200:4200\"\n", 1), encoding="utf-8")
+
+        must_fail("console-compose-porta-publica", console_porta_publica)
+
+        def ci_sem_prefixo(r: Path) -> None:
+            p = r / ".github/workflows/ci.yml"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("ROOT_URL: /app/expedicao/console/", "ROOT_URL: /").replace("ROOT_URL=/app/expedicao/console/", "ROOT_URL=/")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei ROOT_URL no ci.yml para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("ci-console-sem-prefixo", ci_sem_prefixo)
+
+        def dockerfile_sem_root_url(r: Path) -> None:
+            p = r / "docker/console/Dockerfile"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("ARG ROOT_URL=/\n", "")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei ARG ROOT_URL para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("dockerfile-sem-root-url", dockerfile_sem_root_url)
+
+        def console_com_base(r: Path) -> None:
+            p = r / "console/app/index.html"
+            text = p.read_text(encoding="utf-8")
+            marker = '<meta name="nexus-root-url"'
+            if marker not in text:
+                raise AssertionError("autoteste: não achei o meta nexus-root-url para mutar")
+            p.write_text(text.replace(marker, '<base href="{{rootURL}}" />\n    ' + marker, 1), encoding="utf-8")
+
+        must_fail("console-com-base-href", console_com_base)
+
+        def boot_screen_sem_rooturl(r: Path) -> None:
+            p = r / "console/lib/boot-screen/index.js"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("const rootPrefix = String(config.rootURL || '/').replace(/\\/+$/, '');", "const rootPrefix = '';")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei rootPrefix no boot-screen para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("boot-screen-sem-rooturl", boot_screen_sem_rooturl)
+
+        def ci_com_negacao_grep(r: Path) -> None:
+            p = r / ".github/workflows/ci.yml"
+            text = p.read_text(encoding="utf-8")
+            p.write_text(text + "\n          ! grep -q x dist/index.html\n", encoding="utf-8")
+
+        must_fail("ci-negacao-grep", ci_com_negacao_grep)
+
+        def sanitize_sem_gate_integrity(r: Path) -> None:
+            p = r / "console/scripts/sanitize-dist-hosts.mjs"
+            text = p.read_text(encoding="utf-8")
+            text2 = text.replace("asset local sem integrity", "asset local x")
+            if text2 == text:
+                raise AssertionError("autoteste: não achei o gate de integrity no sanitize para mutar")
+            p.write_text(text2, encoding="utf-8")
+
+        must_fail("sanitize-sem-gate-integrity", sanitize_sem_gate_integrity)
+
+    print("structure_gate self-test OK: cópia íntegra passa; 25 mutações proibidas reprovam.")
     return 0
 
 

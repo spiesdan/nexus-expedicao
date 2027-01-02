@@ -63,6 +63,10 @@ controlador/DPO. Para instância real:
 4. API base (`/v1`, `/int/v1`, console, `/health`, OAuth) **não** é exposta
    pelo ingress. O BFF acessa a API pela rede interna.
 
+Para a stack completa de produção (compose próprio, rede `expedicao-bff`,
+TLS interno, `Caddyfile.zona`, backup/canário/rollback e ativação de flags),
+use [`RUNBOOK-PRODUCAO.md`](RUNBOOK-PRODUCAO.md) e `compose/production/`.
+
 ## Atualização e rollback (por digest)
 
 1. O CI constrói `linux/amd64` + `linux/arm64` e publica

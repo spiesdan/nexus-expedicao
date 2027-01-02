@@ -1,7 +1,17 @@
 import { module, test } from 'qunit';
+import config from '@fleetbase/console/config/environment';
 import { initialize } from '@fleetbase/console/instance-initializers/load-leaflet';
 
-module('Unit | Instance Initializer | load-leaflet', function () {
+module('Unit | Instance Initializer | load-leaflet', function (hooks) {
+    let originalRootURL;
+
+    hooks.beforeEach(function () {
+        originalRootURL = config.rootURL;
+    });
+
+    hooks.afterEach(function () {
+        config.rootURL = originalRootURL;
+    });
     test('it loads leaflet and patches Control to stop refocusing the map', function (assert) {
         let loadOptions;
         initialize({
@@ -70,6 +80,38 @@ module('Unit | Instance Initializer | load-leaflet', function () {
             },
             'marker icon URLs are root-absolute, so they resolve on nested routes'
         );
+    });
+
+    test('it prefixes the marker icons with rootURL when the build is served under a prefix', function (assert) {
+        config.rootURL = '/app/expedicao/console/';
+        let loadOptions;
+        initialize({
+            lookup: () => ({
+                load(options) {
+                    loadOptions = options;
+                },
+            }),
+        });
+
+        let mergedOptions;
+        loadOptions.onReady({
+            Control: { include() {} },
+            Icon: {
+                Default: {
+                    prototype: { _getIconUrl() {} },
+                    mergeOptions(options) {
+                        mergedOptions = options;
+                    },
+                },
+            },
+            Util: { falseFn: 'false-fn' },
+        });
+
+        assert.deepEqual(mergedOptions, {
+            iconUrl: '/app/expedicao/console/assets/images/marker-icon.png',
+            iconRetinaUrl: '/app/expedicao/console/assets/images/marker-icon-2x.png',
+            shadowUrl: '/app/expedicao/console/assets/images/marker-shadow.png',
+        });
     });
 
     test('it is a no-op when the leaflet service is unavailable', function (assert) {

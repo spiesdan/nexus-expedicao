@@ -11,6 +11,9 @@ ARG APP_COMMIT=unknown
 ARG APP_SOURCE_URL=https://github.com/spiesdan/nexus-expedicao
 ARG API_HOST=
 ARG API_NAMESPACE=api/v1/expedicao/console
+# Prefixo same-origin do console. Default '/' preserva o build sem prefixo;
+# produção (via BFF do Nexus) constrói com /app/expedicao/console/.
+ARG ROOT_URL=/
 
 ENV PNPM_HOME=/pnpm \
     PATH=/pnpm:$PATH \
@@ -18,6 +21,7 @@ ENV PNPM_HOME=/pnpm \
     DISABLE_RUNTIME_CONFIG=true \
     API_HOST=${API_HOST} \
     API_NAMESPACE=${API_NAMESPACE} \
+    ROOT_URL=${ROOT_URL} \
     DISABLE_FLEETBASE_ATTRIBUTION=true
 
 WORKDIR /console
@@ -35,6 +39,7 @@ RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY console/ ./
 
 RUN APP_VERSION="${APP_VERSION}" APP_COMMIT="${APP_COMMIT}" APP_SOURCE_URL="${APP_SOURCE_URL}" \
+    ROOT_URL="${ROOT_URL}" \
     pnpm build --environment production \
     && node scripts/sanitize-dist-hosts.mjs dist \
     && node scripts/precompress-assets.mjs dist

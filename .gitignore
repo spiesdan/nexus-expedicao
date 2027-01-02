@@ -8,6 +8,10 @@ __pycache__/
 compose/staging/.env.staging
 compose/staging/.env.staging.*
 !compose/staging/.env.staging.example
+# Segredos locais da producao nunca vao para o git (o exemplo fica).
+compose/production/.env.production
+compose/production/.env.production.*
+!compose/production/.env.production.example
 .phpunit.result.cache
 .pnpm-store
 .tool-versions
