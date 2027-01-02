@@ -210,6 +210,8 @@ async function main() {
     const externalRequests = [];
     const authLoginRequests = [];
     const contextRequests = [];
+    const apiRequests = [];
+    const httpErrors = [];
     let contextStatus = 200;
     const pedidosPath = `${prefix}/pedidos`;
     const nextEsperado = prefix ? pedidosPath : '/app/expedicao/console';
@@ -223,11 +225,11 @@ async function main() {
         // Cookie de sessão sintético: o smoke prova que o GET do contexto o envia.
         await context.addCookies([{ name: 'nexus_session', value: 'sessao-sintetica-smoke', url: base }]);
 
-        const wire = (page) => {
-            page.on('pageerror', (error) => pageErrors.push(String(error?.stack || error).slice(0, 1200)));
+        const wire = (page, cenario) => {
+            page.on('pageerror', (error) => pageErrors.push(`${cenario}: ${String(error?.stack || error).slice(0, 1200)}`));
             page.on('console', (message) => {
                 if (message.type() === 'error' || message.type() === 'warning') {
-                    consoleErrors.push(`${message.type()}: ${message.text().slice(0, 400)}`);
+                    consoleErrors.push(`${cenario} ${message.type()}: ${message.text().slice(0, 600)}`);
                 }
             });
             page.on('requestfailed', (request) => {
@@ -238,9 +240,27 @@ async function main() {
             });
             page.on('response', (response) => {
                 const url = response.url();
+                let pathname = '';
+                try {
+                    pathname = new URL(url).pathname;
+                } catch {
+                    pathname = '';
+                }
                 if (response.status() >= 400 && /\.(?:js|css|mjs)(?:[?#]|$)/i.test(url)) {
                     failedAssets.push(`${url} :: HTTP ${response.status()}`);
                 }
+                if (response.status() >= 400 && pathname.startsWith('/api/')) {
+                    httpErrors.push(`${cenario} ${response.status()} ${response.request().method()} ${pathname}`);
+                }
+            });
+        };
+        const instrumentar = (page) => {
+            return page.addInitScript(() => {
+                window.addEventListener('unhandledrejection', (event) => {
+                    const motivo = event.reason;
+                    const detalhe = motivo && typeof motivo === 'object' ? motivo.stack || motivo.message || String(motivo) : String(motivo);
+                    console.error(`P31B_UNHANDLED_REJECTION ${detalhe}`.slice(0, 900));
+                });
             });
         };
 
@@ -262,6 +282,9 @@ async function main() {
                 });
             }
             if (pathname.startsWith('/api/')) {
+                if (!apiRequests.includes(`${request.method()} ${pathname}`)) {
+                    apiRequests.push(`${request.method()} ${pathname}`);
+                }
                 if (pathname.includes('/console/auth/login')) {
                     authLoginRequests.push(`${request.method()} ${pathname}`);
                 }
@@ -309,7 +332,8 @@ async function main() {
 
         // 1) Contexto 200 → sessão Ember restaurada e Pedidos renderiza, sem form próprio.
         const page = await context.newPage();
-        wire(page);
+        await instrumentar(page);
+        wire(page, '200');
         await page.goto(`${base}${pedidosPath}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
         let pedidosVisible = true;
         try {
@@ -336,7 +360,8 @@ async function main() {
         await page.close();
         contextStatus = 401;
         const page401 = await context.newPage();
-        wire(page401);
+        await instrumentar(page401);
+        wire(page401, '401');
         try {
             await page401.goto(`${base}${pedidosPath}`, { waitUntil: 'domcontentloaded', timeout: 90000 });
         } catch {
@@ -402,6 +427,8 @@ async function main() {
             redirect: { url: redirect ? `${redirect.pathname}${redirect.search}` : redirectUrl, next: nextRecebido, nextEsperado, loginState },
             contextRequests: contextRequests.slice(0, 10),
             authLoginRequests: authLoginRequests.slice(0, 10),
+            apiRequests: apiRequests.slice(0, 40),
+            httpErrors: httpErrors.slice(0, 20),
             sriFailures,
             initializeFailures,
             pageErrors,
