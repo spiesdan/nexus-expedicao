@@ -74,12 +74,19 @@ export default class NexusPedidosDetalheComponent extends Component {
 
     get contatoView() {
         const c = this.contato ?? {};
+        // O BFF devolve o contato já projetado (`nome`, `documento`, `fone`,
+        // `endereco`) — aceitamos também o contato cru do Nexus como fallback.
+        const nome = (typeof c.nome === 'string' && c.nome.trim()) || nomeDoContato(c) || this.pedidoView.cliente;
+        const documento = typeof c.documento === 'string' ? c.documento : typeof c.cnpj === 'string' ? c.cnpj : '';
+        const telefone = typeof c.fone === 'string' ? c.fone : typeof c.phone_number === 'string' ? c.phone_number : '';
+        const enderecoCru = enderecoDoContato(c);
+        const endereco = (typeof c.endereco === 'string' && c.endereco.trim()) || enderecoCru;
         return {
-            nome: nomeDoContato(c) || this.pedidoView.cliente,
-            documento: typeof c.cnpj === 'string' && c.cnpj.trim() !== '' ? c.cnpj.trim() : '',
-            telefone: typeof c.phone_number === 'string' && c.phone_number.trim() !== '' ? c.phone_number.trim() : '',
-            email: typeof c.email === 'string' && c.email.trim() !== '' ? c.email.trim() : '',
-            endereco: enderecoDoContato(c),
+            nome,
+            documento: documento.trim(),
+            telefone: telefone.trim(),
+            email: typeof c.email === 'string' ? c.email.trim() : '',
+            endereco,
         };
     }
 

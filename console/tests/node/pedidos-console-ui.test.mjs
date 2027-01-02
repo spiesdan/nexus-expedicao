@@ -197,7 +197,7 @@ test('carregarPedidos: GET same-origin, envelope data, query e erro normalizado'
                 pagina: 1,
                 por_pagina: 50,
                 limite: 200,
-                vendedores: [{ user_id: 'VENDEDOR JB', nome: 'VENDEDOR JB', mercos: true }],
+                vendedores: [{ id: PEDIDO_ID, nome: 'Ana' }, { user_id: 'VENDEDOR JB', nome: 'VENDEDOR JB', mercos: true }],
                 opcoes: { status: ['aprovado'], origens: ['vendedor'] },
             },
         }),
@@ -213,7 +213,11 @@ test('carregarPedidos: GET same-origin, envelope data, query e erro normalizado'
         assert.equal(res.total, 350);
         assert.equal(res.limite, 200);
         assert.equal(res.pedidos.length, 1);
-        assert.equal(res.vendedores[0].mercos, true);
+        assert.equal(res.vendedores.length, 2);
+        // O BFF manda `{ id, nome }`; o util aceita também `{ user_id, nome }`.
+        assert.equal(res.vendedores[0].user_id, PEDIDO_ID);
+        assert.equal(res.vendedores[0].nome, 'Ana');
+        assert.equal(res.vendedores[1].mercos, true);
         assert.deepEqual(res.opcoes.status, ['aprovado']);
     } finally {
         stub.restore();
@@ -260,7 +264,16 @@ test('carregarPedido: valida UUID antes de chamar, lê detalhe e totais do servi
             data: {
                 pedido: { id: PEDIDO_ID, numero: 77, cliente_nome: 'Cliente B', total_cents: 9900 },
                 itens: [{ id: 'i1', produto_nome: 'Produto', quantidade: 2, subtotal_cents: 9900 }],
-                contato: { id: 'c1', fantasia: 'Cliente B', cidade: 'Canoinhas', uf: 'SC' },
+                contato: {
+                    id: 'c1',
+                    nome: 'Cliente B',
+                    documento: '00.000.000/0001-00',
+                    fone: '(47) 3622-7025',
+                    email: 'cliente@example.com',
+                    cidade: 'Canoinhas',
+                    uf: 'SC',
+                    endereco: 'Rua A, 10 — Canoinhas/SC',
+                },
                 totais: { itens: 1, subtotal_cents: 9900, desconto_cents: 0, frete_cents: 0, total_cents: 9900 },
             },
         }),
@@ -272,7 +285,8 @@ test('carregarPedido: valida UUID antes de chamar, lê detalhe e totais do servi
         assert.equal(res.pedido.numero, 77);
         assert.equal(res.itens.length, 1);
         assert.equal(res.totais.total_cents, 9900);
-        assert.equal(res.contato.fantasia, 'Cliente B');
+        assert.equal(res.contato.nome, 'Cliente B');
+        assert.equal(res.contato.endereco, 'Rua A, 10 — Canoinhas/SC');
     } finally {
         stub.restore();
     }
@@ -379,6 +393,10 @@ test('UI da lista: filtros, estados carregando/erro/vazio/lista, recorte 200 e p
 
 test('UI do detalhe: voltar, itens, totais do servidor, 404 uniforme e erro com retry', () => {
     assert.match(detalheJs, /carregarPedido\(this\.args\?\.id\)/);
+    // Contato projetado pelo BFF (`nome`, `documento`, `fone`, `endereco`) e fallback ao contato cru.
+    for (const campo of ['c.nome', 'c.documento', 'c.fone', 'c.endereco', 'c.cnpj', 'c.phone_number']) {
+        assert.ok(detalheJs.includes(campo), `detalhe.js deve tratar ${campo}`);
+    }
     assert.match(detalheJs, /this\.estado = 'erro'/);
     assert.match(detalheHbs, /@route="console\.pedidos"/);
     assert.match(detalheHbs, /data-test-pedido-voltar/);

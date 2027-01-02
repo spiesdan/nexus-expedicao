@@ -150,11 +150,18 @@ function numeroSeguro(valor, padrao = 0) {
 export function normalizarLista(corpo) {
     const data = corpo && typeof corpo === 'object' && corpo.data && typeof corpo.data === 'object' ? corpo.data : {};
     const pedidos = Array.isArray(data.pedidos) ? data.pedidos.filter((p) => p && typeof p === 'object') : [];
+    // O BFF pode mandar o vendedor como `{ id, nome }` ou `{ user_id, nome }`
+    // (e futuramente `mercos: true` para emissores sem usuário do CRM).
     const vendedores = Array.isArray(data.vendedores)
         ? data.vendedores
               .filter((v) => v && typeof v === 'object')
               .map((v) => ({
-                  user_id: typeof v.user_id === 'string' ? v.user_id : '',
+                  user_id:
+                      typeof v.user_id === 'string' && v.user_id !== ''
+                          ? v.user_id
+                          : typeof v.id === 'string'
+                            ? v.id
+                            : '',
                   nome: typeof v.nome === 'string' ? v.nome : '',
                   mercos: v.mercos === true,
               }))
