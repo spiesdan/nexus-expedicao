@@ -1,0 +1,8 @@
+{
+	admin off
+}
+
+https://zona.expedicao.invalid:443 {
+	tls internal
+	reverse_proxy application:8000
+}
