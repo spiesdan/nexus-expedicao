@@ -10,7 +10,8 @@ export const MENU_EQUIPE = {
     titulo: 'Equipe',
     route: 'console.turnos-e-horas',
     icone: 'users',
-    prioridade: 1,
+    // Ordem do menu (Design C-07): Pedidos (1), Cargas (2), Equipe (3).
+    prioridade: 3,
     descricao: 'Turnos, intervalos, horas trabalhadas e disponibilidade da equipe.',
     item: {
         id: 'equipe-sc-turnos-e-horas',

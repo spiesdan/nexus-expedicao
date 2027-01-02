@@ -1,0 +1,773 @@
+{{! P4.1 UI/F2 — 7 complementos da Expedição enxertados no fluxo do console (AD-P4.1-02..08). }}
+<section
+    class="nexus-p41"
+    data-test-nexus-p41={{this.contexto}}
+    aria-label="Complementos da Expedição"
+    {{did-insert this.prepararDialogHost}}
+    {{will-destroy this.limparDialogHost}}
+    {{did-update this.carregar @manifestId}}
+    {{did-update this.carregar @order.id}}
+>
+    {{#if this.carregando}}
+        <div class="nexus-p41-section" aria-busy="true" data-test-p41-loading>
+            <div class="nexus-p41-skeleton is-title"></div>
+            <div class="nexus-p41-skeleton is-line"></div>
+            <div class="nexus-p41-skeleton is-line"></div>
+            <div class="nexus-p41-skeleton is-block"></div>
+        </div>
+    {{else if this.erroGlobal}}
+        <div class="nexus-p41-alert is-critical" role="alert" data-test-p41-error>
+            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+            <div>
+                <strong>Não foi possível carregar os complementos da Expedição.</strong>
+                <p>{{this.erroGlobal.message}}</p>
+                <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+            </div>
+        </div>
+    {{else}}
+        {{#if this.sucessoAcao}}
+            <p class="nexus-p41-status" role="status" data-test-p41-status>
+                <FaIcon @icon="circle-check" aria-hidden="true" />
+                <span>{{this.sucessoAcao}}</span>
+            </p>
+        {{/if}}
+        {{#if this.erroAcao}}
+            <div class="nexus-p41-alert is-critical" role="alert" data-test-p41-action-error>
+                <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+                <div>
+                    <strong>{{this.erroAcaoDetalhe}}</strong>
+                    {{#if this.relatoGate}}<p>{{this.relatoGate}}</p>{{/if}}
+                    {{#if this.pendenciasGate422.length}}
+                        <ul class="nexus-p41-pending-list" data-test-p41-gate-422-lista>
+                            {{#each this.pendenciasGate422 as |pendencia|}}
+                                <li>
+                                    {{pendencia.motivo}}
+                                    {{#if pendencia.como_resolver}}<span class="nexus-p41-muted"> — {{pendencia.como_resolver}}</span>{{/if}}
+                                    {{#if (eq pendencia.regra "separacao")}}
+                                        <button type="button" class="nexus-p41-link is-button" {{on "click" (fn this.revisarSeparacao pendencia.recurso)}}>Revisar separação</button>
+                                    {{/if}}
+                                </li>
+                            {{/each}}
+                        </ul>
+                    {{/if}}
+                    <div class="nexus-p41-row">
+                        {{#if (eq this.erroAcao.status 409)}}
+                            <button type="button" class="nexus-p41-btn" data-test-p41-recarregar {{on "click" this.recarregarPagina}}>Recarregar</button>
+                        {{/if}}
+                        {{#if this.podeTentarNovamente}}
+                            <button type="button" class="nexus-p41-btn" data-test-p41-tentar-novamente {{on "click" this.tentarNovamenteAcao}}>Tentar novamente</button>
+                        {{/if}}
+                        <button type="button" class="nexus-p41-btn is-quiet" {{on "click" this.fecharErroAcao}}>Fechar</button>
+                    </div>
+                </div>
+            </div>
+        {{/if}}
+
+        {{#if this.ehPedido}}
+            {{! AD-P4.1-05 — Endereço, CNEFE e "é aqui" no detalhe do pedido. }}
+            <section class="nexus-p41-section" data-test-p41-endereco-bloco>
+                <div class="nexus-p41-head">
+                    <h3>Endereço e localização</h3>
+                </div>
+                {{#if this.erroEnderecoOrder}}
+                    <div class="nexus-p41-empty" role="alert" data-test-p41-endereco-erro>
+                        <p>{{this.erroEnderecoOrder.message}}</p>
+                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                    </div>
+                {{else if this.semCargaEndereco}}
+                    <p class="nexus-p41-muted" data-test-p41-endereco-sem-carga>O endereço e a localização deste pedido aparecem quando ele está vinculado a uma carga.</p>
+                {{else if this.enderecoPedido}}
+                    <p class="nexus-p41-help">Endereço registrado na carga; alterações no cadastro do cliente não mudam este registro.</p>
+                    <p class="nexus-p41-address" data-test-p41-endereco>{{this.enderecoPedido.endereco}}</p>
+                    <div class="nexus-p41-pills">
+                        <span class="nexus-p41-pill is-info" data-test-p41-precisao>{{this.precisaoLabel this.enderecoPedido}}</span>
+                        <span class="nexus-p41-pill is-neutral" data-test-p41-fonte>{{this.fonteLabel this.enderecoPedido}}</span>
+                    </div>
+                    {{#if (this.coordenadas this.enderecoPedido)}}
+                        <p class="nexus-p41-muted" data-test-p41-coordenada>Coordenada: {{this.coordenadas this.enderecoPedido}}</p>
+                    {{else}}
+                        <p class="nexus-p41-muted" data-test-p41-sem-posicao>Sem posição recebida</p>
+                    {{/if}}
+                    {{#if (this.recuperacaoTexto this.enderecoPedido)}}
+                        <p class="nexus-p41-muted" data-test-p41-recuperacao>{{this.recuperacaoTexto this.enderecoPedido}}</p>
+                    {{/if}}
+                    {{#if (this.mostrarMapa this.enderecoPedido "order")}}
+                        <figure class="nexus-p41-map" data-test-p41-mapa>
+                            <img
+                                src={{this.mapaUrl this.enderecoPedido}}
+                                alt="Mapa de localização de {{this.enderecoPedido.endereco}}"
+                                loading="lazy"
+                                {{on "error" (fn this.mapaFalhou "order")}}
+                            />
+                            <figcaption>{{this.mapaAtribuicao this.enderecoPedido}}</figcaption>
+                        </figure>
+                    {{else}}
+                        <div class="nexus-p41-map is-fallback" data-test-p41-mapa-fallback>
+                            <FaIcon @icon="map-location-dot" aria-hidden="true" />
+                            <div>
+                                <strong class="nexus-p41-map-title">Mapa em modo alternativo</strong>
+                                <span>Mapa indisponível no navegador — use o endereço em texto acima.</span>
+                                <small>{{this.mapaAtribuicao this.enderecoPedido}}</small>
+                            </div>
+                        </div>
+                    {{/if}}
+                    {{#if this.enderecoPedido.mapa.degradado}}
+                        <p class="nexus-p41-alert is-warn" data-test-p41-mapa-degradado>
+                            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+                            <span>Fonte alternativa em uso{{#if this.enderecoPedido.mapa.motivo_degradacao}}: {{this.enderecoPedido.mapa.motivo_degradacao}}{{/if}}.</span>
+                        </p>
+                    {{/if}}
+                    <div class="nexus-p41-eaqui" data-test-p41-eaqui>
+                        {{#if this.enderecoPedido.entrada_confirmada_em}}
+                            <span class="nexus-p41-pill is-ok" data-test-p41-eaqui-confirmado><FaIcon @icon="circle-check" aria-hidden="true" /> Confirmado por quem entregou</span>
+                            <span class="nexus-p41-muted">
+                                <time datetime={{this.enderecoPedido.entrada_confirmada_em}}>{{this.formatarDataHora this.enderecoPedido.entrada_confirmada_em}}</time>
+                                {{#if this.enderecoPedido.entrada_confirmada_por}} · {{this.enderecoPedido.entrada_confirmada_por}}{{/if}}
+                            </span>
+                        {{else}}
+                            <span class="nexus-p41-pill is-warn" data-test-p41-eaqui-nao><FaIcon @icon="clock" aria-hidden="true" /> Ainda não confirmada por quem entregou.</span>
+                        {{/if}}
+                    </div>
+                {{/if}}
+            </section>
+
+            {{! AD-P4.1-06 — Pedido comercial e fiscal (somente leitura). }}
+            <section class="nexus-p41-section" data-test-p41-comercial>
+                <div class="nexus-p41-head">
+                    <h3>Pedido comercial e fiscal</h3>
+                    {{#if this.pedidoReconferir}}
+                        <span class="nexus-p41-pill is-warn" data-test-p41-reconferir><FaIcon @icon="rotate" aria-hidden="true" /> Reconferir</span>
+                    {{/if}}
+                </div>
+                {{#if this.erroPedido}}
+                    <div class="nexus-p41-empty" role="alert" data-test-p41-comercial-erro>
+                        <p>{{this.erroPedido.message}}</p>
+                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                    </div>
+                {{else if this.pedidoComercial}}
+                    <p class="nexus-p41-help">Preço, itens e dados fiscais vêm do pedido comercial e não podem ser editados aqui.</p>
+                    {{#if this.pedidoReconferir}}
+                        <p class="nexus-p41-alert is-warn" role="status" data-test-p41-reconferir-motivo>
+                            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+                            <span>Pedido alterado no Mercos{{#if this.pedidoReconferirMotivo}}: {{this.pedidoReconferirMotivo}}{{/if}}.</span>
+                        </p>
+                    {{/if}}
+                    <dl class="nexus-p41-facts">
+                        <div><dt>Número do pedido</dt><dd data-test-p41-pedido-numero>{{this.pedidoComercial.numero}}</dd></div>
+                        <div><dt>Valor total</dt><dd class="is-money" data-test-p41-pedido-total>{{this.pedidoTotalTexto}}</dd></div>
+                        {{#if this.pedidoComercial.condicao_pagamento}}<div><dt>Condição de pagamento</dt><dd>{{this.pedidoComercial.condicao_pagamento}}</dd></div>{{/if}}
+                        {{#if this.pedidoComercial.situacao_fiscal}}<div><dt>Situação fiscal</dt><dd>{{this.pedidoComercial.situacao_fiscal}}</dd></div>{{/if}}
+                    </dl>
+                    {{#if this.pedidoTemItens}}
+                        <ul class="nexus-p41-items" data-test-p41-itens>
+                            {{#each this.pedidoItens as |item|}}
+                                <li>
+                                    <span class="nexus-p41-item-name">{{item.descricao}}</span>
+                                    <span class="nexus-p41-muted">{{this.formatarQuantidade item.quantidade}}×</span>
+                                    <span class="is-money">{{this.formatarCentavos item.total_cents}}</span>
+                                </li>
+                            {{/each}}
+                        </ul>
+                    {{else}}
+                        <p class="nexus-p41-empty-line" data-test-p41-itens-vazio>Sem itens informados</p>
+                    {{/if}}
+                    <div class="nexus-p41-row">
+                        {{#if this.pedidoDocumentoUrl}}
+                            <a class="nexus-p41-link" href={{this.pedidoDocumentoUrl}} target="_blank" rel="noopener noreferrer" data-test-p41-documento-fiscal>Documento fiscal</a>
+                        {{/if}}
+                        {{#if this.pedidoLinkUrl}}
+                            <a class="nexus-p41-link" href={{this.pedidoLinkUrl}} data-test-p41-ver-carga>Ver carga</a>
+                        {{/if}}
+                    </div>
+                {{/if}}
+            </section>
+        {{else}}
+            {{! AD-P4.1-02 — Seleção explícita / limite 200. }}
+            <section class="nexus-p41-section" data-test-p41-selecao>
+                <div class="nexus-p41-head">
+                    <h3>Pedidos da carga</h3>
+                    {{#if this.selecao}}
+                        <span class="nexus-p41-pill is-neutral" data-test-p41-selecao-contador>{{this.selecao.selecionados}} de {{this.selecao.limite}} selecionados</span>
+                    {{/if}}
+                </div>
+                {{#if this.erroSelecao}}
+                    <div class="nexus-p41-empty" role="alert" data-test-p41-selecao-erro>
+                        <p>{{this.erroSelecao.message}}</p>
+                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                    </div>
+                {{else if this.limiteSelecaoCheio}}
+                    <p class="nexus-p41-alert is-warn" role="alert" data-test-p41-limite-atingido>
+                        <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+                        <span>Limite de 200 pedidos atingido. Remova um pedido selecionado para incluir outro.</span>
+                    </p>
+                {{/if}}
+            </section>
+
+            {{! AD-P4.1-03 — Separação / conferência de doca + gate de publicação. }}
+            <section class="nexus-p41-section" data-test-p41-separacao>
+                <div class="nexus-p41-head">
+                    <h3>Separação</h3>
+                    {{#if this.separacao}}
+                        <span class="nexus-p41-muted" data-test-p41-separacao-resumo>{{this.separacao.conferidos}} de {{this.separacao.total}} conferidos · {{this.separacao.a_separar}} a separar</span>
+                    {{/if}}
+                </div>
+
+                {{#if this.erroSeparacao}}
+                    <div class="nexus-p41-empty" role="alert" data-test-p41-separacao-erro>
+                        <p>{{this.erroSeparacao.message}}</p>
+                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                    </div>
+                {{else if this.separacao}}
+                    {{#if this.motivoBloqueioPapel}}<p class="nexus-p41-muted" data-test-p41-so-leitura>{{this.motivoBloqueioPapel}}</p>{{/if}}
+
+                    <label class="nexus-p41-field" for="nexus-p41-busca-pedido">
+                        <span>Ler código ou número do pedido</span>
+                        <input
+                            id="nexus-p41-busca-pedido"
+                            type="search"
+                            class="nexus-p41-input"
+                            value={{this.filtroBusca}}
+                            placeholder="Digite o número ou código do pedido"
+                            autocomplete="off"
+                            data-test-p41-busca
+                            {{on "input" this.atualizarBusca}}
+                            {{on "keydown" this.buscarCodigo}}
+                        />
+                    </label>
+
+                    <div class="nexus-p41-row">
+                        <button
+                            type="button"
+                            class="nexus-p41-btn"
+                            disabled={{or (not this.podeOperar) (not this.separacao.a_separar) this.busyKey}}
+                            data-test-p41-separar-todos
+                            {{on "click" this.separarTodos}}
+                        >{{if (eq this.busyKey "separar_todos") "Separando…" "Separar todos"}}</button>
+                    </div>
+
+                    {{#if this.textoBuscaVazio}}
+                        <p class="nexus-p41-empty-line" data-test-p41-sem-pedidos>{{this.textoBuscaVazio}}</p>
+                    {{/if}}
+
+                    {{#if this.separacao.total}}
+                        {{#unless this.separacao.a_separar}}
+                            <p class="nexus-p41-empty-line" data-test-p41-sem-pendentes>Nenhum pedido pendente de separação.</p>
+                            {{#if this.gatePublicacao.liberado}}
+                                <p class="nexus-p41-pill is-ok" data-test-p41-tudo-conferido><FaIcon @icon="circle-check" aria-hidden="true" /> Tudo conferido. A rota pode começar.</p>
+                            {{else}}
+                                <p class="nexus-p41-muted" data-test-p41-tudo-separado>Todos os pedidos estão separados.</p>
+                            {{/if}}
+                        {{/unless}}
+                    {{/if}}
+
+                    {{#if this.separacao.itens.length}}
+                        <ul class="nexus-p41-sep-list" id="nexus-p41-sep-list" data-test-p41-lista>
+                            {{#each this.separacaoItens as |item|}}
+                                <li class="nexus-p41-sep-item" tabindex="-1" data-test-p41-item={{item.order_id}}>
+                                    <div class="nexus-p41-sep-main">
+                                        <span class="nexus-p41-mono">{{item.numero}}</span>
+                                        <div class="nexus-p41-pills">
+                                            {{#if (eq item.status "separado")}}
+                                                <span class="nexus-p41-pill is-ok"><FaIcon @icon="circle-check" aria-hidden="true" /> Separado</span>
+                                            {{else}}
+                                                <span class="nexus-p41-pill is-warn"><FaIcon @icon="clock" aria-hidden="true" /> A separar</span>
+                                            {{/if}}
+                                            {{#if item.reconferir}}
+                                                <span class="nexus-p41-pill is-warn" data-test-p41-item-reconferir><FaIcon @icon="rotate" aria-hidden="true" /> Reconferir</span>
+                                            {{/if}}
+                                            {{#if item.total_cents}}<span class="nexus-p41-muted is-money">{{this.formatarCentavos item.total_cents}}</span>{{/if}}
+                                        </div>
+                                        {{#if item.motivo}}<p class="nexus-p41-muted">{{item.motivo}}</p>{{/if}}
+                                    </div>
+                                    <div class="nexus-p41-sep-actions">
+                                        {{#if (eq item.status "a_separar")}}
+                                            <button
+                                                type="button"
+                                                class="nexus-p41-btn is-primary"
+                                                disabled={{or (not this.podeOperar) this.busyKey}}
+                                                data-test-p41-separar={{item.order_id}}
+                                                {{on "click" (fn this.separarItem item)}}
+                                            >{{if (eq this.busyKey (concat "separar:" item.order_id)) "Separando…" "Separar"}}</button>
+                                        {{/if}}
+                                        {{#if item.reconferir}}
+                                            <button
+                                                type="button"
+                                                class="nexus-p41-btn"
+                                                disabled={{or (not this.podeOperar) this.busyKey}}
+                                                data-test-p41-reconferir={{item.order_id}}
+                                                {{on "click" (fn this.reconferirItem item)}}
+                                            >{{if (eq this.busyKey (concat "reconferir:" item.order_id)) "Reconferindo…" "Reconferir"}}</button>
+                                        {{/if}}
+                                    </div>
+                                </li>
+                            {{/each}}
+                        </ul>
+                    {{/if}}
+
+                    {{#if this.erroPublicacao}}
+                        <div class="nexus-p41-empty" role="alert" data-test-p41-publicacao-erro>
+                            <p>{{this.erroPublicacao.message}}</p>
+                            <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                        </div>
+                    {{else if this.publicacao}}
+                        <div class="nexus-p41-gate" data-test-p41-gate>
+                            {{#if this.gateBloqueado}}
+                                <p class="nexus-p41-alert is-warn" data-test-p41-gate-bloqueado>
+                                    <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+                                    <span><strong>{{this.motivoGateBloqueio}}</strong> — A rota só sai com tudo conferido.</span>
+                                </p>
+                                {{#if this.pendenciasSeparacao.length}}
+                                    <ul class="nexus-p41-pending-list">
+                                        {{#each this.pendenciasSeparacao as |pendencia|}}
+                                            <li>{{pendencia.motivo}} <button type="button" class="nexus-p41-link is-button" {{on "click" (fn this.revisarSeparacao pendencia.recurso)}}>Revisar separação</button></li>
+                                        {{/each}}
+                                    </ul>
+                                {{/if}}
+                                {{#if this.outrasPendenciasGate.length}}
+                                    <ul class="nexus-p41-pending-list">
+                                        {{#each this.outrasPendenciasGate as |pendencia|}}
+                                            <li>{{pendencia.motivo}}{{#if pendencia.como_resolver}} <span class="nexus-p41-muted">— {{pendencia.como_resolver}}</span>{{/if}}</li>
+                                        {{/each}}
+                                    </ul>
+                                {{/if}}
+                            {{/if}}
+                            <div class="nexus-p41-row">
+                                <button
+                                    type="button"
+                                    class="nexus-p41-btn is-primary"
+                                    disabled={{or this.gateBloqueado (not this.podeOperar) this.publicando}}
+                                    data-test-p41-publicar
+                                    {{on "click" this.abrirDialogoPublicar}}
+                                >{{if this.publicando "Publicando…" "Publicar rota"}}</button>
+                                <span class="nexus-p41-muted">O gate de publicação considera equipe, separação e versão.</span>
+                            </div>
+                        </div>
+                    {{/if}}
+                {{/if}}
+            </section>
+
+            {{! AD-P4.1-04 — Aviso WhatsApp da 1ª publicação. }}
+            {{#if this.erroPublicacao}}
+                <section class="nexus-p41-section" data-test-p41-aviso-erro>
+                    <div class="nexus-p41-head"><h3>Aviso WhatsApp</h3></div>
+                    <div class="nexus-p41-empty" role="alert">
+                        <p>Não foi possível carregar o aviso WhatsApp agora. A rota segue como estava.</p>
+                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                    </div>
+                </section>
+            {{else if this.avisoWhatsapp}}
+                <section class="nexus-p41-section" data-test-p41-aviso>
+                    <div class="nexus-p41-head">
+                        <h3>Aviso WhatsApp</h3>
+                        <span class="nexus-p41-pill is-{{this.avisoPillTone}}" data-test-p41-aviso-estado>
+                            <FaIcon @icon={{if (eq this.avisoWhatsapp.estado "enviado") "circle-check" (if (eq this.avisoWhatsapp.estado "falhou") "triangle-exclamation" "clock")}} aria-hidden="true" />
+                            {{this.avisoEstadoDetalhe}}
+                        </span>
+                    </div>
+                    <p class="nexus-p41-help" data-test-p41-aviso-confirmacao>{{this.avisoConfirmacaoTexto}}</p>
+                    {{#if (eq this.avisoWhatsapp.estado "falhou")}}
+                        <p class="nexus-p41-muted" data-test-p41-aviso-falha>A publicação não foi desfeita; a falha é apenas no envio do aviso.</p>
+                    {{/if}}
+                </section>
+            {{/if}}
+
+            {{! AD-P4.1-05 — Endereço/CNEFE/"é aqui" por parada da carga. }}
+            <section class="nexus-p41-section" data-test-p41-enderecos>
+                <div class="nexus-p41-head">
+                    <h3>Endereço e localização</h3>
+                    {{#if this.enderecos.length}}<span class="nexus-p41-muted" data-test-p41-enderecos-total>{{this.enderecos.length}} parada(s)</span>{{/if}}
+                </div>
+                <p class="nexus-p41-help">Endereço registrado na carga; alterações no cadastro do cliente não mudam este registro.</p>
+                {{#if this.erroEnderecos}}
+                    <div class="nexus-p41-empty" role="alert" data-test-p41-enderecos-erro>
+                        <p>{{this.erroEnderecos.message}}</p>
+                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                    </div>
+                {{else if this.enderecos.length}}
+                    <div class="nexus-p41-stops">
+                        {{#each this.enderecos as |parada indice|}}
+                            <details class="nexus-p41-stop" data-test-p41-parada={{parada.destination_id}} open={{eq indice 0}}>
+                                <summary class="nexus-p41-stop-summary">
+                                    <span class="nexus-p41-stop-address">{{parada.endereco.endereco}}</span>
+                                    <span class="nexus-p41-pills">
+                                        <span class="nexus-p41-pill is-info">{{this.precisaoLabel parada.endereco}}</span>
+                                        <span class="nexus-p41-pill is-neutral">{{this.fonteLabel parada.endereco}}</span>
+                                    </span>
+                                </summary>
+                                <div class="nexus-p41-stop-body">
+                                    {{#if (this.coordenadas parada.endereco)}}
+                                        <p class="nexus-p41-muted" data-test-p41-coordenada>Coordenada: {{this.coordenadas parada.endereco}}</p>
+                                    {{else}}
+                                        <p class="nexus-p41-muted" data-test-p41-sem-posicao>Sem posição recebida</p>
+                                    {{/if}}
+                                    {{#if (this.recuperacaoTexto parada.endereco)}}
+                                        <p class="nexus-p41-muted" data-test-p41-recuperacao>{{this.recuperacaoTexto parada.endereco}}</p>
+                                    {{/if}}
+                                    {{#if (this.mostrarMapa parada.endereco parada.destination_id)}}
+                                        <figure class="nexus-p41-map">
+                                            <img
+                                                src={{this.mapaUrl parada.endereco}}
+                                                alt="Mapa de localização de {{parada.endereco.endereco}}"
+                                                loading="lazy"
+                                                {{on "error" (fn this.mapaFalhou parada.destination_id)}}
+                                            />
+                                            <figcaption>{{this.mapaAtribuicao parada.endereco}}</figcaption>
+                                        </figure>
+                                    {{else}}
+                                        <div class="nexus-p41-map is-fallback" data-test-p41-mapa-fallback>
+                                            <FaIcon @icon="map-location-dot" aria-hidden="true" />
+                                            <div>
+                                                <strong class="nexus-p41-map-title">Mapa em modo alternativo</strong>
+                                                <span>Mapa indisponível no navegador — use o endereço em texto acima.</span>
+                                                <small>{{this.mapaAtribuicao parada.endereco}}</small>
+                                            </div>
+                                        </div>
+                                    {{/if}}
+                                    {{#if parada.endereco.mapa.degradado}}
+                                        <p class="nexus-p41-alert is-warn" data-test-p41-mapa-degradado>
+                                            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+                                            <span>Fonte alternativa em uso{{#if parada.endereco.mapa.motivo_degradacao}}: {{parada.endereco.mapa.motivo_degradacao}}{{/if}}.</span>
+                                        </p>
+                                    {{/if}}
+                                    <div class="nexus-p41-eaqui" data-test-p41-eaqui>
+                                        {{#if parada.endereco.entrada_confirmada_em}}
+                                            <span class="nexus-p41-pill is-ok" data-test-p41-eaqui-confirmado><FaIcon @icon="circle-check" aria-hidden="true" /> Confirmado por quem entregou</span>
+                                            <span class="nexus-p41-muted">
+                                                <time datetime={{parada.endereco.entrada_confirmada_em}}>{{this.formatarDataHora parada.endereco.entrada_confirmada_em}}</time>
+                                                {{#if parada.endereco.entrada_confirmada_por}} · {{parada.endereco.entrada_confirmada_por}}{{/if}}
+                                            </span>
+                                        {{else}}
+                                            <span class="nexus-p41-pill is-warn" data-test-p41-eaqui-nao><FaIcon @icon="clock" aria-hidden="true" /> Ainda não confirmada por quem entregou.</span>
+                                        {{/if}}
+                                    </div>
+                                </div>
+                            </details>
+                        {{/each}}
+                    </div>
+                {{else}}
+                    <p class="nexus-p41-empty-line" data-test-p41-enderecos-vazio>Sem endereços registrados na carga.</p>
+                {{/if}}
+            </section>
+
+            {{! AD-P4.1-07 — Fechamento, conciliação e romaneio. }}
+            <section class="nexus-p41-section" data-test-p41-fechamento>
+                <div class="nexus-p41-head">
+                    <div>
+                        <h3>Fechamento de caixa</h3>
+                        <p class="nexus-p41-subtitle">As oito linhas do romaneio — com a conta feita na hora.</p>
+                    </div>
+                    {{#if this.fechamento}}
+                        <span class="nexus-p41-pill is-{{if this.fechamento.conferido_em "ok" "warn"}}" data-test-p41-fechamento-situacao>{{this.fechamentoSituacaoTexto}}</span>
+                    {{/if}}
+                </div>
+
+                {{#if this.erroFechamentoBloco}}
+                    <div class="nexus-p41-empty" role="alert" data-test-p41-fechamento-erro-bloco>
+                        <p>{{this.erroFechamentoBloco.message}}</p>
+                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                    </div>
+                {{else if this.fechamento}}
+                    {{#if this.fechamentoConciliadoTexto}}
+                        <p class="nexus-p41-pill is-ok" data-test-p41-conciliado><FaIcon @icon="circle-check" aria-hidden="true" /> {{this.fechamentoConciliadoTexto}}</p>
+                    {{/if}}
+                    <div class="nexus-p41-row">
+                        <button
+                            type="button"
+                            class="nexus-p41-btn"
+                            disabled={{or (not this.podeGerir) this.pdfBusy}}
+                            data-test-p41-pdf-romaneio
+                            {{on "click" (fn this.abrirPdf "romaneio")}}
+                        >{{if (eq this.pdfBusy "romaneio") "Gerando PDF…" "Romaneio (PDF)"}}</button>
+                        <button
+                            type="button"
+                            class="nexus-p41-btn"
+                            disabled={{or (not this.podeGerir) this.pdfBusy}}
+                            data-test-p41-pdf-fechamento
+                            {{on "click" (fn this.abrirPdf "fechamento")}}
+                        >{{if (eq this.pdfBusy "fechamento") "Gerando PDF…" "Fechamento (PDF)"}}</button>
+                        {{#if this.erroPdf}}<span class="nexus-p41-error" role="alert" data-test-p41-pdf-erro>{{this.erroPdf}}</span>{{/if}}
+                    </div>
+
+                    {{#if this.conciliacao}}
+                        <div class="nexus-p41-conciliacao" data-test-p41-conciliacao>
+                            <p class="nexus-p41-muted"><strong>Conciliação:</strong> {{this.conciliacaoResumo}}</p>
+                            {{#if this.linhasConciliacao.length}}
+                                <ul class="nexus-p41-pending-list">
+                                    {{#each this.linhasConciliacao as |linha|}}
+                                        <li><span class="nexus-p41-mono">{{linha.numero}}</span> — {{linha.motivo}}</li>
+                                    {{/each}}
+                                </ul>
+                            {{/if}}
+                        </div>
+                    {{/if}}
+
+                    <h4>Conferência por pedido</h4>
+                    {{#if this.fechamentoPedidos.length}}
+                        <ul class="nexus-p41-conf-list" data-test-p41-conferencia>
+                            {{#each this.fechamentoPedidos as |pedido|}}
+                                <li>
+                                    <label class="nexus-p41-check" for="nexus-p41-conf-{{pedido.order_id}}">
+                                        <input
+                                            id="nexus-p41-conf-{{pedido.order_id}}"
+                                            type="checkbox"
+                                            checked={{get this.conferidos pedido.order_id}}
+                                            disabled={{not this.podeGerir}}
+                                            {{on "change" (fn this.alternarConferido pedido.order_id)}}
+                                        />
+                                        <span class="nexus-p41-mono">{{pedido.numero}}</span>
+                                    </label>
+                                    <span class="is-money">{{this.formatarCentavos pedido.total_cents}}</span>
+                                    <span class="nexus-p41-pill is-{{if (get this.conferidos pedido.order_id) "ok" "warn"}}">
+                                        {{if (get this.conferidos pedido.order_id) "Conferido" "Ainda não conferido"}}
+                                    </span>
+                                </li>
+                            {{/each}}
+                        </ul>
+                    {{else}}
+                        <p class="nexus-p41-empty-line" data-test-p41-sem-pedidos-conferir>Sem pedidos para conferir</p>
+                    {{/if}}
+
+                    <h4>As 8 linhas do caixa</h4>
+                    <div class="nexus-p41-lines">
+                        {{#each this.linhasParaTela as |linha|}}
+                            <label class="nexus-p41-field" for="nexus-p41-linha-{{linha.chave}}">
+                                <span>{{linha.rotulo}}</span>
+                                <input
+                                    id="nexus-p41-linha-{{linha.chave}}"
+                                    type="text"
+                                    inputmode="decimal"
+                                    class="nexus-p41-input is-money {{if linha.erro "is-invalid"}}"
+                                    value={{linha.valor}}
+                                    disabled={{not this.podeGerir}}
+                                    aria-invalid={{if linha.erro "true" "false"}}
+                                    aria-describedby="nexus-p41-ajuda-{{linha.chave}}{{if linha.erro (concat " nexus-p41-erro-" linha.chave)}}"
+                                    data-test-p41-linha={{linha.chave}}
+                                    {{on "input" (fn this.atualizarLinha linha.chave)}}
+                                />
+                                <small id="nexus-p41-ajuda-{{linha.chave}}" class="nexus-p41-help">{{linha.ajuda}}</small>
+                                {{#if linha.erro}}<small id="nexus-p41-erro-{{linha.chave}}" class="nexus-p41-error" role="alert">{{linha.erro}}</small>{{/if}}
+                            </label>
+                        {{/each}}
+                    </div>
+
+                    <div class="nexus-p41-totals" data-test-p41-totais>
+                        <div><span>Total líquido entregue ao caixa</span><strong class="is-money">{{this.totaisTotalTexto}}</strong></div>
+                        <div>
+                            <span>Diferença</span>
+                            <strong class="nexus-p41-pill is-{{this.totaisTone}}" data-test-p41-diferenca>
+                                <FaIcon @icon={{if (eq this.totaisTone "ok") "circle-check" "triangle-exclamation"}} aria-hidden="true" />
+                                {{this.totaisDiferencaTexto}}
+                            </strong>
+                        </div>
+                    </div>
+
+                    <div class="nexus-p41-grid-2">
+                        <label class="nexus-p41-field" for="nexus-p41-conferente">
+                            <span>Conferente / caixa</span>
+                            <input id="nexus-p41-conferente" type="text" class="nexus-p41-input" value={{this.conferente}} disabled={{not this.podeGerir}} {{on "input" this.atualizarConferente}} />
+                        </label>
+                        <label class="nexus-p41-field" for="nexus-p41-observacao">
+                            <span>Observação</span>
+                            <textarea id="nexus-p41-observacao" rows="2" class="nexus-p41-input" value={{this.observacao}} disabled={{not this.podeGerir}} {{on "input" this.atualizarObservacao}}></textarea>
+                        </label>
+                    </div>
+
+                    <p class="nexus-p41-help">Gravar não dá baixa nos pedidos — só registra a conferência.</p>
+                    {{#if this.erroFechamento}}
+                        <div class="nexus-p41-alert is-critical" role="alert" data-test-p41-fechamento-erro>
+                            <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+                            <div>
+                                <strong>{{this.erroFechamento.message}}</strong>
+                                {{#if this.detalhesErroFechamento}}<p>{{this.detalhesErroFechamento}}</p>{{/if}}
+                                {{#if (eq this.erroFechamento.status 409)}}<button type="button" class="nexus-p41-btn" data-test-p41-recarregar {{on "click" this.recarregarPagina}}>Recarregar</button>{{/if}}
+                            </div>
+                        </div>
+                    {{/if}}
+                    {{#if this.motivoBloqueioGestor}}
+                        <p class="nexus-p41-muted" data-test-p41-fechamento-so-leitura>{{this.motivoBloqueioGestor}}</p>
+                    {{/if}}
+                    <div class="nexus-p41-row">
+                        <button
+                            type="button"
+                            class="nexus-p41-btn is-primary"
+                            disabled={{or (not this.podeGerir) (eq this.busyKey "salvar_fechamento")}}
+                            data-test-p41-gravar-fechamento
+                            {{on "click" this.salvarFechamento}}
+                        >{{if (eq this.busyKey "salvar_fechamento") "Gravando..." "Gravar fechamento"}}</button>
+                        <button
+                            type="button"
+                            class="nexus-p41-btn"
+                            disabled={{or (not this.podeGerir) this.busyKey (if this.fechamento.conciliado_em true false) (eq this.fechamentoPedidos.length 0)}}
+                            data-test-p41-abrir-conciliar
+                            {{on "click" this.abrirDialogoConciliar}}
+                        >Conciliar</button>
+                    </div>
+                {{else}}
+                    <div class="nexus-p41-empty" role="alert" data-test-p41-fechamento-vazio>
+                        <p>Não foi possível carregar o fechamento agora. Tente novamente em instantes.</p>
+                        <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                    </div>
+                {{/if}}
+            </section>
+        {{/if}}
+
+        {{! AD-P4.1-08 — Auditoria / timeline dos complementos. }}
+        <section class="nexus-p41-section" data-test-p41-timeline>
+            <div class="nexus-p41-head">
+                <h3>Atividade</h3>
+            </div>
+            {{#if this.erroTimeline}}
+                <div class="nexus-p41-empty" role="alert" data-test-p41-timeline-erro>
+                    <p>{{this.erroTimeline.message}}</p>
+                    <button type="button" class="nexus-p41-btn" {{on "click" this.carregar}}>Tentar novamente</button>
+                </div>
+            {{else if this.timeline.length}}
+                <ul class="nexus-p41-timeline">
+                    {{#each this.timeline as |evento|}}
+                        <li data-test-p41-evento>
+                            <div class="nexus-p41-timeline-head">
+                                <strong>{{or evento.rotulo "Evento registrado"}}</strong>
+                                <time datetime={{evento.em}}>{{this.formatarDataHora evento.em}}</time>
+                            </div>
+                            {{#if evento.ator}}<span class="nexus-p41-muted">{{evento.ator.nome}}{{#if evento.ator.papel}} · {{this.rotuloPapel evento.ator.papel}}{{/if}}</span>{{/if}}
+                            {{#if evento.resumo_antes}}<p class="nexus-p41-muted">Antes: {{evento.resumo_antes}}</p>{{/if}}
+                            {{#if evento.resumo_depois}}<p>Depois: {{evento.resumo_depois}}</p>{{/if}}
+                            {{#if evento.motivo}}<p class="nexus-p41-muted">Motivo: {{evento.motivo}}</p>{{/if}}
+                            {{#if (this.urlSegura evento.detalhe_url)}}
+                                <a class="nexus-p41-link" href={{this.urlSegura evento.detalhe_url}}>Ver detalhe</a>
+                            {{/if}}
+                        </li>
+                    {{/each}}
+                </ul>
+            {{else}}
+                <p class="nexus-p41-empty-line" data-test-p41-timeline-vazio>Nenhum evento dos complementos ainda.</p>
+            {{/if}}
+        </section>
+    {{/if}}
+
+    {{#if this.dialogHost}}
+        {{#in-element this.dialogHost insertBefore=null}}
+    {{#if this.dialogoConciliarAberto}}
+        <div class="nexus-p41-modal-backdrop" role="presentation">
+            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-conciliar-title" tabindex="-1" data-test-p41-dialogo-conciliar {{did-insert this.focarModal}} {{on "keydown" this.tratarTecladoModal}}>
+                <h3 id="nexus-p41-conciliar-title">Conciliar fechamento?</h3>
+                <p>Conciliar é um ato separado de fechar a carga e registra a conferência financeira. Fechar não dá baixa nos pedidos.</p>
+                {{#if this.erroConciliacao}}
+                    <div class="nexus-p41-alert is-critical" role="alert" data-test-p41-conciliar-erro>
+                        <FaIcon @icon="triangle-exclamation" aria-hidden="true" />
+                        <div>
+                            <strong>{{this.erroConciliacao}}</strong>
+                            {{#if (eq this.erroConciliacaoStatus 409)}}
+                                <div class="nexus-p41-row"><button type="button" class="nexus-p41-btn" {{on "click" this.recarregarPagina}}>Recarregar</button></div>
+                            {{/if}}
+                        </div>
+                    </div>
+                {{/if}}
+                <p class="nexus-p41-help">Confirme abaixo, por pedido, o que foi recebido. Pedidos sem confirmação ficam em aberto no financeiro.</p>
+                <div class="nexus-p41-confirm-list">
+                    {{#each this.fechamentoPedidos as |pedido|}}
+                        <fieldset class="nexus-p41-confirm-item" data-test-p41-conciliar-pedido={{pedido.order_id}}>
+                            <legend><span class="nexus-p41-mono">{{pedido.numero}}</span> <span class="is-money">{{this.formatarCentavos pedido.total_cents}}</span></legend>
+                            <label class="nexus-p41-check" for="nexus-p41-conc-pago-{{pedido.order_id}}">
+                                <input
+                                    id="nexus-p41-conc-pago-{{pedido.order_id}}"
+                                    type="checkbox"
+                                    checked={{get (get this.confirmacoesForm pedido.order_id) "pago"}}
+                                    data-test-p41-conciliar-pago={{pedido.order_id}}
+                                    {{on "change" (fn this.alternarPagoConciliacao pedido.order_id)}}
+                                />
+                                <span>Recebido (confirmar pagamento)</span>
+                            </label>
+                            {{#if (get (get this.confirmacoesForm pedido.order_id) "pago")}}
+                                <div class="nexus-p41-confirm-fields">
+                                    <label class="nexus-p41-field" for="nexus-p41-conc-valor-{{pedido.order_id}}">
+                                        <span>Valor recebido (R$)</span>
+                                        <input
+                                            id="nexus-p41-conc-valor-{{pedido.order_id}}"
+                                            type="text"
+                                            inputmode="decimal"
+                                            class="nexus-p41-input is-money {{if (get this.errosConfirmacao pedido.order_id) "is-invalid"}}"
+                                            value={{get (get this.confirmacoesForm pedido.order_id) "valorTexto"}}
+                                            aria-invalid={{if (get this.errosConfirmacao pedido.order_id) "true" "false"}}
+                                            aria-describedby="nexus-p41-conc-erro-{{pedido.order_id}}"
+                                            data-test-p41-conciliar-valor={{pedido.order_id}}
+                                            {{on "input" (fn this.atualizarCampoConciliacao pedido.order_id "valorTexto")}}
+                                        />
+                                        {{#if (get this.errosConfirmacao pedido.order_id)}}
+                                            <small id="nexus-p41-conc-erro-{{pedido.order_id}}" class="nexus-p41-error" role="alert">{{get this.errosConfirmacao pedido.order_id}}</small>
+                                        {{/if}}
+                                    </label>
+                                    <label class="nexus-p41-field" for="nexus-p41-conc-data-{{pedido.order_id}}">
+                                        <span>Data do pagamento</span>
+                                        <input
+                                            id="nexus-p41-conc-data-{{pedido.order_id}}"
+                                            type="date"
+                                            class="nexus-p41-input"
+                                            value={{get (get this.confirmacoesForm pedido.order_id) "pagoEm"}}
+                                            data-test-p41-conciliar-data={{pedido.order_id}}
+                                            {{on "input" (fn this.atualizarCampoConciliacao pedido.order_id "pagoEm")}}
+                                        />
+                                    </label>
+                                    <label class="nexus-p41-field" for="nexus-p41-conc-meio-{{pedido.order_id}}">
+                                        <span>Meio de pagamento</span>
+                                        <input
+                                            id="nexus-p41-conc-meio-{{pedido.order_id}}"
+                                            type="text"
+                                            maxlength="60"
+                                            class="nexus-p41-input"
+                                            placeholder="Dinheiro / PIX / cartão"
+                                            value={{get (get this.confirmacoesForm pedido.order_id) "meioPagamento"}}
+                                            data-test-p41-conciliar-meio={{pedido.order_id}}
+                                            {{on "input" (fn this.atualizarCampoConciliacao pedido.order_id "meioPagamento")}}
+                                        />
+                                    </label>
+                                    <label class="nexus-p41-field" for="nexus-p41-conc-obs-{{pedido.order_id}}">
+                                        <span>Observação</span>
+                                        <input
+                                            id="nexus-p41-conc-obs-{{pedido.order_id}}"
+                                            type="text"
+                                            maxlength="500"
+                                            class="nexus-p41-input"
+                                            value={{get (get this.confirmacoesForm pedido.order_id) "observacao"}}
+                                            data-test-p41-conciliar-obs={{pedido.order_id}}
+                                            {{on "input" (fn this.atualizarCampoConciliacao pedido.order_id "observacao")}}
+                                        />
+                                    </label>
+                                </div>
+                            {{/if}}
+                        </fieldset>
+                    {{/each}}
+                </div>
+                {{#if this.explicacaoConciliacao}}
+                    <p class="nexus-p41-muted" data-test-p41-conciliar-explicacao>{{this.explicacaoConciliacao}}</p>
+                {{/if}}
+                <div class="nexus-p41-row">
+                    <button
+                        type="button"
+                        class="nexus-p41-btn is-primary"
+                        disabled={{or (not this.podeConfirmarConciliacao) (eq this.busyKey "conciliar")}}
+                        data-test-p41-confirmar-conciliar
+                        {{on "click" this.confirmarConciliar}}
+                    >{{if (eq this.busyKey "conciliar") "Conciliando..." "Conciliar"}}</button>
+                    <button type="button" class="nexus-p41-btn" disabled={{eq this.busyKey "conciliar"}} {{on "click" this.cancelarConciliar}}>Cancelar</button>
+                </div>
+            </div>
+        </div>
+    {{/if}}
+
+    {{#if this.dialogoPublicarAberto}}
+        <div class="nexus-p41-modal-backdrop" role="presentation">
+            <div class="nexus-p41-modal" role="dialog" aria-modal="true" aria-labelledby="nexus-p41-publicar-title" tabindex="-1" data-test-p41-dialogo-publicar {{did-insert this.focarModal}} {{on "keydown" this.tratarTecladoModal}}>
+                <h3 id="nexus-p41-publicar-title">Publicar rota?</h3>
+                <p data-test-p41-publicar-confirmacao>{{this.avisoConfirmacaoPublicacao}}</p>
+                {{#if this.revisaoManifesto}}<p class="nexus-p41-muted">Revisão {{this.revisaoManifesto}}</p>{{/if}}
+                <div class="nexus-p41-row">
+                    <button type="button" class="nexus-p41-btn is-primary" disabled={{this.publicando}} data-test-p41-confirmar-publicacao {{on "click" this.publicarRota}}>{{if this.publicando "Publicando…" "Publicar rota"}}</button>
+                    <button type="button" class="nexus-p41-btn" disabled={{this.publicando}} {{on "click" this.cancelarPublicar}}>Cancelar</button>
+                </div>
+            </div>
+        </div>
+    {{/if}}
+        {{/in-element}}
+    {{/if}}
+</section>
