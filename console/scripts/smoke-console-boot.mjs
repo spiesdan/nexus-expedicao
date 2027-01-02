@@ -224,7 +224,7 @@ async function main() {
         await context.addCookies([{ name: 'nexus_session', value: 'sessao-sintetica-smoke', url: base }]);
 
         const wire = (page) => {
-            page.on('pageerror', (error) => pageErrors.push(String(error).slice(0, 500)));
+            page.on('pageerror', (error) => pageErrors.push(String(error?.stack || error).slice(0, 1200)));
             page.on('console', (message) => {
                 if (message.type() === 'error' || message.type() === 'warning') {
                     consoleErrors.push(`${message.type()}: ${message.text().slice(0, 400)}`);
@@ -315,6 +315,8 @@ async function main() {
         }));
 
         // 2) Contexto 401 → login do Nexus com next same-origin; sem form próprio.
+        // A página do cenário 200 é fechada antes para o 401 não atingir requisições tardias dela.
+        await page.close();
         contextStatus = 401;
         const page401 = await context.newPage();
         wire(page401);
