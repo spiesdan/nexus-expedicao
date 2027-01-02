@@ -14,10 +14,12 @@ import { action } from '@ember/object';
 import { next } from '@ember/runloop';
 import {
     AVISO_RECORTE,
+    FUSO_PADRAO,
     ORIGENS_PEDIDO,
     PEDIDOS_LIMITE,
     PEDIDOS_POR_PAGINA,
     STATUS_PEDIDO,
+    agruparPedidosPorDia,
     carregarPedidos,
     erroNormalizado,
     linhaDaLista,
@@ -79,6 +81,8 @@ export default class NexusPedidosListaComponent extends Component {
     @tracked total = 0;
     @tracked vendedores = [];
     @tracked opcoes = { status: STATUS_PEDIDO, origens: ORIGENS_PEDIDO };
+    @tracked fusoHorario = FUSO_PADRAO;
+    @tracked agora = new Date();
 
     constructor() {
         super(...arguments);
@@ -101,7 +105,21 @@ export default class NexusPedidosListaComponent extends Component {
     }
 
     get pedidosView() {
-        return this.pedidos.map(linhaDaLista);
+        return this.pedidos.map((pedido) => linhaDaLista(pedido, this.fusoHorario));
+    }
+
+    /**
+     * Grupos por dia civil no fuso da organização (envelope `data.fuso_horario`,
+     * fallback America/Sao_Paulo). Resumo com contagem/total só quando a página
+     * contém o conjunto filtrado inteiro (`pedidos.length === total`); paginado
+     * ou recortado, cabeçalho só com o rótulo para o número não mentir.
+     */
+    get grupos() {
+        return agruparPedidosPorDia(this.pedidos, {
+            fuso: this.fusoHorario,
+            agora: this.agora,
+            resumir: this.pedidos.length > 0 && this.pedidos.length === this.total,
+        });
     }
 
     get statusOpcoes() {
@@ -220,6 +238,8 @@ export default class NexusPedidosListaComponent extends Component {
             this.limite = res.limite;
             this.vendedores = res.vendedores;
             this.opcoes = res.opcoes;
+            this.fusoHorario = res.fusoHorario || FUSO_PADRAO;
+            this.agora = new Date();
             this.estado = 'ok';
             if (opcoes.focarResultado) this._focarResultado();
         } catch (erro) {
